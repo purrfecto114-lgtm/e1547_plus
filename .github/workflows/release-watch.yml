@@ -1,0 +1,126 @@
+# Release Watch — self-healing companion for the in-flight release run.
+#
+# Watches release run $RUN_ID every 20 minutes:
+#   - cancelled  → rerun failed jobs (pool congestion kills runs at the
+#                  24h wall; this brings them back without human latency)
+#                  capped at 5 attempts
+#   - failure    → rerun failed jobs capped at 2 attempts (transient
+#                  runner errors only; real code failures must be fixed)
+#   - success    → verify the release object: all 8 expected assets
+#                  present with nonzero size and `releases/latest` points
+#                  at the new tag. On full pass, disables this workflow.
+#
+# To watch a new run: bump RUN_ID, re-enable the workflow
+# (Actions tab or POST /actions/workflows/release-watch.yml/enable).
+
+name: Release Watch
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+env:
+  RUN_ID: "46175181689"
+  TAG: "22.11.3+251"
+  # 7 classic assets + e1547-ios14.ipa (ios14-support line, first shipped
+  # in 22.11.3)
+  EXPECTED_ASSETS: >-
+    e1547-universal.apk
+    e1547-arm64.apk
+    e1547-armv7.apk
+    e1547.ipa
+    e1547-ios14.ipa
+    e1547-setup.exe
+    e1547.deb
+    e1547.tar.gz
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check run status and act
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RUN=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
+          STATUS=$(jq -r '.status' <<<"$RUN")
+          CONCL=$(jq -r '.conclusion // "pending"' <<<"$RUN")
+          ATTEMPT=$(jq -r '.run_attempt // 1' <<<"$RUN")
+          echo "run $RUN_ID: status=$STATUS conclusion=$CONCL attempt=$ATTEMPT"
+          {
+            echo "## Release Watch"
+            echo ""
+            echo "run \`$RUN_ID\`: **$STATUS / $CONCL** (attempt $ATTEMPT)"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$STATUS" != "completed" ]; then
+            echo "still running — no action"
+            exit 0
+          fi
+
+          case "$CONCL" in
+            cancelled)
+              if [ "$ATTEMPT" -ge 5 ]; then
+                echo "::error::cancelled at attempt $ATTEMPT — give up, manual rerun required"
+                exit 1
+              fi
+              echo "cancelled — rerunning failed jobs (attempt $ATTEMPT -> +1)"
+              gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+              ;;
+            failure)
+              if [ "$ATTEMPT" -ge 2 ]; then
+                echo "::error::failed at attempt $ATTEMPT — real failure, manual fix required"
+                exit 1
+              fi
+              echo "failed — rerunning failed jobs for transient errors (attempt $ATTEMPT -> +1)"
+              gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+              ;;
+            success)
+              ENCODED_TAG=$(jq -rn --arg t "$TAG" '$t|@uri')
+              REL=$(gh api "repos/$REPO/releases/tags/$ENCODED_TAG" 2>/dev/null) || {
+                echo "::error::release object for tag $TAG not found"
+                exit 1
+              }
+              if jq -e '.draft' <<<"$REL" >/dev/null; then
+                echo "::error::release for $TAG is still a draft"
+                exit 1
+              fi
+              FAIL=0
+              echo "| asset | size | ok |" >> "$GITHUB_STEP_SUMMARY"
+              echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+              for A in $EXPECTED_ASSETS; do
+                SZ=$(jq -r --arg n "$A" '.assets[] | select(.name==$n) | .size' <<<"$REL")
+                if [ -n "$SZ" ] && [ "$SZ" -gt 0 ]; then
+                  echo "| $A | $SZ | ✅ |" >> "$GITHUB_STEP_SUMMARY"
+                else
+                  echo "| $A | ${SZ:-missing} | ❌ |" >> "$GITHUB_STEP_SUMMARY"
+                  FAIL=1
+                fi
+              done
+              LATEST=$(gh api "repos/$REPO/releases/latest" | jq -r '.tag_name')
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "releases/latest: \`$LATEST\`" >> "$GITHUB_STEP_SUMMARY"
+              if [ "$LATEST" != "$TAG" ]; then
+                echo "::error::releases/latest points at $LATEST, expected $TAG"
+                FAIL=1
+              fi
+              if [ "$FAIL" -ne 0 ]; then
+                echo "::error::asset verification failed — watch stays enabled"
+                exit 1
+              fi
+              echo "all 8 assets present, latest points at $TAG — disabling watch"
+              gh api -X POST "repos/$REPO/actions/workflows/release-watch.yml/disable"
+              ;;
+            *)
+              echo "::warning::unexpected conclusion $CONCL"
+              exit 1
+              ;;
+          esac
