@@ -1,0 +1,23 @@
+# One-shot canary: probes whether the s-latest and ows-latest runner
+# pools pick up jobs at all. Dispatched by hand during pool-starvation
+# incidents: a canary that starts while the release jobs stay queued
+# means the pools are alive and the release's queue slot is merely long,
+# and a canary that never starts means the pools themselves are down and
+# rerunning the release is pointless until they recover.
+name: Pool Probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: s-latest
+    steps:
+      - name: report pickup
+        run: echo "s-latest picked up on $RUNNER_NAME"
+
+  windows:
+    runs-on: ows-latest
+    steps:
+      - name: report pickup
+        run: echo "ows-latest picked up on $env:RUNNER_NAME"
