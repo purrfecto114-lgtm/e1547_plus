@@ -1,9 +1,13 @@
 # Release Watch — self-healing companion for the in-flight release run.
 #
-# Watches release run $RUN_ID every 20 minutes:
+# Watches release run $RUN_ID on two triggers: a workflow_run event fires
+# the moment the release run itself completes (the reliable path — the
+# schedule event is best-effort and GitHub regularly skips or delays
+# fires for hours), and the */20 schedule stays as a fallback in case
+# the event is lost:
 #   - cancelled  → rerun failed jobs (pool congestion kills runs at the
 #                  24h wall; this brings them back without human latency)
-#                  capped at 5 attempts
+#                  capped at 10 attempts
 #   - failure    → rerun failed jobs capped at 2 attempts (transient
 #                  runner errors only; real code failures must be fixed)
 #   - success    → verify the release object: all 8 expected assets
@@ -16,6 +20,9 @@
 name: Release Watch
 
 on:
+  workflow_run:
+    workflows: ["Application Release"]
+    types: [completed]
   schedule:
     - cron: "*/20 * * * *"
   workflow_dispatch:
@@ -68,7 +75,7 @@ jobs:
 
           case "$CONCL" in
             cancelled)
-              if [ "$ATTEMPT" -ge 5 ]; then
+              if [ "$ATTEMPT" -ge 10 ]; then
                 echo "::error::cancelled at attempt $ATTEMPT — give up, manual rerun required"
                 exit 1
               fi
