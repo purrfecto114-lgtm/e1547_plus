@@ -496,7 +496,7 @@ class DatabaseImportTile extends StatelessWidget {
       barrierDismissible: false,
       builder: (context) {
         final l10n = AppLocalizations.of(context);
-        final foreignHosts = hosts.difference(defaultHosts);
+        final foreignHosts = hosts.difference(knownSiteUrls);
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),

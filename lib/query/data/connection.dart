@@ -88,11 +88,11 @@ Stream<ConnectionStatus> apiHostConnectionStream({
     if (host != null) {
       return probeHost(host, proxy);
     }
-    // No active identity: either host answering is the best available
+    // No active identity: either site answering is the best available
     // answer, since accounts live on either and identity switching
     // moves between them.
-    for (final String host in ['https://e926.net', 'https://e621.net']) {
-      if (await probeHost(host, proxy)) {
+    for (final Site site in knownSites) {
+      if (await probeHost(site.url, proxy)) {
         return true;
       }
     }

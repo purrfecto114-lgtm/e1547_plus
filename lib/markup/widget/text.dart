@@ -445,7 +445,7 @@ class _DTextBodyState extends State<DTextBody> {
     if (href.startsWith('/') || href.startsWith('#')) return true;
     final uri = Uri.tryParse(href);
     if (uri == null) return false;
-    return const {'e621.net', 'e926.net'}.contains(uri.host);
+    return isSiteHost(uri.host);
   }
 
   String _linkDisplay(String href, String? title) {
