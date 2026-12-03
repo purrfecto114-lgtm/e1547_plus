@@ -1,6 +1,7 @@
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/identity/identity.dart';
+import 'package:e1547/shared/shared.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/foundation.dart';
 
@@ -16,9 +17,11 @@ class ClientConfig {
   final AppStorage storage;
 }
 
-const String _e621Host = 'https://e621.net';
-const String _e926Host = 'https://e926.net';
-
+/// Per-site defaults and affordances.
+///
+/// Every host check reads the site table in shared, so a fact about a
+/// site — a new one, a moved one — changes in one place and reaches
+/// every consumer at once.
 class ClientFactory {
   Client create(ClientConfig config, {({String host, int port})? proxy}) =>
       Client(
@@ -32,38 +35,39 @@ class ClientFactory {
       );
 
   IdentityRequest createDefaultIdentity() {
-    return const IdentityRequest(host: _e926Host);
+    return IdentityRequest(host: e926Site.url);
   }
 
   TraitsRequest createDefaultTraits(Identity identity) {
-    return switch (normalizeHostUrl(identity.host)) {
-      _e621Host || _e926Host => TraitsRequest(
-        identity: identity.id,
-        denylist: ['young -rating:s', 'gore', 'scat', 'watersports'],
-        homeTags: 'score:>=20',
-      ),
-      _ => TraitsRequest(identity: identity.id),
-    };
+    if (!knownSiteUrls.contains(normalizeHostUrl(identity.host))) {
+      return TraitsRequest(identity: identity.id);
+    }
+    return TraitsRequest(
+      identity: identity.id,
+      denylist: ['young -rating:s', 'gore', 'scat', 'watersports'],
+      homeTags: 'score:>=20',
+    );
   }
 
   String? registrationUrl(String host) {
-    return switch (normalizeHostUrl(host)) {
-      _e621Host || _e926Host => '$host/users/new',
-      _ => null,
-    };
+    return knownSiteUrls.contains(normalizeHostUrl(host))
+        ? '$host/users/new'
+        : null;
   }
 
   String? apiKeysUrl(String host) {
-    return switch (normalizeHostUrl(host)) {
-      _e621Host || _e926Host => '$host/api_keys',
-      _ => null,
-    };
+    return knownSiteUrls.contains(normalizeHostUrl(host))
+        ? '$host/api_keys'
+        : null;
   }
 
   String? unsafeHostUrl(String host) {
-    return switch (normalizeHostUrl(host)) {
-      _e926Host => _e621Host,
-      _ => null,
-    };
+    final String normalized = normalizeHostUrl(host);
+    for (final Site site in knownSites) {
+      if (site.unsafeUrl != null && site.url == normalized) {
+        return site.unsafeUrl;
+      }
+    }
+    return null;
   }
 }

@@ -49,13 +49,6 @@ const Set<String> appTables = {
   'file_cache_table',
 };
 
-/// The hosts identities are expected to live on.
-///
-/// Accounts on any other host are called out during imports: a crafted
-/// database could otherwise quietly point the app, and its login form,
-/// at a server the user never chose.
-const Set<String> defaultHosts = {'https://e621.net', 'https://e926.net'};
-
 /// The staging path a validated import lands on before its restart.
 ///
 /// The boot sequence adopts it through completeDbImport; the import

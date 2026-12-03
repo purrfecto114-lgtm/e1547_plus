@@ -4,6 +4,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/reply/reply.dart';
+import 'package:e1547/shared/shared.dart';
 import 'package:e1547/topic/topic.dart';
 import 'package:e1547/user/user.dart';
 import 'package:e1547/wiki/wiki.dart';
@@ -39,8 +40,7 @@ Future<void> launch(String url, {BuildContext? context}) async {
     }
     return;
   }
-  if ((Platform.isAndroid || Platform.isIOS) &&
-      ['e621.net', 'e926.net'].contains(parsed.host)) {
+  if ((Platform.isAndroid || Platform.isIOS) && isSiteHost(parsed.host)) {
     await tabs.launchUrl(
       parsed,
       customTabsOptions: const tabs.CustomTabsOptions(
