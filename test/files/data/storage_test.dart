@@ -251,5 +251,41 @@ void main() {
         expect(stored.id, isNull); // never received a database id
       },
     );
+
+    test(
+      'a parallel first insert of the same key returns the persisted row',
+      () async {
+        // Two cache managers (app and notifications) race the first
+        // download of one key onto the unique (cache, key) index — the
+        // loser must settle onto the winner's row instead of degrading
+        // into an id-less object.
+        final results = await Future.wait([
+          repository.insert(object('k')),
+          repository.insert(object('k')),
+        ]);
+
+        expect(results.first.id, isNotNull);
+        expect(results.last.id, isNotNull);
+        expect(results.last.id, results.first.id);
+
+        final rows = await repository.repository.all(fileCacheKey);
+        expect(rows, hasLength(1));
+      },
+    );
+
+    test('an update after a lost insert race succeeds', () async {
+      final results = await Future.wait([
+        repository.insert(object('k')),
+        repository.insert(object('k')),
+      ]);
+      final raced = results.first;
+
+      await repository.update(raced.copyWith(validTill: DateTime(2031)));
+      // reading flushes the deferred update, so the write has landed
+      await repository.getAllObjects();
+
+      final row = await repository.repository.get(fileCacheKey, 'k');
+      expect(row?.validTill, DateTime(2031));
+    });
   });
 }
