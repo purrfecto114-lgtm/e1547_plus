@@ -69,6 +69,22 @@ void main() {
       expect(post.isDeniedBy(['', '   ']), false);
     });
 
+    test('a line that carries only a prefix denies nothing', () {
+      final post = samplePost(
+        tags: {
+          'general': ['cat'],
+        },
+      );
+      expect(post.isDeniedBy(['-']), false);
+      expect(post.isDeniedBy(['~']), false);
+      expect(post.isDeniedBy(['- ~']), false);
+      // the plain and inverted semantics stay untouched — and a stray
+      // dash before a space does not invert the tag after it
+      expect(post.isDeniedBy(['- cat']), true);
+      expect(post.isDeniedBy(['-cat']), false);
+      expect(post.isDeniedBy(['cat']), true);
+    });
+
     test('surrounding whitespace does not matter', () {
       final post = samplePost(
         tags: {

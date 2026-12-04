@@ -123,6 +123,7 @@ extension PostDenying on PostSummary {
       bool pass = true;
       bool isOptional = false;
       bool hasOptional = false;
+      bool hasToken = false;
 
       for (String tag in line.split(' ')) {
         if (tag.isEmpty) continue;
@@ -138,6 +139,8 @@ extension PostDenying on PostSummary {
         }
 
         if (tag.isEmpty) continue;
+
+        hasToken = true;
 
         bool matches = hasTag(tag);
 
@@ -157,6 +160,10 @@ extension PostDenying on PostSummary {
           }
         }
       }
+
+      // a line with neither a required nor an optional token cannot match
+      // anything and must not act as a catch-all denier
+      if (!hasToken) continue;
 
       if (pass && isOptional) {
         pass = hasOptional;
