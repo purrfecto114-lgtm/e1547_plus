@@ -269,6 +269,62 @@ void main() {
     },
   );
 
+  testWidgets(
+    'presses captured before a failure are held out of the cooldown and replayed when it ends',
+    (tester) async {
+      final List<String> submitted = [];
+      final Completer<bool> gate = Completer<bool>();
+      final List<Future<bool>> verdicts = [
+        // The first verification fails and, as the third failure, starts
+        // the backoff; the replayed entry verifies clean.
+        gate.future,
+        Future<bool>.value(true),
+      ];
+      final ValueNotifier<int> attempts = ValueNotifier<int>(2);
+      addTearDown(attempts.dispose);
+      await pumpPad(
+        tester,
+        attempts: attempts,
+        verify: (pin) {
+          submitted.add(pin);
+          return verdicts.removeAt(0);
+        },
+      );
+
+      for (final digit in '1357'.split('')) {
+        await tapKey(tester, digit);
+      }
+      // The presses typed while the failing verdict is in flight buffer
+      // as usual.
+      for (final digit in '2468'.split('')) {
+        await tapKey(tester, digit);
+      }
+      expect(submitted, ['1357']);
+
+      // The verdict lands and starts a four second cooldown.
+      gate.complete(false);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.textContaining('秒后再试'), findsOneWidget);
+      // The buffered presses wait the cooldown out instead of feeding
+      // its early window a second guess.
+      expect(submitted, ['1357']);
+
+      // The cooldown reads the real wall clock, which fake async cannot
+      // advance; wait it out for real, then let a tick clear it.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(seconds: 5));
+      });
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.textContaining('秒后再试'), findsNothing);
+      // The held presses flow in once the wait is over and, the entry
+      // being full, start their own verification.
+      expect(submitted, ['1357', '2468']);
+
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('a key registers on touch down at the cell edge', (tester) async {
     final List<String> submitted = [];
     await pumpPad(
