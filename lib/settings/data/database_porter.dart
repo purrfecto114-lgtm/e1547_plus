@@ -361,8 +361,13 @@ Future<Set<String>> stageImportCandidate(String sourcePath) async {
         throw Exception('Incomplete app schema: ${incomplete.join(', ')}');
       }
       final hosts = await IdentityRepository(db).hosts();
-      // Strip untrusted credentials in the installed copy.
-      await sanitizeDatabase(db);
+      // Strip untrusted credentials in the installed copy — history and
+      // follows survive staging because the export UI lets a device opt
+      // into carrying them, while logins never do.
+      await sanitizeDatabase(
+        db,
+        keep: const ExportSelection(history: true, follows: true),
+      );
       return hosts;
     });
     // Only a fully validated and sanitized candidate earns the marker the

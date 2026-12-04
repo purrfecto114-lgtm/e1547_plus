@@ -5,6 +5,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/settings/settings.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -284,6 +285,63 @@ void main() {
       );
     });
 
+    test('sanitizeDatabase keeps history and follows while stripping logins', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      // The selection staging must sanitize with — with the all-false
+      // default, a device that opted into carrying its history and follows
+      // would lose them irreversibly. Logins never ride along —
+      // credentials in a plain file stay stripped regardless.
+      await db.customStatement(
+        'INSERT INTO identities_table (host, username, headers) VALUES '
+        "('e621.net', 'tester', '{\"authorization\": \"Basic dXNlcjprZXk=\"}')",
+      );
+      await db.customStatement(
+        'INSERT INTO histories_table (visited_at, link, category, type, '
+        "thumbnails) VALUES (0, 'https://e621.net/posts/1', 'post', 'post', '[]')",
+      );
+      await db.customStatement(
+        'INSERT INTO histories_identities_table (identity, history) VALUES (1, 1)',
+      );
+      await db.customStatement(
+        "INSERT INTO follows_table (tags, type) VALUES ('artist:test', 'notify')",
+      );
+      await db.customStatement(
+        'INSERT INTO follows_identities_table (identity, follow) VALUES (1, 1)',
+      );
+
+      await sanitizeDatabase(
+        db,
+        keep: const ExportSelection(history: true, follows: true),
+      );
+      Future<int> count(String table) async => db
+          .customSelect('SELECT COUNT(*) AS n FROM $table')
+          .getSingle()
+          .then((row) => row.read<int>('n'));
+      expect(await count('histories_table'), 1);
+      expect(await count('histories_identities_table'), 1);
+      expect(await count('follows_table'), 1);
+      expect(await count('follows_identities_table'), 1);
+      final history = await db
+          .customSelect('SELECT link FROM histories_table')
+          .getSingle();
+      expect(history.read<String>('link'), 'https://e621.net/posts/1');
+      final follow = await db
+          .customSelect('SELECT tags FROM follows_table')
+          .getSingle();
+      expect(follow.read<String>('tags'), 'artist:test');
+      // The credential goes through the host merge — the identity stays
+      // and keeps its associations, signed out.
+      final stripped = await db
+          .customSelect('SELECT username, headers FROM identities_table')
+          .getSingle();
+      expect(stripped.read<String>('username'), isEmpty);
+      expect(
+        stripped.read<String?>('headers') ?? '{}',
+        isNot(contains('authorization')),
+      );
+    });
+
     test('sanitizeDatabase empties the imported cache index', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -333,6 +391,88 @@ void main() {
       );
     });
   });
+
+  group('stageImportCandidate', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    late Directory dir;
+    late String candidatePath;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('e1547_stage');
+      candidatePath = '${dir.path}${Platform.pathSeparator}export.db';
+      // Staging lands the candidate and its marker next to the live
+      // database through the path provider, and drift resolves its temp
+      // directory through the same channel — the test binds both to the
+      // temp dir so no plugin is needed.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (call) async => call.method == 'getApplicationSupportDirectory' ||
+                    call.method == 'getTemporaryDirectory'
+                ? dir.path
+                : null,
+          );
+    });
+    tearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          );
+      await dir.delete(recursive: true);
+    });
+
+    test('the staged import keeps the history and follows the export carried', () async {
+      // The sending device opted into carrying its history and follows —
+      // a choice the export UI offers. Staging must not undo it before the
+      // import ever installs; only the credentials are untrusted enough
+      // to strip unconditionally.
+      final source = AppDatabase(NativeDatabase(File(candidatePath)));
+      await source.customSelect('SELECT 1').get();
+      await source.customStatement(
+        'INSERT INTO identities_table (host, username, headers) VALUES '
+        "('e621.net', 'tester', '{\"authorization\": \"Basic dXNlcjprZXk=\"}')",
+      );
+      await source.customStatement(
+        'INSERT INTO histories_table (visited_at, link, category, type, '
+        "thumbnails) VALUES (0, 'https://e621.net/posts/1', 'post', 'post', '[]')",
+      );
+      await source.customStatement(
+        'INSERT INTO histories_identities_table (identity, history) VALUES (1, 1)',
+      );
+      await source.customStatement(
+        "INSERT INTO follows_table (tags, type) VALUES ('artist:test', 'notify')",
+      );
+      await source.customStatement(
+        'INSERT INTO follows_identities_table (identity, follow) VALUES (1, 1)',
+      );
+      await source.close();
+
+      await stageImportCandidate(candidatePath);
+
+      final staged = AppDatabase(
+        NativeDatabase(File(await pendingImportPath())),
+      );
+      addTearDown(staged.close);
+      Future<int> count(String table) async => staged
+          .customSelect('SELECT COUNT(*) AS n FROM $table')
+          .getSingle()
+          .then((row) => row.read<int>('n'));
+      expect(await count('histories_table'), 1);
+      expect(await count('histories_identities_table'), 1);
+      expect(await count('follows_table'), 1);
+      expect(await count('follows_identities_table'), 1);
+      final stripped = await staged
+          .customSelect('SELECT username, headers FROM identities_table')
+          .getSingle();
+      expect(stripped.read<String>('username'), isEmpty);
+      expect(
+        stripped.read<String?>('headers') ?? '{}',
+        isNot(contains('authorization')),
+      );
+    });
+  });
+
   group('swapDatabase', () {
     late Directory dir;
     late String dbPath;
