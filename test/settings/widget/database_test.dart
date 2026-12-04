@@ -406,8 +406,12 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/path_provider'),
+<<<<<<< HEAD
             (call) async =>
                 call.method == 'getApplicationSupportDirectory' ||
+=======
+            (call) async => call.method == 'getApplicationSupportDirectory' ||
+>>>>>>> e328d37d (keep the imported history and follows through import staging — the export UI lets a device opt into carrying them while the staging sanitize ran with the all-false default selection and wiped both irreversibly before the import ever installed; staging now sanitizes with history and follows kept, and logins stay stripped as they always were)
                     call.method == 'getTemporaryDirectory'
                 ? dir.path
                 : null,
