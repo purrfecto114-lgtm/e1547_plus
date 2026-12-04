@@ -37,8 +37,22 @@ class FileCacheRepository extends DatabaseAccessor<GeneratedDatabase>
   Future<List<FileCacheTableData>> all(String cache) =>
       (select(fileCacheTable)..where((tbl) => tbl.cache.equals(cache))).get();
 
-  Future<int> add(FileCacheTableDataCompanion entry) =>
-      into(fileCacheTable).insert(entry);
+  Future<int> add(FileCacheTableDataCompanion entry) async {
+    // Two cache managers race the first insert of one key onto the unique
+    // (cache, key) index — a plain insert would fail for the loser and
+    // degrade into an id-less object. The upsert settles that race on the
+    // index itself; RETURNING hands back the surviving row's real id,
+    // since a plain insert's rowid is only reliable for rows it actually
+    // inserted.
+    final row = await into(fileCacheTable).insertReturning(
+      entry,
+      onConflict: DoUpdate(
+        (_) => entry,
+        target: [fileCacheTable.cache, fileCacheTable.key],
+      ),
+    );
+    return row.id;
+  }
 
   Future<void> updateAll(List<FileCacheTableDataCompanion> entries) =>
       batch((b) {
@@ -173,20 +187,22 @@ class DriftFileCacheStorage extends CacheInfoRepository {
     return true;
   }
 
-  Future<void> _flush() async {
+  // The write half of the deferred update. Returns the number of rows
+  // flushed, degrading to zero through the guarded wrapper like every
+  // other cache action instead of letting a database failure escape.
+  Future<int> _flush() async {
     _timer?.cancel();
     _timer = null;
-    if (_pending.isEmpty) return;
+    if (_pending.isEmpty) return 0;
     final pending = _pending.values.toList();
     _pending.clear();
-    await _guarded(
-      'update',
-      null,
-      () => repository.updateAll([
+    return _guarded('update', 0, () async {
+      await repository.updateAll([
         for (final object in pending)
           _toCompanion(object, setTouchedToNow: false),
-      ]),
-    );
+      ]);
+      return pending.length;
+    });
   }
 
   // The cache database can become unwritable when the OS wipes app
