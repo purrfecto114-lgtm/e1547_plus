@@ -36,13 +36,15 @@ void main() {
             value: pending ?? watcher,
           ),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           locale: Locale('zh'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // The probe's auto prompt reports plugin failures through the
           // messenger, which needs a scaffold like the real lock sits in.
-          home: Scaffold(body: LockScreen(child: Text('unlocked content'))),
+          home: Scaffold(
+            body: LockScreen(child: Text('unlocked content')),
+          ),
         ),
       ),
     );
@@ -341,7 +343,7 @@ void main() {
         return false;
       }
 
-      await pumpPad(tester, verify: verdict);
+      await pumpPad(tester, verify: verdict, autoBiometrics: false);
 
       // The cold-start availability probe answers after the first frame;
       // the rebuild that carries the ready flag must re-prompt through
@@ -378,7 +380,7 @@ void main() {
         return false;
       }
 
-      await pumpPad(tester, verify: verdict);
+      await pumpPad(tester, verify: verdict, autoBiometrics: false);
 
       await tapKey(tester, '1');
       // The sensor turns ready mid entry: the prompt stands down instead
