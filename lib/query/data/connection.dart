@@ -19,9 +19,17 @@ typedef HostProbe =
 /// [HttpClient]. Unlike a DNS lookup — the old probe — this crosses the
 /// same path the app's requests take: it honours the proxy, and a
 /// poisoned DNS answer cannot fake success because the connection
-/// itself still has to succeed. The client is closed after every probe
-/// so idle sockets do not pile up across the stream's lifetime.
-Future<bool> defaultHostProbe(Uri url, ({String host, int port})? proxy) async {
+/// itself still has to succeed. [timeout] bounds the response wait on
+/// top of the connect timeout — a host that accepts the connection but
+/// never answers (captive portal, bad proxy) would otherwise hold the
+/// probe open forever, and a deadline miss reads as offline like every
+/// other transport failure. The client is closed after every probe so
+/// idle sockets do not pile up across the stream's lifetime.
+Future<bool> defaultHostProbe(
+  Uri url,
+  ({String host, int port})? proxy, {
+  Duration timeout = const Duration(seconds: 10),
+}) async {
   final HttpClient client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 10);
   if (proxy != null) {
@@ -31,8 +39,10 @@ Future<bool> defaultHostProbe(Uri url, ({String host, int port})? proxy) async {
     final HttpClientRequest request = await client.headUrl(url);
     // close() completing means an HTTP answer arrived — any status the
     // server picked proves the transport path works, which is all
-    // connectivity means here.
-    await request.close();
+    // connectivity means here. The timeout bounds the wait: connectionTimeout
+    // only covers the TCP handshake, and a connected-but-silent host must
+    // not hold the probe open past the deadline.
+    await request.close().timeout(timeout);
     return true;
   } on Object {
     // Everything that throws is a transport failure — unreachable host,
