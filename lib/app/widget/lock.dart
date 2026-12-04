@@ -298,6 +298,22 @@ class _PinLockState extends State<PinLock> with SingleTickerProviderStateMixin {
   }
 
   @override
+  void didUpdateWidget(PinLock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The cold-start availability probe lands after the first frame and
+    // the pad's state survives the rebuild that carries it, so initState's
+    // auto prompt never saw the flag — mirror its post-frame scheduling
+    // here so the prompt rides the same turn the flag arrives.
+    if (widget.autoBiometrics && !oldWidget.autoBiometrics) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && entry.isEmpty && !verifying) {
+          widget.onBiometrics?.call();
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
     settleTimer?.cancel();
     cooldownTimer?.cancel();

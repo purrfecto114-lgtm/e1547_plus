@@ -36,11 +36,15 @@ void main() {
             value: pending ?? watcher,
           ),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           locale: Locale('zh'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: LockScreen(child: Text('unlocked content')),
+          // The probe's auto prompt reports plugin failures through the
+          // messenger, which needs a scaffold like the real lock sits in.
+          home: Scaffold(
+            body: LockScreen(child: Text('unlocked content')),
+          ),
         ),
       ),
     );
@@ -210,6 +214,8 @@ void main() {
     WidgetTester tester, {
     required Future<bool> Function(String pin) verify,
     ValueNotifier<int>? attempts,
+    bool autoBiometrics = false,
+    VoidCallback? onBiometrics,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -221,6 +227,8 @@ void main() {
           verify: verify,
           attempts: attempts,
           onCompleted: (_) {},
+          autoBiometrics: autoBiometrics,
+          onBiometrics: onBiometrics,
         ),
       ),
     );
@@ -319,6 +327,78 @@ void main() {
       // The held presses flow in once the wait is over and, the entry
       // being full, start their own verification.
       expect(submitted, ['1357', '2468']);
+
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'the auto prompt follows the probe turning ready after the build',
+    (tester) async {
+      final List<String> submitted = [];
+      int prompts = 0;
+      Future<bool> verdict(String pin) async {
+        submitted.add(pin);
+        return false;
+      }
+
+      await pumpPad(tester, verify: verdict, autoBiometrics: false);
+
+      // The cold-start availability probe answers after the first frame;
+      // the rebuild that carries the ready flag must re-prompt through
+      // the surviving state, not leave the pad a manual shortcut.
+      await pumpPad(
+        tester,
+        verify: verdict,
+        autoBiometrics: true,
+        onBiometrics: () => prompts++,
+      );
+      expect(prompts, 1);
+
+      // One prompt per flip: a later rebuild that keeps the sensor ready
+      // must not queue another.
+      await pumpPad(
+        tester,
+        verify: verdict,
+        autoBiometrics: true,
+        onBiometrics: () => prompts++,
+      );
+      expect(prompts, 1);
+
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a probe that lands while the user is already typing does not interrupt',
+    (tester) async {
+      final List<String> submitted = [];
+      int prompts = 0;
+      Future<bool> verdict(String pin) async {
+        submitted.add(pin);
+        return false;
+      }
+
+      await pumpPad(tester, verify: verdict, autoBiometrics: false);
+
+      await tapKey(tester, '1');
+      // The sensor turns ready mid entry: the prompt stands down instead
+      // of racing the user's next press, and nothing queues for later.
+      await pumpPad(
+        tester,
+        verify: verdict,
+        autoBiometrics: true,
+        onBiometrics: () => prompts++,
+      );
+      expect(prompts, 0);
+
+      // The entry survived the suppressed flip: finishing it verifies.
+      for (final digit in '234'.split('')) {
+        await tapKey(tester, digit);
+      }
+      expect(submitted, ['1234']);
+      expect(prompts, 0);
 
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpWidget(const SizedBox());
