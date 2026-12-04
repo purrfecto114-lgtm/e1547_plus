@@ -418,8 +418,12 @@ class _PinLockState extends State<PinLock> with SingleTickerProviderStateMixin {
   /// entry. The error line stays up: the dots refill in its color and
   /// the next verdict replaces it. A replayed full entry starts its own
   /// verification right away, settling its dots from the verdict time.
+  ///
+  /// A verdict that failed into a cooldown keeps the buffer instead: the
+  /// presses wait out the backoff they triggered rather than feeding its
+  /// early window a second guess, and flow in when the wait ends.
   void replayBuffer() {
-    if (buffer.isEmpty) return;
+    if (cooling || buffer.isEmpty) return;
     final String replayed = buffer.substring(0, min(buffer.length, digits));
     buffer = '';
     setState(() => entry = replayed);
@@ -478,6 +482,9 @@ class _PinLockState extends State<PinLock> with SingleTickerProviderStateMixin {
           cooldownUntil = null;
           if (error != null) error = null;
         });
+        // Presses held out of the cooldown's early window flow in here:
+        // the wait is over, so the backoff no longer swallows them.
+        replayBuffer();
       } else {
         // Rebuilds the countdown text once a second.
         setState(() {});
