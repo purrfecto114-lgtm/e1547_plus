@@ -42,9 +42,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           // The probe's auto prompt reports plugin failures through the
           // messenger, which needs a scaffold like the real lock sits in.
-          home: Scaffold(
-            body: LockScreen(child: Text('unlocked content')),
-          ),
+          home: Scaffold(body: LockScreen(child: Text('unlocked content'))),
         ),
       ),
     );

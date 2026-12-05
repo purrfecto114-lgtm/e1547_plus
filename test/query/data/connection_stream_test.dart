@@ -228,27 +228,31 @@ void main() {
     );
   });
 
-  test('a host that never answers the response phase reads as offline', () async {
-    // A host that accepts the TCP connection and then stays silent — a
-    // captive portal, a bad proxy — held the probe open forever because
-    // the connect timeout never reaches the response wait, keeping the
-    // checking guard raised for every later cycle. The response phase
-    // needs its own deadline, and a miss must read as offline like any
-    // other transport failure. A raw ServerSocket accepts the probe's
-    // connection and writes nothing, which HttpServer cannot do.
-    final ServerSocket server = await ServerSocket.bind('127.0.0.1', 0);
-    server.listen((socket) {});
-    addTearDown(server.close);
+  test(
+    'a host that never answers the response phase reads as offline',
+    () async {
+      // A host that accepts the TCP connection and then stays silent — a
+      // captive portal, a bad proxy — held the probe open forever because
+      // the connect timeout never reaches the response wait, keeping the
+      // checking guard raised for every later cycle. The response phase
+      // needs its own deadline, and a miss must read as offline like any
+      // other transport failure. A raw ServerSocket accepts the probe's
+      // connection and writes nothing, which HttpServer cannot do.
+      final ServerSocket server = await ServerSocket.bind('127.0.0.1', 0);
+      server.listen((socket) {});
+      addTearDown(server.close);
 
-    final Uri url = Uri.parse('http://127.0.0.1:${server.port}/posts.json');
-    final bool answer = await defaultHostProbe(
-      url,
-      null,
-      timeout: const Duration(milliseconds: 200),
-    ).timeout(
-      const Duration(seconds: 5),
-      onTimeout: () => fail('probe never returned'),
-    );
-    expect(answer, isFalse);
-  });
+      final Uri url = Uri.parse('http://127.0.0.1:${server.port}/posts.json');
+      final bool answer =
+          await defaultHostProbe(
+            url,
+            null,
+            timeout: const Duration(milliseconds: 200),
+          ).timeout(
+            const Duration(seconds: 5),
+            onTimeout: () => fail('probe never returned'),
+          );
+      expect(answer, isFalse);
+    },
+  );
 }
