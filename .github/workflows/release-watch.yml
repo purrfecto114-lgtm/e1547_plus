@@ -32,10 +32,10 @@ permissions:
   contents: read
 
 env:
-  RUN_ID: "46175181689"
-  TAG: "22.11.3+251"
+  RUN_ID: "47467140963"
+  TAG: "22.11.4+252"
   # 7 classic assets + e1547-ios14.ipa (ios14-support line, first shipped
-  # in 22.11.3)
+  # in 22.11.4)
   EXPECTED_ASSETS: >-
     e1547-universal.apk
     e1547-arm64.apk
