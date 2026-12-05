@@ -406,7 +406,8 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/path_provider'),
-            (call) async => call.method == 'getApplicationSupportDirectory' ||
+            (call) async =>
+                call.method == 'getApplicationSupportDirectory' ||
                     call.method == 'getTemporaryDirectory'
                 ? dir.path
                 : null,
