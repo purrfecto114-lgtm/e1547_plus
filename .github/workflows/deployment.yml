@@ -191,10 +191,12 @@ jobs:
           path: app-release.aab
 
   ios-build:
-    # Back on the rolling latest pool: the 2026-11-13 zero-step window is
-    # over, and latest resolves to the same macos-15 image the outage pin
-    # used, so the toolchain is unchanged.
-    runs-on: s-latest
+    # The hosted macos-latest pool built every release through 22.11.1; a
+    # 22.11.1-prep commit (e3b0ca7d) moved this to the self-hosted
+    # s-latest label, which no runner has ever provided, and every
+    # mac/windows job since 11-28 starved to the 24h wall. Back to the
+    # last known-good pool.
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: setup actions
@@ -247,7 +249,7 @@ jobs:
     # are iOS 14 IPAs, and its pubspec keeps its own version (the asset
     # name carries no version, matching every other asset).
     if: ${{ github.ref == 'refs/heads/master' }}
-    runs-on: s-latest
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: setup actions
@@ -290,7 +292,7 @@ jobs:
           path: Runner-ios14.ipa
 
   windows-build:
-    runs-on: ows-latest
+    runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - name: setup actions

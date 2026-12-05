@@ -14,6 +14,21 @@
 #                  present with nonzero size and `releases/latest` points
 #                  at the new tag. On full pass, disables this workflow.
 #
+# Deadline fallback (partial release): while the watched run is still
+# in progress past $PARTIAL_AFTER_HOURS — a hosted mac/windows capacity
+# window can hold jobs for hours the way the 2026-11-13 zero-step
+# window did — every asset whose build job came out green is published
+# under the release tag right away; the 24h wall would otherwise kill
+# the run and every rerun would rebuild even the finished packages.
+# The run's own release step (and later reruns) upgrade the same
+# release object to the full asset set: action-gh-release replaces
+# same-named assets by default, so partial and complete converge on
+# one release. Per-platform clients filter releases on their own
+# asset type (settings/data/client.dart), so a release missing the
+# ipa or exe simply offers no update on those platforms instead of a
+# broken download. The watch cannot read the run's dispatch inputs,
+# so it must only ever be aimed at a real (non-dry) release run.
+#
 # To watch a new run: bump RUN_ID, re-enable the workflow
 # (Actions tab or POST /actions/workflows/release-watch.yml/enable).
 
@@ -29,11 +44,17 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
 
 env:
   RUN_ID: "47467140963"
   TAG: "22.11.4+252"
+  # Hours after the run started past which built assets publish without
+  # the mac/windows builds. The ubuntu side finishes within the hour; six
+  # hours of stuck mac/windows means the runners are not coming back any
+  # time soon, and the deadline still leaves a wide margin before the
+  # 24h wall kills the run.
+  PARTIAL_AFTER_HOURS: "6"
   # 7 classic assets + e1547-ios14.ipa (ios14-support line, first shipped
   # in 22.11.4)
   EXPECTED_ASSETS: >-
@@ -131,3 +152,115 @@ jobs:
               exit 1
               ;;
           esac
+
+      - name: publish built assets past the deadline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RUN=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
+          # a run whose jobs all sit queued (or mixed completed+queued)
+          # reports "queued", not "in_progress" — anything but completed
+          # is a live run the fallback may publish for
+          if [ "$(jq -r '.status' <<<"$RUN")" = "completed" ]; then
+            echo "run completed — the deadline fallback only guards live runs"
+            exit 0
+          fi
+          CREATED=$(date -d "$(jq -r '.created_at' <<<"$RUN")" +%s)
+          AGE_H=$(( ($(date +%s) - CREATED) / 3600 ))
+          if [ "$AGE_H" -lt "$PARTIAL_AFTER_HOURS" ]; then
+            echo "run is ${AGE_H}h old, deadline is ${PARTIAL_AFTER_HOURS}h — waiting"
+            exit 0
+          fi
+          JOBS=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100")
+          # validate fans out into child jobs named "validate / <thing>",
+          # so the gate is on the prefix, not on a single job name
+          VALIDATE_NOT_GREEN=$(jq -r '[.jobs[] | select(.name | startswith("validate /")) | select(.conclusion != "success")] | length' <<<"$JOBS")
+          if [ "$VALIDATE_NOT_GREEN" -ne 0 ]; then
+            echo "validate not fully green — nothing to publish"
+            exit 0
+          fi
+          # asset → the build job and artifact it comes from; a group
+          # ships when its job is green and its artifact downloads
+          declare -A JOB_OF_ASSET=(
+            [e1547-universal.apk]=android-build
+            [e1547-arm64.apk]=android-build
+            [e1547-armv7.apk]=android-build
+            [e1547.deb]=linux-build
+            [e1547.tar.gz]=linux-build
+            [e1547.ipa]=ios-build
+            [e1547-ios14.ipa]=ios14-build
+            [e1547-setup.exe]=windows-build
+          )
+          declare -A ARTIFACT_OF_ASSET=(
+            [e1547-universal.apk]=release-apk-universal
+            [e1547-arm64.apk]=release-apk-arm64
+            [e1547-armv7.apk]=release-apk-armv7
+            [e1547.deb]=release-deb
+            [e1547.tar.gz]=release-tar
+            [e1547.ipa]=release-ios
+            [e1547-ios14.ipa]=release-ios14
+            [e1547-setup.exe]=release-exe
+          )
+          SHIP=()
+          for A in "${!JOB_OF_ASSET[@]}"; do
+            if [ "$(jq -r --arg n "${JOB_OF_ASSET[$A]}" '[.jobs[] | select(.name == $n)][0].conclusion // ""' <<<"$JOBS")" = "success" ]; then
+              SHIP+=("$A")
+            fi
+          done
+          if [ "${#SHIP[@]}" -eq 0 ]; then
+            echo "no build job is green yet — nothing to publish"
+            exit 0
+          fi
+          ENCODED_TAG=$(jq -rn --arg t "$TAG" '$t|@uri')
+          REL=$(gh api "repos/$REPO/releases/tags/$ENCODED_TAG" 2>/dev/null || true)
+          if [ -n "$REL" ]; then
+            HAVE=$(jq -r '[.assets[].name] | join(" ")' <<<"$REL")
+            PENDING=0
+            for A in "${SHIP[@]}"; do
+              [[ " $HAVE " == *" $A "* ]] || PENDING=1
+            done
+            if [ "$PENDING" -eq 0 ]; then
+              echo "release already carries every shippable asset — nothing to do"
+              exit 0
+            fi
+          fi
+          echo "publishing ${#SHIP[@]} asset(s): ${SHIP[*]}"
+          {
+            echo "## Partial release (deadline fallback)"
+            echo ""
+            echo "run \`$RUN_ID\` is ${AGE_H}h old; publishing what is built: ${SHIP[*]}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -rf stage body.txt
+          mkdir stage
+          gh run download "$RUN_ID" -R "$REPO" -D stage || true
+          UPLOAD=()
+          for A in "${SHIP[@]}"; do
+            FILE=$(find "stage/${ARTIFACT_OF_ASSET[$A]}" -type f 2>/dev/null | head -1 || true)
+            if [ -n "$FILE" ] && [ -s "$FILE" ]; then
+              cp "$FILE" "stage/$A"
+              UPLOAD+=("stage/$A")
+            else
+              echo "::warning::artifact ${ARTIFACT_OF_ASSET[$A]} missing — $A stays out this pass"
+            fi
+          done
+          if [ "${#UPLOAD[@]}" -eq 0 ]; then
+            echo "::warning::no artifact could be staged — not publishing"
+            exit 0
+          fi
+          BUILD=${TAG##*+}
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$REPO/contents/fastlane/metadata/android/en-US/changelogs/$BUILD.txt?ref=$ENCODED_TAG" \
+            > body.txt 2>/dev/null \
+            || printf 'Partial release: the packages that finished building ship now; the rest follow when the runners recover.\n' > body.txt
+          if [ -n "$REL" ]; then
+            gh release edit "$TAG" -R "$REPO" --notes-file body.txt
+          elif [[ "$TAG" == *-* ]]; then
+            gh release create "$TAG" -R "$REPO" --title "$TAG" --notes-file body.txt --prerelease
+          else
+            gh release create "$TAG" -R "$REPO" --title "$TAG" --notes-file body.txt --latest
+          fi
+          gh release upload "$TAG" -R "$REPO" "${UPLOAD[@]}" --clobber
+          echo "published: ${SHIP[*]}"
+          rm -rf stage body.txt
