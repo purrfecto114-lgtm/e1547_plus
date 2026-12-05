@@ -1,10 +1,27 @@
-A patch release collecting six bug fixes from the redo of the lost
-December commits, and the return of an iOS 14 build.
+a catch-up release carrying the three versions that never shipped
+while the runners were down, the redo of the lost December fixes, and
+the return of an iOS 14 build.
 
+fixed:
 - importing a backup keeps the browsing history and subscriptions it opted into carrying, instead of wiping both before the install
 - a blacklist line holding only a lone - or ~ no longer matches every post on the site
 - the lock screen no longer re-verifies guesses typed during a running verification, and buffered presses wait out the cooldown they triggered before replaying
 - the fingerprint prompt appears again when the app cold-starts into the pin lock
 - a host that accepts the connection probe but never answers no longer retires every later probe cycle until the app restarts
 - two cache managers racing the first download of one file no longer crash on the loser's update
+- e621 thumbnails and full images load again on android 7 — media and download requests validate against the bundled current root certificate set, so a certificate rotation like cloudflare's November one cannot break media loading again
+- the screen no longer sleeps while a video keeps playing after leaving fullscreen
+- the android 7 fingerprint probe works again on the api 37 build, reached through reflection past the deprecated surface
+- closing the player no longer trips the cronet race, usernames no longer linger on exportable header rows, and leftover plaintext export databases are swept at boot
+
+faster and lighter:
+- scrolling fast to the end of a long search no longer loads every thumbnail the fling sweeps past: tiles resolve only where the fling settles, so the ones under the resting finger arrive sooner (posts grid, its comic and feed variants, pool covers)
+- avatars, history thumbnails, pool covers and task previews decode at display size instead of full resolution
+- the video bar's buffering updates coalesce
+
+added:
 - the release carries an iOS 14 build (e1547-ios14.ipa) after the flutter engine raised the main build's minimum to iOS 15
+- android 17 groundwork: the build targets api 37, and the local network permission is requested once a proxy resolves onto the local network
+- www-prefixed site links route inside the app like their bare hosts
+- the addressable dependency moves past its November advisory batch (fourteen CVEs)
+- 73 wording fixes across the thirteen locales
