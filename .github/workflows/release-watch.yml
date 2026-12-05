@@ -145,7 +145,7 @@ jobs:
                 exit 1
               fi
               echo "all 8 assets present, latest points at $TAG — disabling watch"
-              gh api -X POST "repos/$REPO/actions/workflows/release-watch.yml/disable"
+              gh api -X PUT "repos/$REPO/actions/workflows/release-watch.yml/disable"
               ;;
             *)
               echo "::warning::unexpected conclusion $CONCL"
