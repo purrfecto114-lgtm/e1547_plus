@@ -26,10 +26,29 @@ class PostFullscreenGallery extends StatefulWidget {
 class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
     with PostSearchRouteAware<PostFullscreenGallery> {
   late int? postId = widget.initialPostId;
+  final PostImagePrefetch _imagePrefetch = PostImagePrefetch();
 
   // The last position whose neighbours were prefetched, so the first
   // frame (and every page change) prefetches exactly once.
   int? _preloadedIndex;
+
+  @override
+  void dispose() {
+    _imagePrefetch.dispose();
+    super.dispose();
+  }
+
+  void _preloadNeighbors(BuildContext context, int index, List<Post> posts) {
+    if (_preloadedIndex == index) return;
+    _preloadedIndex = index;
+    preloadNeighborVideos(context: context, index: index, posts: posts);
+    _imagePrefetch.next(
+      context: context,
+      index: index,
+      posts: posts,
+      preferPreview: fullscreenImageCacheSize == null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,21 +70,11 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
         // The pager's onPageChanged never fires for the page it starts
         // on: the neighbours of the video the user opened are prefetched
         // here instead, once per resolved position.
-        if (_preloadedIndex != index) {
-          _preloadedIndex = index;
+        if (items != null && items.isNotEmpty && _preloadedIndex != index) {
+          final lastPreloadedIndex = _preloadedIndex;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              preloadNeighborVideos(
-                context: context,
-                index: index,
-                posts: items ?? [],
-              );
-              preloadPostImages(
-                context: context,
-                index: index,
-                posts: items ?? [],
-                size: PostImageSize.file,
-              );
+            if (context.mounted && _preloadedIndex == lastPreloadedIndex) {
+              _preloadNeighbors(context, index, items);
             }
           });
         }
@@ -94,17 +103,7 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                     if (items != null && index < items.length) {
                       postId = items[index].id;
                     }
-                    preloadPostImages(
-                      context: context,
-                      index: index,
-                      posts: items ?? [],
-                      size: PostImageSize.file,
-                    );
-                    preloadNeighborVideos(
-                      context: context,
-                      index: index,
-                      posts: items ?? [],
-                    );
+                    _preloadNeighbors(context, index, items ?? const []);
                   },
                   builderDelegate: defaultPagedChildBuilderDelegate(
                     onRetry: query.getNextPage,

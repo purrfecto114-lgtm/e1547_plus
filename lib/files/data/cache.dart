@@ -33,15 +33,13 @@ class MediaCacheManager extends CacheManager {
 BaseCacheManager createFileCache({
   required GeneratedDatabase database,
   Duration stalePeriod = const Duration(days: 7),
-  // e621 originals are large; the old default of 2000 objects could pile
-  // up gigabytes on old devices, filling their storage and inviting the
-  // OS to wipe the cache directory altogether (see issue #178).
   int maxNrOfCacheObjects = 500,
-  // A count-only budget still admits 500 large originals, so a byte
-  // budget bounds the cache regardless of file sizes; entries are given
-  // up least-recently-touched first.
-  int maxCacheBytes = 1024 * 1024 * 1024,
+  int? maxCacheBytes,
 }) {
+  // A few hundred originals can use considerable storage on mobile.
+  final byteBudget =
+      maxCacheBytes ??
+      (Platform.isAndroid || Platform.isIOS ? 256 << 20 : 1 << 30);
   // Media URLs come from API responses and may point at any host, so the
   // downloads deliberately travel without the identity's credentials.
   final dio = createMediaDio();
@@ -54,7 +52,7 @@ BaseCacheManager createFileCache({
       repo: DriftFileCacheStorage(
         repository: FileCacheRepository(database: database),
         cache: fileCacheKey,
-        maxBytes: maxCacheBytes,
+        maxBytes: byteBudget,
       ),
       fileService: DioFileService(dio),
     ),

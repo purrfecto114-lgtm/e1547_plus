@@ -169,6 +169,45 @@ void main() {
     expect(lastPages![1].where((i) => i.id == 5).single.votes, 9);
   });
 
+  testWidgets('a removed page is resolved from current items when it returns', (
+    tester,
+  ) async {
+    cache.setQueryData<Item>(key: ['item', 1], data: const Item(1, 0));
+    List<Item?> seen = [];
+    final h = harness(
+      pages: const [
+        [1],
+      ],
+      observe: (items) => seen = items,
+    );
+    await tester.pumpWidget(h.tree);
+    await tester.pumpAndSettle();
+    expect(seen, [const Item(1, 0)]);
+
+    h.query.setData(
+      InfiniteQueryData(
+        pages: const [
+          [2],
+        ],
+        args: const [1],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(seen, [const Item(2, 0)]);
+
+    cache.setQueryData<Item>(key: ['item', 1], data: const Item(1, 7));
+    h.query.setData(
+      InfiniteQueryData(
+        pages: const [
+          [1],
+        ],
+        args: const [1],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(seen, [const Item(1, 7)]);
+  });
+
   testWidgets('a same-data emission does not rebuild the list', (tester) async {
     // cached_query re-emits the same data (setData echoes, storage
     // round trips, refetch votes on staleness): each re-emission used

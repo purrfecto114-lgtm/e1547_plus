@@ -55,12 +55,19 @@ class PostDetailGallery extends StatefulWidget {
 class _PostDetailGalleryState extends State<PostDetailGallery>
     with PostSearchRouteAware<PostDetailGallery> {
   late int? postId = widget.initialPostId;
+  final PostImagePrefetch _imagePrefetch = PostImagePrefetch();
 
   /// Whether the initial page ever resolved inside the list. Until it
   /// does, the gallery shows the single-post loading page for the
   /// initial id instead of waiting on the list query, so a gallery
   /// opened from a relation or recommendation shows content right away.
   bool _shown = false;
+
+  @override
+  void dispose() {
+    _imagePrefetch.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,11 +125,10 @@ class _PostDetailGalleryState extends State<PostDetailGallery>
                   postId = items[index].id;
                 }
                 widget.onPageChanged?.call(index);
-                preloadPostImages(
+                _imagePrefetch.next(
                   context: context,
                   index: index,
-                  posts: items ?? [],
-                  size: PostImageSize.sample,
+                  posts: items ?? const [],
                 );
               },
             ),

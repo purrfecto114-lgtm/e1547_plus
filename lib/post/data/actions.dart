@@ -268,29 +268,28 @@ extension PostVideoPlaying on Post {
   }
 }
 
-/// Preloads the video neighbours of [index] in [posts] into the video
-/// pool, so stepping to them starts playing immediately.
-///
-/// This is what the auto-loading setting means now: opening a video
-/// loads the videos next to it, not every video a browse walks past.
-/// The function judges before it acts — a neighbour that is missing,
-/// not a video, or without a file is skipped — and the pool's eviction
-/// keeps a prefetch from squeezing out the video being watched.
+/// Preloads adjacent videos within the pool's capacity for speculative loads.
+/// One slot is reserved for the visible post.
 void preloadNeighborVideos({
   required BuildContext context,
   required int index,
   required List<Post> posts,
 }) {
-  if (!context.read<Settings>().autoLoadVideos.value) return;
-  VideoService service = context.read<VideoService>();
-  Settings settings = context.read<Settings>();
-  for (final int target in [index - 1, index + 1]) {
+  final settings = context.read<Settings>();
+  if (!settings.autoLoadVideos.value) return;
+  final service = context.read<VideoService>();
+  int remaining = service.maxLoaded - 1;
+  for (final int target in [index + 1, index - 1]) {
+    if (remaining <= 0) break;
     // No neighbour on this side: nothing to load.
     if (target < 0 || target >= posts.length) continue;
     final Post post = posts[target];
     // Not a video (or the server dropped its file): nothing to load.
     if (post.type != PostType.video || post.file == null) continue;
-    service.getVideo(post.videoUrl(settings.videoResolution.value));
+    if (service.getVideo(post.videoUrl(settings.videoResolution.value)) !=
+        null) {
+      remaining--;
+    }
   }
 }
 

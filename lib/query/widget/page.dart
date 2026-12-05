@@ -39,12 +39,9 @@ class _PagedQueryBuilderState<T, Arg> extends State<PagedQueryBuilder<T, Arg>> {
   InfiniteQueryStatus<List<int>, Arg>? lastState;
   InfiniteQueryStatus<List<T>, Arg>? cachedState;
 
-  /// Resolved page cache: a page's fingerprint (ids + revisions) →
-  /// the resolved list handed to the builder. A page whose ids and
-  /// their items have not changed hands back the same list instance,
-  /// so one item's update rebuilds only its own page (and the tiles
-  /// that depend on it) instead of every page of the timeline.
-  final Map<String, List<T>> _resolvedPages = {};
+  /// The previous build's page lists, keyed by their ids and item revisions.
+  /// Reusing the lists keeps unchanged pages stable across item updates.
+  Map<String, List<T>> _resolvedPages = {};
 
   /// Revisions of the items: bumped on every item change so a page's
   /// cache key reflects the data its items hold, not just the ids.
@@ -140,48 +137,29 @@ class _PagedQueryBuilderState<T, Arg> extends State<PagedQueryBuilder<T, Arg>> {
     }
 
     final resolvedPages = <List<T>>[];
+    final currentPages = <String, List<T>>{};
     final seenIds = <int>{};
 
     for (final page in pages) {
-      // A page resolves through the ids its earlier pages have not
-      // already served (overlapping pages keep their dedupe). The
-      // fingerprint of those ids and their revisions keys the cache:
-      // a page where nothing changed resolves to the very same list
-      // instance as the last build — only the page holding the changed
-      // item pays a new list.
-      final outstanding = [
+      final resolvedIds = [
         for (final id in page)
-          if (!seenIds.contains(id)) id,
+          if (items[id] != null && !seenIds.contains(id)) id,
       ];
+      seenIds.addAll(resolvedIds);
       final fingerprint = [
-        for (final id in outstanding) id,
-        for (final id in outstanding) _itemRevisions[id] ?? 0,
+        ...resolvedIds,
+        for (final id in resolvedIds) _itemRevisions[id] ?? 0,
       ].join(' ');
-
-      final cached = _resolvedPages[fingerprint];
-      if (cached != null) {
-        resolvedPages.add(cached);
-        seenIds.addAll(outstanding);
-        continue;
+      final resolvedPage =
+          currentPages[fingerprint] ??
+          _resolvedPages[fingerprint] ??
+          [for (final id in resolvedIds) items[id]!];
+      if (currentPages.length < 512) {
+        currentPages[fingerprint] = resolvedPage;
       }
-
-      final resolvedPage = <T>[];
-      for (final id in outstanding) {
-        final item = items[id];
-        if (item != null) {
-          resolvedPage.add(item);
-          seenIds.add(id);
-        }
-      }
-      // The cache grows one entry per (page, revision): revisions of
-      // pages long gone never collide with a key again, so a cheap cap
-      // keeps it bounded — dropping entries only costs a rebuild.
-      if (_resolvedPages.length > 512) {
-        _resolvedPages.clear();
-      }
-      _resolvedPages[fingerprint] = resolvedPage;
       resolvedPages.add(resolvedPage);
     }
+    _resolvedPages = currentPages;
 
     final data = resolvedPages.isNotEmpty
         ? InfiniteQueryData<List<T>, Arg>(

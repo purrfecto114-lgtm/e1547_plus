@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -15,6 +17,9 @@ import '../../_support/video.dart';
 /// prefetch goes through it, so its log is the list of positions the
 /// prefetch actually reached.
 class RecordingCacheManager implements BaseCacheManager {
+  RecordingCacheManager({this.waitForDownload});
+
+  final Future<void>? waitForDownload;
   final List<String> requested = [];
   final _files = MemoryFileSystem();
 
@@ -25,6 +30,8 @@ class RecordingCacheManager implements BaseCacheManager {
     Map<String, String> headers = const {},
   }) async {
     requested.add(url);
+    final download = waitForDownload;
+    if (download != null) await download;
     return _files.file(url)..writeAsBytesSync([1]);
   }
 
@@ -95,8 +102,25 @@ void main() {
   Post videoPost(int id) =>
       samplePost(id: id, file: 'https://cdn.example.org/$id.mp4', ext: 'mp4');
 
-  Post imagePost(int id) =>
-      samplePost(id: id, file: 'https://cdn.example.org/$id.jpg');
+  Post imagePost(int id) => samplePost(
+    id: id,
+    file: 'https://cdn.example.org/$id.jpg',
+    preview: 'https://cdn.example.org/$id-preview.jpg',
+  ).copyWith(sample: 'https://cdn.example.org/$id-sample.jpg');
+
+  Future<BuildContext> imageContext(
+    WidgetTester tester,
+    RecordingCacheManager manager,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      Provider<BaseCacheManager>.value(
+        value: manager,
+        child: MaterialApp(home: SizedBox(key: key)),
+      ),
+    );
+    return key.currentContext!;
+  }
 
   testWidgets('video neighbours on both sides are pooled and loaded', (
     tester,
@@ -147,67 +171,111 @@ void main() {
     );
   });
 
-  testWidgets('the image prefetch only looks ahead', (tester) async {
-    final manager = RecordingCacheManager();
-    final posts = [imagePost(1), imagePost(2), imagePost(3), imagePost(4)];
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ListenableProvider<VideoService>.value(value: videos),
-          Provider<Settings>.value(value: settings),
-          Provider<BaseCacheManager>.value(value: manager),
-        ],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) {
-              preloadPostImages(
-                context: context,
-                index: 1,
-                posts: posts,
-                size: PostImageSize.file,
-              );
-              return const SizedBox();
-            },
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
+  for (final capacity in [1, 2]) {
+    testWidgets('a pool of $capacity reserves space for the visible video', (
+      tester,
+    ) async {
+      videos.dispose();
+      videos = fakeVideoService(maxLoaded: capacity);
+      await pumpPreload(
+        tester,
+        index: 1,
+        posts: [videoPost(1), imagePost(2), videoPost(3)],
+      );
 
-    // Turning to the second post (index 1) must fetch exactly the next
-    // one: the current post is already being loaded by the widget that
-    // shows it, and posts the user has already seen sit in the disk
-    // cache. Fetching them again either races the visible download or
-    // re-reads files that were never going to change.
-    expect(manager.requested, ['https://cdn.example.org/3.jpg']);
+      const next = 'https://cdn.example.org/3.mp4';
+      final forward = videos.getVideo(next, autoLoad: false);
+      expect(forward!.media, capacity == 2 ? next : null);
+      final backward = videos.getVideo(
+        'https://cdn.example.org/1.mp4',
+        autoLoad: false,
+      );
+      expect(backward!.media, isNull);
+    });
+  }
+
+  testWidgets('rapid paging prefetches only the next sample after settling', (
+    tester,
+  ) async {
+    final manager = RecordingCacheManager();
+    final context = await imageContext(tester, manager);
+    final prefetch = PostImagePrefetch();
+    final posts = [imagePost(1), imagePost(2), imagePost(3), imagePost(4)];
+    prefetch.next(context: context, index: 0, posts: posts);
+    await tester.pump(const Duration(milliseconds: 100));
+    prefetch.next(context: context, index: 1, posts: posts);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(manager.requested, ['https://cdn.example.org/3-sample.jpg']);
   });
 
-  testWidgets('the image prefetch stops at the list end', (tester) async {
+  testWidgets('a sample pointing to the original falls back to a preview', (
+    tester,
+  ) async {
     final manager = RecordingCacheManager();
-    final posts = [imagePost(1), imagePost(2)];
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ListenableProvider<VideoService>.value(value: videos),
-          Provider<Settings>.value(value: settings),
-          Provider<BaseCacheManager>.value(value: manager),
-        ],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) {
-              preloadPostImages(
-                context: context,
-                index: 1,
-                posts: posts,
-                size: PostImageSize.file,
-              );
-              return const SizedBox();
-            },
-          ),
-        ),
-      ),
+    final context = await imageContext(tester, manager);
+    final prefetch = PostImagePrefetch();
+    final post = imagePost(2);
+    prefetch.next(
+      context: context,
+      index: 0,
+      posts: [
+        imagePost(1),
+        post.copyWith(sample: post.file),
+      ],
     );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(manager.requested, ['https://cdn.example.org/2-preview.jpg']);
+  });
+
+  testWidgets('an original-only neighbor cancels a pending prefetch', (
+    tester,
+  ) async {
+    final manager = RecordingCacheManager();
+    final context = await imageContext(tester, manager);
+    final prefetch = PostImagePrefetch();
+    final posts = [
+      imagePost(1),
+      imagePost(2),
+      samplePost(id: 3, file: 'https://cdn.example.org/3.jpg'),
+    ];
+    prefetch.next(context: context, index: 0, posts: posts);
+    prefetch.next(context: context, index: 1, posts: posts);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(manager.requested, isEmpty);
+  });
+
+  testWidgets('an in-flight prefetch does not start another download', (
+    tester,
+  ) async {
+    final download = Completer<void>();
+    final manager = RecordingCacheManager(waitForDownload: download.future);
+    final context = await imageContext(tester, manager);
+    final prefetch = PostImagePrefetch();
+    final posts = [imagePost(1), imagePost(2), imagePost(3)];
+    prefetch.next(context: context, index: 0, posts: posts);
+    await tester.pump(const Duration(milliseconds: 200));
+    prefetch.next(context: context, index: 1, posts: posts);
+    await tester.pump(const Duration(milliseconds: 200));
+    download.complete();
     await tester.pump();
+
+    expect(manager.requested, ['https://cdn.example.org/2-sample.jpg']);
+  });
+
+  testWidgets('disposing a gallery cancels a pending preview', (tester) async {
+    final manager = RecordingCacheManager();
+    final context = await imageContext(tester, manager);
+    final prefetch = PostImagePrefetch();
+    prefetch.next(
+      context: context,
+      index: 0,
+      posts: [imagePost(1), imagePost(2)],
+      preferPreview: true,
+    );
+    prefetch.dispose();
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(manager.requested, isEmpty);
   });
