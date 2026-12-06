@@ -11,13 +11,13 @@ class GoogleTranslationService implements TranslationService {
   /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
   /// test can hand in its own; the engine's own dio rides the app's
   /// proxy-aware adapter.
-  GoogleTranslationService({Dio? dio}) : _dio = dio ?? Dio() {
-    if (dio == null) {
-      _dio.httpClientAdapter = proxyAwareAdapter(systemProxy.value);
-    }
-  }
+  GoogleTranslationService({Dio? dio})
+    : _dio = dio ?? Dio(),
+      _ownDio = dio == null;
 
   final Dio _dio;
+  final bool _ownDio;
+  ProxyConfig? _lastProxy;
 
   @override
   String get id => 'google';
@@ -30,6 +30,17 @@ class GoogleTranslationService implements TranslationService {
 
   @override
   Future<TranslationResult> translate(TranslationRequest request) async {
+    // The proxy is re-resolved per request: the connection probe reads
+    // the android system proxy on a slow cadence, and every other
+    // client in the app follows a mid-session switch — this one must
+    // too.
+    if (_ownDio) {
+      final proxy = systemProxy.value;
+      if (proxy != _lastProxy) {
+        _dio.httpClientAdapter = proxyAwareAdapter(proxy);
+        _lastProxy = proxy;
+      }
+    }
     final Response<List<dynamic>> response;
     try {
       response = await _dio.post<List<dynamic>>(
@@ -41,7 +52,12 @@ class GoogleTranslationService implements TranslationService {
           'dt': 't',
           'format': 'html',
         },
-        options: Options(contentType: 'application/x-www-form-urlencoded'),
+        options: Options(
+          contentType: 'application/x-www-form-urlencoded',
+          // A hanging endpoint must not leave the page's translating
+          // state spinning forever.
+          receiveTimeout: const Duration(seconds: 30),
+        ),
         // One request carries every text of the batch, in order, so the
         // answers map back one to one.
         data: {'q': request.texts},

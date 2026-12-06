@@ -30,6 +30,14 @@ void main() {
     test('detects english from latin script', () {
       expect(detectLanguage('this is a plain english sentence'), 'en');
     });
+
+    test('detects english from its marker words', () {
+      expect(detectLanguage('the cat is on the table'), 'en');
+    });
+
+    test('leaves a latin text without english words unclassified', () {
+      expect(detectLanguage('le renard est dans la forêt'), isNull);
+    });
   });
 
   group('needsTranslation', () {
@@ -49,6 +57,13 @@ void main() {
 
     test('translates text it cannot classify', () {
       expect(needsTranslation('ok', targetLanguage: 'zh'), isTrue);
+    });
+
+    test('translates a latin text without english words into english', () {
+      expect(
+        needsTranslation('le renard est dans la forêt', targetLanguage: 'en'),
+        isTrue,
+      );
     });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
@@ -22,16 +24,26 @@ class TranslationHolder extends StatefulWidget {
 
 class _TranslationHolderState extends State<TranslationHolder> {
   late final TranslationController controller;
+  late final Settings _settings;
+  Timer? _engineTimer;
 
   @override
   void initState() {
     super.initState();
     final storage = context.read<AppStorage>();
     final settings = context.read<Settings>();
+    // The settings are held by the state: dispose must take its
+    // listeners off without looking anything up on a tree that is
+    // already being torn down.
+    _settings = settings;
     controller = TranslationController(
       service: TranslationServiceFactory.create(settings),
       repository: TranslationRepository(database: storage.sqlite),
-      targetLanguage: _languageOf(settings, context),
+      // The stored language is known at init; the resolved locale is
+      // not. Reading Localizations here would register a dependency
+      // before this state is ready, which flutter rejects — the first
+      // resolve waits for didChangeDependencies.
+      targetLanguage: settings.language.value ?? 'en',
     );
     // The settings change from event handlers, so the controller is
     // told outside any build: a notification while a descendant is
@@ -45,42 +57,73 @@ class _TranslationHolderState extends State<TranslationHolder> {
     if (settings.translationEnabled.value) {
       controller.enable();
     }
+    // A cached translation costs one request to refetch; a row nobody
+    // has read for a month only costs every database export its place.
+    unawaited(
+      controller.repository.prune(
+        DateTime.now().subtract(const Duration(days: 30)),
+      ),
+    );
   }
 
-  static String _languageOf(Settings settings, BuildContext context) {
-    final stored = settings.language.value;
-    final resolved = Localizations.maybeLocaleOf(context)?.languageCode;
-    return stored ?? resolved ?? 'en';
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Runs at mount and on every locale change: a null language
+    // setting follows the app's resolved locale.
+    _syncLanguage();
+  }
+
+  /// The language the resolved locale stands for.
+  ///
+  /// A traditional-chinese system locale resolves to its own bucket,
+  /// the same way the app's own ui language and the tag dictionary
+  /// split their scripts.
+  String _resolvedLanguage() {
+    final locale = Localizations.maybeLocaleOf(context);
+    if (locale == null) return 'en';
+    return locale.scriptCode == 'Hant' ? 'zh_Hant' : locale.languageCode;
+  }
+
+  /// Follows the stored language, and the resolved one behind a null
+  /// setting.
+  void _syncLanguage() {
+    controller.setTargetLanguage(
+      _settings.language.value ?? _resolvedLanguage(),
+    );
   }
 
   void _onEnabled() {
-    if (context.read<Settings>().translationEnabled.value) {
+    if (_settings.translationEnabled.value) {
       controller.enable();
     } else {
       controller.disable();
     }
   }
 
-  void _onLanguage() {
-    final settings = context.read<Settings>();
-    controller.setTargetLanguage(_languageOf(settings, context));
-  }
+  void _onLanguage() => _syncLanguage();
 
   void _onEngine() {
-    controller.setService(
-      TranslationServiceFactory.create(context.read<Settings>()),
-    );
+    // Typing an endpoint fires this per keystroke, and a half-typed
+    // endpoint is not an engine worth asking: the rebuild waits for the
+    // fields to settle, and an engine equal to the current one never
+    // clears the translations.
+    _engineTimer?.cancel();
+    _engineTimer = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      controller.setService(TranslationServiceFactory.create(_settings));
+    });
   }
 
   @override
   void dispose() {
-    final settings = context.read<Settings>();
-    settings.translationEnabled.removeListener(_onEnabled);
-    settings.language.removeListener(_onLanguage);
-    settings.translationService.removeListener(_onEngine);
-    settings.translationEndpoint.removeListener(_onEngine);
-    settings.translationModel.removeListener(_onEngine);
-    settings.translationApiKey.removeListener(_onEngine);
+    _engineTimer?.cancel();
+    _settings.translationEnabled.removeListener(_onEnabled);
+    _settings.language.removeListener(_onLanguage);
+    _settings.translationService.removeListener(_onEngine);
+    _settings.translationEndpoint.removeListener(_onEngine);
+    _settings.translationModel.removeListener(_onEngine);
+    _settings.translationApiKey.removeListener(_onEngine);
     controller.dispose();
     super.dispose();
   }

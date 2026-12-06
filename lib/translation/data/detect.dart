@@ -45,6 +45,26 @@ String baseLanguageOf(String languageCode) {
 /// costs a pointless request.
 const int minimumDetectionLength = 12;
 
+/// The words that mark a latin text as english.
+///
+/// Script ranges cannot tell the latin languages apart, but these
+/// whole words can: a latin text without any of them is treated as an
+/// unknown language and offered a translation, because one needless
+/// request costs less than a page left in a language the reader does
+/// not read.
+const Set<String> _englishMarkers = {
+  'the',
+  'and',
+  'is',
+  'are',
+  'was',
+  'were',
+  'this',
+  'that',
+  'with',
+  'have',
+};
+
 /// A lowercase ISO 639-1 code for [text], or null when the text is too
 /// short to judge.
 String? detectLanguage(String text) {
@@ -71,13 +91,19 @@ String? detectLanguage(String text) {
     }
   }
   // Kana settles japanese even when han dominates; han without kana is
-  // chinese; a text with no classified rune has no language.
+  // chinese; a latin text is english only when one of its words marks
+  // it as such; a text with no classified rune has no language.
   if (kana) return 'ja';
   if (han) return 'zh';
   if (cyrillic) return 'ru';
   if (arabic) return 'ar';
   if (hebrew) return 'he';
-  if (latin) return 'en';
+  if (latin) {
+    final words = text.toLowerCase().split(RegExp(r'[^a-z]+')).toSet();
+    for (final marker in _englishMarkers) {
+      if (words.contains(marker)) return 'en';
+    }
+  }
   return null;
 }
 
