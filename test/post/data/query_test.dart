@@ -265,6 +265,11 @@ void main() {
   });
 
   test('tag searches paginate by page numbers', () async {
+    // The posts carry the tags the search asks for, so every page
+    // answers with all of them.
+    for (final post in fake.state.posts) {
+      post['tag_string'] = 'tag_1 tag_2';
+    }
     final query = client.useByTags(tags: ['tag_1', 'tag_2']);
     await query.fetch();
     expect(listRequests('/posts.json').last.query['page'], '1');
@@ -284,16 +289,51 @@ void main() {
     // chunks; the timeline must not show chunk-local orderings glued
     // together, but one list sorted by id.
     final tags = [for (int i = 0; i < 45; i++) 'tag_$i'];
+    // 45 tags split into chunks of tag_0..tag_22 and tag_23..tag_44;
+    // the fake's posts carry the tags so each chunk answers with its
+    // own hundred of them.
+    for (final (index, post) in fake.state.posts.indexed) {
+      post['tag_string'] = index < 100
+          ? 'tag_${index % 23}'
+          : 'tag_${23 + (index - 100) % 22}';
+    }
     final query = client.useByTags(tags: tags);
     await query.fetch();
 
     final ids = query.state.data!.pages.expand((p) => p).toList();
     final sorted = [...ids]..sort((a, b) => b.compareTo(a));
     expect(ids, sorted, reason: 'timeline pages must be newest first');
-    // 45 tags split into two chunks of 23 and 22; both request page 1
-    // with the full limit, and the fake holds 200 posts, so the merged
-    // first page carries every distinct id once.
     expect(ids, hasLength(200));
+  });
+
+  test('a chunk with nothing left does not end the timeline', () async {
+    // Only the first chunk's tags have posts; the second chunk is
+    // empty on every page. A timeline page spans every chunk's own
+    // page of the same site page, so the empty chunk cannot end the
+    // timeline while the first still has pages to give.
+    final tags = [for (int i = 0; i < 45; i++) 'tag_$i'];
+    final originals = [...fake.state.posts];
+    fake.state.posts.clear();
+    for (var i = 0; i < 400; i++) {
+      final post = {...originals[i % originals.length]};
+      post['id'] = 1000 - i;
+      post['tag_string'] = 'tag_${i % 23}';
+      fake.state.posts.add(post);
+    }
+    final query = client.useByTags(tags: tags);
+    await query.fetch();
+
+    while (true) {
+      final state = query.state.data!;
+      if (state.pages.last.isNotEmpty) {
+        await query.getNextPage();
+      } else {
+        break;
+      }
+    }
+
+    final ids = query.state.data!.pages.expand((p) => p).toSet();
+    expect(ids, hasLength(400));
   });
 
   test('pool searches paginate through the pool locally', () async {

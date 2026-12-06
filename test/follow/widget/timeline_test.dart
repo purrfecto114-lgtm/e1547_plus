@@ -124,6 +124,11 @@ void main() {
   ) async {
     // byTags filters the tag list in place, so it has to stay mutable.
     final List<String> tags = ['tag_1'];
+    // The fake answers ~tag from each post's tag string, so the
+    // posts carry the followed tag.
+    for (final post in fake.state.posts) {
+      post['tag_string'] = 'tag_1';
+    }
     await pumpTimeline(tester, tags: tags);
     await settle(tester);
 

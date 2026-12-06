@@ -309,6 +309,19 @@ class FakeE621 {
       final Set<int> wanted = state.favoritesOf[name] ?? const {};
       posts = posts.where((e) => wanted.contains(e['id'])).toList();
     }
+    // The tag-chunked timeline search speaks e621's ~tag OR: a post
+    // matches when it carries any of the tilded tags. A post without
+    // a tag string matches none, so a chunk of tags no fixture post
+    // carries answers empty — the case the timeline must survive.
+    final orTags = RegExp(
+      r'~([^ ]+)',
+    ).allMatches(tags).map((match) => match.group(1)!).toSet();
+    if (orTags.isNotEmpty) {
+      posts = posts.where((e) {
+        final tagString = e['tag_string'] as String? ?? '';
+        return orTags.any(tagString.split(' ').contains);
+      }).toList();
+    }
     return _json(_paginate(_renderPosts(posts, request), query));
   }
 

@@ -185,38 +185,54 @@ extension PostQuerying on PostClient {
     );
   }
 
-  InfiniteQuery<List<int>, Object> useByTags({required List<String> tags}) =>
-      InfiniteQuery<List<int>, Object>(
-        cache: queryCache,
-        key: [...queryKey, 'by_tags', tags],
-        getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
-        config: pagedObjectIdConfig(),
-        queryFn: (page) async {
-          final fetched = await byTags(
-            tags: tags,
-            page: page as int?,
-            // One page must span a whole tag chunk round: a shorter page
-            // would hand the merge below half a chunk's posts, and the
-            // chunk's other half would arrive on a later page with ids
-            // above the ones already shown.
-            limit: maxPageLimit,
+  InfiniteQuery<List<int>, Object> useByTags({required List<String> tags}) {
+    // The chunks the search splits the tags into: with more than 40
+    // tags, the client asks one chunk at a time, and one timeline page
+    // spans a whole chunk round — every chunk's own page of the same
+    // site page. A chunk with nothing left answers empty without
+    // ending the timeline, because another chunk may still have posts;
+    // only a round where every chunk is empty does.
+    final chunks = tags.isEmpty ? 1 : (tags.length / 40).ceil();
+    return InfiniteQuery<List<int>, Object>(
+      cache: queryCache,
+      key: [...queryKey, 'by_tags', tags],
+      // The site page runs to where the round's mixed page numbers
+      // still fit under the site's own cap.
+      getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage ~/ chunks),
+      config: pagedObjectIdConfig(),
+      queryFn: (page) async {
+        final site = page as int;
+        final fetched = <Post>[];
+        for (var chunk = 1; chunk <= chunks; chunk++) {
+          // byTags maps a mixed page number onto its own chunk round:
+          // site page s, chunk c. One timeline page asks every chunk
+          // of its own site page, so no chunk's empty page ends the
+          // timeline while another still has posts.
+          fetched.addAll(
+            await byTags(
+              tags: tags,
+              page: ((site - 1) * chunks) + chunk,
+              limit: maxPageLimit,
+            ),
           );
-          postCache.savePage(fetched);
-          // The search splits tags into chunks, and every chunk answers
-          // newest-first on its own. Gluing those answers together shows
-          // chunk-local orderings, which reads as "the newest sort is
-          // broken" on a timeline. Sorting the whole page by id — and
-          // dropping ids an earlier chunk already served — keeps the
-          // merged list globally newest-first.
-          final seen = servedByTagsIds(tags);
-          return [
-            for (final id in [
-              ...fetched.map((e) => e.id),
-            ]..sort((a, b) => b.compareTo(a)))
-              if (seen.add(id)) id,
-          ];
-        },
-      );
+        }
+        postCache.savePage(fetched);
+        // The search splits tags into chunks, and every chunk answers
+        // newest-first on its own. Gluing those answers together shows
+        // chunk-local orderings, which reads as "the newest sort is
+        // broken" on a timeline. Sorting the whole page by id — and
+        // dropping ids an earlier chunk already served — keeps the
+        // merged list globally newest-first.
+        final seen = servedByTagsIds(tags);
+        return [
+          for (final id in [
+            ...fetched.map((e) => e.id),
+          ]..sort((a, b) => b.compareTo(a)))
+            if (seen.add(id)) id,
+        ];
+      },
+    );
+  }
 
   /// The ids already served by the tag search at [tags], or null before
   /// its first page lands. Feeds the duplicate check of the next page.
