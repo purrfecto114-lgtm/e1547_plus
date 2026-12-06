@@ -81,31 +81,8 @@ class OpenAiCompatibleService implements TranslationService {
     if (text is! String || text.isEmpty) {
       throw const TranslationException('the endpoint sent no translation');
     }
-    final lines = text
-        .trim()
-        .split('\n')
-        .map((line) => line.trim())
-        .map((line) => line.replaceFirst(RegExp(r'^\d+[.)]\s*'), ''))
-        .where((line) => line.isNotEmpty)
-        .toList();
-    if (lines.length != request.texts.length) {
-      throw TranslationException(
-        'the endpoint sent ${lines.length} answers '
-        'for ${request.texts.length} texts',
-      );
-    }
-    return TranslationResult(texts: lines);
+    return TranslationResult(
+      texts: parseTranslationAnswer(text, request.texts.length),
+    );
   }
 }
-
-/// The prompt the user's own engine is asked with.
-///
-/// It asks for one translated line per input text, in order, so the
-/// answers can be split back onto the texts, and it names the target
-/// language.
-String buildTranslationPrompt(List<String> texts, String targetLanguage) =>
-    'Translate each of the following ${texts.length} texts into the language '
-    'with the ISO code "$targetLanguage". '
-    'Answer with exactly one translated line per input text, in the same '
-    'order, and nothing else.\n'
-    '${[for (final (index, text) in texts.indexed) '${index + 1}. $text'].join('\n')}';

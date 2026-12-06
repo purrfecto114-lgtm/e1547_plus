@@ -1,0 +1,110 @@
+import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
+import 'package:e1547/translation/translation.dart';
+
+/// The DeepL engine.
+///
+/// The user's own key carries it: a free key — one that ends in ":fx" —
+/// rides the api-free host, a pro one the api host. The texts arrive
+/// plain, because the protector has already taken the markup out of
+/// them. DeepL has no traditional chinese and no vietnamese, so a
+/// reader in those languages sees the engine's own failure message.
+class DeeplTranslationService implements TranslationService {
+  /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
+  /// test can hand in its own; the engine's own dio rides the app's
+  /// proxy-aware adapter.
+  DeeplTranslationService({required this.apiKey, Dio? dio})
+    : _dio = dio ?? Dio(),
+      _ownDio = dio == null;
+
+  /// The key of the user's own DeepL account.
+  final String apiKey;
+
+  final Dio _dio;
+  final bool _ownDio;
+  ProxyConfig? _lastProxy;
+
+  @override
+  String get id => 'deepl';
+
+  @override
+  int get maxTextsPerRequest => 50;
+
+  @override
+  int get maxCharactersPerRequest => 30000;
+
+  @override
+  Future<TranslationResult> translate(TranslationRequest request) async {
+    if (apiKey.isEmpty) {
+      throw const TranslationException('the api key is empty');
+    }
+    // The proxy is re-resolved per request, the way every public
+    // endpoint in the app follows a mid-session proxy switch.
+    if (_ownDio) {
+      final proxy = systemProxy.value;
+      if (proxy != _lastProxy) {
+        _dio.httpClientAdapter = proxyAwareAdapter(proxy);
+        _lastProxy = proxy;
+      }
+    }
+    final Response<Map<String, dynamic>> response;
+    try {
+      response = await _dio.post<Map<String, dynamic>>(
+        'https://${deeplHost(apiKey)}/v2/translate',
+        options: Options(
+          headers: {'Authorization': 'DeepL-Auth-Key $apiKey'},
+          // A hanging endpoint must not leave the page's translating
+          // state spinning forever.
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+        data: {
+          'text': request.texts,
+          'target_lang': deeplLanguage(request.targetLanguage),
+          if (request.sourceLanguage != 'auto')
+            'source_lang': deeplLanguage(request.sourceLanguage),
+        },
+      );
+    } on DioException catch (error) {
+      throw TranslationException('deepl request failed: ${error.message}');
+    }
+    final answers = parseDeeplResponse(response.data, request.texts.length);
+    return TranslationResult(texts: answers);
+  }
+}
+
+/// The host a key belongs to: a free key rides the api-free host.
+String deeplHost(String apiKey) =>
+    apiKey.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
+
+/// Maps an app language code onto DeepL's own.
+///
+/// DeepL speaks upper-case ISO codes and has no traditional chinese,
+/// so both of the app's scripts land on the one it has.
+String deeplLanguage(String language) => switch (language) {
+  'zh' || 'zh_Hant' => 'ZH',
+  _ => language.replaceAll('_', '-').toUpperCase(),
+};
+
+/// Takes a response body apart and returns one answer per text; a
+/// shape it does not expect is a [TranslationException], not a crash.
+List<String> parseDeeplResponse(dynamic json, int count) {
+  if (json is! Map) {
+    throw const TranslationException('deepl sent no answer');
+  }
+  final translations = json['translations'];
+  if (translations is! List || translations.length != count) {
+    throw TranslationException(
+      'deepl sent ${translations is List ? translations.length : 0} '
+      'answers for $count texts',
+    );
+  }
+  final answers = <String>[];
+  for (final entry in translations) {
+    final text = entry is Map ? entry['text'] : null;
+    if (text is! String || text.isEmpty) {
+      throw const TranslationException('deepl sent no translation');
+    }
+    answers.add(text);
+  }
+  return answers;
+}

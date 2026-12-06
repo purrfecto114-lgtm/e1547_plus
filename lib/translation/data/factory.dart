@@ -4,22 +4,31 @@ import 'package:e1547/translation/translation.dart';
 
 /// Builds the engine the settings select.
 ///
-/// The user's own engine is used when it is selected *and* its endpoint
-/// is filled in; otherwise the bundled engine is used, so a
-/// half-filled setting never leaves the page without translations.
+/// Every engine names the fields it needs; a half-filled setting falls
+/// back to the bundled engine, so the page is never left without
+/// translations.
 class TranslationServiceFactory {
   static TranslationService create(Settings settings) {
     final endpoint = settings.translationEndpoint.value;
-    if (settings.translationService.value == 'openai-compatible' &&
-        endpoint != null &&
-        endpoint.isNotEmpty) {
-      return OpenAiCompatibleService(
-        endpoint: endpoint,
-        model: settings.translationModel.value ?? '',
-        apiKey: settings.translationApiKey.value ?? '',
-      );
-    }
-    return GoogleTranslationService();
+    final model = settings.translationModel.value;
+    final apiKey = settings.translationApiKey.value;
+    return switch (settings.translationService.value) {
+      'openai-compatible' when endpoint != null && endpoint.isNotEmpty =>
+        OpenAiCompatibleService(
+          endpoint: endpoint,
+          model: model ?? '',
+          apiKey: apiKey ?? '',
+        ),
+      'deepl' when apiKey != null && apiKey.isNotEmpty =>
+        DeeplTranslationService(apiKey: apiKey),
+      'libretranslate' when endpoint != null && endpoint.isNotEmpty =>
+        LibreTranslateService(endpoint: endpoint, apiKey: apiKey ?? ''),
+      'gemini' when apiKey != null && apiKey.isNotEmpty =>
+        GeminiTranslationService(model: model ?? '', apiKey: apiKey),
+      'microsoft' when apiKey != null && apiKey.isNotEmpty =>
+        MicrosoftTranslationService(apiKey: apiKey),
+      _ => GoogleTranslationService(),
+    };
   }
 }
 
@@ -39,6 +48,18 @@ bool sameTranslationEngine(TranslationService a, TranslationService b) {
     return a.endpoint == b.endpoint &&
         a.model == b.model &&
         a.apiKey == b.apiKey;
+  }
+  if (a is DeeplTranslationService && b is DeeplTranslationService) {
+    return a.apiKey == b.apiKey;
+  }
+  if (a is LibreTranslateService && b is LibreTranslateService) {
+    return a.endpoint == b.endpoint && a.apiKey == b.apiKey;
+  }
+  if (a is GeminiTranslationService && b is GeminiTranslationService) {
+    return a.model == b.model && a.apiKey == b.apiKey;
+  }
+  if (a is MicrosoftTranslationService && b is MicrosoftTranslationService) {
+    return a.apiKey == b.apiKey;
   }
   return false;
 }

@@ -1,9 +1,14 @@
 export 'data/batch.dart';
 export 'data/controller.dart';
+export 'data/deepl.dart';
 export 'data/detect.dart';
 export 'data/factory.dart';
+export 'data/gemini.dart';
 export 'data/google.dart';
+export 'data/libretranslate.dart';
+export 'data/llm.dart';
 export 'data/markup.dart';
+export 'data/microsoft.dart';
 export 'data/openai_compatible.dart';
 export 'data/service.dart';
 export 'data/tag_lookup.dart';

@@ -29,6 +29,94 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'google');
   });
 
+  test('the factory returns the deepl engine with a key', () {
+    settings.translationService.value = 'deepl';
+    settings.translationApiKey.value = 'key';
+    expect(TranslationServiceFactory.create(settings).id, 'deepl');
+  });
+
+  test('the factory falls back without a deepl key', () {
+    settings.translationService.value = 'deepl';
+    expect(TranslationServiceFactory.create(settings).id, 'google');
+  });
+
+  test('the factory returns the libretranslate engine with an endpoint', () {
+    settings.translationService.value = 'libretranslate';
+    settings.translationEndpoint.value = 'http://localhost:5000/translate';
+    expect(TranslationServiceFactory.create(settings).id, 'libretranslate');
+  });
+
+  test('the factory falls back without a libretranslate endpoint', () {
+    settings.translationService.value = 'libretranslate';
+    expect(TranslationServiceFactory.create(settings).id, 'google');
+  });
+
+  test('the factory returns the gemini engine with a key', () {
+    settings.translationService.value = 'gemini';
+    settings.translationApiKey.value = 'key';
+    settings.translationModel.value = 'gemini-2.5-flash';
+    expect(TranslationServiceFactory.create(settings).id, 'gemini');
+  });
+
+  test('the factory falls back without a gemini key', () {
+    settings.translationService.value = 'gemini';
+    settings.translationModel.value = 'gemini-2.5-flash';
+    expect(TranslationServiceFactory.create(settings).id, 'google');
+  });
+
+  test('the factory returns the microsoft engine with a key', () {
+    settings.translationService.value = 'microsoft';
+    settings.translationApiKey.value = 'key';
+    expect(TranslationServiceFactory.create(settings).id, 'microsoft');
+  });
+
+  test('the factory falls back without a microsoft key', () {
+    settings.translationService.value = 'microsoft';
+    expect(TranslationServiceFactory.create(settings).id, 'google');
+  });
+
+  test('equal engines stay equal and different ones do not', () {
+    bool same(TranslationService a, TranslationService b) =>
+        sameTranslationEngine(a, b);
+    final google = GoogleTranslationService();
+    final deepl = DeeplTranslationService(apiKey: 'key');
+    final deeplAgain = DeeplTranslationService(apiKey: 'key');
+    final otherDeepl = DeeplTranslationService(apiKey: 'other');
+    final libre = LibreTranslateService(
+      endpoint: 'http://localhost:5000/translate',
+      apiKey: 'key',
+    );
+    final libreAgain = LibreTranslateService(
+      endpoint: 'http://localhost:5000/translate',
+      apiKey: 'key',
+    );
+    final otherLibre = LibreTranslateService(
+      endpoint: 'http://other:5000/translate',
+      apiKey: 'key',
+    );
+    final gemini = GeminiTranslationService(model: 'gemini', apiKey: 'key');
+    final geminiAgain = GeminiTranslationService(
+      model: 'gemini',
+      apiKey: 'key',
+    );
+    final otherGemini = GeminiTranslationService(model: 'other', apiKey: 'key');
+    final microsoft = MicrosoftTranslationService(apiKey: 'key');
+    final microsoftAgain = MicrosoftTranslationService(apiKey: 'key');
+    final otherMicrosoft = MicrosoftTranslationService(apiKey: 'other');
+    expect(same(google, GoogleTranslationService()), isTrue);
+    expect(same(deepl, deeplAgain), isTrue);
+    expect(same(deepl, otherDeepl), isFalse);
+    expect(same(libre, libreAgain), isTrue);
+    expect(same(libre, otherLibre), isFalse);
+    expect(same(gemini, geminiAgain), isTrue);
+    expect(same(gemini, otherGemini), isFalse);
+    expect(same(microsoft, microsoftAgain), isTrue);
+    expect(same(microsoft, otherMicrosoft), isFalse);
+    expect(same(deepl, google), isFalse);
+    expect(same(libre, gemini), isFalse);
+    expect(same(gemini, microsoft), isFalse);
+  });
+
   test('the translation switch starts off for the beta', () async {
     expect(settings.translationEnabled.value, isFalse);
   });
