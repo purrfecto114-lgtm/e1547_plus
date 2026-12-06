@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('the import screen offers the picker', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
+      const MaterialApp(
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const TranslationImportPage(),
+        home: TranslationImportPage(),
       ),
     );
     expect(find.byType(FilledButton), findsOneWidget);
@@ -18,10 +18,10 @@ void main() {
 
   group('parseTagDictionary', () {
     test('reads a flat json object', () {
-      expect(
-        parseTagDictionary('{"wolf": "狼", "fox": "狐狸"}'),
-        {'wolf': '狼', 'fox': '狐狸'},
-      );
+      expect(parseTagDictionary('{"wolf": "狼", "fox": "狐狸"}'), {
+        'wolf': '狼',
+        'fox': '狐狸',
+      });
     });
 
     test('skips the malformed entries', () {

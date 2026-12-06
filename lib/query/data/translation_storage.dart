@@ -3,7 +3,11 @@ import 'package:drift/drift.dart';
 // ignore: always_use_package_imports
 import 'translation_storage.drift.dart';
 
-@TableIndex(name: 'translation_lookup', columns: {#service, #target, #source}, unique: true)
+@TableIndex(
+  name: 'translation_lookup',
+  columns: {#service, #target, #source},
+  unique: true,
+)
 class TranslationsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get service => text()();
@@ -25,14 +29,14 @@ class TranslationRepository extends DatabaseAccessor<GeneratedDatabase>
   /// one row, so a re-put replaces the row instead of adding a second
   /// one.
   Future<String?> get(String service, String target, String source) async {
-    final row = await (select(translationsTable)
-          ..where(
-            (tbl) =>
-                tbl.service.equals(service) &
-                tbl.target.equals(target) &
-                tbl.source.equals(source),
-          ))
-        .getSingleOrNull();
+    final row =
+        await (select(translationsTable)..where(
+              (tbl) =>
+                  tbl.service.equals(service) &
+                  tbl.target.equals(target) &
+                  tbl.source.equals(source),
+            ))
+            .getSingleOrNull();
     return row?.translation;
   }
 
@@ -42,25 +46,27 @@ class TranslationRepository extends DatabaseAccessor<GeneratedDatabase>
     String target,
     String source,
     String translation,
-  ) =>
-      into(translationsTable).insertOnConflictUpdate(
-        TranslationsTableDataCompanion.insert(
-          service: service,
-          target: target,
-          source: source,
-          translation: translation,
-          createdAt: DateTime.now(),
-        ),
-      );
+  ) => into(translationsTable).insertOnConflictUpdate(
+    TranslationsTableDataCompanion.insert(
+      service: service,
+      target: target,
+      source: source,
+      translation: translation,
+      createdAt: DateTime.now(),
+    ),
+  );
 
   /// Drops the rows written before [before].
-  Future<void> prune(DateTime before) =>
-      (delete(translationsTable)..where(
-            (tbl) => tbl.createdAt.isSmallerThanValue(before),
-          )).go();
+  Future<void> prune(DateTime before) => (delete(
+    translationsTable,
+  )..where((tbl) => tbl.createdAt.isSmallerThanValue(before))).go();
 }
 
-@TableIndex(name: 'tag_dictionary_lookup', columns: {#language, #tag}, unique: true)
+@TableIndex(
+  name: 'tag_dictionary_lookup',
+  columns: {#language, #tag},
+  unique: true,
+)
 class TagDictionaryTable extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get language => text()();
@@ -76,35 +82,34 @@ class TagDictionaryRepository extends DatabaseAccessor<GeneratedDatabase>
 
   /// The user's dictionary entries for [language].
   Future<Map<String, String>> all(String language) async {
-    final rows = await (select(tagDictionaryTable)
-          ..where((tbl) => tbl.language.equals(language)))
-        .get();
+    final rows = await (select(
+      tagDictionaryTable,
+    )..where((tbl) => tbl.language.equals(language))).get();
     return {for (final row in rows) row.tag: row.description};
   }
 
   /// Stores [entries] in the bucket of [language].
-  Future<void> putAll(String language, Map<String, String> entries) =>
-      batch((batch) {
-        for (final entry in entries.entries) {
-          batch.insert(
-            tagDictionaryTable,
-            TagDictionaryTableDataCompanion.insert(
-              language: language,
-              tag: entry.key,
-              description: entry.value,
-            ),
-            onConflict: DoUpdate(
-              (old) => TagDictionaryTableDataCompanion(
-                description: Value(entry.value),
-              ),
-            ),
-          );
-        }
-      });
+  Future<void> putAll(String language, Map<String, String> entries) => batch((
+    batch,
+  ) {
+    for (final entry in entries.entries) {
+      batch.insert(
+        tagDictionaryTable,
+        TagDictionaryTableDataCompanion.insert(
+          language: language,
+          tag: entry.key,
+          description: entry.value,
+        ),
+        onConflict: DoUpdate(
+          (old) =>
+              TagDictionaryTableDataCompanion(description: Value(entry.value)),
+        ),
+      );
+    }
+  });
 
   /// Drops the entry of [tag] in [language].
-  Future<void> remove(String language, String tag) =>
-      (delete(tagDictionaryTable)..where(
-            (tbl) => tbl.language.equals(language) & tbl.tag.equals(tag),
-          )).go();
+  Future<void> remove(String language, String tag) => (delete(
+    tagDictionaryTable,
+  )..where((tbl) => tbl.language.equals(language) & tbl.tag.equals(tag))).go();
 }

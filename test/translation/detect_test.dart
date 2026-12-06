@@ -34,15 +34,15 @@ void main() {
 
   group('needsTranslation', () {
     test('skips text already in the target language', () {
-      expect(
-        needsTranslation('这是一段中文的说明文字内容', targetLanguage: 'zh'),
-        isFalse,
-      );
+      expect(needsTranslation('这是一段中文的说明文字内容', targetLanguage: 'zh'), isFalse);
     });
 
     test('translates text from another language', () {
       expect(
-        needsTranslation('this is a plain english sentence', targetLanguage: 'zh'),
+        needsTranslation(
+          'this is a plain english sentence',
+          targetLanguage: 'zh',
+        ),
         isTrue,
       );
     });

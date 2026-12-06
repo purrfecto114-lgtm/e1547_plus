@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:e1547/query/query.dart';
-import 'package:flutter/foundation.dart';
-
 import 'package:e1547/translation/translation.dart';
+import 'package:flutter/foundation.dart';
 
 /// The page-level orchestrator of a translation.
 ///
@@ -69,9 +68,7 @@ class TranslationController extends ChangeNotifier {
       if (text.isNotEmpty && _texts.add(text)) fresh.add(text);
     }
     if (fresh.isEmpty || !_enabled) return;
-    unawaited(
-      Future<void>(() => translateAll(fresh)),
-    );
+    unawaited(Future<void>(() => translateAll(fresh)));
   }
 
   /// Translates the [texts] that need it.
@@ -93,11 +90,7 @@ class TranslationController extends ChangeNotifier {
     try {
       final remaining = <String>[];
       for (final text in pending) {
-        final cached = await repository.get(
-          service.id,
-          targetLanguage,
-          text,
-        );
+        final cached = await repository.get(service.id, targetLanguage, text);
         if (cached != null) {
           _translations[text] = cached;
         } else {

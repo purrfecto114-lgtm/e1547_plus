@@ -37,7 +37,7 @@ class GoogleTranslationService implements TranslationService {
         queryParameters: {
           'client': 'gtx',
           'sl': request.sourceLanguage,
-          'tl': request.targetLanguage,
+          'tl': _engineLanguage(request.targetLanguage),
           'dt': 't',
           'format': 'html',
         },
@@ -77,6 +77,15 @@ class GoogleTranslationService implements TranslationService {
     return TranslationResult(texts: answers);
   }
 }
+
+/// Maps an app language code onto the engine's own.
+///
+/// The endpoint speaks BCP-47 style codes with dashes, and the
+/// traditional chinese script under the TW country code.
+String _engineLanguage(String language) => switch (language) {
+  'zh_Hant' => 'zh-TW',
+  _ => language.replaceAll('_', '-'),
+};
 
 /// Takes the nested json array of one answer apart and returns the
 /// joined segments of its first element; a shape it does not expect is

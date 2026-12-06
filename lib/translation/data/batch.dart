@@ -28,10 +28,9 @@ List<TranslationBatch> planBatches(
     if (current.isNotEmpty &&
         (current.length >= service.maxTextsPerRequest ||
             characters + text.length > service.maxCharactersPerRequest)) {
-      batches.add(TranslationBatch(
-        texts: current,
-        sourceLanguage: sourceLanguage,
-      ));
+      batches.add(
+        TranslationBatch(texts: current, sourceLanguage: sourceLanguage),
+      );
       current = <String>[];
       characters = 0;
     }
@@ -39,10 +38,9 @@ List<TranslationBatch> planBatches(
     characters += text.length;
   }
   if (current.isNotEmpty) {
-    batches.add(TranslationBatch(
-      texts: current,
-      sourceLanguage: sourceLanguage,
-    ));
+    batches.add(
+      TranslationBatch(texts: current, sourceLanguage: sourceLanguage),
+    );
   }
   return batches;
 }

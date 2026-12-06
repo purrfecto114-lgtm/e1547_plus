@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:e1547/client/client.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class PostDetail extends StatelessWidget {
@@ -79,6 +82,14 @@ class PostDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The description joins the controller as soon as the page is on
+    // screen, so the translation switch has something to translate.
+    // Registering sends nothing: the engine is only called once the
+    // user turns the switch on in the settings.
+    final TranslationController? controller = TranslationScope.read(context);
+    if (controller != null) {
+      unawaited(controller.addTexts([post.description]));
+    }
     return LinkPreviewProvider(
       // Hosts the page's single link preview provider, so the
       // description and every comment share one overlay entry instead

@@ -33,7 +33,7 @@ class DTextEditor extends StatelessWidget {
             animation: controller,
             builder: (context, child) {
               if (controller.text.trim().isNotEmpty) {
-                return DText(controller.text);
+                return DText(controller.text, translate: false);
               } else {
                 return Text(
                   AppLocalizations.of(context).editorPreviewPlaceholder,

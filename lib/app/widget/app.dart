@@ -8,6 +8,7 @@ import 'package:e1547/onboarding/onboarding.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/task/task.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -121,7 +122,15 @@ class App extends StatelessWidget {
                                                       // override a mirror
                                                       // above it.
                                                       child: LayoutMirrorScope(
-                                                        child: child!,
+                                                        child:
+                                                            TranslationHolder(
+                                                              // Above the
+                                                              // navigator, so
+                                                              // every route
+                                                              // reads the same
+                                                              // controller.
+                                                              child: child!,
+                                                            ),
                                                       ),
                                                     ),
                                                   ),

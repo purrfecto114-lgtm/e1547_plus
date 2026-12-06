@@ -27,9 +27,7 @@ class _TranslationSectionState extends State<TranslationSection> {
     // rebuilds, so what the user typed stays; the fields write every
     // change straight into their setting.
     final settings = context.read<Settings>();
-    endpoint = TextEditingController(
-      text: settings.translationEndpoint.value,
-    );
+    endpoint = TextEditingController(text: settings.translationEndpoint.value);
     model = TextEditingController(text: settings.translationModel.value);
     apiKey = TextEditingController(text: settings.translationApiKey.value);
   }
@@ -63,8 +61,7 @@ class _TranslationSectionState extends State<TranslationSection> {
                 subtitle: Text(l10n.translationEnabledHint),
                 secondary: const Icon(Icons.translate),
                 value: value,
-                onChanged: (value) =>
-                    settings.translationEnabled.value = value,
+                onChanged: (value) => settings.translationEnabled.value = value,
               ),
             ),
             ValueListenableBuilder<String>(
@@ -110,7 +107,8 @@ class _TranslationSectionState extends State<TranslationSection> {
                         controller: endpoint,
                         decoration: InputDecoration(
                           labelText: l10n.translationEndpoint,
-                          hintText: 'http://localhost:11434/v1/chat/completions',
+                          hintText:
+                              'http://localhost:11434/v1/chat/completions',
                         ),
                         onChanged: (value) =>
                             settings.translationEndpoint.value = value,

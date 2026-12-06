@@ -84,7 +84,7 @@ class _DescriptionEditDisplayState extends State<DescriptionEditDisplay> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: widget.controller.text.trim().isNotEmpty
-                    ? DText(widget.controller.text)
+                    ? DText(widget.controller.text, translate: false)
                     : Text(
                         l10n.historyNoDescription,
                         style: TextStyle(
@@ -112,7 +112,7 @@ class _DescriptionEditDisplayState extends State<DescriptionEditDisplay> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: widget.controller.text.trim().isNotEmpty
-                    ? DText(widget.controller.text)
+                    ? DText(widget.controller.text, translate: false)
                     : Text(
                         l10n.historyNoDescription,
                         style: TextStyle(

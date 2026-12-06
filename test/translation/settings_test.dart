@@ -21,10 +21,7 @@ void main() {
         'http://localhost:11434/v1/chat/completions';
     settings.translationModel.value = 'llama3';
     settings.translationApiKey.value = 'key';
-    expect(
-      TranslationServiceFactory.create(settings).id,
-      'openai-compatible',
-    );
+    expect(TranslationServiceFactory.create(settings).id, 'openai-compatible');
   });
 
   test('the factory falls back to the bundled engine without an endpoint', () {

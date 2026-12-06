@@ -321,10 +321,8 @@ class Settings extends NotifiedSettings {
   );
 
   /// The chat completions url of the user's own engine.
-  late final ValueNotifier<String?> translationEndpoint = createSetting<String?>(
-    key: 'translationEndpoint',
-    initialValue: null,
-  );
+  late final ValueNotifier<String?> translationEndpoint =
+      createSetting<String?>(key: 'translationEndpoint', initialValue: null);
 
   /// The model the user's own engine is asked for.
   late final ValueNotifier<String?> translationModel = createSetting<String?>(
