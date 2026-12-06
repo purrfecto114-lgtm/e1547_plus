@@ -292,6 +292,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationServiceCustom => '自有引擎（兼容 OpenAI）';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => '翻译本帖';
+
+  @override
+  String get translationShowOriginal => '显示原文';
+
+  @override
   String get translationEndpoint => '端点';
 
   @override
@@ -2905,6 +2923,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get translationServiceCustom => '自有引擎（相容 OpenAI）';
+
+  @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => '翻譯本帖';
+
+  @override
+  String get translationShowOriginal => '顯示原文';
 
   @override
   String get translationEndpoint => '端點';

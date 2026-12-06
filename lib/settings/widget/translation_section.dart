@@ -15,6 +15,17 @@ class TranslationSection extends StatefulWidget {
   State<TranslationSection> createState() => _TranslationSectionState();
 }
 
+/// The label of an engine id, for the picker and the subtitle alike.
+String _serviceLabel(AppLocalizations l10n, String service) =>
+    switch (service) {
+      'deepl' => l10n.translationServiceDeepl,
+      'libretranslate' => l10n.translationServiceLibreTranslate,
+      'gemini' => l10n.translationServiceGemini,
+      'microsoft' => l10n.translationServiceMicrosoft,
+      'openai-compatible' => l10n.translationServiceCustom,
+      _ => l10n.translationServiceGoogle,
+    };
+
 class _TranslationSectionState extends State<TranslationSection> {
   late final TextEditingController endpoint;
   late final TextEditingController model;
@@ -68,11 +79,7 @@ class _TranslationSectionState extends State<TranslationSection> {
               valueListenable: settings.translationService,
               builder: (context, value, child) => ListTile(
                 title: Text(l10n.settingsTranslationService),
-                subtitle: Text(
-                  value == 'openai-compatible'
-                      ? l10n.translationServiceCustom
-                      : l10n.translationServiceGoogle,
-                ),
+                subtitle: Text(_serviceLabel(l10n, value)),
                 leading: const Icon(Icons.dns_outlined),
                 onTap: () => showPickerDialog<String>(
                   context: context,
@@ -82,6 +89,22 @@ class _TranslationSectionState extends State<TranslationSection> {
                     PickerOption(
                       value: 'google',
                       label: l10n.translationServiceGoogle,
+                    ),
+                    PickerOption(
+                      value: 'deepl',
+                      label: l10n.translationServiceDeepl,
+                    ),
+                    PickerOption(
+                      value: 'libretranslate',
+                      label: l10n.translationServiceLibreTranslate,
+                    ),
+                    PickerOption(
+                      value: 'gemini',
+                      label: l10n.translationServiceGemini,
+                    ),
+                    PickerOption(
+                      value: 'microsoft',
+                      label: l10n.translationServiceMicrosoft,
                     ),
                     PickerOption(
                       value: 'openai-compatible',
@@ -96,36 +119,49 @@ class _TranslationSectionState extends State<TranslationSection> {
             ValueListenableBuilder<String>(
               valueListenable: settings.translationService,
               builder: (context, value, child) {
-                if (value != 'openai-compatible') {
+                // Each engine asks for its own fields: the endpoint
+                // belongs to the two engines the user hosts or points
+                // at, the model to the two chat-style ones, and every
+                // key-carrying engine asks for its key.
+                final showEndpoint =
+                    value == 'openai-compatible' || value == 'libretranslate';
+                final showModel =
+                    value == 'openai-compatible' || value == 'gemini';
+                if (value == 'google') {
                   return const SizedBox.shrink();
                 }
                 return Column(
                   children: [
-                    ListTile(
-                      leading: const Icon(Icons.link_outlined),
-                      title: TextField(
-                        controller: endpoint,
-                        decoration: InputDecoration(
-                          labelText: l10n.translationEndpoint,
-                          hintText:
-                              'http://localhost:11434/v1/chat/completions',
+                    if (showEndpoint)
+                      ListTile(
+                        leading: const Icon(Icons.link_outlined),
+                        title: TextField(
+                          controller: endpoint,
+                          decoration: InputDecoration(
+                            labelText: l10n.translationEndpoint,
+                            hintText: value == 'libretranslate'
+                                ? 'http://localhost:5000/translate'
+                                : 'http://localhost:11434/v1/chat/completions',
+                          ),
+                          onChanged: (value) =>
+                              settings.translationEndpoint.value = value,
                         ),
-                        onChanged: (value) =>
-                            settings.translationEndpoint.value = value,
                       ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.category_outlined),
-                      title: TextField(
-                        controller: model,
-                        decoration: InputDecoration(
-                          labelText: l10n.translationModel,
-                          hintText: 'llama3',
+                    if (showModel)
+                      ListTile(
+                        leading: const Icon(Icons.category_outlined),
+                        title: TextField(
+                          controller: model,
+                          decoration: InputDecoration(
+                            labelText: l10n.translationModel,
+                            hintText: value == 'gemini'
+                                ? 'gemini-2.5-flash'
+                                : 'llama3',
+                          ),
+                          onChanged: (value) =>
+                              settings.translationModel.value = value,
                         ),
-                        onChanged: (value) =>
-                            settings.translationModel.value = value,
                       ),
-                    ),
                     ListTile(
                       leading: const Icon(Icons.key_outlined),
                       title: TextField(

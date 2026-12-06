@@ -296,6 +296,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationServiceCustom => '자체 엔진(OpenAI 호환)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => '이 게시물 번역';
+
+  @override
+  String get translationShowOriginal => '원문 표시';
+
+  @override
   String get translationEndpoint => '엔드포인트';
 
   @override

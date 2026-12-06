@@ -617,6 +617,42 @@ abstract class AppLocalizations {
   /// **'Own engine (OpenAI compatible)'**
   String get translationServiceCustom;
 
+  /// No description provided for @translationServiceDeepl.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepL'**
+  String get translationServiceDeepl;
+
+  /// No description provided for @translationServiceLibreTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'LibreTranslate'**
+  String get translationServiceLibreTranslate;
+
+  /// No description provided for @translationServiceGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get translationServiceGemini;
+
+  /// No description provided for @translationServiceMicrosoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft Translator'**
+  String get translationServiceMicrosoft;
+
+  /// No description provided for @translationTranslatePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate this post'**
+  String get translationTranslatePost;
+
+  /// No description provided for @translationShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get translationShowOriginal;
+
   /// No description provided for @translationEndpoint.
   ///
   /// In en, this message translates to:

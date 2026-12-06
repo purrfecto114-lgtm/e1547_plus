@@ -301,6 +301,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mecanismo próprio (compatível com OpenAI)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => 'Traduzir esta publicação';
+
+  @override
+  String get translationShowOriginal => 'Mostrar o original';
+
+  @override
   String get translationEndpoint => 'Ponto de extremidade';
 
   @override

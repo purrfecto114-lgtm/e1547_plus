@@ -292,6 +292,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationServiceCustom => '自前エンジン（OpenAI 互換）';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => 'この投稿を翻訳';
+
+  @override
+  String get translationShowOriginal => '原文を表示';
+
+  @override
   String get translationEndpoint => 'エンドポイント';
 
   @override

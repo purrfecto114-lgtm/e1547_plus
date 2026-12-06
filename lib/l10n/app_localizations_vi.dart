@@ -300,6 +300,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationServiceCustom => 'Engine riêng (tương thích OpenAI)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => 'Dịch bài đăng này';
+
+  @override
+  String get translationShowOriginal => 'Hiện bản gốc';
+
+  @override
   String get translationEndpoint => 'Điểm cuối';
 
   @override

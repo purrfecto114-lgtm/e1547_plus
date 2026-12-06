@@ -308,6 +308,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationServiceCustom => 'Свой движок (совместим с OpenAI)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => 'Перевести этот пост';
+
+  @override
+  String get translationShowOriginal => 'Показать оригинал';
+
+  @override
   String get translationEndpoint => 'Эндпоинт';
 
   @override

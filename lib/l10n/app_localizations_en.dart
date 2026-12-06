@@ -298,6 +298,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translationServiceCustom => 'Own engine (OpenAI compatible)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationTranslatePost => 'Translate this post';
+
+  @override
+  String get translationShowOriginal => 'Show original';
+
+  @override
   String get translationEndpoint => 'Endpoint';
 
   @override
