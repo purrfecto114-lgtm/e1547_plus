@@ -77,6 +77,30 @@
   "postInfoShown": "información en los mosaicos",
   "postInfoHidden": "solo imágenes",
   "settingsDownloadLocation": "Carpeta de descargas",
+  "settingsTranslation": "Traducción (Beta)",
+  "translationEnabled": "Traducir publicaciones y comentarios",
+  "translationEnabledHint": "Mostrar la descripción y los comentarios en el idioma de la app",
+  "settingsTranslationService": "Motor",
+  "translationServiceGoogle": "Motor integrado",
+  "translationServiceCustom": "Motor propio (compatible con OpenAI)",
+  "translationEndpoint": "Punto de conexión",
+  "translationModel": "Modelo",
+  "translationApiKey": "Clave de API",
+  "translationFailed": "Error de traducción",
+  "translationImportTitle": "Importar descripciones de etiquetas",
+  "translationImportDescription": "Elige un archivo JSON de nombres y descripciones de etiquetas.",
+  "translationImportButton": "Importar",
+  "translationImportEmpty": "El archivo no contenía descripciones legibles.",
+  "translationImportDone": "{count} descripciones importadas.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Tamaño de la caché",
   "cacheSizeAutomatic": "Automático",
   "cacheSizeSmall": "128 MB",

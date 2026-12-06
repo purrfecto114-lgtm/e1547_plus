@@ -77,6 +77,30 @@
   "postInfoShown": "タイルに情報を表示",
   "postInfoHidden": "画像のみ表示",
   "settingsDownloadLocation": "ダウンロード先",
+  "settingsTranslation": "翻訳（Beta）",
+  "translationEnabled": "投稿とコメントを翻訳",
+  "translationEnabledHint": "説明とコメントをアプリの言語で表示",
+  "settingsTranslationService": "エンジン",
+  "translationServiceGoogle": "内蔵エンジン",
+  "translationServiceCustom": "自前エンジン（OpenAI 互換）",
+  "translationEndpoint": "エンドポイント",
+  "translationModel": "モデル",
+  "translationApiKey": "API キー",
+  "translationFailed": "翻訳に失敗しました",
+  "translationImportTitle": "タグ説明をインポート",
+  "translationImportDescription": "タグ名と説明の JSON ファイルを選択してください。",
+  "translationImportButton": "インポート",
+  "translationImportEmpty": "ファイルに読み取り可能な説明がありませんでした。",
+  "translationImportDone": "{count} 件の説明をインポートしました。",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "キャッシュサイズ",
   "cacheSizeAutomatic": "自動",
   "cacheSizeSmall": "128 MB",

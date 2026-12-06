@@ -281,6 +281,55 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsDownloadLocation => 'Vị trí tải';
 
   @override
+  String get settingsTranslation => 'Dịch (Beta)';
+
+  @override
+  String get translationEnabled => 'Dịch bài đăng và bình luận';
+
+  @override
+  String get translationEnabledHint =>
+      'Hiển thị mô tả và bình luận theo ngôn ngữ của ứng dụng';
+
+  @override
+  String get settingsTranslationService => 'Engine';
+
+  @override
+  String get translationServiceGoogle => 'Engine tích hợp sẵn';
+
+  @override
+  String get translationServiceCustom => 'Engine riêng (tương thích OpenAI)';
+
+  @override
+  String get translationEndpoint => 'Điểm cuối';
+
+  @override
+  String get translationModel => 'Mô hình';
+
+  @override
+  String get translationApiKey => 'Khóa API';
+
+  @override
+  String get translationFailed => 'Dịch thất bại';
+
+  @override
+  String get translationImportTitle => 'Nhập mô tả thẻ';
+
+  @override
+  String get translationImportDescription =>
+      'Chọn tệp JSON chứa tên và mô tả thẻ.';
+
+  @override
+  String get translationImportButton => 'Nhập';
+
+  @override
+  String get translationImportEmpty => 'Tệp không có mô tả nào đọc được.';
+
+  @override
+  String translationImportDone(int count) {
+    return 'Đã nhập $count mô tả.';
+  }
+
+  @override
   String get settingsCacheSize => 'Kích thước bộ nhớ đệm';
 
   @override

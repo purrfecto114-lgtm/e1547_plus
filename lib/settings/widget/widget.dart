@@ -8,3 +8,4 @@ export 'icon.dart';
 export 'sections/widget.dart';
 export 'settings.dart';
 export 'text.dart';
+export 'translation_import.dart';

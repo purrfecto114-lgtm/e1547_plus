@@ -137,6 +137,30 @@
   "postInfoShown": "informacje na kafelkach",
   "postInfoHidden": "tylko obrazki",
   "settingsDownloadLocation": "Lokalizacja pobierania",
+  "settingsTranslation": "Tłumaczenie (Beta)",
+  "translationEnabled": "Tłumacz posty i komentarze",
+  "translationEnabledHint": "Pokazuj opis i komentarze w języku aplikacji",
+  "settingsTranslationService": "Silnik",
+  "translationServiceGoogle": "Silnik wbudowany",
+  "translationServiceCustom": "Własny silnik (zgodny z OpenAI)",
+  "translationEndpoint": "Punkt końcowy",
+  "translationModel": "Model",
+  "translationApiKey": "Klucz API",
+  "translationFailed": "Tłumaczenie nie powiodło się",
+  "translationImportTitle": "Importuj opisy tagów",
+  "translationImportDescription": "Wybierz plik JSON z nazwami i opisami tagów.",
+  "translationImportButton": "Importuj",
+  "translationImportEmpty": "Plik nie zawierał czytelnych opisów.",
+  "translationImportDone": "Zaimportowano {count} opisów.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Rozmiar pamięci podręcznej",
   "cacheSizeAutomatic": "Automatycznie",
   "cacheSizeSmall": "128 MB",

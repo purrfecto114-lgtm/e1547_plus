@@ -77,6 +77,30 @@
   "postInfoShown": "Infos auf Kacheln",
   "postInfoHidden": "nur Bilder",
   "settingsDownloadLocation": "Download-Ordner",
+  "settingsTranslation": "Übersetzung (Beta)",
+  "translationEnabled": "Beiträge und Kommentare übersetzen",
+  "translationEnabledHint": "Beschreibung und Kommentare in der App-Sprache anzeigen",
+  "settingsTranslationService": "Engine",
+  "translationServiceGoogle": "Eingebaute Engine",
+  "translationServiceCustom": "Eigene Engine (OpenAI-kompatibel)",
+  "translationEndpoint": "Endpunkt",
+  "translationModel": "Modell",
+  "translationApiKey": "API-Schlüssel",
+  "translationFailed": "Übersetzung fehlgeschlagen",
+  "translationImportTitle": "Tag-Beschreibungen importieren",
+  "translationImportDescription": "Wähle eine JSON-Datei mit Tag-Namen und Beschreibungen.",
+  "translationImportButton": "Importieren",
+  "translationImportEmpty": "Die Datei enthielt keine lesbaren Beschreibungen.",
+  "translationImportDone": "{count} Beschreibungen importiert.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Cache-Größe",
   "cacheSizeAutomatic": "Automatisch",
   "cacheSizeSmall": "128 MB",

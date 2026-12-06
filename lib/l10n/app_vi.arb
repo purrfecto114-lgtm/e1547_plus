@@ -137,6 +137,30 @@
   "postInfoShown": "hiển thị thông tin",
   "postInfoHidden": "chỉ hình ảnh",
   "settingsDownloadLocation": "Vị trí tải",
+  "settingsTranslation": "Dịch (Beta)",
+  "translationEnabled": "Dịch bài đăng và bình luận",
+  "translationEnabledHint": "Hiển thị mô tả và bình luận theo ngôn ngữ của ứng dụng",
+  "settingsTranslationService": "Engine",
+  "translationServiceGoogle": "Engine tích hợp sẵn",
+  "translationServiceCustom": "Engine riêng (tương thích OpenAI)",
+  "translationEndpoint": "Điểm cuối",
+  "translationModel": "Mô hình",
+  "translationApiKey": "Khóa API",
+  "translationFailed": "Dịch thất bại",
+  "translationImportTitle": "Nhập mô tả thẻ",
+  "translationImportDescription": "Chọn tệp JSON chứa tên và mô tả thẻ.",
+  "translationImportButton": "Nhập",
+  "translationImportEmpty": "Tệp không có mô tả nào đọc được.",
+  "translationImportDone": "Đã nhập {count} mô tả.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Kích thước bộ nhớ đệm",
   "cacheSizeAutomatic": "Tự động",
   "cacheSizeSmall": "128 MB",

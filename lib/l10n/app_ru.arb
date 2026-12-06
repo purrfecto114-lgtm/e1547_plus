@@ -77,6 +77,30 @@
   "postInfoShown": "информация на плитках",
   "postInfoHidden": "только изображения",
   "settingsDownloadLocation": "Папка для загрузок",
+  "settingsTranslation": "Перевод (Beta)",
+  "translationEnabled": "Переводить посты и комментарии",
+  "translationEnabledHint": "Показывать описание и комментарии на языке приложения",
+  "settingsTranslationService": "Движок",
+  "translationServiceGoogle": "Встроенный движок",
+  "translationServiceCustom": "Свой движок (совместим с OpenAI)",
+  "translationEndpoint": "Эндпоинт",
+  "translationModel": "Модель",
+  "translationApiKey": "Ключ API",
+  "translationFailed": "Не удалось перевести",
+  "translationImportTitle": "Импорт описаний тегов",
+  "translationImportDescription": "Выберите JSON-файл с названиями и описаниями тегов.",
+  "translationImportButton": "Импортировать",
+  "translationImportEmpty": "В файле не было читаемых описаний.",
+  "translationImportDone": "Импортировано описаний: {count}.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Размер кэша",
   "cacheSizeAutomatic": "Автоматически",
   "cacheSizeSmall": "128 MB",

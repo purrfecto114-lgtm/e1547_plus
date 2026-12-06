@@ -581,6 +581,96 @@ abstract class AppLocalizations {
   /// **'Download location'**
   String get settingsDownloadLocation;
 
+  /// No description provided for @settingsTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation (Beta)'**
+  String get settingsTranslation;
+
+  /// No description provided for @translationEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate posts and comments'**
+  String get translationEnabled;
+
+  /// No description provided for @translationEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the description and comments in the app\'s language'**
+  String get translationEnabledHint;
+
+  /// No description provided for @settingsTranslationService.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get settingsTranslationService;
+
+  /// No description provided for @translationServiceGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in engine'**
+  String get translationServiceGoogle;
+
+  /// No description provided for @translationServiceCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Own engine (OpenAI compatible)'**
+  String get translationServiceCustom;
+
+  /// No description provided for @translationEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint'**
+  String get translationEndpoint;
+
+  /// No description provided for @translationModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get translationModel;
+
+  /// No description provided for @translationApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get translationApiKey;
+
+  /// No description provided for @translationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation failed'**
+  String get translationFailed;
+
+  /// No description provided for @translationImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import tag descriptions'**
+  String get translationImportTitle;
+
+  /// No description provided for @translationImportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a JSON file of tag names and descriptions.'**
+  String get translationImportDescription;
+
+  /// No description provided for @translationImportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get translationImportButton;
+
+  /// No description provided for @translationImportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file held no readable descriptions.'**
+  String get translationImportEmpty;
+
+  /// Shown after a tag description file was imported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} descriptions imported.'**
+  String translationImportDone(int count);
+
   /// No description provided for @settingsCacheSize.
   ///
   /// In en, this message translates to:

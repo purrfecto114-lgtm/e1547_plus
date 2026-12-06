@@ -137,6 +137,30 @@
   "postInfoShown": "타일에 정보 표시",
   "postInfoHidden": "이미지 타일만",
   "settingsDownloadLocation": "다운로드 위치",
+  "settingsTranslation": "번역(Beta)",
+  "translationEnabled": "게시물과 댓글 번역",
+  "translationEnabledHint": "설명과 댓글을 앱 언어로 표시",
+  "settingsTranslationService": "엔진",
+  "translationServiceGoogle": "내장 엔진",
+  "translationServiceCustom": "자체 엔진(OpenAI 호환)",
+  "translationEndpoint": "엔드포인트",
+  "translationModel": "모델",
+  "translationApiKey": "API 키",
+  "translationFailed": "번역 실패",
+  "translationImportTitle": "태그 설명 가져오기",
+  "translationImportDescription": "태그 이름과 설명이 담긴 JSON 파일을 선택하세요.",
+  "translationImportButton": "가져오기",
+  "translationImportEmpty": "파일에 읽을 수 있는 설명이 없습니다.",
+  "translationImportDone": "설명 {count}개를 가져왔습니다.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "캐시 크기",
   "cacheSizeAutomatic": "자동",
   "cacheSizeSmall": "128 MB",

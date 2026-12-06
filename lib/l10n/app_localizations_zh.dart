@@ -274,6 +274,53 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDownloadLocation => '下载位置';
 
   @override
+  String get settingsTranslation => '翻译（Beta）';
+
+  @override
+  String get translationEnabled => '翻译帖子和评论';
+
+  @override
+  String get translationEnabledHint => '按应用语言显示帖子描述和评论';
+
+  @override
+  String get settingsTranslationService => '引擎';
+
+  @override
+  String get translationServiceGoogle => '内置引擎';
+
+  @override
+  String get translationServiceCustom => '自有引擎（兼容 OpenAI）';
+
+  @override
+  String get translationEndpoint => '端点';
+
+  @override
+  String get translationModel => '模型';
+
+  @override
+  String get translationApiKey => 'API 密钥';
+
+  @override
+  String get translationFailed => '翻译失败';
+
+  @override
+  String get translationImportTitle => '导入标签说明';
+
+  @override
+  String get translationImportDescription => '选择一个包含标签名和说明的 JSON 文件。';
+
+  @override
+  String get translationImportButton => '导入';
+
+  @override
+  String get translationImportEmpty => '文件中没有可读取的说明。';
+
+  @override
+  String translationImportDone(int count) {
+    return '已导入 $count 条说明。';
+  }
+
+  @override
   String get settingsCacheSize => '缓存大小';
 
   @override
@@ -2840,6 +2887,53 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsDownloadLocation => '下載位置';
+
+  @override
+  String get settingsTranslation => '翻譯（Beta）';
+
+  @override
+  String get translationEnabled => '翻譯貼文和留言';
+
+  @override
+  String get translationEnabledHint => '按應用語言顯示貼文描述和留言';
+
+  @override
+  String get settingsTranslationService => '引擎';
+
+  @override
+  String get translationServiceGoogle => '內建引擎';
+
+  @override
+  String get translationServiceCustom => '自有引擎（相容 OpenAI）';
+
+  @override
+  String get translationEndpoint => '端點';
+
+  @override
+  String get translationModel => '模型';
+
+  @override
+  String get translationApiKey => 'API 金鑰';
+
+  @override
+  String get translationFailed => '翻譯失敗';
+
+  @override
+  String get translationImportTitle => '匯入標籤說明';
+
+  @override
+  String get translationImportDescription => '選擇一個包含標籤名和說明的 JSON 檔案。';
+
+  @override
+  String get translationImportButton => '匯入';
+
+  @override
+  String get translationImportEmpty => '檔案中沒有可讀取的說明。';
+
+  @override
+  String translationImportDone(int count) {
+    return '已匯入 $count 條說明。';
+  }
 
   @override
   String get settingsCacheSize => '快取大小';
