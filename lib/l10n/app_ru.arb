@@ -102,9 +102,9 @@
     }
   },
   "settingsCacheSize": "Размер кэша",
-  "cacheSizeAutomatic": "Автоматически",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "«Автоматически» хранит 256 МБ на телефонах и 1 ГБ на компьютерах. При уменьшении лимита лишние записи освобождаются сразу.",
   "settingsClearCache": "Очистить кэш",

@@ -677,12 +677,6 @@ abstract class AppLocalizations {
   /// **'Cache size'**
   String get settingsCacheSize;
 
-  /// No description provided for @cacheSizeAutomatic.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic'**
-  String get cacheSizeAutomatic;
-
   /// No description provided for @cacheSizeSmall.
   ///
   /// In en, this message translates to:
@@ -694,6 +688,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'256 MB'**
   String get cacheSizeMedium;
+
+  /// No description provided for @cacheSizeHuge.
+  ///
+  /// In en, this message translates to:
+  /// **'512 MB'**
+  String get cacheSizeHuge;
 
   /// No description provided for @cacheSizeLarge.
   ///

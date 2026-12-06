@@ -35,8 +35,10 @@ class PickerOption<T> {
 /// A simple dialog that lets the user pick one of [options].
 ///
 /// The chosen value is returned once the dialog has closed, or null when it
-/// was dismissed. [selected] marks the current choice with a check mark;
-/// pass null when the options carry their own state instead.
+/// was dismissed. [selected] marks the current choice with a check mark
+/// and the list opens scrolled to it, so a reader picking from a long
+/// list starts at their own choice; pass null when the options carry
+/// their own state instead.
 Future<T?> showPickerDialog<T>({
   required BuildContext context,
   required String title,
@@ -49,6 +51,7 @@ Future<T?> showPickerDialog<T>({
   /// because a dismissed dialog is indistinguishable from a null pick.
   ValueChanged<T>? onSelected,
 }) {
+  final selectedKey = GlobalKey();
   return showDialog<T>(
     context: context,
     builder: (context) => SimpleDialog(
@@ -59,26 +62,65 @@ Future<T?> showPickerDialog<T>({
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(note, style: Theme.of(context).textTheme.bodySmall),
           ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final option in options)
-              ListTile(
-                title: Text(option.label),
-                trailing:
-                    option.trailing ??
-                    (option.value == selected ? const Icon(Icons.check) : null),
-                onTap: () {
-                  if (popDialog(context, option.value)) {
-                    onSelected?.call(option.value);
-                  }
-                },
-              ),
-          ],
+        _ScrollToSelection(
+          selectedKey: selectedKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final option in options)
+                  ListTile(
+                    key: option.value == selected ? selectedKey : null,
+                    title: Text(option.label),
+                    trailing:
+                        option.trailing ??
+                        (option.value == selected
+                            ? const Icon(Icons.check)
+                            : null),
+                    onTap: () {
+                      if (popDialog(context, option.value)) {
+                        onSelected?.call(option.value);
+                      }
+                    },
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
     ),
   );
+}
+
+/// Scrolls its child's selected tile into view once the dialog is on
+/// the screen.
+///
+/// A dialog's list starts at its first option; a reader picking from
+/// a long list starts at their own choice instead.
+class _ScrollToSelection extends StatefulWidget {
+  const _ScrollToSelection({required this.selectedKey, required this.child});
+
+  final GlobalKey selectedKey;
+  final Widget child;
+
+  @override
+  State<_ScrollToSelection> createState() => _ScrollToSelectionState();
+}
+
+class _ScrollToSelectionState extends State<_ScrollToSelection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = widget.selectedKey.currentContext;
+      if (context != null && mounted) {
+        Scrollable.ensureVisible(context);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 abstract class _PromptActionRoute {

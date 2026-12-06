@@ -102,9 +102,9 @@
     }
   },
   "settingsCacheSize": "キャッシュサイズ",
-  "cacheSizeAutomatic": "自動",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "自動では、スマートフォンでは 256 MB、デスクトップでは 1 GB を保持します。容量を小さくすると、超過分のエントリはすぐに解放されます。",
   "settingsClearCache": "キャッシュを消去",

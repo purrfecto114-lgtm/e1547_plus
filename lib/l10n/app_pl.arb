@@ -162,9 +162,9 @@
     }
   },
   "settingsCacheSize": "Rozmiar pamięci podręcznej",
-  "cacheSizeAutomatic": "Automatycznie",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Automatycznie utrzymuje 256 MB na telefonach i 1 GB na komputerach. Mniejszy limit natychmiast zwalnia wpisy, które go przekraczają.",
   "settingsClearCache": "Wyczyść pamięć podręczną",

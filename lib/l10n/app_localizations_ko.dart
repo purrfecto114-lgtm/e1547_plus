@@ -328,13 +328,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsCacheSize => '캐시 크기';
 
   @override
-  String get cacheSizeAutomatic => '자동';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

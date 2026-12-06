@@ -333,13 +333,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsCacheSize => 'Kích thước bộ nhớ đệm';
 
   @override
-  String get cacheSizeAutomatic => 'Tự động';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

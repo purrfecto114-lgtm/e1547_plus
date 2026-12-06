@@ -162,9 +162,9 @@
     }
   },
   "settingsCacheSize": "Kích thước bộ nhớ đệm",
-  "cacheSizeAutomatic": "Tự động",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Tự động giữ 256 MB trên điện thoại và 1 GB trên máy tính. Ngân sách nhỏ hơn sẽ giải phóng ngay các mục vượt quá.",
   "settingsClearCache": "Xóa bộ nhớ đệm",

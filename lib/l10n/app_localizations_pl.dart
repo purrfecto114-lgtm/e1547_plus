@@ -341,13 +341,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsCacheSize => 'Rozmiar pamięci podręcznej';
 
   @override
-  String get cacheSizeAutomatic => 'Automatycznie';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

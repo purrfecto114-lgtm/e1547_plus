@@ -2,23 +2,23 @@ import 'dart:ffi';
 
 /// The user-facing budget the file cache holds itself to.
 ///
-/// The automatic tier follows the platform — phones keep a quarter of
-/// the desktop budget, whose full budget stays the historical default
-/// there — mirroring the platform split of the video resolution
-/// default. Explicit tiers pin the budget regardless of platform.
+/// Explicit tiers pin the budget regardless of platform. Each platform
+/// keeps its own app data, so no tier follows the platform: the fresh
+/// install starts on the phone budget, and a desktop that wants more
+/// picks it.
 ///
 /// Lives apart from the cache it configures so the settings, which read
 /// it at startup and on every change, do not drag the cache's client
 /// dependencies into their import cycle.
 enum CacheSize {
-  /// Follows the platform: 256 MiB on phones, 1 GiB on desktops.
-  automatic,
-
   /// 128 MiB, for devices tight on storage.
   small,
 
-  /// 256 MiB, the phone budget pinned in place.
+  /// 256 MiB, the phone budget.
   medium,
+
+  /// 512 MiB, for phones that keep more.
+  huge,
 
   /// 1 GiB, the historical full budget.
   large;
@@ -27,17 +27,21 @@ enum CacheSize {
 
   /// The byte budget this tier bounds the file cache to.
   int get maxBytes => switch (this) {
-    CacheSize.automatic => switch (Abi.current()) {
-      Abi.androidArm ||
-      Abi.androidIA32 ||
-      Abi.androidArm64 ||
-      Abi.androidX64 ||
-      Abi.androidRiscv64 ||
-      Abi.iosArm64 => 256 * _mib,
-      _ => 1024 * _mib,
-    },
     CacheSize.small => 128 * _mib,
     CacheSize.medium => 256 * _mib,
+    CacheSize.huge => 512 * _mib,
     CacheSize.large => 1024 * _mib,
+  };
+
+  /// The budget a fresh install starts on: 256 MiB on phones, 1 GiB on
+  /// desktops — the split the deleted automatic tier used to carry.
+  static CacheSize get platformDefault => switch (Abi.current()) {
+    Abi.androidArm ||
+    Abi.androidIA32 ||
+    Abi.androidArm64 ||
+    Abi.androidX64 ||
+    Abi.androidRiscv64 ||
+    Abi.iosArm64 => CacheSize.medium,
+    _ => CacheSize.large,
   };
 }

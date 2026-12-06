@@ -92,4 +92,42 @@ void main() {
     expect(moved, greaterThan(0));
     expect(header - tester.getTopLeft(find.text('header')).dy, moved);
   });
+
+  testWidgets('the picker opens scrolled to its selected option', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showPickerDialog<String>(
+                context: context,
+                title: 'Pick one',
+                options: [
+                  for (var i = 0; i < 20; i++)
+                    PickerOption(value: 'option $i', label: 'Option $i'),
+                ],
+                selected: 'option 15',
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    // The scroll lands on the frame after the dialog opens; the
+    // ensureVisible animation needs its own to finish.
+    await tester.pumpAndSettle();
+
+    // The selected option sits inside the viewport, with its check
+    // mark beside it, instead of somewhere below the fold.
+    final position = tester.getTopLeft(find.text('Option 15'));
+    expect(position.dy, greaterThan(0));
+    expect(position.dy, lessThan(600));
+    expect(find.byIcon(Icons.check), findsOneWidget);
+  });
 }

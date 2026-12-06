@@ -102,9 +102,9 @@
     }
   },
   "settingsCacheSize": "Tamaño de la caché",
-  "cacheSizeAutomatic": "Automático",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Automático mantiene 256 MB en móviles y 1 GB en escritorios. Un límite más pequeño libera de inmediato las entradas que lo superan.",
   "settingsClearCache": "Borrar caché",
