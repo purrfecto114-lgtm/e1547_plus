@@ -840,7 +840,6 @@ typedef $$TasksIdentitiesTableTableProcessedTableManager =
       i2.TaskIdentity,
       i0.PrefetchHooks Function({bool identity, bool task})
     >;
-
 mixin $TaskRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$TasksTableTable get tasksTable => i3.ReadDatabaseContainer(
     attachedDatabase,

@@ -12,7 +12,7 @@ import 'package:path/path.dart';
 ///
 /// Files from newer versions are rejected by the import. Keep in sync with
 /// AppDatabase.schemaVersion; test/app/data/initialize_test.dart guards it.
-const int supportedSchemaVersion = 10;
+const int supportedSchemaVersion = 11;
 
 /// How an import candidate's schema version classifies.
 enum ImportSchemaGate { ok, tooNew, empty }
@@ -47,6 +47,8 @@ const Set<String> appTables = {
   'tasks_identities_table',
   'query_storage_table',
   'file_cache_table',
+  'translations_table',
+  'tag_dictionary_table',
 };
 
 /// The staging path a validated import lands on before its restart.

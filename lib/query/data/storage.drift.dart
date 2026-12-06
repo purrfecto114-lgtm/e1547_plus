@@ -219,7 +219,6 @@ typedef $$QueryStorageTableTableProcessedTableManager =
       i2.QueryStorageTableData,
       i0.PrefetchHooks Function()
     >;
-
 mixin $QueryStorageRepositoryMixin
     on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$QueryStorageTableTable get queryStorageTable => i3.ReadDatabaseContainer(

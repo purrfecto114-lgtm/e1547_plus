@@ -8,6 +8,7 @@ import 'package:e1547/follow/data/database.drift.dart' as i4;
 import 'package:e1547/task/data/database.drift.dart' as i5;
 import 'package:e1547/query/data/storage.drift.dart' as i6;
 import 'package:e1547/files/data/storage.drift.dart' as i7;
+import 'package:e1547/query/data/translation_storage.drift.dart' as i8;
 
 abstract class $AppDatabase extends i0.GeneratedDatabase {
   $AppDatabase(i0.QueryExecutor e) : super(e);
@@ -31,6 +32,10 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
   late final i7.$FileCacheTableTable fileCacheTable = i7.$FileCacheTableTable(
     this,
   );
+  late final i8.$TranslationsTableTable translationsTable = i8
+      .$TranslationsTableTable(this);
+  late final i8.$TagDictionaryTableTable tagDictionaryTable = i8
+      .$TagDictionaryTableTable(this);
   @override
   Iterable<i0.TableInfo<i0.Table, Object?>> get allTables =>
       allSchemaEntities.whereType<i0.TableInfo<i0.Table, Object?>>();
@@ -46,9 +51,13 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
     tasksIdentitiesTable,
     queryStorageTable,
     fileCacheTable,
+    translationsTable,
+    tagDictionaryTable,
     i3.idxHistoryVisitedAt,
     i7.fileCacheLookup,
     i7.fileCacheTouched,
+    i8.translationLookup,
+    i8.tagDictionaryLookup,
   ];
   @override
   i0.StreamQueryUpdateRules
@@ -159,4 +168,8 @@ class $AppDatabaseManager {
       i6.$$QueryStorageTableTableTableManager(_db, _db.queryStorageTable);
   i7.$$FileCacheTableTableTableManager get fileCacheTable =>
       i7.$$FileCacheTableTableTableManager(_db, _db.fileCacheTable);
+  i8.$$TranslationsTableTableTableManager get translationsTable =>
+      i8.$$TranslationsTableTableTableManager(_db, _db.translationsTable);
+  i8.$$TagDictionaryTableTableTableManager get tagDictionaryTable =>
+      i8.$$TagDictionaryTableTableTableManager(_db, _db.tagDictionaryTable);
 }

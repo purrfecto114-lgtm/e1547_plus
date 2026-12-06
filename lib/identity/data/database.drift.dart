@@ -202,7 +202,6 @@ typedef $$IdentitiesTableTableProcessedTableManager =
       i4.Identity,
       i0.PrefetchHooks Function()
     >;
-
 mixin $IdentityRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$IdentitiesTableTable get identitiesTable => i3.ReadDatabaseContainer(
     attachedDatabase,

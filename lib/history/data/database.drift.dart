@@ -866,7 +866,6 @@ typedef $$HistoriesIdentitiesTableTableProcessedTableManager =
       i2.HistoryIdentity,
       i0.PrefetchHooks Function({bool identity, bool history})
     >;
-
 mixin $HistoryRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$HistoriesTableTable get historiesTable => i3.ReadDatabaseContainer(
     attachedDatabase,

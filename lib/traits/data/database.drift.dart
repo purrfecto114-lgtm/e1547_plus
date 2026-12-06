@@ -418,7 +418,6 @@ typedef $$TraitsTableTableProcessedTableManager =
       i5.Traits,
       i0.PrefetchHooks Function({bool id})
     >;
-
 mixin $TraitsRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$IdentitiesTableTable get identitiesTable => i3.ReadDatabaseContainer(
     attachedDatabase,
