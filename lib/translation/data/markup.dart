@@ -16,6 +16,21 @@ library;
 class MarkupProtector {
   static final RegExp _tag = RegExp(r'\[[^\[\]]+\]');
 
+  /// A placeholder as an engine may leave it: padded with spaces
+  /// around its index, or with its runes swapped.
+  static final RegExp _paddedPlaceholder = RegExp(
+    '[\uE000\uE001]\\s*(\\d+)\\s*[\uE000\uE001]',
+  );
+
+  /// A placeholder rune escaped into a numeric character reference by
+  /// an html-shaped engine.
+  static final RegExp _escapedPlaceholder = RegExp('&#(5734[45]);');
+
+  /// Whatever an engine may leave of a placeholder after the restore
+  /// took its toll: an opening rune with or without its index, or a
+  /// lone closing rune.
+  static final RegExp _strayRunes = RegExp('\uE000\\s*\\d*|\uE001');
+
   final Map<String, String> _placeholders = {};
 
   String _placeholder(int index) => '\uE000$index\uE001';
@@ -33,12 +48,23 @@ class MarkupProtector {
 
   /// Puts the placeholders of the protected text back into
   /// [translated].
+  ///
+  /// The answer may not carry the placeholders intact: an engine pads
+  /// them with spaces, escapes their runes into numeric character
+  /// references, or eats a rune altogether. The restore unescapes and
+  /// matches what it can, and drops what is beyond repair — a dropped
+  /// tag is a lost layout, but a private-use rune on the screen is
+  /// tofu no reader should ever see.
   String restore(String translated) {
-    var result = translated;
-    _placeholders.forEach((placeholder, tag) {
-      result = result.replaceAll(placeholder, tag);
+    final unescaped = translated.replaceAllMapped(
+      _escapedPlaceholder,
+      (match) => String.fromCharCode(int.parse(match[1]!)),
+    );
+    final restored = unescaped.replaceAllMapped(_paddedPlaceholder, (match) {
+      final placeholder = '\uE000${match[1]}\uE001';
+      return _placeholders[placeholder] ?? '';
     });
-    return result;
+    return restored.replaceAll(_strayRunes, '');
   }
 
   /// The tags of [dtext], in order of appearance, opening and closing

@@ -35,5 +35,64 @@ void main() {
       final translated = protected.replaceAll('one', '一');
       expect(first.restore(translated), contains('[b]'));
     });
+
+    test('restores a placeholder the engine padded with spaces', () {
+      final protector = MarkupProtector();
+      const source = 'look [b]here[/b] and [i]there[/i] end';
+      final protected = protector.protect(source);
+      // An engine may treat the placeholder's runes as words and pad
+      // them; the restore must still find the placeholder.
+      final padded = protected.replaceAll('\uE0000\uE001', '\uE000 0 \uE001');
+      expect(protector.restore(padded), source);
+    });
+
+    test('restores a placeholder the engine escaped as an entity', () {
+      final protector = MarkupProtector();
+      const source = 'look [b]here[/b] end';
+      final protected = protector.protect(source);
+      // An html-shaped engine may turn the placeholder's runes into
+      // numeric character references; the restore must unescape them
+      // before it puts the tag back.
+      final escaped = protected.replaceAll('\uE000', '&#57344;');
+      expect(protector.restore(escaped), source);
+    });
+
+    test('restores a placeholder whose runes the engine swapped', () {
+      final protector = MarkupProtector();
+      const source = 'look [b]here[/b] and [i]there[/i] end';
+      final protected = protector.protect(source);
+      // An engine may lose which rune opened and which one closed the
+      // placeholder; the index in the middle is what identifies it.
+      final swapped = protected.replaceAll('\uE001', '\uE000');
+      expect(protector.restore(swapped), source);
+    });
+
+    test('drops a placeholder the engine mangled beyond repair', () {
+      final protector = MarkupProtector();
+      const source = 'look [b]here[/b] end';
+      final protected = protector.protect(source);
+      // The engine ate the closing rune of the placeholder: the tag is
+      // gone for good, but the reader must not see a tofu rune or its
+      // stray index either.
+      final mangled = protected.replaceAll('\uE001', '');
+      final restored = protector.restore(mangled);
+      expect(restored, isNot(contains('\uE000')));
+      expect(restored, contains('here'));
+    });
+
+    test('never leaves a private rune behind', () {
+      final protector = MarkupProtector();
+      const source = 'look [b]here[/b] and [i]there[/i] end';
+      final protected = protector.protect(source);
+      // Whatever the engine does to the placeholders — reordering,
+      // dropping, padding, escaping — no private-use rune may survive
+      // the restore.
+      final mangled = protected
+          .replaceAll('\uE001', '')
+          .replaceAll('\uE0001\uE001', '\uE000');
+      final restored = protector.restore(mangled);
+      expect(restored, isNot(contains('\uE000')));
+      expect(restored, isNot(contains('\uE001')));
+    });
   });
 }
