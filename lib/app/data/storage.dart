@@ -52,13 +52,15 @@ const String identityCascadeTriggers = '''
     TasksIdentitiesTable,
     QueryStorageTable,
     FileCacheTable,
+    TranslationsTable,
+    TagDictionaryTable,
   ],
 )
 class AppDatabase extends $AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -126,6 +128,21 @@ class AppDatabase extends $AppDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_history_visited_at '
           'ON histories_table (visited_at)',
+        );
+      }
+      if (from < 11) {
+        // The translation caches are filled on demand and their loss
+        // costs a request, not data. createTable does not create the
+        // indexes, unlike createAll, so they are written by hand.
+        await m.createTable(translationsTable);
+        await m.createTable(tagDictionaryTable);
+        await customStatement(
+          'CREATE UNIQUE INDEX IF NOT EXISTS translation_lookup '
+          'ON translations_table (service, target, source)',
+        );
+        await customStatement(
+          'CREATE UNIQUE INDEX IF NOT EXISTS tag_dictionary_lookup '
+          'ON tag_dictionary_table (language, tag)',
         );
       }
     },

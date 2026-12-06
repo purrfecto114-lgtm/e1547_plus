@@ -864,7 +864,6 @@ typedef $$FollowsIdentitiesTableTableProcessedTableManager =
       i2.FollowIdentity,
       i0.PrefetchHooks Function({bool identity, bool follow})
     >;
-
 mixin $FollowRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$FollowsTableTable get followsTable => i3.ReadDatabaseContainer(
     attachedDatabase,
