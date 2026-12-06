@@ -47,9 +47,14 @@ Future<void> resolveSystemProxy() async {
 /// proxy resolved from the system settings can sit on that network: a
 /// router, or a local proxy app publishing itself on the loopback. The
 /// match covers the loopback and link-local ranges, the private ipv4
-/// ranges and the ipv6 unique-local range; hostnames are never matched,
-/// since reaching them goes through the resolver's unicast path.
+/// ranges and the ipv6 unique-local range; a .local hostname resolves
+/// through the multicast dns path the same permission gates, so it
+/// matches too, while other hostnames are left alone, since reaching
+/// them goes through the resolver's unicast path.
 bool isLocalNetworkHost(String host) {
+  if (host.toLowerCase().endsWith('.local')) {
+    return true;
+  }
   final address = InternetAddress.tryParse(host);
   if (address == null) {
     return false;

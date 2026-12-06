@@ -33,6 +33,14 @@ void main() {
       expect(isLocalNetworkHost('static1.e621.net'), isFalse);
       expect(isLocalNetworkHost(''), isFalse);
     });
+
+    test('matches local dns names', () {
+      // A .local name resolves through multicast dns, which the same
+      // android 17 permission gates.
+      expect(isLocalNetworkHost('router.local'), isTrue);
+      expect(isLocalNetworkHost('proxy.Local'), isTrue);
+      expect(isLocalNetworkHost('router.example.com'), isFalse);
+    });
   });
 
   group('requestLocalNetworkPermission', () {
