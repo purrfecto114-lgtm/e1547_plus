@@ -6,6 +6,7 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class PoolDisplay extends StatelessWidget {
@@ -70,7 +71,7 @@ class PoolRelationTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    TranslatableText(
                       pool == null ? '#$id' : tagToName(pool.name),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

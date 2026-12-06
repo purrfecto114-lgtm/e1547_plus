@@ -15,3 +15,4 @@ export 'data/tag_lookup.dart';
 export 'widget/holder.dart';
 export 'widget/page_scope.dart';
 export 'widget/scope.dart';
+export 'widget/text.dart';

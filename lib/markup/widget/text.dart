@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
@@ -103,6 +105,22 @@ class _DTextState extends State<DText> {
 
   @override
   Widget build(BuildContext context) {
+    // The text registers itself: every read-only DText — a
+    // description, a comment, a wiki page — joins the switch it sits
+    // under, a page's own one where there is one, the global one
+    // otherwise. The editors' DTexts never reach this: they pass
+    // translate: false, and what the user is typing is never asked
+    // about.
+    if (widget.translate) {
+      // The page's own switch answers for a DText under it, the
+      // global one for a DText on its own route.
+      final page = TranslationPageScope.read(context);
+      final controller = TranslationScope.read(context);
+      final holder = page != null ? page.addTexts : controller?.addTexts;
+      if (holder != null) {
+        unawaited(holder([widget.value]));
+      }
+    }
     // A translation arriving does not change widget.value, so the
     // update path does not run; the scope's notification rebuilds this
     // widget, and the value is compared here.

@@ -1,5 +1,6 @@
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/topic/topic.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 import 'package:relative_time/relative_time.dart';
 
@@ -35,7 +36,7 @@ class TopicTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        TranslatableText(
                           topic.title,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:e1547/client/client.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
@@ -86,14 +84,9 @@ class PostDetail extends StatelessWidget {
       controller: TranslationScope.read(context),
       child: Builder(
         builder: (context) {
-          // The description joins the page's texts as soon as the page
-          // is on screen, so the toggle above the media has something
-          // to translate. Registering sends nothing: the engine is only
-          // asked once the reader flips the toggle or the global
-          // switch.
-          unawaited(
-            TranslationPageScope.read(context)!.addTexts([post.description]),
-          );
+          // The description's DText and the comments' DTexts register
+          // with the page on their own, so the toggle above the media
+          // has the page's texts without a wiring here.
           return LinkPreviewProvider(
             // Hosts the page's single link preview provider, so the
             // description and every comment share one overlay entry

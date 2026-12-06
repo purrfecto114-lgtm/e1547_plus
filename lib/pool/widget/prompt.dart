@@ -5,6 +5,7 @@ import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 Future<void> showPoolPrompt({
@@ -15,7 +16,7 @@ Future<void> showPoolPrompt({
   dialogWidth: 800,
   pinnedHeader: true,
   header: (context) => PromptHeader(
-    title: Text(
+    title: TranslatableText(
       tagToName(pool.name),
       style: Theme.of(context).textTheme.titleLarge,
       softWrap: true,

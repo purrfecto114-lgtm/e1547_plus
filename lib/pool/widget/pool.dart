@@ -7,6 +7,7 @@ import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class PoolPage extends StatelessWidget {
@@ -43,7 +44,7 @@ class PoolPage extends StatelessWidget {
                   child: AdaptiveScaffold(
                     appBar: PostSelectionAppBar(
                       child: DefaultAppBar(
-                        title: Text(tagToName(pool.name)),
+                        title: TranslatableText(tagToName(pool.name)),
                         actions: [
                           IconButton(
                             icon: const Icon(Icons.info_outline),

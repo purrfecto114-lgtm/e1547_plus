@@ -4,6 +4,7 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class PoolTile extends StatelessWidget {
@@ -18,7 +19,7 @@ class PoolTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final TileLayoutData layout = TileLayout.of(context);
     final bool staggered = layout.stagger == GridQuilt.vertical;
-    final Widget title = Text(
+    final Widget title = TranslatableText(
       tagToName(pool.name),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
