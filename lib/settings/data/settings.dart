@@ -304,6 +304,39 @@ class Settings extends NotifiedSettings {
     initialValue: CacheSize.automatic,
     values: CacheSize.values,
   );
+
+  /// Whether the translation is on.
+  ///
+  /// The feature ships as a beta: it starts off, and the switch lives
+  /// in the settings rather than on a page.
+  late final ValueNotifier<bool> translationEnabled = createSetting<bool>(
+    key: 'translationEnabled',
+    initialValue: false,
+  );
+
+  /// Which engine the translations come from.
+  late final ValueNotifier<String> translationService = createSetting<String>(
+    key: 'translationService',
+    initialValue: 'google',
+  );
+
+  /// The chat completions url of the user's own engine.
+  late final ValueNotifier<String?> translationEndpoint = createSetting<String?>(
+    key: 'translationEndpoint',
+    initialValue: null,
+  );
+
+  /// The model the user's own engine is asked for.
+  late final ValueNotifier<String?> translationModel = createSetting<String?>(
+    key: 'translationModel',
+    initialValue: null,
+  );
+
+  /// The key of the user's own engine.
+  late final ValueNotifier<String?> translationApiKey = createSetting<String?>(
+    key: 'translationApiKey',
+    initialValue: null,
+  );
 }
 
 // Decoding high tier videos can push low end Android devices, especially

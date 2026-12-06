@@ -198,6 +198,13 @@ class SettingsAppearanceSection extends StatelessWidget {
             ),
           ),
         ),
+        ListTile(
+          leading: const Icon(Icons.translate),
+          title: Text(l10n.settingsTranslation),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => const TranslationSection()),
+          ),
+        ),
       ],
     );
   }
