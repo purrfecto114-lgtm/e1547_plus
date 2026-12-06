@@ -82,123 +82,143 @@ class PostDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The description joins the controller as soon as the page is on
-    // screen, so the translation switch has something to translate.
-    // Registering sends nothing: the engine is only called once the
-    // user turns the switch on in the settings.
-    final TranslationController? controller = TranslationScope.read(context);
-    if (controller != null) {
-      unawaited(controller.addTexts([post.description]));
-    }
-    return LinkPreviewProvider(
-      // Hosts the page's single link preview provider, so the
-      // description and every comment share one overlay entry instead
-      // of creating a provider each. DTexts look for this ancestor
-      // before creating a provider of their own.
-      child: PostVideoRoute(
-        post: post,
-        // A detail page is browsing, not watching: its video stays
-        // deferred until the play button.
-        autoLoad: false,
-        child: PostHistoryConnector(
-          post: post,
-          child: ScrollToDismiss(
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              extendBodyBehindAppBar: true,
-              appBar: PostDetailAppBar(post: post),
-              floatingActionButtonLocation: Handedness.of(
-                context,
-              ).floatingActionButtonLocation,
-              floatingActionButton: context.read<Client>().hasLogin
-                  ? DismissFade(child: PostDetailFab(post: post))
-                  : null,
-              body: MediaQuery.removeViewInsets(
-                context: context,
-                removeTop: true,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    DismissFade(
-                      child: ColoredBox(
-                        color: Theme.of(context).scaffoldBackgroundColor,
+    return TranslationPageProvider(
+      controller: TranslationScope.read(context),
+      child: Builder(
+        builder: (context) {
+          // The description joins the page's texts as soon as the page
+          // is on screen, so the toggle above the media has something
+          // to translate. Registering sends nothing: the engine is only
+          // asked once the reader flips the toggle or the global
+          // switch.
+          unawaited(
+            TranslationPageScope.read(context)!.addTexts([post.description]),
+          );
+          return LinkPreviewProvider(
+            // Hosts the page's single link preview provider, so the
+            // description and every comment share one overlay entry
+            // instead of creating a provider each. DTexts look for this
+            // ancestor before creating a provider of their own.
+            child: PostVideoRoute(
+              post: post,
+              // A detail page is browsing, not watching: its video stays
+              // deferred until the play button.
+              autoLoad: false,
+              child: PostHistoryConnector(
+                post: post,
+                child: ScrollToDismiss(
+                  child: Scaffold(
+                    backgroundColor: Colors.transparent,
+                    extendBodyBehindAppBar: true,
+                    appBar: PostDetailAppBar(post: post),
+                    floatingActionButtonLocation: Handedness.of(
+                      context,
+                    ).floatingActionButtonLocation,
+                    // The toggle rides above the favorite: the two are
+                    // the page's own rail over the media, and the
+                    // toggle asks for no login the way the favorite
+                    // does.
+                    floatingActionButton: Builder(
+                      builder: (context) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DismissFade(child: const PostDetailTranslationFab()),
+                          if (context.read<Client>().hasLogin) ...[
+                            const SizedBox(height: 16),
+                            DismissFade(child: PostDetailFab(post: post)),
+                          ],
+                        ],
                       ),
                     ),
-                    Builder(
-                      builder: (context) {
-                        final size = MediaQuery.sizeOf(context);
-                        if (size.width < 1000) {
-                          return ListView(
-                            primary: true,
-                            padding: EdgeInsets.only(
-                              top: MediaQuery.of(context).padding.top,
-                              bottom: kBottomNavigationBarHeight + 24,
+                    body: MediaQuery.removeViewInsets(
+                      context: context,
+                      removeTop: true,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          DismissFade(
+                            child: ColoredBox(
+                              color: Theme.of(context).scaffoldBackgroundColor,
                             ),
-                            children: [
-                              image(context, size),
-                              DismissFade(child: upperBody(context)),
-                              DismissFade(child: middleBody(context)),
-                              DismissFade(child: lowerBody(context)),
-                            ],
-                          );
-                        } else {
-                          double sideBarWidth;
-                          if (size.width > 1400) {
-                            sideBarWidth = 404;
-                          } else {
-                            sideBarWidth = 304;
-                          }
-                          return CustomScrollView(
-                            primary: true,
-                            slivers: [
-                              SliverCrossAxisGroup(
-                                slivers: [
-                                  SliverMainAxisGroup(
-                                    slivers: [
-                                      SliverToBoxAdapter(
-                                        child: Column(
-                                          children: [
-                                            image(context, size),
-                                            DismissFade(
-                                              child: upperBody(context),
+                          ),
+                          Builder(
+                            builder: (context) {
+                              final size = MediaQuery.sizeOf(context);
+                              if (size.width < 1000) {
+                                return ListView(
+                                  primary: true,
+                                  padding: EdgeInsets.only(
+                                    top: MediaQuery.of(context).padding.top,
+                                    bottom: kBottomNavigationBarHeight + 24,
+                                  ),
+                                  children: [
+                                    image(context, size),
+                                    DismissFade(child: upperBody(context)),
+                                    DismissFade(child: middleBody(context)),
+                                    DismissFade(child: lowerBody(context)),
+                                  ],
+                                );
+                              } else {
+                                double sideBarWidth;
+                                if (size.width > 1400) {
+                                  sideBarWidth = 404;
+                                } else {
+                                  sideBarWidth = 304;
+                                }
+                                return CustomScrollView(
+                                  primary: true,
+                                  slivers: [
+                                    SliverCrossAxisGroup(
+                                      slivers: [
+                                        SliverMainAxisGroup(
+                                          slivers: [
+                                            SliverToBoxAdapter(
+                                              child: Column(
+                                                children: [
+                                                  image(context, size),
+                                                  DismissFade(
+                                                    child: upperBody(context),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            DismissSliverFade(
+                                              sliver: SliverPostCommentSection(
+                                                postId: post.id,
+                                              ),
                                             ),
                                           ],
                                         ),
-                                      ),
-                                      DismissSliverFade(
-                                        sliver: SliverPostCommentSection(
-                                          postId: post.id,
+                                        SliverConstrainedCrossAxis(
+                                          maxExtent: sideBarWidth,
+                                          sliver: SliverToBoxAdapter(
+                                            child: DismissFade(
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const SizedBox(height: 56),
+                                                  lowerBody(context),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  SliverConstrainedCrossAxis(
-                                    maxExtent: sideBarWidth,
-                                    sliver: SliverToBoxAdapter(
-                                      child: DismissFade(
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const SizedBox(height: 56),
-                                            lowerBody(context),
-                                          ],
-                                        ),
-                                      ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          );
-                        }
-                      },
+                                  ],
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

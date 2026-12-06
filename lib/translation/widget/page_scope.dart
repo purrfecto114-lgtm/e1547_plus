@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:e1547/translation/translation.dart';
+import 'package:flutter/widgets.dart';
+
+/// The page-level translation state of one route.
+///
+/// It is the page's own switch: a null override follows the global
+/// one, a true one translates this page on its own — even while the
+/// global switch is off — and a false one shows the original whatever
+/// the global switch says. The DTexts of the page consult it before
+/// the app-wide controller, so the reader flips one page without
+/// touching the rest of the app.
+class TranslationPageController extends ChangeNotifier {
+  TranslationPageController({required this.controller});
+
+  /// The app-wide controller, or null when none is mounted above.
+  ///
+  /// The holder keeps one for the app's whole life, so it is held once
+  /// here and never follows a rebuild's widget.
+  final TranslationController? controller;
+
+  bool? _override;
+  final Set<String> _texts = {};
+
+  /// Whether this page shows the original whatever the global switch
+  /// says.
+  bool get forcedOriginal => _override == false;
+
+  /// What this page currently shows: its own override, or the global
+  /// switch — plus what it already holds — behind a null one.
+  bool get showsTranslations {
+    if (_override != null) return _override!;
+    final controller = this.controller;
+    if (controller == null) return false;
+    if (controller.enabled) return true;
+    // A page that was translated on its own leaves its answers cached;
+    // a reader returning to it finds them shown, so the button says
+    // so too.
+    return _texts.any((text) => controller.translated(text) != null);
+  }
+
+  /// The toggle button's action.
+  ///
+  /// The override flips first and the notify leaves before the
+  /// engine, so the button answers the tap at once; a forced
+  /// translation then runs the page's own texts through the engine,
+  /// because the global switch stays off.
+  Future<void> toggle() async {
+    if (showsTranslations) {
+      _override = false;
+    } else {
+      _override = true;
+    }
+    notifyListeners();
+    final controller = this.controller;
+    if (_override == true && controller != null && !controller.enabled) {
+      await controller.translateAll(_texts);
+    }
+  }
+
+  /// Registers the [texts] this page shows.
+  ///
+  /// The texts join the app-wide controller as well, and a page that
+  /// translates on its own runs its late texts through the engine —
+  /// the comments that arrive after the toggle, for example — and
+  /// waits for them, so a caller that awaits this sees them on the
+  /// screen.
+  Future<void> addTexts(Iterable<String> texts) async {
+    final fresh = <String>[];
+    for (final text in texts) {
+      if (text.isNotEmpty && _texts.add(text)) fresh.add(text);
+    }
+    if (fresh.isEmpty) return;
+    final controller = this.controller;
+    if (controller == null) return;
+    unawaited(controller.addTexts(fresh));
+    if (_override == true && !controller.enabled) {
+      await controller.translateAll(fresh);
+    }
+  }
+}
+
+/// Carries the [TranslationPageController] of one page down its tree.
+///
+/// The scope is an [InheritedNotifier], so the widgets that depend on
+/// it are rebuilt when the page's controller notifies — that is what
+/// flips the toggle button the moment it answers a tap.
+class TranslationPageScope
+    extends InheritedNotifier<TranslationPageController> {
+  const TranslationPageScope({
+    super.key,
+    required TranslationPageController controller,
+    required super.child,
+  }) : super(notifier: controller);
+
+  /// The controller of the nearest page scope, or null.
+  ///
+  /// Registers a dependency, so a flip of the page's override rebuilds
+  /// the caller; call it from a build method only.
+  static TranslationPageController? watch(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<TranslationPageScope>()
+      ?.notifier;
+
+  /// The controller of the nearest page scope, or null.
+  ///
+  /// Walks the tree without registering a dependency, so it is legal
+  /// at any time — from event handlers and lifecycle methods alike.
+  static TranslationPageController? read(BuildContext context) {
+    final element = context
+        .getElementForInheritedWidgetOfExactType<TranslationPageScope>();
+    final widget = element?.widget;
+    if (widget is! TranslationPageScope) return null;
+    return widget.notifier;
+  }
+}
+
+/// Owns the [TranslationPageController] of one route.
+///
+/// The provider rides above one detail page's tree, so the page's
+/// texts, its toggle button and its DTexts share the same page
+/// controller, and routes pushed from the page stay outside it: the
+/// comments page a reader opens from here follows the global switch,
+/// not this page's own.
+class TranslationPageProvider extends StatefulWidget {
+  const TranslationPageProvider({
+    super.key,
+    required this.controller,
+    required this.child,
+  });
+
+  /// The app-wide controller the page's own one rides on.
+  final TranslationController? controller;
+
+  final Widget child;
+
+  @override
+  State<TranslationPageProvider> createState() =>
+      _TranslationPageProviderState();
+}
+
+class _TranslationPageProviderState extends State<TranslationPageProvider> {
+  late final TranslationPageController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = TranslationPageController(controller: widget.controller);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      TranslationPageScope(controller: controller, child: widget.child);
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+}

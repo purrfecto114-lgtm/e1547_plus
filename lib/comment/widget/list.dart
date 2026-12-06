@@ -10,16 +10,27 @@ import 'package:flutter/material.dart';
 ///
 /// The comments arrive through the query builder, so the bodies are
 /// registered where they load. Registering sends nothing: the engine is
-/// only called once the user turns the translation on in the settings.
+/// only called once the user turns the translation on in the settings,
+/// or flips the page's own toggle. A comment list under a page scope —
+/// a post detail page, for example — registers with that scope, so
+/// its texts follow the page's own switch; one on its own route — a
+/// comments page pushed from elsewhere — registers with the global
+/// controller alone.
 void _registerBodies(
   BuildContext context,
   InfiniteQueryStatus<List<Comment>, int> state,
 ) {
   final List<Comment> comments =
       state.data?.pages.expand((page) => page).toList() ?? const <Comment>[];
+  final page = TranslationPageScope.read(context);
+  if (page != null) {
+    unawaited(page.addTexts(comments.map((comment) => comment.body)));
+    return;
+  }
   final TranslationController? controller = TranslationScope.read(context);
-  if (controller == null) return;
-  unawaited(controller.addTexts(comments.map((comment) => comment.body)));
+  if (controller != null) {
+    unawaited(controller.addTexts(comments.map((comment) => comment.body)));
+  }
 }
 
 class CommentList extends StatelessWidget {

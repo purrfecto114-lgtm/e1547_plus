@@ -54,12 +54,17 @@ class _DTextState extends State<DText> {
   /// original otherwise.
   ///
   /// The editors opt out through [DText.translate], so what the user
-  /// is typing is never rewritten.
+  /// is typing is never rewritten. A page that shows the original
+  /// wins over every translation as well: the reader flipped the
+  /// page's own switch, so the source stays.
   String get _value {
     if (!widget.translate) return widget.value;
     // watch() registers the dependency the scope needs to rebuild this
     // widget when a translation arrives. It is legal here because the
     // getter runs from build().
+    if (TranslationPageScope.watch(context)?.forcedOriginal ?? false) {
+      return widget.value;
+    }
     final TranslationController? controller = TranslationScope.watch(context);
     return controller?.translated(widget.value) ?? widget.value;
   }
