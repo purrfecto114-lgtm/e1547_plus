@@ -122,9 +122,7 @@ class PostDetail extends StatelessWidget {
                       builder: (context) => Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const DismissFade(
-                            child: PostDetailTranslationFab(),
-                          ),
+                          const DismissFade(child: PostDetailTranslationFab()),
                           if (context.read<Client>().hasLogin) ...[
                             const SizedBox(height: 16),
                             DismissFade(child: PostDetailFab(post: post)),
