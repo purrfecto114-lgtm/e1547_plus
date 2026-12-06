@@ -1,0 +1,5 @@
+a release candidate: the cache settings and the beta translation.
+
+added:
+- the media file cache holds itself to a budget the user picks in the settings, and the new storage section names its current size and empties it on request
+- a beta translation of a post's description and comments into the app's language, with the switch in the settings, a choice of engine (the bundled one or the user's own openai-compatible endpoint), and an importable tag description dictionary

@@ -1,5 +1,87 @@
 # Changelog
 
+## [22.12.0-rc.1] - 2026-12-06
+
+### Added
+- the media file cache holds itself to a budget the user picks in the
+  settings: the automatic tier keeps the platform split the performance
+  research prescribed (a quarter of the desktop budget on phones),
+  explicit tiers pin it, a smaller budget frees its over-budget tail at
+  once instead of waiting for the store's next cleanup, and the new
+  storage section names the cache's current size and empties it on
+  request with the freed size reported back
+- a beta on-demand translation of a post's description and comments
+  into the app's language: the switch lives in the settings (the
+  feature is a beta, so a page's app bar never held it), the bundled
+  google engine rides the app's proxy-aware client while a
+  user-configured openai-compatible endpoint covers ollama and
+  self-hosted models with no model shipped in the apk, the markup
+  never reaches an engine unprotected (dtext tags travel as
+  placeholders and are put back after the answer), every page's texts
+  leave as one batched request cached in the database by engine and
+  language, and the user's own tag descriptions import from a json
+  file next to the bundled dictionaries
+
+## [22.11.4] - 2026-12-05
+
+### Fixed
+- importing a backup that opted into carrying browsing history and
+  subscriptions wiped both before the import ever installed them: the
+  staging sanitize ran with its all-false default selection, and the
+  data was gone the moment the file was picked. Staging now sanitizes
+  with history and follows kept, while logins stay stripped as they
+  always were
+- a blacklist line holding only a lone - or ~ matched every post on
+  the site: it passed the blank-line and comment guards, lost its only
+  token to the prefix parser, and survived as a denier with nothing
+  left to deny by. A line with neither a required nor an optional
+  token is now treated like a blank line
+- the lock screen re-verified guesses typed during a running
+  verification the moment its verdict landed, moving twice the guesses
+  the backoff exists to throttle: the buffered presses now wait out
+  the cooldown they triggered before they replay
+- the fingerprint prompt never appeared when the app cold-started
+  straight into the pin lock: the sensor probe lands after the first
+  frame, and the prompt scheduled in initState missed the rebuild that
+  carried it. The pad now prompts once when the sensor turns ready,
+  and stands down when typing has already begun
+- a host that accepted the connection probe but never answered held
+  the probe open forever: the timeout only bounded the TCP handshake,
+  the checking guard never fell, and every later probe cycle silently
+  retired until the app restarted. The response wait is bounded too
+  now, and a missed deadline reads as offline like every other
+  transport failure
+- two cache managers racing the first download of one file crashed
+  with an ArgumentError when the loser's row came up for update: its
+  plain insert degraded into an id-less object on the unique index.
+  The insert now upserts on that index and hands back the surviving
+  row's id
+
+### Added
+- the release carries an iOS 14 build again: the flutter 3.47 engine
+  raised the app's minimum to iOS 15, which stranded older devices on
+  the last 3.44 build. A separate support line builds from a pinned
+  3.44 toolchain and ships as e1547-ios14.ipa alongside the main
+  packages, so installs on iOS 14 stay possible without holding the
+  whole app back
+
+## [22.11.3] - 2026-11-28
+
+### Fixed
+- scrolling fast to the end of a long search loaded every thumbnail the
+  fling swept past instead of only the tiles it landed on: the lazy
+  viewport builds each tile it flies over, and every one of them started
+  its download and decode the moment it mounted, crowding the bandwidth
+  and the decoders with pixels nobody was looking at and delaying the
+  tiles under the resting finger. Tiles now mount behind a settle gate
+  that reads the framework's own deferred-loading heuristic — scroll
+  velocity above the screen's physical pixel length — and shows their
+  placeholder without starting an image stream; a tile the fling destroys
+  as it passes never loads at all, one the fling deposits in the resting
+  viewport loads the moment the velocity drops, and slow drags stay below
+  the threshold so browsing keeps rendering what it passes. The posts
+  grid, its comic and feed variants and the pool covers all ride the gate
+
 ## [22.11.2] - 2026-11-27
 
 ### Fixed
@@ -2576,3 +2658,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.11.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.10.1+247...22.11.0+248
 [22.11.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.0+248...22.11.1+249
 [22.11.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.1+249...22.11.2+250
+[22.11.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.2+250...22.11.3+251
+[22.11.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.3+251...22.11.4+252
+[22.12.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4+252...22.12.0-rc.1+253
