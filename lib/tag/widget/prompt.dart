@@ -2,11 +2,12 @@ import 'package:collection/collection.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/history/history.dart';
 import 'package:e1547/l10n/app_localizations.dart';
-import 'package:e1547/l10n/tag_descriptions.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
+import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:e1547/wiki/wiki.dart';
 import 'package:flutter/material.dart';
 
@@ -202,6 +203,20 @@ class _SearchTagDisplayState extends State<SearchTagDisplay> {
     return results.firstWhereOrNull((e) => e.title == tagToRaw(widget.tag));
   }
 
+  /// The description to show: the bundled one, or the user's own.
+  ///
+  /// The future lives in the state: a fresh future on every build
+  /// would restart the lookup, and the completion would rebuild the
+  /// widget that made it — an endless loop, with a database query in
+  /// every turn. The tag prompt holds its wiki future the same way.
+  late Future<String?> description = _retrieveDescription();
+
+  Future<String?> _retrieveDescription() => lookupTagDescription(
+    tagToRaw(widget.tag),
+    Localizations.maybeLocaleOf(context) ?? const Locale('en'),
+    TagDictionaryRepository(database: context.read<Client>().storage.sqlite),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -223,56 +238,58 @@ class _SearchTagDisplayState extends State<SearchTagDisplay> {
   @override
   Widget build(BuildContext context) {
     // chinese users get a curated offline description for common tags,
-    // both when a wiki exists and when it does not
-    final String? localized = localizedTagDescription(
-      tagToRaw(widget.tag),
-      Localizations.maybeLocaleOf(context) ?? const Locale('en'),
-    );
+    // both when a wiki exists and when it does not, and the user's own
+    // entries answer where the bundled ones have nothing
     return FutureBuilder<Wiki?>(
       future: wiki,
-      builder: (context, snapshot) => CrossFade.builder(
-        style: FadeAnimationStyle.stacked,
-        showChild: snapshot.connectionState == ConnectionState.done,
-        builder: (context) {
-          // A local entry always wins: a failed wiki request must not
-          // cover up the description that is already available offline.
-          if (localized != null) {
-            return DText(localized);
-          }
-          if (snapshot.hasData) {
-            return DText(snapshot.data!.body);
-          } else if (snapshot.hasError) {
-            return IconMessage(
-              title: Text(AppLocalizations.of(context).tagUnableToRetrieveWiki),
-              icon: const Icon(Icons.warning_amber_outlined),
-              direction: Axis.horizontal,
-            );
-          } else {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    AppLocalizations.of(context).tagNoWikiEntry,
-                    style: TextStyle(
-                      color: dimTextColor(context, 0.5),
-                      fontStyle: FontStyle.italic,
+      builder: (context, snapshot) => FutureBuilder<String?>(
+        future: description,
+        builder: (context, descriptionSnapshot) => CrossFade.builder(
+          style: FadeAnimationStyle.stacked,
+          showChild: snapshot.connectionState == ConnectionState.done,
+          builder: (context) {
+            // A local entry always wins: a failed wiki request must not
+            // cover up the description that is already available offline.
+            if (descriptionSnapshot.data != null) {
+              return DText(descriptionSnapshot.data!);
+            }
+            if (snapshot.hasData) {
+              return DText(snapshot.data!.body);
+            } else if (snapshot.hasError) {
+              return IconMessage(
+                title: Text(
+                  AppLocalizations.of(context).tagUnableToRetrieveWiki,
+                ),
+                icon: const Icon(Icons.warning_amber_outlined),
+                direction: Axis.horizontal,
+              );
+            } else {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      AppLocalizations.of(context).tagNoWikiEntry,
+                      style: TextStyle(
+                        color: dimTextColor(context, 0.5),
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          }
-        },
-        secondChild: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(),
-            ),
-          ],
+                ],
+              );
+            }
+          },
+          secondChild: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
+            ],
+          ),
         ),
       ),
     );

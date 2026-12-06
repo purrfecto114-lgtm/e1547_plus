@@ -278,6 +278,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDownloadLocation => '다운로드 위치';
 
   @override
+  String get settingsTranslation => '번역(Beta)';
+
+  @override
+  String get translationEnabled => '게시물과 댓글 번역';
+
+  @override
+  String get translationEnabledHint => '설명과 댓글을 앱 언어로 표시';
+
+  @override
+  String get settingsTranslationService => '엔진';
+
+  @override
+  String get translationServiceGoogle => '내장 엔진';
+
+  @override
+  String get translationServiceCustom => '자체 엔진(OpenAI 호환)';
+
+  @override
+  String get translationEndpoint => '엔드포인트';
+
+  @override
+  String get translationModel => '모델';
+
+  @override
+  String get translationApiKey => 'API 키';
+
+  @override
+  String get translationFailed => '번역 실패';
+
+  @override
+  String get translationImportTitle => '태그 설명 가져오기';
+
+  @override
+  String get translationImportDescription => '태그 이름과 설명이 담긴 JSON 파일을 선택하세요.';
+
+  @override
+  String get translationImportButton => '가져오기';
+
+  @override
+  String get translationImportEmpty => '파일에 읽을 수 있는 설명이 없습니다.';
+
+  @override
+  String translationImportDone(int count) {
+    return '설명 $count개를 가져왔습니다.';
+  }
+
+  @override
   String get settingsCacheSize => '캐시 크기';
 
   @override

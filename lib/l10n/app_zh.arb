@@ -77,6 +77,30 @@
   "postInfoShown": "在缩略图上显示信息",
   "postInfoHidden": "仅显示缩略图",
   "settingsDownloadLocation": "下载位置",
+  "settingsTranslation": "翻译（Beta）",
+  "translationEnabled": "翻译帖子和评论",
+  "translationEnabledHint": "按应用语言显示帖子描述和评论",
+  "settingsTranslationService": "引擎",
+  "translationServiceGoogle": "内置引擎",
+  "translationServiceCustom": "自有引擎（兼容 OpenAI）",
+  "translationEndpoint": "端点",
+  "translationModel": "模型",
+  "translationApiKey": "API 密钥",
+  "translationFailed": "翻译失败",
+  "translationImportTitle": "导入标签说明",
+  "translationImportDescription": "选择一个包含标签名和说明的 JSON 文件。",
+  "translationImportButton": "导入",
+  "translationImportEmpty": "文件中没有可读取的说明。",
+  "translationImportDone": "已导入 {count} 条说明。",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "缓存大小",
   "cacheSizeAutomatic": "自动",
   "cacheSizeSmall": "128 MB",

@@ -289,6 +289,55 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsDownloadLocation => 'Lokalizacja pobierania';
 
   @override
+  String get settingsTranslation => 'Tłumaczenie (Beta)';
+
+  @override
+  String get translationEnabled => 'Tłumacz posty i komentarze';
+
+  @override
+  String get translationEnabledHint =>
+      'Pokazuj opis i komentarze w języku aplikacji';
+
+  @override
+  String get settingsTranslationService => 'Silnik';
+
+  @override
+  String get translationServiceGoogle => 'Silnik wbudowany';
+
+  @override
+  String get translationServiceCustom => 'Własny silnik (zgodny z OpenAI)';
+
+  @override
+  String get translationEndpoint => 'Punkt końcowy';
+
+  @override
+  String get translationModel => 'Model';
+
+  @override
+  String get translationApiKey => 'Klucz API';
+
+  @override
+  String get translationFailed => 'Tłumaczenie nie powiodło się';
+
+  @override
+  String get translationImportTitle => 'Importuj opisy tagów';
+
+  @override
+  String get translationImportDescription =>
+      'Wybierz plik JSON z nazwami i opisami tagów.';
+
+  @override
+  String get translationImportButton => 'Importuj';
+
+  @override
+  String get translationImportEmpty => 'Plik nie zawierał czytelnych opisów.';
+
+  @override
+  String translationImportDone(int count) {
+    return 'Zaimportowano $count opisów.';
+  }
+
+  @override
   String get settingsCacheSize => 'Rozmiar pamięci podręcznej';
 
   @override

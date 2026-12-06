@@ -289,6 +289,55 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDownloadLocation => 'Папка для загрузок';
 
   @override
+  String get settingsTranslation => 'Перевод (Beta)';
+
+  @override
+  String get translationEnabled => 'Переводить посты и комментарии';
+
+  @override
+  String get translationEnabledHint =>
+      'Показывать описание и комментарии на языке приложения';
+
+  @override
+  String get settingsTranslationService => 'Движок';
+
+  @override
+  String get translationServiceGoogle => 'Встроенный движок';
+
+  @override
+  String get translationServiceCustom => 'Свой движок (совместим с OpenAI)';
+
+  @override
+  String get translationEndpoint => 'Эндпоинт';
+
+  @override
+  String get translationModel => 'Модель';
+
+  @override
+  String get translationApiKey => 'Ключ API';
+
+  @override
+  String get translationFailed => 'Не удалось перевести';
+
+  @override
+  String get translationImportTitle => 'Импорт описаний тегов';
+
+  @override
+  String get translationImportDescription =>
+      'Выберите JSON-файл с названиями и описаниями тегов.';
+
+  @override
+  String get translationImportButton => 'Импортировать';
+
+  @override
+  String get translationImportEmpty => 'В файле не было читаемых описаний.';
+
+  @override
+  String translationImportDone(int count) {
+    return 'Импортировано описаний: $count.';
+  }
+
+  @override
   String get settingsCacheSize => 'Размер кэша';
 
   @override

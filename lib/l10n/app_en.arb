@@ -145,6 +145,30 @@
   "postInfoShown": "info on post tiles",
   "postInfoHidden": "image tiles only",
   "settingsDownloadLocation": "Download location",
+  "settingsTranslation": "Translation (Beta)",
+  "translationEnabled": "Translate posts and comments",
+  "translationEnabledHint": "Show the description and comments in the app's language",
+  "settingsTranslationService": "Engine",
+  "translationServiceGoogle": "Built-in engine",
+  "translationServiceCustom": "Own engine (OpenAI compatible)",
+  "translationEndpoint": "Endpoint",
+  "translationModel": "Model",
+  "translationApiKey": "API key",
+  "translationFailed": "Translation failed",
+  "translationImportTitle": "Import tag descriptions",
+  "translationImportDescription": "Pick a JSON file of tag names and descriptions.",
+  "translationImportButton": "Import",
+  "translationImportEmpty": "The file held no readable descriptions.",
+  "translationImportDone": "{count} descriptions imported.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Cache size",
   "cacheSizeAutomatic": "Automatic",
   "cacheSizeSmall": "128 MB",

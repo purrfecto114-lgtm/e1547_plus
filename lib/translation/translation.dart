@@ -5,4 +5,5 @@ export 'data/google.dart';
 export 'data/markup.dart';
 export 'data/openai_compatible.dart';
 export 'data/service.dart';
+export 'data/tag_lookup.dart';
 export 'widget/scope.dart';

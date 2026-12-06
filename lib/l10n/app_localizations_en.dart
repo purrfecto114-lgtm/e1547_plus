@@ -279,6 +279,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDownloadLocation => 'Download location';
 
   @override
+  String get settingsTranslation => 'Translation (Beta)';
+
+  @override
+  String get translationEnabled => 'Translate posts and comments';
+
+  @override
+  String get translationEnabledHint =>
+      'Show the description and comments in the app\'s language';
+
+  @override
+  String get settingsTranslationService => 'Engine';
+
+  @override
+  String get translationServiceGoogle => 'Built-in engine';
+
+  @override
+  String get translationServiceCustom => 'Own engine (OpenAI compatible)';
+
+  @override
+  String get translationEndpoint => 'Endpoint';
+
+  @override
+  String get translationModel => 'Model';
+
+  @override
+  String get translationApiKey => 'API key';
+
+  @override
+  String get translationFailed => 'Translation failed';
+
+  @override
+  String get translationImportTitle => 'Import tag descriptions';
+
+  @override
+  String get translationImportDescription =>
+      'Pick a JSON file of tag names and descriptions.';
+
+  @override
+  String get translationImportButton => 'Import';
+
+  @override
+  String get translationImportEmpty =>
+      'The file held no readable descriptions.';
+
+  @override
+  String translationImportDone(int count) {
+    return '$count descriptions imported.';
+  }
+
+  @override
   String get settingsCacheSize => 'Cache size';
 
   @override

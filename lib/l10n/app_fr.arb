@@ -77,6 +77,30 @@
   "postInfoShown": "infos sur les tuiles",
   "postInfoHidden": "tuiles image uniquement",
   "settingsDownloadLocation": "Emplacement de téléchargement",
+  "settingsTranslation": "Traduction (Beta)",
+  "translationEnabled": "Traduire les publications et commentaires",
+  "translationEnabledHint": "Afficher la description et les commentaires dans la langue de l'application",
+  "settingsTranslationService": "Moteur",
+  "translationServiceGoogle": "Moteur intégré",
+  "translationServiceCustom": "Moteur personnel (compatible OpenAI)",
+  "translationEndpoint": "Point de terminaison",
+  "translationModel": "Modèle",
+  "translationApiKey": "Clé d'API",
+  "translationFailed": "Échec de la traduction",
+  "translationImportTitle": "Importer des descriptions de tags",
+  "translationImportDescription": "Choisissez un fichier JSON de noms et descriptions de tags.",
+  "translationImportButton": "Importer",
+  "translationImportEmpty": "Le fichier ne contenait aucune description lisible.",
+  "translationImportDone": "{count} descriptions importées.",
+  "@translationImportDone": {
+    "description": "Shown after a tag description file was imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
   "settingsCacheSize": "Taille du cache",
   "cacheSizeAutomatic": "Automatique",
   "cacheSizeSmall": "128 MB",

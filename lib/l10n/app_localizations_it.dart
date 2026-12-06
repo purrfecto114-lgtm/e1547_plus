@@ -281,6 +281,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsDownloadLocation => 'Posizione download';
 
   @override
+  String get settingsTranslation => 'Traduzione (Beta)';
+
+  @override
+  String get translationEnabled => 'Traduci post e commenti';
+
+  @override
+  String get translationEnabledHint =>
+      'Mostra la descrizione e i commenti nella lingua dell\'app';
+
+  @override
+  String get settingsTranslationService => 'Motore';
+
+  @override
+  String get translationServiceGoogle => 'Motore integrato';
+
+  @override
+  String get translationServiceCustom =>
+      'Motore personale (compatibile OpenAI)';
+
+  @override
+  String get translationEndpoint => 'Endpoint';
+
+  @override
+  String get translationModel => 'Modello';
+
+  @override
+  String get translationApiKey => 'Chiave API';
+
+  @override
+  String get translationFailed => 'Traduzione non riuscita';
+
+  @override
+  String get translationImportTitle => 'Importa descrizioni dei tag';
+
+  @override
+  String get translationImportDescription =>
+      'Scegli un file JSON di nomi e descrizioni di tag.';
+
+  @override
+  String get translationImportButton => 'Importa';
+
+  @override
+  String get translationImportEmpty =>
+      'Il file non conteneva descrizioni leggibili.';
+
+  @override
+  String translationImportDone(int count) {
+    return '$count descrizioni importate.';
+  }
+
+  @override
   String get settingsCacheSize => 'Dimensione della cache';
 
   @override

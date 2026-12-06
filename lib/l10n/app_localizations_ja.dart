@@ -274,6 +274,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDownloadLocation => 'ダウンロード先';
 
   @override
+  String get settingsTranslation => '翻訳（Beta）';
+
+  @override
+  String get translationEnabled => '投稿とコメントを翻訳';
+
+  @override
+  String get translationEnabledHint => '説明とコメントをアプリの言語で表示';
+
+  @override
+  String get settingsTranslationService => 'エンジン';
+
+  @override
+  String get translationServiceGoogle => '内蔵エンジン';
+
+  @override
+  String get translationServiceCustom => '自前エンジン（OpenAI 互換）';
+
+  @override
+  String get translationEndpoint => 'エンドポイント';
+
+  @override
+  String get translationModel => 'モデル';
+
+  @override
+  String get translationApiKey => 'API キー';
+
+  @override
+  String get translationFailed => '翻訳に失敗しました';
+
+  @override
+  String get translationImportTitle => 'タグ説明をインポート';
+
+  @override
+  String get translationImportDescription => 'タグ名と説明の JSON ファイルを選択してください。';
+
+  @override
+  String get translationImportButton => 'インポート';
+
+  @override
+  String get translationImportEmpty => 'ファイルに読み取り可能な説明がありませんでした。';
+
+  @override
+  String translationImportDone(int count) {
+    return '$count 件の説明をインポートしました。';
+  }
+
+  @override
   String get settingsCacheSize => 'キャッシュサイズ';
 
   @override
