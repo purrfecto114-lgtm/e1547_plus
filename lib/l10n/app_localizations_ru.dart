@@ -320,6 +320,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceGlm => 'GLM (бесплатно)';
+
+  @override
   String get translationTranslatePost => 'Перевести этот пост';
 
   @override

@@ -27,6 +27,9 @@ class TranslationServiceFactory {
         GeminiTranslationService(model: model ?? '', apiKey: apiKey),
       'microsoft' when apiKey != null && apiKey.isNotEmpty =>
         MicrosoftTranslationService(apiKey: apiKey),
+      'glm' when apiKey != null && apiKey.isNotEmpty => GlmTranslationService(
+        apiKey: apiKey,
+      ),
       _ => GoogleTranslationService(),
     };
   }
@@ -59,6 +62,9 @@ bool sameTranslationEngine(TranslationService a, TranslationService b) {
     return a.model == b.model && a.apiKey == b.apiKey;
   }
   if (a is MicrosoftTranslationService && b is MicrosoftTranslationService) {
+    return a.apiKey == b.apiKey;
+  }
+  if (a is GlmTranslationService && b is GlmTranslationService) {
     return a.apiKey == b.apiKey;
   }
   return false;

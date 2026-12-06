@@ -71,7 +71,8 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: TranslatableText('Canine')),
       ),
-    );    expect(find.text('Canine'), findsOneWidget);
+    );
+    expect(find.text('Canine'), findsOneWidget);
   });
 
   testWidgets('a DText registers itself', (tester) async {

@@ -304,6 +304,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceGlm => 'GLM（無料）';
+
+  @override
   String get translationTranslatePost => 'この投稿を翻訳';
 
   @override

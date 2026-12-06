@@ -4,6 +4,7 @@ export 'data/deepl.dart';
 export 'data/detect.dart';
 export 'data/factory.dart';
 export 'data/gemini.dart';
+export 'data/glm.dart';
 export 'data/google.dart';
 export 'data/libretranslate.dart';
 export 'data/llm.dart';

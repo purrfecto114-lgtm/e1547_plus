@@ -22,6 +22,7 @@ String _serviceLabel(AppLocalizations l10n, String service) =>
       'libretranslate' => l10n.translationServiceLibreTranslate,
       'gemini' => l10n.translationServiceGemini,
       'microsoft' => l10n.translationServiceMicrosoft,
+      'glm' => l10n.translationServiceGlm,
       'openai-compatible' => l10n.translationServiceCustom,
       _ => l10n.translationServiceGoogle,
     };
@@ -105,6 +106,10 @@ class _TranslationSectionState extends State<TranslationSection> {
                     PickerOption(
                       value: 'microsoft',
                       label: l10n.translationServiceMicrosoft,
+                    ),
+                    PickerOption(
+                      value: 'glm',
+                      label: l10n.translationServiceGlm,
                     ),
                     PickerOption(
                       value: 'openai-compatible',

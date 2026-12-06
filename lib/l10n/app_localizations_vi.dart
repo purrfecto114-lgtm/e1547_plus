@@ -312,6 +312,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceGlm => 'GLM (miễn phí)';
+
+  @override
   String get translationTranslatePost => 'Dịch bài đăng này';
 
   @override

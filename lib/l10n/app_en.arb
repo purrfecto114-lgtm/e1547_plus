@@ -155,6 +155,7 @@
   "translationServiceLibreTranslate": "LibreTranslate",
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
+  "translationServiceGlm": "GLM (free)",
   "translationTranslatePost": "Translate this post",
   "translationShowOriginal": "Show original",
   "translationEndpoint": "Endpoint",

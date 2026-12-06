@@ -70,6 +70,17 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'microsoft');
   });
 
+  test('the factory returns the glm engine with a key', () {
+    settings.translationService.value = 'glm';
+    settings.translationApiKey.value = 'key';
+    expect(TranslationServiceFactory.create(settings).id, 'glm');
+  });
+
+  test('the factory falls back without a glm key', () {
+    settings.translationService.value = 'glm';
+    expect(TranslationServiceFactory.create(settings).id, 'google');
+  });
+
   test('the factory falls back without a microsoft key', () {
     settings.translationService.value = 'microsoft';
     expect(TranslationServiceFactory.create(settings).id, 'google');
@@ -103,6 +114,9 @@ void main() {
     final microsoft = MicrosoftTranslationService(apiKey: 'key');
     final microsoftAgain = MicrosoftTranslationService(apiKey: 'key');
     final otherMicrosoft = MicrosoftTranslationService(apiKey: 'other');
+    final glm = GlmTranslationService(apiKey: 'key');
+    final glmAgain = GlmTranslationService(apiKey: 'key');
+    final otherGlm = GlmTranslationService(apiKey: 'other');
     expect(same(google, GoogleTranslationService()), isTrue);
     expect(same(deepl, deeplAgain), isTrue);
     expect(same(deepl, otherDeepl), isFalse);
@@ -112,6 +126,9 @@ void main() {
     expect(same(gemini, otherGemini), isFalse);
     expect(same(microsoft, microsoftAgain), isTrue);
     expect(same(microsoft, otherMicrosoft), isFalse);
+    expect(same(glm, glmAgain), isTrue);
+    expect(same(glm, otherGlm), isFalse);
+    expect(same(glm, microsoft), isFalse);
     expect(same(deepl, google), isFalse);
     expect(same(libre, gemini), isFalse);
     expect(same(gemini, microsoft), isFalse);

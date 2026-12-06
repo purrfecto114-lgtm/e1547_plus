@@ -1,0 +1,91 @@
+import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
+import 'package:e1547/translation/translation.dart';
+
+/// The free GLM engine.
+///
+/// This is how a reader in mainland China reaches the app: Zhipu's
+/// open platform hosts the flash model free of charge behind an
+/// OpenAI-compatible api, so the key of a free account is all the
+/// engine needs — the endpoint and the model are its own, and the
+/// answers land under their own cache key.
+class GlmTranslationService implements TranslationService {
+  /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
+  /// test can hand in its own; the engine's own dio rides the app's
+  /// proxy-aware adapter.
+  GlmTranslationService({required this.apiKey, Dio? dio})
+    : _dio = dio ?? Dio(),
+      _ownDio = dio == null;
+
+  /// The key of the user's own Zhipu account.
+  final String apiKey;
+
+  final Dio _dio;
+  final bool _ownDio;
+  ProxyConfig? _lastProxy;
+
+  @override
+  String get id => 'glm';
+
+  @override
+  int get maxTextsPerRequest => 20;
+
+  @override
+  int get maxCharactersPerRequest => 8000;
+
+  @override
+  Future<TranslationResult> translate(TranslationRequest request) async {
+    if (apiKey.isEmpty) {
+      throw const TranslationException('the api key is empty');
+    }
+    // The proxy is re-resolved per request, the way every public
+    // endpoint in the app follows a mid-session proxy switch.
+    if (_ownDio) {
+      final proxy = systemProxy.value;
+      if (proxy != _lastProxy) {
+        _dio.httpClientAdapter = proxyAwareAdapter(proxy);
+        _lastProxy = proxy;
+      }
+    }
+    final Response<Map<String, dynamic>> response;
+    try {
+      response = await _dio.post<Map<String, dynamic>>(
+        'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+        options: Options(
+          headers: {'Authorization': 'Bearer $apiKey'},
+          // A hanging model must not leave the page's translating
+          // state spinning forever.
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+        data: {
+          'model': 'glm-4.7-flash',
+          'messages': [
+            {
+              'role': 'user',
+              'content': buildTranslationPrompt(
+                request.texts,
+                request.targetLanguage,
+              ),
+            },
+          ],
+        },
+      );
+    } on DioException catch (error) {
+      throw TranslationException('glm request failed: ${error.message}');
+    }
+    final data = response.data;
+    final choices = data?['choices'];
+    if (data == null || choices is! List || choices.isEmpty) {
+      throw const TranslationException('glm sent no answer');
+    }
+    final message = choices.first;
+    final content = message is Map ? message['message'] : null;
+    final text = content is Map ? content['content'] : null;
+    if (text is! String || text.isEmpty) {
+      throw const TranslationException('glm sent no translation');
+    }
+    return TranslationResult(
+      texts: parseTranslationAnswer(text, request.texts.length),
+    );
+  }
+}

@@ -308,6 +308,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceGlm => 'GLM (무료)';
+
+  @override
   String get translationTranslatePost => '이 게시물 번역';
 
   @override

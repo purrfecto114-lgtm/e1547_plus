@@ -304,6 +304,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceGlm => 'GLM（免费）';
+
+  @override
   String get translationTranslatePost => '翻译本帖';
 
   @override
@@ -2935,6 +2938,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceGlm => 'GLM（免費）';
 
   @override
   String get translationTranslatePost => '翻譯本帖';
