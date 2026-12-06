@@ -33,6 +33,13 @@ class TranslationController extends ChangeNotifier {
   bool _enabled = false;
   bool _translating = false;
   String? _error;
+
+  /// The run counter: every configuration change (the switch, the
+  /// language, the engine) retires the runs that were in flight when
+  /// it happened, so a late answer never lands on the screen under a
+  /// configuration that never asked for it.
+  int _epoch = 0;
+
   final Set<String> _texts = {};
   final Map<String, String> _translations = {};
 
@@ -86,13 +93,24 @@ class TranslationController extends ChangeNotifier {
     if (pending.isEmpty) return;
     _translating = true;
     _error = null;
+    // Everything the run reads is captured here: the run may still be
+    // in flight when the switch, the language or the engine changes,
+    // and its answers must land on the configuration that asked for
+    // them. The epoch retires the run on the screen when that
+    // configuration is already gone; the cache keeps the answers
+    // either way, keyed by the configuration that fetched them.
+    final service = this.service;
+    final target = targetLanguage;
+    final epoch = _epoch;
     notifyListeners();
     try {
       final remaining = <String>[];
       for (final text in pending) {
-        final cached = await repository.get(service.id, targetLanguage, text);
+        final cached = await repository.get(service.id, target, text);
         if (cached != null) {
-          _translations[text] = cached;
+          if (epoch == _epoch) {
+            _translations[text] = cached;
+          }
         } else {
           remaining.add(text);
         }
@@ -112,10 +130,7 @@ class TranslationController extends ChangeNotifier {
         for (final batch in planBatches(protected, service)) {
           try {
             final result = await service.translate(
-              TranslationRequest(
-                texts: batch.texts,
-                targetLanguage: targetLanguage,
-              ),
+              TranslationRequest(texts: batch.texts, targetLanguage: target),
             );
             if (result.texts.length != batch.texts.length) {
               throw const TranslationException(
@@ -125,16 +140,15 @@ class TranslationController extends ChangeNotifier {
             for (var i = 0; i < batch.texts.length; i++) {
               final source = remaining[offset + i];
               final restored = protectors[source]!.restore(result.texts[i]);
-              _translations[source] = restored;
-              await repository.put(
-                service.id,
-                targetLanguage,
-                source,
-                restored,
-              );
+              await repository.put(service.id, target, source, restored);
+              if (epoch == _epoch) {
+                _translations[source] = restored;
+              }
             }
           } on TranslationException catch (error) {
-            _error = error.message;
+            if (epoch == _epoch) {
+              _error = error.message;
+            }
             // The run continues with the next batch; the offset moves
             // past the failed batch either way, so the answers of the
             // next one land on their own texts.
@@ -143,8 +157,10 @@ class TranslationController extends ChangeNotifier {
         }
       }
     } finally {
-      _translating = false;
-      notifyListeners();
+      if (epoch == _epoch) {
+        _translating = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -158,10 +174,13 @@ class TranslationController extends ChangeNotifier {
 
   /// Turns the translation off and drops the translations.
   void disable() {
-    if (!_enabled && _translations.isEmpty) return;
+    // A run may still be in flight even with the switch off (the
+    // pages can call for one directly), and its answers must be
+    // retired with the rest.
+    if (!_enabled && _translations.isEmpty && !_translating) return;
     _enabled = false;
     _translations.clear();
-    _error = null;
+    _retireRuns();
     notifyListeners();
   }
 
@@ -172,16 +191,39 @@ class TranslationController extends ChangeNotifier {
     if (language == targetLanguage) return;
     targetLanguage = language;
     _translations.clear();
-    if (_enabled) unawaited(translateAll(_texts.toList()));
+    if (_enabled) {
+      _retireRuns();
+      unawaited(translateAll(_texts.toList()));
+    } else {
+      _retireRuns();
+      notifyListeners();
+    }
   }
 
   /// Follows an engine change.
   ///
   /// The translations held belong to the old engine's cache key, so
-  /// they go.
+  /// they go. An engine equal to the current one changes nothing: the
+  /// settings fire this per keystroke, and typing in a field of the
+  /// engine already in use must not clear what the reader is looking
+  /// at.
   void setService(TranslationService newService) {
+    if (sameTranslationEngine(newService, service)) return;
     service = newService;
     _translations.clear();
-    if (_enabled) unawaited(translateAll(_texts.toList()));
+    if (_enabled) {
+      _retireRuns();
+      unawaited(translateAll(_texts.toList()));
+    } else {
+      _retireRuns();
+      notifyListeners();
+    }
+  }
+
+  /// Drops the screen state of the runs in flight.
+  void _retireRuns() {
+    _epoch++;
+    _translating = false;
+    _error = null;
   }
 }

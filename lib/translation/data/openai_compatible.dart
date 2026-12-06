@@ -48,7 +48,12 @@ class OpenAiCompatibleService implements TranslationService {
     try {
       response = await _dio.post<Map<String, dynamic>>(
         endpoint,
-        options: Options(headers: {'Authorization': 'Bearer $apiKey'}),
+        options: Options(
+          headers: {'Authorization': 'Bearer $apiKey'},
+          // A hanging local model must not leave the page's
+          // translating state spinning forever.
+          receiveTimeout: const Duration(seconds: 30),
+        ),
         data: {
           'model': model,
           'messages': [

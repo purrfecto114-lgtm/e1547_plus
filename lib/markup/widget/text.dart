@@ -73,6 +73,9 @@ class _DTextState extends State<DText> {
     } on Object catch (e, s) {
       _logger.error('Failed to parse DText', null, e, s);
       _error = e;
+      // The failed value is still the parsed one: without this, every
+      // rebuild would retry the same failing parse and burn the log.
+      _parsedValue = value;
     }
   }
 
