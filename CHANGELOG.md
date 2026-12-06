@@ -1,5 +1,40 @@
 # Changelog
 
+## [22.12.0-rc.2] - 2026-12-06
+
+### Added
+- four more translation engines beside the bundled one — deepl,
+  libretranslate, gemini and microsoft each behind their own key or
+  endpoint, and glm, the free flash model of zhipu's open platform,
+  for readers behind the great firewall with nothing but a free
+  account key
+- a translate toggle beside the like button on a post's own page: it
+  turns the page's texts into the reader's language without the
+  settings' global switch, and back
+- the page translations reach further: every read-only piece of dtext
+  — a description, a comment, a pool's blurb, a forum post and its
+  replies — joins the switch it sits under on its own, and the plain
+  labels — a post's tags, a pool's name, a topic's title — ride the
+  same flow through a translatable label, while a search still runs
+  on the raw tag under a translated one
+- a 512 mb tier for the media file cache, whose picker now opens
+  scrolled to the size in place instead of at its top
+
+### Fixed
+- a mangled tag no longer reads as tofu: an engine may pad a
+  translation's tag placeholders with spaces, escape their runes into
+  numeric references or swap them, and the restore unescapes what it
+  can, matches the rest with room to spare and drops what is beyond
+  repair
+- a timeline over more than forty followed tags no longer ends on a
+  chunk of tags with nothing left: a page now spans every chunk's own
+  page of the same site page, so the timeline only ends when every
+  chunk did
+- two overlapping translation runs no longer ask the engine twice for
+  the same text, and the translating state no longer drops with the
+  first of two answers
+- a proxy published under a .local hostname now asks for android 17's
+  local network permission instead of failing without an explanation
 ## [22.12.0-rc.1] - 2026-12-06
 
 ### Added
@@ -2660,3 +2695,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.11.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.2+250...22.11.3+251
 [22.11.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.3+251...22.11.4+252
 [22.12.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4+252...22.12.0-rc.1+253
+[22.12.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.1+253...22.12.0-rc.2+254
