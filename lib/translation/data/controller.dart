@@ -31,7 +31,7 @@ class TranslationController extends ChangeNotifier {
   String targetLanguage;
 
   bool _enabled = false;
-  bool _translating = false;
+  int _runs = 0;
   String? _error;
 
   /// The run counter: every configuration change (the switch, the
@@ -43,11 +43,22 @@ class TranslationController extends ChangeNotifier {
   final Set<String> _texts = {};
   final Map<String, String> _translations = {};
 
+  /// The texts a run in flight is already asking about.
+  ///
+  /// A run's answer lands on the screen through the same scope, so a
+  /// second run asking about the same text would only pay the engine
+  /// twice for the same answer.
+  final Set<String> _inFlight = {};
+
   /// Whether the translation is on.
   bool get enabled => _enabled;
 
-  /// True while a request is in flight.
-  bool get translating => _translating;
+  /// True while at least one request is in flight.
+  ///
+  /// Counted, not flagged: two runs may overlap — a page's own toggle
+  /// beside the global switch — and the state may not drop with the
+  /// first answer.
+  bool get translating => _runs > 0;
 
   /// True once at least one translation is in.
   bool get hasTranslations => _translations.isNotEmpty;
@@ -87,11 +98,14 @@ class TranslationController extends ChangeNotifier {
     final pending = <String>[];
     for (final text in texts) {
       if (text.isEmpty || _translations.containsKey(text)) continue;
+      // A run already in flight is asking about this text: its answer
+      // reaches the screen through the same scope, and a second
+      // request would only pay the engine twice for it.
+      if (_inFlight.contains(text)) continue;
       if (!needsTranslation(text, targetLanguage: targetLanguage)) continue;
       pending.add(text);
     }
     if (pending.isEmpty) return;
-    _translating = true;
     _error = null;
     // Everything the run reads is captured here: the run may still be
     // in flight when the switch, the language or the engine changes,
@@ -102,6 +116,8 @@ class TranslationController extends ChangeNotifier {
     final service = this.service;
     final target = targetLanguage;
     final epoch = _epoch;
+    _runs++;
+    _inFlight.addAll(pending);
     notifyListeners();
     try {
       final remaining = <String>[];
@@ -157,8 +173,9 @@ class TranslationController extends ChangeNotifier {
         }
       }
     } finally {
-      if (epoch == _epoch) {
-        _translating = false;
+      _inFlight.removeAll(pending);
+      _runs--;
+      if (epoch == _epoch && _runs == 0) {
         notifyListeners();
       }
     }
@@ -177,7 +194,7 @@ class TranslationController extends ChangeNotifier {
     // A run may still be in flight even with the switch off (the
     // pages can call for one directly), and its answers must be
     // retired with the rest.
-    if (!_enabled && _translations.isEmpty && !_translating) return;
+    if (!_enabled && _translations.isEmpty && !translating) return;
     _enabled = false;
     _translations.clear();
     _retireRuns();
@@ -223,7 +240,10 @@ class TranslationController extends ChangeNotifier {
   /// Drops the screen state of the runs in flight.
   void _retireRuns() {
     _epoch++;
-    _translating = false;
+    // The retired runs are still asking about their texts, but their
+    // answers belong to a configuration nobody is looking at: the
+    // next one's runs must be free to ask about the same texts.
+    _inFlight.clear();
     _error = null;
   }
 }

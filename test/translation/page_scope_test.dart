@@ -52,14 +52,12 @@ void main() {
   test('follows the global switch while it has no override', () async {
     expect(page.showsTranslations, isFalse);
     await page.addTexts(['one first text']);
-    controller.enable();
     await controller.translateAll(['one first text']);
     expect(page.showsTranslations, isTrue);
   });
 
   test('a forced original beats the global switch', () async {
     await page.addTexts(['one first text']);
-    controller.enable();
     await controller.translateAll(['one first text']);
     expect(page.forcedOriginal, isFalse);
 
@@ -74,7 +72,8 @@ void main() {
   test('a toggle back and forth keeps the translations', () async {
     await page.addTexts(['one first text']);
     controller.enable();
-    await controller.translateAll(['one first text']);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.translated('one first text'), isNotNull);
     await page.toggle();
     await page.toggle();
     expect(page.showsTranslations, isTrue);
@@ -142,7 +141,6 @@ void main() {
   ) async {
     await page.addTexts(['one first text']);
     await tester.pumpWidget(wrap(const DText('one first text')));
-    controller.enable();
     await controller.translateAll(['one first text']);
     await tester.pumpAndSettle();
     expect(

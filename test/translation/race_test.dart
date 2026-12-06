@@ -12,6 +12,10 @@ class _GatedFakeService implements TranslationService {
   final List<TranslationRequest> requests = [];
   Completer<void>? gate;
 
+  /// One gate per request, in request order, for tests that hold one
+  /// run back while another finishes.
+  final List<Completer<void>> gates = [];
+
   @override
   String get id => 'gate';
 
@@ -25,6 +29,7 @@ class _GatedFakeService implements TranslationService {
   Future<TranslationResult> translate(TranslationRequest request) async {
     requests.add(request);
     await gate?.future;
+    await (gates.isEmpty ? null : gates.removeAt(0))?.future;
     return TranslationResult(
       texts: [for (final text in request.texts) 'translated:$text'],
     );
@@ -93,5 +98,49 @@ void main() {
       await run;
       expect(controller.translated('this is an english sentence'), isNull);
     });
+  });
+
+  test('a second run of the same texts does not ask twice', () async {
+    service.gate = Completer<void>();
+    final first = controller.translateAll(['this is an english sentence']);
+    final second = controller.translateAll(['this is an english sentence']);
+    await Future<void>.delayed(Duration.zero);
+    service.gate!.complete();
+    await first;
+    await second;
+    // The text was already in flight on the first run: its answer
+    // reaches the screen through the same scope, and a second
+    // request would only pay the engine twice.
+    expect(service.requests, hasLength(1));
+    expect(
+      controller.translated('this is an english sentence'),
+      'translated:this is an english sentence',
+    );
+  });
+
+  test('the translating state outlives the first of two runs', () async {
+    // Each request takes the next gate in line, so the test holds
+    // its own references to them.
+    final firstGate = Completer<void>();
+    final secondGate = Completer<void>();
+    service.gates
+      ..add(firstGate)
+      ..add(secondGate);
+    final first = controller.translateAll(['this is a first sentence']);
+    final second = controller.translateAll(['this is a second sentence']);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.translating, isTrue);
+
+    firstGate.complete();
+    await first;
+    // The second run is still waiting on the engine: the state says
+    // so, instead of dropping with the first answer.
+    expect(controller.translating, isTrue);
+
+    secondGate.complete();
+    await second;
+    expect(controller.translating, isFalse);
+    expect(controller.translated('this is a first sentence'), isNotNull);
+    expect(controller.translated('this is a second sentence'), isNotNull);
   });
 }
