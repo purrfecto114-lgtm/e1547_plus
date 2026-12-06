@@ -4,10 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('planBatches', () {
     test('puts everything into one batch when it fits', () {
-      final batches = planBatches(
-        ['one', 'two', 'three'],
-        GoogleTranslationService(),
-      );
+      final batches = planBatches([
+        'one',
+        'two',
+        'three',
+      ], GoogleTranslationService());
       expect(batches, hasLength(1));
       expect(batches.first.texts, ['one', 'two', 'three']);
     });
@@ -22,10 +23,7 @@ void main() {
 
     test('splits when the character limit is reached', () {
       final long = 'x' * 2500;
-      final batches = planBatches(
-        [long, long],
-        GoogleTranslationService(),
-      );
+      final batches = planBatches([long, long], GoogleTranslationService());
       expect(batches.length, greaterThan(1));
     });
 

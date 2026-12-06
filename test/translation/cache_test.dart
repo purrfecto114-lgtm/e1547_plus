@@ -30,10 +30,7 @@ void main() {
 
   test('keeps the service apart', () async {
     await repository.put('google', 'zh', 'hello', '你好');
-    expect(
-      await repository.get('openai-compatible', 'zh', 'hello'),
-      isNull,
-    );
+    expect(await repository.get('openai-compatible', 'zh', 'hello'), isNull);
   });
 
   test('prunes the rows older than a cutoff', () async {

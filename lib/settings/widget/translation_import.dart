@@ -79,9 +79,7 @@ class TranslationImportPage extends StatelessWidget {
       );
       return;
     }
-    await TagDictionaryRepository(
-      database: database,
-    ).putAll(language, entries);
+    await TagDictionaryRepository(database: database).putAll(language, entries);
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.translationImportDone(entries.length))),
     );

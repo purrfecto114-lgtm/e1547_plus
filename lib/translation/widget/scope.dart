@@ -20,8 +20,7 @@ class TranslationScope extends InheritedNotifier<TranslationController> {
   /// Registers a dependency, so a translation that arrives rebuilds
   /// the caller; call it from a build method only.
   static TranslationController? watch(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<TranslationScope>()
-          ?.notifier;
+      context.dependOnInheritedWidgetOfExactType<TranslationScope>()?.notifier;
 
   /// The controller of the nearest scope, or null.
   ///

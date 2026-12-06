@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('buildTranslationPrompt', () {
     test('names the target language and lists the texts', () {
-      final prompt = buildTranslationPrompt(
-        ['one first text', 'two second text'],
-        'zh',
-      );
+      final prompt = buildTranslationPrompt([
+        'one first text',
+        'two second text',
+      ], 'zh');
       expect(prompt, contains('zh'));
       expect(prompt, contains('one first text'));
       expect(prompt, contains('two second text'));

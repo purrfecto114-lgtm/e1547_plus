@@ -6,6 +6,7 @@ import 'package:e1547/markup/markup.dart';
 // ignore: feature_layering
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -20,6 +21,7 @@ class DText extends StatefulWidget {
     this.overflow = TextOverflow.clip,
     this.textAlign = TextAlign.start,
     this.softWrap = true,
+    this.translate = true,
   });
 
   final TextStyle? style;
@@ -28,6 +30,13 @@ class DText extends StatefulWidget {
   final String value;
   final TextAlign textAlign;
   final bool softWrap;
+
+  /// Whether the text may be replaced by its translation.
+  ///
+  /// The editors render the user's own input through this widget, and
+  /// translating that would rewrite what they are typing. They pass
+  /// false; the read-only content passes true.
+  final bool translate;
 
   @override
   State<DText> createState() => _DTextState();
@@ -38,9 +47,28 @@ class _DTextState extends State<DText> {
   DTextDocument? _content;
   Object? _error;
 
-  void _runParse() {
+  /// The value the current parse was made from.
+  String _parsedValue = '';
+
+  /// The text to render: the translation when the page holds one, the
+  /// original otherwise.
+  ///
+  /// The editors opt out through [DText.translate], so what the user
+  /// is typing is never rewritten.
+  String get _value {
+    if (!widget.translate) return widget.value;
+    // watch() registers the dependency the scope needs to rebuild this
+    // widget when a translation arrives. It is legal here because the
+    // getter runs from build().
+    final TranslationController? controller = TranslationScope.watch(context);
+    return controller?.translated(widget.value) ?? widget.value;
+  }
+
+  /// Parses [value] into the document the body renders.
+  void _runParse(String value) {
     try {
-      _content = _grammar.parse(widget.value);
+      _content = _grammar.parse(value);
+      _parsedValue = value;
       _error = null;
     } on Object catch (e, s) {
       _logger.error('Failed to parse DText', null, e, s);
@@ -51,19 +79,29 @@ class _DTextState extends State<DText> {
   @override
   void initState() {
     super.initState();
-    _runParse();
+    // The scope is not readable through watch() outside a build, so
+    // the original text is parsed; the build re-parses it once the
+    // translation is there.
+    _runParse(widget.value);
   }
 
   @override
   void didUpdateWidget(covariant DText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      _runParse();
+      _runParse(widget.value);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // A translation arriving does not change widget.value, so the
+    // update path does not run; the scope's notification rebuilds this
+    // widget, and the value is compared here.
+    final String value = _value;
+    if (value != _parsedValue) {
+      _runParse(value);
+    }
     if (_error != null || _content == null) {
       final errorColor = Theme.of(context).colorScheme.error;
       return Row(
