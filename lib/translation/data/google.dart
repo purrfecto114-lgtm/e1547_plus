@@ -1,0 +1,98 @@
+import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
+import 'package:e1547/translation/translation.dart';
+
+/// The bundled translation engine.
+///
+/// It speaks Google's public endpoint with `format=html`, so the engine
+/// keeps the markup it is given. Its dio goes through the app's
+/// proxy-aware adapter, so a user behind a system proxy reaches it.
+class GoogleTranslationService implements TranslationService {
+  /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
+  /// test can hand in its own; the engine's own dio rides the app's
+  /// proxy-aware adapter.
+  GoogleTranslationService({Dio? dio}) : _dio = dio ?? Dio() {
+    if (dio == null) {
+      _dio.httpClientAdapter = proxyAwareAdapter(systemProxy.value);
+    }
+  }
+
+  final Dio _dio;
+
+  @override
+  String get id => 'google';
+
+  @override
+  int get maxTextsPerRequest => 20;
+
+  @override
+  int get maxCharactersPerRequest => 4000;
+
+  @override
+  Future<TranslationResult> translate(TranslationRequest request) async {
+    final Response<List<dynamic>> response;
+    try {
+      response = await _dio.post<List<dynamic>>(
+        'https://translate.googleapis.com/translate_a/single',
+        queryParameters: {
+          'client': 'gtx',
+          'sl': request.sourceLanguage,
+          'tl': request.targetLanguage,
+          'dt': 't',
+          'format': 'html',
+        },
+        options: Options(contentType: 'application/x-www-form-urlencoded'),
+        // One request carries every text of the batch, in order, so the
+        // answers map back one to one.
+        data: {'q': request.texts},
+      );
+    } on DioException catch (error) {
+      throw TranslationException('google request failed: ${error.message}');
+    }
+    final data = response.data;
+    if (data == null) {
+      throw const TranslationException('google sent no answer');
+    }
+    final answers = <String>[];
+    if (data.length == request.texts.length) {
+      for (final entry in data) {
+        final parsed = parseGoogleResponse(entry);
+        if (parsed == null) {
+          throw const TranslationException('google sent no translation');
+        }
+        answers.add(parsed);
+      }
+    } else if (request.texts.length == 1) {
+      final parsed = parseGoogleResponse(data);
+      if (parsed == null) {
+        throw const TranslationException('google sent no translation');
+      }
+      answers.add(parsed);
+    } else {
+      throw TranslationException(
+        'google sent ${data.length} answers '
+        'for ${request.texts.length} texts',
+      );
+    }
+    return TranslationResult(texts: answers);
+  }
+}
+
+/// Takes the nested json array of one answer apart and returns the
+/// joined segments of its first element; a shape it does not expect is
+/// a [TranslationException], not a crash.
+String? parseGoogleResponse(dynamic json) {
+  if (json is! List || json.isEmpty) return null;
+  final segments = json[0];
+  if (segments is! List) {
+    throw const TranslationException('unexpected translation payload');
+  }
+  final buffer = StringBuffer();
+  for (final segment in segments) {
+    if (segment is! List || segment.isEmpty) {
+      throw const TranslationException('unexpected translation segment');
+    }
+    buffer.write('${segment[0]}');
+  }
+  return buffer.toString();
+}

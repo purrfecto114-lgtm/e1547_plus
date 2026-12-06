@@ -1,0 +1,52 @@
+/// The translation service abstraction.
+///
+/// Both engines speak the same interface, so the rest of the app never
+/// learns which one is in use. Every engine throws [TranslationException]
+/// for a transport, a status and a shape failure alike, so the caller
+/// never has to know which engine failed.
+library;
+
+/// One batch of texts, bound for one target language.
+class TranslationRequest {
+  const TranslationRequest({
+    required this.texts,
+    required this.targetLanguage,
+    this.sourceLanguage = 'auto',
+  });
+
+  final List<String> texts;
+  final String targetLanguage;
+  final String sourceLanguage;
+}
+
+/// The answers of one request, in the order of its texts.
+class TranslationResult {
+  const TranslationResult({required this.texts, this.sourceLanguage});
+
+  final List<String> texts;
+  final String? sourceLanguage;
+}
+
+/// An engine that translates texts.
+abstract class TranslationService {
+  /// The id this service is cached under.
+  String get id;
+
+  /// How many texts one request may carry.
+  int get maxTextsPerRequest;
+
+  /// How many characters one request may carry.
+  int get maxCharactersPerRequest;
+
+  Future<TranslationResult> translate(TranslationRequest request);
+}
+
+/// The failure the UI shows, whatever the engine.
+class TranslationException implements Exception {
+  const TranslationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
