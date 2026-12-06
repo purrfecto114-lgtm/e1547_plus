@@ -169,9 +169,9 @@
     }
   },
   "settingsCacheSize": "Dimensione della cache",
-  "cacheSizeAutomatic": "Automatica",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Automatica mantiene 256 MB sui telefoni e 1 GB sui desktop. Un budget più piccolo libera subito le voci che lo superano.",
   "settingsClearCache": "Svuota cache",

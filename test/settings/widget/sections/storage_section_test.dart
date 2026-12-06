@@ -79,7 +79,7 @@ void main() {
     manager = createManager();
     await pumpSection(tester);
 
-    // The fresh install shows the automatic budget.
+    // The fresh install shows the platform budget.
     expect(find.byIcon(Icons.storage_outlined), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.storage_outlined));

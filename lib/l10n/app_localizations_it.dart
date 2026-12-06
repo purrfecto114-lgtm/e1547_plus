@@ -356,13 +356,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsCacheSize => 'Dimensione della cache';
 
   @override
-  String get cacheSizeAutomatic => 'Automatica';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

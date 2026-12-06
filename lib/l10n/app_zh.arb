@@ -109,9 +109,9 @@
     }
   },
   "settingsCacheSize": "缓存大小",
-  "cacheSizeAutomatic": "自动",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "自动模式在手机上保留 256 MB、在桌面上保留 1 GB。改小预算会立即释放超出部分。",
   "settingsClearCache": "清除缓存",

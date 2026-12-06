@@ -109,9 +109,9 @@
     }
   },
   "settingsCacheSize": "Tamanho do cache",
-  "cacheSizeAutomatic": "Automático",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Automático mantém 256 MB em celulares e 1 GB em computadores. Um limite menor libera imediatamente as entradas que o excedem.",
   "settingsClearCache": "Limpar cache",

@@ -301,7 +301,10 @@ class Settings extends NotifiedSettings {
   /// frees its over-budget tail at once.
   late final ValueNotifier<CacheSize> cacheSize = createEnumSetting(
     key: cacheSizeKey,
-    initialValue: CacheSize.automatic,
+    // A stored value the enum no longer holds — the automatic tier a
+    // past install picked — falls back to this, which keeps that
+    // install's platform budget.
+    initialValue: CacheSize.platformDefault,
     values: CacheSize.values,
   );
 
@@ -378,15 +381,15 @@ Future<bool> readHideNotificationContentPreference() async {
 ///
 /// Mirrors [Settings.cacheSize] for contexts without a Settings
 /// instance, like the background follow task's own cache. Missing or
-/// unreadable storage keeps the automatic budget.
+/// unreadable storage keeps the platform budget.
 Future<int> readCacheBudgetPreference() async {
   try {
     final stored = (await SharedPreferences.getInstance()).getString(
       Settings.cacheSizeKey,
     );
     final size = CacheSize.values.asNameMap()[stored];
-    return (size ?? CacheSize.automatic).maxBytes;
+    return (size ?? CacheSize.platformDefault).maxBytes;
   } on Exception {
-    return CacheSize.automatic.maxBytes;
+    return CacheSize.platformDefault.maxBytes;
   }
 }

@@ -353,13 +353,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCacheSize => 'Cache size';
 
   @override
-  String get cacheSizeAutomatic => 'Automatic';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

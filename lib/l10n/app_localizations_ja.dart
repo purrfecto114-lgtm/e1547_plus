@@ -345,13 +345,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCacheSize => 'キャッシュサイズ';
 
   @override
-  String get cacheSizeAutomatic => '自動';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

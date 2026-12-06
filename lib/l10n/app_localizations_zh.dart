@@ -345,13 +345,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCacheSize => '缓存大小';
 
   @override
-  String get cacheSizeAutomatic => '自动';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';
@@ -2981,13 +2981,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCacheSize => '快取大小';
 
   @override
-  String get cacheSizeAutomatic => '自動';
-
-  @override
   String get cacheSizeSmall => '128 MB';
 
   @override
   String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeHuge => '512 MB';
 
   @override
   String get cacheSizeLarge => '1 GB';

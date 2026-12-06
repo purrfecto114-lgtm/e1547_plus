@@ -109,9 +109,9 @@
     }
   },
   "settingsCacheSize": "Taille du cache",
-  "cacheSizeAutomatic": "Automatique",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Automatique conserve 256 Mo sur mobiles et 1 Go sur ordinateurs. Un budget plus réduit libère immédiatement les entrées qui le dépassent.",
   "settingsClearCache": "Vider le cache",

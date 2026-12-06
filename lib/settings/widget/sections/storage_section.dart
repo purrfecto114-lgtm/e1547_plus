@@ -51,9 +51,9 @@ class SettingsStorageSection extends StatelessWidget {
 }
 
 String cacheSizeTitle(BuildContext context, CacheSize size) => switch (size) {
-  CacheSize.automatic => AppLocalizations.of(context).cacheSizeAutomatic,
   CacheSize.small => AppLocalizations.of(context).cacheSizeSmall,
   CacheSize.medium => AppLocalizations.of(context).cacheSizeMedium,
+  CacheSize.huge => AppLocalizations.of(context).cacheSizeHuge,
   CacheSize.large => AppLocalizations.of(context).cacheSizeLarge,
 };
 

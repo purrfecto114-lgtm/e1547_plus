@@ -169,9 +169,9 @@
     }
   },
   "settingsCacheSize": "캐시 크기",
-  "cacheSizeAutomatic": "자동",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "자동은 휴대폰에서 256 MB, 데스크톱에서 1 GB를 유지합니다. 더 작은 용량으로 설정하면 초과분이 즉시 해제됩니다.",
   "settingsClearCache": "캐시 지우기",

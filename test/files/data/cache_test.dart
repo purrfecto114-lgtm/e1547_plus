@@ -10,14 +10,15 @@ void main() {
   test('explicit cache size tiers map to their byte budgets', () {
     expect(CacheSize.small.maxBytes, 128 * 1024 * 1024);
     expect(CacheSize.medium.maxBytes, 256 * 1024 * 1024);
+    expect(CacheSize.huge.maxBytes, 512 * 1024 * 1024);
     expect(CacheSize.large.maxBytes, 1024 * 1024 * 1024);
   });
 
-  // The test VM runs on the desktop ABI, where the automatic budget
+  // The test VM runs on the desktop ABI, where the platform default
   // keeps the historical full budget; CI shards run there too.
-  test('the automatic tier resolves a budget on the running platform', () {
-    expect(CacheSize.automatic.maxBytes, isPositive);
-    expect(CacheSize.automatic.maxBytes, 1024 * 1024 * 1024);
+  test('the platform default resolves a budget on the running platform', () {
+    expect(CacheSize.platformDefault.maxBytes, isPositive);
+    expect(CacheSize.platformDefault.maxBytes, 1024 * 1024 * 1024);
   });
 
   group('DriftFileCacheStorage budget retuning', () {
@@ -89,11 +90,27 @@ void main() {
       expect(await readCacheBudgetPreference(), CacheSize.small.maxBytes);
     });
 
-    test('missing or unknown values keep the automatic budget', () async {
+    test('missing or unknown values keep the platform budget', () async {
       SharedPreferences.setMockInitialValues({});
-      expect(await readCacheBudgetPreference(), CacheSize.automatic.maxBytes);
+      expect(
+        await readCacheBudgetPreference(),
+        CacheSize.platformDefault.maxBytes,
+      );
       SharedPreferences.setMockInitialValues({'cacheSize': 'unheard of'});
-      expect(await readCacheBudgetPreference(), CacheSize.automatic.maxBytes);
+      expect(
+        await readCacheBudgetPreference(),
+        CacheSize.platformDefault.maxBytes,
+      );
+    });
+
+    test('a stored automatic tier migrates onto the platform budget', () async {
+      // The automatic tier is gone from the enum; an install that
+      // picked it keeps its platform budget instead.
+      SharedPreferences.setMockInitialValues({'cacheSize': 'automatic'});
+      expect(
+        await readCacheBudgetPreference(),
+        CacheSize.platformDefault.maxBytes,
+      );
     });
   });
 }

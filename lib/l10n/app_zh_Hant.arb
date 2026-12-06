@@ -109,9 +109,9 @@
     }
   },
   "settingsCacheSize": "快取大小",
-  "cacheSizeAutomatic": "自動",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "自動模式在手機上保留 256 MB、在桌面上保留 1 GB。調小預算會立即釋放超出部分。",
   "settingsClearCache": "清除快取",

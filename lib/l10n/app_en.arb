@@ -177,9 +177,9 @@
     }
   },
   "settingsCacheSize": "Cache size",
-  "cacheSizeAutomatic": "Automatic",
   "cacheSizeSmall": "128 MB",
   "cacheSizeMedium": "256 MB",
+  "cacheSizeHuge": "512 MB",
   "cacheSizeLarge": "1 GB",
   "cacheSizeNote": "Automatic holds 256 MB on phones and 1 GB on desktops. A smaller budget frees the entries over it at once.",
   "settingsClearCache": "Clear cache",
