@@ -157,7 +157,10 @@ class DriftFileCacheStorage extends CacheInfoRepository {
   /// A count-only budget lets a cache of large originals pile up
   /// gigabytes; entries are given up least-recently-touched first once
   /// the budget busts. An entry without a length counts as zero bytes.
-  final int? maxBytes;
+  ///
+  /// Mutable: the cache size setting retunes it at runtime, and the
+  /// next capacity query reads the new value.
+  int? maxBytes;
 
   final Duration flushDelay;
 

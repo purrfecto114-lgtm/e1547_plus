@@ -47,6 +47,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionExport => 'ESPORTA';
 
   @override
+  String get actionClear => 'SVUOTA';
+
+  @override
   String get actionUndo => 'Annulla';
 
   @override
@@ -166,6 +169,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sectionSecurity => 'Sicurezza';
 
   @override
+  String get sectionStorage => 'Archiviazione';
+
+  @override
   String get sectionDevelopment => 'Sviluppo';
 
   @override
@@ -273,6 +279,37 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => 'Posizione download';
+
+  @override
+  String get settingsCacheSize => 'Dimensione della cache';
+
+  @override
+  String get cacheSizeAutomatic => 'Automatica';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      'Automatica mantiene 256 MB sui telefoni e 1 GB sui desktop. Un budget più piccolo libera subito le voci che lo superano.';
+
+  @override
+  String get settingsClearCache => 'Svuota cache';
+
+  @override
+  String get clearCacheBody =>
+      'Tutte le immagini e i file in cache vengono eliminati e riscaricati durante la navigazione.';
+
+  @override
+  String cacheCleared(String size) {
+    return 'Liberati $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => 'Apprezza i preferiti';

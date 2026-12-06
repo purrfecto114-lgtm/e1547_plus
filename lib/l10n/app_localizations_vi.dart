@@ -47,6 +47,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionExport => 'XUẤT';
 
   @override
+  String get actionClear => 'XÓA';
+
+  @override
   String get actionUndo => 'Hoàn tác';
 
   @override
@@ -166,6 +169,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sectionSecurity => 'Bảo mật';
 
   @override
+  String get sectionStorage => 'Bộ nhớ';
+
+  @override
   String get sectionDevelopment => 'Phát triển';
 
   @override
@@ -273,6 +279,37 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => 'Vị trí tải';
+
+  @override
+  String get settingsCacheSize => 'Kích thước bộ nhớ đệm';
+
+  @override
+  String get cacheSizeAutomatic => 'Tự động';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      'Tự động giữ 256 MB trên điện thoại và 1 GB trên máy tính. Ngân sách nhỏ hơn sẽ giải phóng ngay các mục vượt quá.';
+
+  @override
+  String get settingsClearCache => 'Xóa bộ nhớ đệm';
+
+  @override
+  String get clearCacheBody =>
+      'Tất cả hình ảnh và tệp đã lưu trong bộ nhớ đệm sẽ bị xóa và tải lại khi bạn duyệt.';
+
+  @override
+  String cacheCleared(String size) {
+    return 'Đã giải phóng $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => 'Bình chọn yêu thích';

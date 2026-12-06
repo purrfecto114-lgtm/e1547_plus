@@ -45,6 +45,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionExport => '导出';
 
   @override
+  String get actionClear => '清除';
+
+  @override
   String get actionUndo => '撤销';
 
   @override
@@ -163,6 +166,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionSecurity => '安全';
 
   @override
+  String get sectionStorage => '存储';
+
+  @override
   String get sectionDevelopment => '开发';
 
   @override
@@ -266,6 +272,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => '下载位置';
+
+  @override
+  String get settingsCacheSize => '缓存大小';
+
+  @override
+  String get cacheSizeAutomatic => '自动';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote => '自动模式在手机上保留 256 MB、在桌面上保留 1 GB。改小预算会立即释放超出部分。';
+
+  @override
+  String get settingsClearCache => '清除缓存';
+
+  @override
+  String get clearCacheBody => '将删除所有已缓存的图片和文件，浏览时会重新下载。';
+
+  @override
+  String cacheCleared(String size) {
+    return '已清除 $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => '收藏时点赞';
@@ -2578,6 +2613,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionExport => '匯出';
 
   @override
+  String get actionClear => '清除';
+
+  @override
   String get actionUndo => '撤銷';
 
   @override
@@ -2696,6 +2734,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sectionSecurity => '安全性';
 
   @override
+  String get sectionStorage => '儲存';
+
+  @override
   String get sectionDevelopment => '開發';
 
   @override
@@ -2799,6 +2840,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsDownloadLocation => '下載位置';
+
+  @override
+  String get settingsCacheSize => '快取大小';
+
+  @override
+  String get cacheSizeAutomatic => '自動';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote => '自動模式在手機上保留 256 MB、在桌面上保留 1 GB。調小預算會立即釋放超出部分。';
+
+  @override
+  String get settingsClearCache => '清除快取';
+
+  @override
+  String get clearCacheBody => '將刪除所有已快取的圖片和檔案，瀏覽時會重新下載。';
+
+  @override
+  String cacheCleared(String size) {
+    return '已清除 $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => '收藏時按讚';

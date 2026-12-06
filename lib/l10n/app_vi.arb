@@ -16,6 +16,7 @@
   "actionDownload": "TẢI VỀ",
   "actionImport": "NHẬP",
   "actionExport": "XUẤT",
+  "actionClear": "XÓA",
   "actionUndo": "Hoàn tác",
   "actionRestartNow": "KHỞI ĐỘNG LẠI",
   "failedToLoadSuggestions": "Không thể tải gợi ý",
@@ -86,6 +87,7 @@
   "sectionAppearance": "Giao diện",
   "sectionInteractions": "Tương tác",
   "sectionSecurity": "Bảo mật",
+  "sectionStorage": "Bộ nhớ",
   "sectionDevelopment": "Phát triển",
   "settingsBlacklist": "Danh sách chặn",
   "tagsBlocked": "{count, plural, =1{1 tag bị chặn} other{{count} tag bị chặn}}",
@@ -135,6 +137,23 @@
   "postInfoShown": "hiển thị thông tin",
   "postInfoHidden": "chỉ hình ảnh",
   "settingsDownloadLocation": "Vị trí tải",
+  "settingsCacheSize": "Kích thước bộ nhớ đệm",
+  "cacheSizeAutomatic": "Tự động",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "Tự động giữ 256 MB trên điện thoại và 1 GB trên máy tính. Ngân sách nhỏ hơn sẽ giải phóng ngay các mục vượt quá.",
+  "settingsClearCache": "Xóa bộ nhớ đệm",
+  "clearCacheBody": "Tất cả hình ảnh và tệp đã lưu trong bộ nhớ đệm sẽ bị xóa và tải lại khi bạn duyệt.",
+  "cacheCleared": "Đã giải phóng {size}",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "Bình chọn yêu thích",
   "upvoteFavoritesOn": "bình chọn và lưu",
   "upvoteFavoritesOff": "chỉ lưu",

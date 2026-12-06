@@ -47,6 +47,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionExport => 'EXPORTAR';
 
   @override
+  String get actionClear => 'LIMPAR';
+
+  @override
   String get actionUndo => 'Desfazer';
 
   @override
@@ -166,6 +169,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sectionSecurity => 'Segurança';
 
   @override
+  String get sectionStorage => 'Armazenamento';
+
+  @override
   String get sectionDevelopment => 'Desenvolvimento';
 
   @override
@@ -273,6 +279,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => 'Local de download';
+
+  @override
+  String get settingsCacheSize => 'Tamanho do cache';
+
+  @override
+  String get cacheSizeAutomatic => 'Automático';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      'Automático mantém 256 MB em celulares e 1 GB em computadores. Um limite menor libera imediatamente as entradas que o excedem.';
+
+  @override
+  String get settingsClearCache => 'Limpar cache';
+
+  @override
+  String get clearCacheBody =>
+      'Todas as imagens e arquivos em cache são excluídos e baixados novamente conforme você navega.';
+
+  @override
+  String cacheCleared(String size) {
+    return 'Liberados $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => 'Upvote ao favoritar';

@@ -1,6 +1,7 @@
 import 'dart:ffi';
 
 import 'package:e1547/app/app.dart';
+import 'package:e1547/files/data/cache_size.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
@@ -287,6 +288,22 @@ class Settings extends NotifiedSettings {
     key: 'askOnDuplicateDownload',
     initialValue: true,
   );
+
+  /// The storage key behind `Settings.cacheSize`, so the background
+  /// follow task can read the budget without a Settings instance.
+  static const String cacheSizeKey = 'cacheSize';
+
+  /// The disk budget the media file cache holds itself to.
+  ///
+  /// Defaults to the platform's own budget, which keeps a quarter of
+  /// the desktop budget on phones; explicit tiers pin it. The running
+  /// cache follows changes without a restart, and a smaller budget
+  /// frees its over-budget tail at once.
+  late final ValueNotifier<CacheSize> cacheSize = createEnumSetting(
+    key: cacheSizeKey,
+    initialValue: CacheSize.automatic,
+    values: CacheSize.values,
+  );
 }
 
 // Decoding high tier videos can push low end Android devices, especially
@@ -323,5 +340,22 @@ Future<bool> readHideNotificationContentPreference() async {
         false;
   } on Exception {
     return false;
+  }
+}
+
+/// Reads the file cache's byte budget from raw storage.
+///
+/// Mirrors [Settings.cacheSize] for contexts without a Settings
+/// instance, like the background follow task's own cache. Missing or
+/// unreadable storage keeps the automatic budget.
+Future<int> readCacheBudgetPreference() async {
+  try {
+    final stored = (await SharedPreferences.getInstance()).getString(
+      Settings.cacheSizeKey,
+    );
+    final size = CacheSize.values.asNameMap()[stored];
+    return (size ?? CacheSize.automatic).maxBytes;
+  } on Exception {
+    return CacheSize.automatic.maxBytes;
   }
 }

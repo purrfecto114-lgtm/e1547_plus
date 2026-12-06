@@ -12,6 +12,7 @@
   "actionDownload": "ダウンロード",
   "actionImport": "インポート",
   "actionExport": "エクスポート",
+  "actionClear": "消去",
   "actionUndo": "元に戻す",
   "actionRestartNow": "今すぐ再起動",
   "failedToLoadSuggestions": "候補の読み込みに失敗しました",
@@ -47,6 +48,7 @@
   "sectionAppearance": "外観",
   "sectionInteractions": "操作",
   "sectionSecurity": "セキュリティ",
+  "sectionStorage": "ストレージ",
   "sectionDevelopment": "開発",
   "settingsBlacklist": "ブラックリスト",
   "tagsBlocked": "{count, plural, other{{count} 件のタグをブロック中}}",
@@ -75,6 +77,23 @@
   "postInfoShown": "タイルに情報を表示",
   "postInfoHidden": "画像のみ表示",
   "settingsDownloadLocation": "ダウンロード先",
+  "settingsCacheSize": "キャッシュサイズ",
+  "cacheSizeAutomatic": "自動",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "自動では、スマートフォンでは 256 MB、デスクトップでは 1 GB を保持します。容量を小さくすると、超過分のエントリはすぐに解放されます。",
+  "settingsClearCache": "キャッシュを消去",
+  "clearCacheBody": "キャッシュされたすべての画像とファイルを削除します。閲覧時に再度ダウンロードされます。",
+  "cacheCleared": "{size} を解放しました",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "お気に入りに高評価",
   "upvoteFavoritesOn": "高評価してお気に入りに追加",
   "upvoteFavoritesOff": "お気に入りのみ",

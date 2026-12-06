@@ -47,6 +47,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get actionExport => 'EKSPORTUJ';
 
   @override
+  String get actionClear => 'WYCZYŚĆ';
+
+  @override
   String get actionUndo => 'Cofnij';
 
   @override
@@ -168,6 +171,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sectionSecurity => 'Bezpieczeństwo';
 
   @override
+  String get sectionStorage => 'Pamięć';
+
+  @override
   String get sectionDevelopment => 'Rozwój';
 
   @override
@@ -281,6 +287,37 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => 'Lokalizacja pobierania';
+
+  @override
+  String get settingsCacheSize => 'Rozmiar pamięci podręcznej';
+
+  @override
+  String get cacheSizeAutomatic => 'Automatycznie';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      'Automatycznie utrzymuje 256 MB na telefonach i 1 GB na komputerach. Mniejszy limit natychmiast zwalnia wpisy, które go przekraczają.';
+
+  @override
+  String get settingsClearCache => 'Wyczyść pamięć podręczną';
+
+  @override
+  String get clearCacheBody =>
+      'Wszystkie zapisane obrazy i pliki zostaną usunięte i pobrane ponownie podczas przeglądania.';
+
+  @override
+  String cacheCleared(String size) {
+    return 'Zwolniono $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => 'Ocena ulubionych';

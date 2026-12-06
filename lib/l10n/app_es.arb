@@ -12,6 +12,7 @@
   "actionDownload": "DESCARGAR",
   "actionImport": "IMPORTAR",
   "actionExport": "EXPORTAR",
+  "actionClear": "BORRAR",
   "actionUndo": "Deshacer",
   "actionRestartNow": "REINICIAR AHORA",
   "failedToLoadSuggestions": "No se pudieron cargar las sugerencias",
@@ -47,6 +48,7 @@
   "sectionAppearance": "Apariencia",
   "sectionInteractions": "Interacciones",
   "sectionSecurity": "Seguridad",
+  "sectionStorage": "Almacenamiento",
   "sectionDevelopment": "Desarrollo",
   "settingsBlacklist": "Lista negra",
   "tagsBlocked": "{count, plural, =1{1 etiqueta bloqueada} other{{count} etiquetas bloqueadas}}",
@@ -75,6 +77,23 @@
   "postInfoShown": "información en los mosaicos",
   "postInfoHidden": "solo imágenes",
   "settingsDownloadLocation": "Carpeta de descargas",
+  "settingsCacheSize": "Tamaño de la caché",
+  "cacheSizeAutomatic": "Automático",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "Automático mantiene 256 MB en móviles y 1 GB en escritorios. Un límite más pequeño libera de inmediato las entradas que lo superan.",
+  "settingsClearCache": "Borrar caché",
+  "clearCacheBody": "Se eliminan todas las imágenes y archivos en caché y se vuelven a descargar al navegar.",
+  "cacheCleared": "Liberados {size}",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "Votar favoritos",
   "upvoteFavoritesOn": "voto positivo y favorito",
   "upvoteFavoritesOff": "solo favorito",

@@ -12,6 +12,7 @@
   "actionDownload": "下載",
   "actionImport": "匯入",
   "actionExport": "匯出",
+  "actionClear": "清除",
   "actionUndo": "撤銷",
   "actionRestartNow": "立即重新啟動",
   "failedToLoadSuggestions": "建議載入失敗",
@@ -47,6 +48,7 @@
   "sectionAppearance": "外觀",
   "sectionInteractions": "互動",
   "sectionSecurity": "安全性",
+  "sectionStorage": "儲存",
   "sectionDevelopment": "開發",
   "settingsBlacklist": "黑名單",
   "tagsBlocked": "{count, plural, other{已封鎖 {count} 個標籤}}",
@@ -75,6 +77,23 @@
   "postInfoShown": "在縮圖上顯示資訊",
   "postInfoHidden": "僅顯示縮圖",
   "settingsDownloadLocation": "下載位置",
+  "settingsCacheSize": "快取大小",
+  "cacheSizeAutomatic": "自動",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "自動模式在手機上保留 256 MB、在桌面上保留 1 GB。調小預算會立即釋放超出部分。",
+  "settingsClearCache": "清除快取",
+  "clearCacheBody": "將刪除所有已快取的圖片和檔案，瀏覽時會重新下載。",
+  "cacheCleared": "已清除 {size}",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "收藏時按讚",
   "upvoteFavoritesOn": "按讚並收藏",
   "upvoteFavoritesOff": "僅收藏",

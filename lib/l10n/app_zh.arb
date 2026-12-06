@@ -12,6 +12,7 @@
   "actionDownload": "下载",
   "actionImport": "导入",
   "actionExport": "导出",
+  "actionClear": "清除",
   "actionUndo": "撤销",
   "actionRestartNow": "立即重启",
   "failedToLoadSuggestions": "建议加载失败",
@@ -47,6 +48,7 @@
   "sectionAppearance": "外观",
   "sectionInteractions": "交互",
   "sectionSecurity": "安全",
+  "sectionStorage": "存储",
   "sectionDevelopment": "开发",
   "settingsBlacklist": "黑名单",
   "tagsBlocked": "{count, plural, other{已屏蔽 {count} 个标签}}",
@@ -75,6 +77,23 @@
   "postInfoShown": "在缩略图上显示信息",
   "postInfoHidden": "仅显示缩略图",
   "settingsDownloadLocation": "下载位置",
+  "settingsCacheSize": "缓存大小",
+  "cacheSizeAutomatic": "自动",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "自动模式在手机上保留 256 MB、在桌面上保留 1 GB。改小预算会立即释放超出部分。",
+  "settingsClearCache": "清除缓存",
+  "clearCacheBody": "将删除所有已缓存的图片和文件，浏览时会重新下载。",
+  "cacheCleared": "已清除 {size}",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "收藏时点赞",
   "upvoteFavoritesOn": "点赞并收藏",
   "upvoteFavoritesOff": "仅收藏",
