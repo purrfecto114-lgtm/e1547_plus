@@ -1,5 +1,26 @@
 # Changelog
 
+## [22.12.0-rc.1] - 2026-12-06
+
+### Added
+- the media file cache holds itself to a budget the user picks in the
+  settings: the automatic tier keeps the platform split the performance
+  research prescribed (a quarter of the desktop budget on phones),
+  explicit tiers pin it, a smaller budget frees its over-budget tail at
+  once instead of waiting for the store's next cleanup, and the new
+  storage section names the cache's current size and empties it on
+  request with the freed size reported back
+- a beta on-demand translation of a post's description and comments
+  into the app's language: the switch lives in the settings (the
+  feature is a beta, so a page's app bar never held it), the bundled
+  google engine rides the app's proxy-aware client while a
+  user-configured openai-compatible endpoint covers ollama and
+  self-hosted models with no model shipped in the apk, the markup
+  never reaches an engine unprotected (dtext tags travel as
+  placeholders and are put back after the answer), every page's texts
+  leave as one batched request cached in the database by engine and
+  language, and the user's own tag descriptions import from a json
+  file next to the bundled dictionaries
 ## [22.11.4] - 2026-12-05
 
 ### Fixed
@@ -2638,3 +2659,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.11.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.1+249...22.11.2+250
 [22.11.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.2+250...22.11.3+251
 [22.11.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.3+251...22.11.4+252
+[22.12.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4+252...22.12.0-rc.1+253
