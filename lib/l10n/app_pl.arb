@@ -16,6 +16,7 @@
   "actionDownload": "POBIERZ",
   "actionImport": "IMPORTUJ",
   "actionExport": "EKSPORTUJ",
+  "actionClear": "WYCZYŚĆ",
   "actionUndo": "Cofnij",
   "actionRestartNow": "URUCHOM PONOWNIE",
   "failedToLoadSuggestions": "Nie udało się załadować sugestii",
@@ -86,6 +87,7 @@
   "sectionAppearance": "Wygląd",
   "sectionInteractions": "Interakcje",
   "sectionSecurity": "Bezpieczeństwo",
+  "sectionStorage": "Pamięć",
   "sectionDevelopment": "Rozwój",
   "settingsBlacklist": "Czarna lista",
   "tagsBlocked": "{count, plural, one{1 tag zablokowany} few{{count} tagi zablokowane} many{{count} tagów zablokowanych} other{{count} tagów zablokowanych}}",
@@ -135,6 +137,23 @@
   "postInfoShown": "informacje na kafelkach",
   "postInfoHidden": "tylko obrazki",
   "settingsDownloadLocation": "Lokalizacja pobierania",
+  "settingsCacheSize": "Rozmiar pamięci podręcznej",
+  "cacheSizeAutomatic": "Automatycznie",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "Automatycznie utrzymuje 256 MB na telefonach i 1 GB na komputerach. Mniejszy limit natychmiast zwalnia wpisy, które go przekraczają.",
+  "settingsClearCache": "Wyczyść pamięć podręczną",
+  "clearCacheBody": "Wszystkie zapisane obrazy i pliki zostaną usunięte i pobrane ponownie podczas przeglądania.",
+  "cacheCleared": "Zwolniono {size}",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "Ocena ulubionych",
   "upvoteFavoritesOn": "ocenianie i dodawanie do ulubionych",
   "upvoteFavoritesOff": "tylko dodawanie do ulubionych",

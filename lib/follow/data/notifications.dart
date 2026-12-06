@@ -83,7 +83,13 @@ Future<void> runClientFollowUpdate({
     query: FollowsQuery(types: [FollowType.notify]),
   );
 
-  final BaseCacheManager cache = createFileCache(database: database);
+  // The background task's own cache rides the budget the user picked,
+  // read the same way the language preference is read: there is no
+  // Settings instance out here.
+  final BaseCacheManager cache = createFileCache(
+    database: database,
+    maxCacheBytes: await readCacheBudgetPreference(),
+  );
 
   try {
     await updateFollowNotifications(

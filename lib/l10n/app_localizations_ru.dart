@@ -47,6 +47,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionExport => 'ЭКСПОРТ';
 
   @override
+  String get actionClear => 'ОЧИСТИТЬ';
+
+  @override
   String get actionUndo => 'Вернуть';
 
   @override
@@ -168,6 +171,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sectionSecurity => 'Безопасность';
 
   @override
+  String get sectionStorage => 'Хранилище';
+
+  @override
   String get sectionDevelopment => 'Разработка';
 
   @override
@@ -281,6 +287,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => 'Папка для загрузок';
+
+  @override
+  String get settingsCacheSize => 'Размер кэша';
+
+  @override
+  String get cacheSizeAutomatic => 'Автоматически';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      '«Автоматически» хранит 256 МБ на телефонах и 1 ГБ на компьютерах. При уменьшении лимита лишние записи освобождаются сразу.';
+
+  @override
+  String get settingsClearCache => 'Очистить кэш';
+
+  @override
+  String get clearCacheBody =>
+      'Все кэшированные изображения и файлы будут удалены и загрузятся заново при просмотре.';
+
+  @override
+  String cacheCleared(String size) {
+    return 'Освобождено $size';
+  }
 
   @override
   String get settingsUpvoteFavorites => 'Оценивать избранное';

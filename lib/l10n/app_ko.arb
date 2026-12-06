@@ -16,6 +16,7 @@
   "actionDownload": "다운로드",
   "actionImport": "가져오기",
   "actionExport": "내보내기",
+  "actionClear": "지우기",
   "actionUndo": "실행 취소",
   "actionRestartNow": "지금 재시작",
   "failedToLoadSuggestions": "제안 로드 실패",
@@ -86,6 +87,7 @@
   "sectionAppearance": "외관",
   "sectionInteractions": "상호작용",
   "sectionSecurity": "보안",
+  "sectionStorage": "저장 공간",
   "sectionDevelopment": "개발",
   "settingsBlacklist": "블랙리스트",
   "tagsBlocked": "{count, plural, =1{1개 태그 차단됨} other{{count}개 태그 차단됨}}",
@@ -135,6 +137,23 @@
   "postInfoShown": "타일에 정보 표시",
   "postInfoHidden": "이미지 타일만",
   "settingsDownloadLocation": "다운로드 위치",
+  "settingsCacheSize": "캐시 크기",
+  "cacheSizeAutomatic": "자동",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "자동은 휴대폰에서 256 MB, 데스크톱에서 1 GB를 유지합니다. 더 작은 용량으로 설정하면 초과분이 즉시 해제됩니다.",
+  "settingsClearCache": "캐시 지우기",
+  "clearCacheBody": "캐시된 모든 이미지와 파일이 삭제되며, 탐색할 때 다시 다운로드됩니다.",
+  "cacheCleared": "{size} 해제됨",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "즐겨찾기에 추천",
   "upvoteFavoritesOn": "추천하고 즐겨찾기",
   "upvoteFavoritesOff": "즐겨찾기만",

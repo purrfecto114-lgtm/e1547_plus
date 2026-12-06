@@ -24,6 +24,7 @@
   "actionDownload": "DOWNLOAD",
   "actionImport": "IMPORT",
   "actionExport": "EXPORT",
+  "actionClear": "CLEAR",
   "actionUndo": "Undo",
   "actionRestartNow": "RESTART NOW",
   "failedToLoadSuggestions": "Failed to load suggestions",
@@ -94,6 +95,7 @@
   "sectionAppearance": "Appearance",
   "sectionInteractions": "Interactions",
   "sectionSecurity": "Security",
+  "sectionStorage": "Storage",
   "sectionDevelopment": "Development",
   "settingsBlacklist": "Blacklist",
   "tagsBlocked": "{count, plural, =1{1 tag blocked} other{{count} tags blocked}}",
@@ -143,6 +145,23 @@
   "postInfoShown": "info on post tiles",
   "postInfoHidden": "image tiles only",
   "settingsDownloadLocation": "Download location",
+  "settingsCacheSize": "Cache size",
+  "cacheSizeAutomatic": "Automatic",
+  "cacheSizeSmall": "128 MB",
+  "cacheSizeMedium": "256 MB",
+  "cacheSizeLarge": "1 GB",
+  "cacheSizeNote": "Automatic holds 256 MB on phones and 1 GB on desktops. A smaller budget frees the entries over it at once.",
+  "settingsClearCache": "Clear cache",
+  "clearCacheBody": "All cached images and files are deleted and re-download as you browse.",
+  "cacheCleared": "Cleared {size}",
+  "@cacheCleared": {
+    "description": "Snackbar after the file cache was cleared, naming the freed size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpvoteFavorites": "Upvote favorites",
   "upvoteFavoritesOn": "upvote and favorite",
   "upvoteFavoritesOff": "favorite only",

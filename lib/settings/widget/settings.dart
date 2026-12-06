@@ -50,6 +50,8 @@ class SettingsPage extends StatelessWidget {
               const Divider(),
               const SettingsSecuritySection(),
               const Divider(),
+              const SettingsStorageSection(),
+              const Divider(),
               const SettingsDevelopmentSection(),
             ],
           ),

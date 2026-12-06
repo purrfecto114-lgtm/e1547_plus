@@ -45,6 +45,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionExport => '내보내기';
 
   @override
+  String get actionClear => '지우기';
+
+  @override
   String get actionUndo => '실행 취소';
 
   @override
@@ -164,6 +167,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sectionSecurity => '보안';
 
   @override
+  String get sectionStorage => '저장 공간';
+
+  @override
   String get sectionDevelopment => '개발';
 
   @override
@@ -270,6 +276,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => '다운로드 위치';
+
+  @override
+  String get settingsCacheSize => '캐시 크기';
+
+  @override
+  String get cacheSizeAutomatic => '자동';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      '자동은 휴대폰에서 256 MB, 데스크톱에서 1 GB를 유지합니다. 더 작은 용량으로 설정하면 초과분이 즉시 해제됩니다.';
+
+  @override
+  String get settingsClearCache => '캐시 지우기';
+
+  @override
+  String get clearCacheBody => '캐시된 모든 이미지와 파일이 삭제되며, 탐색할 때 다시 다운로드됩니다.';
+
+  @override
+  String cacheCleared(String size) {
+    return '$size 해제됨';
+  }
 
   @override
   String get settingsUpvoteFavorites => '즐겨찾기에 추천';

@@ -45,6 +45,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionExport => 'エクスポート';
 
   @override
+  String get actionClear => '消去';
+
+  @override
   String get actionUndo => '元に戻す';
 
   @override
@@ -163,6 +166,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sectionSecurity => 'セキュリティ';
 
   @override
+  String get sectionStorage => 'ストレージ';
+
+  @override
   String get sectionDevelopment => '開発';
 
   @override
@@ -266,6 +272,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDownloadLocation => 'ダウンロード先';
+
+  @override
+  String get settingsCacheSize => 'キャッシュサイズ';
+
+  @override
+  String get cacheSizeAutomatic => '自動';
+
+  @override
+  String get cacheSizeSmall => '128 MB';
+
+  @override
+  String get cacheSizeMedium => '256 MB';
+
+  @override
+  String get cacheSizeLarge => '1 GB';
+
+  @override
+  String get cacheSizeNote =>
+      '自動では、スマートフォンでは 256 MB、デスクトップでは 1 GB を保持します。容量を小さくすると、超過分のエントリはすぐに解放されます。';
+
+  @override
+  String get settingsClearCache => 'キャッシュを消去';
+
+  @override
+  String get clearCacheBody => 'キャッシュされたすべての画像とファイルを削除します。閲覧時に再度ダウンロードされます。';
+
+  @override
+  String cacheCleared(String size) {
+    return '$size を解放しました';
+  }
 
   @override
   String get settingsUpvoteFavorites => 'お気に入りに高評価';

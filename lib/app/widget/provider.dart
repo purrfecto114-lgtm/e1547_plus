@@ -171,7 +171,15 @@ class FileCacheProvider extends SubProvider<AppStorage, BaseCacheManager> {
         // and a switch that disposed the client while the cache's
         // provider was still updating blew up with a
         // ProviderNotFoundException.
-        create: (context, storage) => createFileCache(database: storage.sqlite),
+        create: (context, storage) {
+          final manager = createFileCache(database: storage.sqlite);
+          // The budget rides a listenable so the settings retune the
+          // running cache without a restart; binding applies the
+          // stored value at once, and a smaller budget frees its
+          // over-budget tail immediately.
+          manager.bindBudget(context.read<Settings>().cacheSize);
+          return manager;
+        },
         dispose: (context, manager) => manager.dispose(),
       );
 }

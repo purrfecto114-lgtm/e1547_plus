@@ -191,6 +191,12 @@ abstract class AppLocalizations {
   /// **'EXPORT'**
   String get actionExport;
 
+  /// No description provided for @actionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'CLEAR'**
+  String get actionClear;
+
   /// No description provided for @actionUndo.
   ///
   /// In en, this message translates to:
@@ -401,6 +407,12 @@ abstract class AppLocalizations {
   /// **'Security'**
   String get sectionSecurity;
 
+  /// No description provided for @sectionStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get sectionStorage;
+
   /// No description provided for @sectionDevelopment.
   ///
   /// In en, this message translates to:
@@ -568,6 +580,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download location'**
   String get settingsDownloadLocation;
+
+  /// No description provided for @settingsCacheSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache size'**
+  String get settingsCacheSize;
+
+  /// No description provided for @cacheSizeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get cacheSizeAutomatic;
+
+  /// No description provided for @cacheSizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'128 MB'**
+  String get cacheSizeSmall;
+
+  /// No description provided for @cacheSizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'256 MB'**
+  String get cacheSizeMedium;
+
+  /// No description provided for @cacheSizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'1 GB'**
+  String get cacheSizeLarge;
+
+  /// No description provided for @cacheSizeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic holds 256 MB on phones and 1 GB on desktops. A smaller budget frees the entries over it at once.'**
+  String get cacheSizeNote;
+
+  /// No description provided for @settingsClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get settingsClearCache;
+
+  /// No description provided for @clearCacheBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All cached images and files are deleted and re-download as you browse.'**
+  String get clearCacheBody;
+
+  /// Snackbar after the file cache was cleared, naming the freed size.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared {size}'**
+  String cacheCleared(String size);
 
   /// No description provided for @settingsUpvoteFavorites.
   ///
