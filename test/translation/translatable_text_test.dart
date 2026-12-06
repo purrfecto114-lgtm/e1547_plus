@@ -65,14 +65,13 @@ void main() {
 
   testWidgets('a label shows the original without a scope', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
+      const MaterialApp(
+        locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: TranslatableText('Canine')),
+        home: Scaffold(body: TranslatableText('Canine')),
       ),
-    );
-    expect(find.text('Canine'), findsOneWidget);
+    );    expect(find.text('Canine'), findsOneWidget);
   });
 
   testWidgets('a DText registers itself', (tester) async {
