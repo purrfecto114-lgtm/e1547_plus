@@ -1,0 +1,94 @@
+/// Source-language detection and the script-family table.
+///
+/// No Dart package on pub.dev provides a language guess, so this ships
+/// a small detector: it works on script ranges rather than a table of
+/// individual characters, because a per-character table would miss
+/// every character outside its first few dozen entries.
+library;
+
+/// The script families the skip rule needs.
+enum ScriptFamily { latin, cjk, cyrillic, rtl, other }
+
+/// The script family a language code writes in.
+ScriptFamily scriptFamilyOf(String languageCode) {
+  switch (baseLanguageOf(languageCode)) {
+    case 'en':
+    case 'de':
+    case 'es':
+    case 'fr':
+    case 'it':
+    case 'pl':
+    case 'pt':
+    case 'vi':
+      return ScriptFamily.latin;
+    case 'zh':
+    case 'ja':
+    case 'ko':
+      return ScriptFamily.cjk;
+    case 'ru':
+      return ScriptFamily.cyrillic;
+    case 'ar':
+    case 'he':
+      return ScriptFamily.rtl;
+    default:
+      return ScriptFamily.other;
+  }
+}
+
+/// The language code without its region or script suffix.
+String baseLanguageOf(String languageCode) {
+  final base = languageCode.split('_').first.split('-').first;
+  return base.isEmpty ? languageCode : base;
+}
+
+/// Below this length a text cannot be classified, and a wrong guess
+/// costs a pointless request.
+const int minimumDetectionLength = 12;
+
+/// A lowercase ISO 639-1 code for [text], or null when the text is too
+/// short to judge.
+String? detectLanguage(String text) {
+  if (text.length < minimumDetectionLength) return null;
+  var kana = false;
+  var han = false;
+  var cyrillic = false;
+  var arabic = false;
+  var hebrew = false;
+  var latin = false;
+  for (final rune in text.runes) {
+    if (rune >= 0x3040 && rune <= 0x30ff) {
+      kana = true;
+    } else if (rune >= 0x4e00 && rune <= 0x9fff) {
+      han = true;
+    } else if (rune >= 0x0400 && rune <= 0x04ff) {
+      cyrillic = true;
+    } else if (rune >= 0x0600 && rune <= 0x06ff) {
+      arabic = true;
+    } else if (rune >= 0x0590 && rune <= 0x05ff) {
+      hebrew = true;
+    } else if (rune >= 0x0041 && rune <= 0x007a) {
+      latin = true;
+    }
+  }
+  // Kana settles japanese even when han dominates; han without kana is
+  // chinese; a text with no classified rune has no language.
+  if (kana) return 'ja';
+  if (han) return 'zh';
+  if (cyrillic) return 'ru';
+  if (arabic) return 'ar';
+  if (hebrew) return 'he';
+  if (latin) return 'en';
+  return null;
+}
+
+/// Whether [text] is worth a request into [targetLanguage].
+///
+/// The detected *language* is compared with the target's base language,
+/// never the script family: a german reader and an english text share
+/// a script but not a language, and comparing families would leave the
+/// feature inert for eight of the thirteen shipped languages.
+bool needsTranslation(String text, {required String targetLanguage}) {
+  final detected = detectLanguage(text);
+  if (detected == null) return true;
+  return detected != baseLanguageOf(targetLanguage);
+}
