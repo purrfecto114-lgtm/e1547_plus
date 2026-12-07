@@ -1,5 +1,21 @@
 # Changelog
 
+## [22.12.0-rc.6] - 2026-12-07
+
+### Added
+- MyMemory joins the engine list: a translation memory that answers
+  anonymously for free, with a daily quota per ip address — the
+  engine a reader picks when they cannot register anywhere at all
+
+### Fixed
+- the like bar, the artist line, the deletion notice and the
+  description ride the narrow detail page again (a wide-layout
+  change once dropped that whole section from phones), and the
+  image display's late progress timer no longer outlives the page
+- both pool pages carry the denylist badge on their context drawer
+  button, the way the posts search does: the count of hidden posts
+  lights up in the top corner
+
 ## [22.12.0-rc.5] - 2026-12-07
 
 ### Added
@@ -2770,3 +2786,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.2+254...22.12.0-rc.3+255
 [22.12.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.3+255...22.12.0-rc.4+256
 [22.12.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.4+256...22.12.0-rc.5+257
+[22.12.0-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.5+257...22.12.0-rc.6+258

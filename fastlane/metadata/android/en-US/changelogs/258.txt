@@ -1,0 +1,8 @@
+a release candidate: the like bar returns, a keyless free engine joins, and the pool pages show their denylist badge.
+
+added:
+- MyMemory: a free, keyless translation engine with a daily quota per ip address
+
+fixed:
+- the like bar, artist line, deletion notice and description ride the narrow detail page again
+- both pool pages carry the denylist badge, like the posts search
