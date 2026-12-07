@@ -1,0 +1,7 @@
+a release candidate: the translation settings guidance and the localized user page.
+
+added:
+- the translation settings name the engines whose api key is optional, and GLM's key field notes the free registration it needs
+
+fixed:
+- the user page, the "see all" buttons and the retry buttons carry their localized text again

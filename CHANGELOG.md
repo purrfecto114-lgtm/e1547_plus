@@ -1,5 +1,21 @@
 # Changelog
 
+## [22.12.0-rc.5] - 2026-12-07
+
+### Added
+- the translation settings name the engines whose api key is
+  optional, and the GLM engine's key field carries a note that a
+  free Zhipu account key is all it needs
+
+### Fixed
+- the user page carries its localized titles and info labels again
+  (About, Commission, Info, and the id/joined/rank/posts/edits/
+  favorites/comments/forum rows), the relation sections say their
+  "see all" in the app's language, and every list footer's retry
+  button does too
+- a GLM engine without its key no longer fails with a bare "the api
+  key is empty": it names the free registration the engine needs
+
 ## [22.12.0-rc.4] - 2026-12-07
 
 ### Added
@@ -2753,3 +2769,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.1+253...22.12.0-rc.2+254
 [22.12.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.2+254...22.12.0-rc.3+255
 [22.12.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.3+255...22.12.0-rc.4+256
+[22.12.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.4+256...22.12.0-rc.5+257
