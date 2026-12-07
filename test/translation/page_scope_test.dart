@@ -59,6 +59,24 @@ void main() {
     expect(page.showsTranslations, isTrue);
   });
 
+  test('a page part answers over the settings default beside a global off', () {
+    // The settings leave the labels off; the page's own switch is off
+    // (no override); a label on this page must follow the settings'
+    // verdict — original — while the page's forced-on switch would
+    // still carry its own parts.
+    controller.categoryEnabledByDefault = (category) =>
+        category != TranslationCategory.label;
+    expect(page.categoryEnabled(TranslationCategory.label), isFalse);
+    expect(page.categoryEnabled(TranslationCategory.description), isTrue);
+    // The page flips its own label on: its verdict wins over the
+    // settings' default.
+    page.toggleCategory(TranslationCategory.label);
+    expect(page.categoryEnabled(TranslationCategory.label), isTrue);
+    // And back off again.
+    page.toggleCategory(TranslationCategory.label);
+    expect(page.categoryEnabled(TranslationCategory.label), isFalse);
+  });
+
   test('a forced original beats the global switch', () async {
     await page.addTexts(['one first text']);
     await controller.translateAll(['one first text']);

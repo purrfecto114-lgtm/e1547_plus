@@ -148,6 +148,8 @@
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
   "translationServiceMyMemory": "MyMemory (miễn phí)",
+  "translationContactEmail": "Email liên hệ (không bắt buộc)",
+  "translationMymemoryQuotaHint": "Sử dụng ẩn danh giới hạn 5000 ký tự mỗi ngày; email nâng lên 50000",
   "translationServiceGlm": "GLM (miễn phí)",
   "translationTranslatePost": "Dịch bài đăng này",
   "translationShowOriginal": "Hiện bản gốc",

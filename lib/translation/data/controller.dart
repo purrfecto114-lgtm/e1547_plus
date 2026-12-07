@@ -12,11 +12,16 @@ import 'package:flutter/foundation.dart';
 /// navigator, so it outlives every route: a page registers the texts
 /// it shows and reads the answers back, and the same controller
 /// answers for every route.
+/// The controller's own default: every part translates until the
+/// settings say otherwise.
+bool _allCategories(TranslationCategory category) => true;
+
 class TranslationController extends ChangeNotifier {
   TranslationController({
     required this.service,
     required this.repository,
     required this.targetLanguage,
+    this.categoryEnabledByDefault = _allCategories,
   });
 
   /// The engine. Mutable: the user picks the engine in the settings, and
@@ -33,6 +38,15 @@ class TranslationController extends ChangeNotifier {
   bool _enabled = false;
   final Map<int, int> _runsByEpoch = {};
   String? _error;
+
+  /// Whether the texts of a category translate while the global
+  /// switch is on.
+  ///
+  /// The settings own these: they are the defaults every page starts
+  /// from, and a part turned off there stays off wherever a page has
+  /// no override of its own. The controller reads them through a
+  /// lookup so the settings stay out of this class's constructor.
+  TranslationCategoryLookup categoryEnabledByDefault = _allCategories;
 
   /// The run counter: every configuration change (the switch, the
   /// language, the engine) retires the runs that were in flight when
@@ -60,6 +74,11 @@ class TranslationController extends ChangeNotifier {
 
   /// True once at least one translation is in.
   bool get hasTranslations => _translations.isNotEmpty;
+
+  /// The categories whose texts the pages show translated under the
+  /// global switch, as the settings have them.
+  Iterable<TranslationCategory> get defaultEnabledCategories =>
+      TranslationCategory.values.where(categoryEnabledByDefault);
 
   /// The message of the last failure, or null.
   String? get error => _error;
@@ -135,6 +154,11 @@ class TranslationController extends ChangeNotifier {
         }
       }
       if (remaining.isNotEmpty) {
+        // A retired run still walks its batches, but its later ones
+        // stop asking: the switch, the language or the engine changed
+        // under it, and the answers nobody is waiting for must not
+        // spend the engine's quota.
+        var retired = false;
         // Each text is protected on its own, because the protector's
         // placeholder map holds one text at a time, and each answer is
         // restored with the protector that made its own text.
@@ -147,9 +171,19 @@ class TranslationController extends ChangeNotifier {
         }
         var offset = 0;
         for (final batch in planBatches(protected, service)) {
+          if (retired) break;
+          // The batch's source guess rides both paths — the batch's
+          // own request and the per-text retry a failed batch falls
+          // back to — so an explicit-source engine never falls back
+          // to a hardcoded language between them.
+          final batchSource = batchSourceLanguage(batch.texts);
           try {
             final result = await service.translate(
-              TranslationRequest(texts: batch.texts, targetLanguage: target),
+              TranslationRequest(
+                texts: batch.texts,
+                targetLanguage: target,
+                sourceLanguage: batchSource,
+              ),
             );
             if (result.texts.length != batch.texts.length) {
               throw const TranslationException(
@@ -167,6 +201,13 @@ class TranslationController extends ChangeNotifier {
           } on TranslationException catch (error) {
             if (epoch == _epoch) {
               _error = error.message;
+            } else {
+              // The configuration changed under this run: the texts
+              // it still holds belong to a screen nobody is looking
+              // at, and the per-text retries would only spend the
+              // new configuration's quota on them.
+              retired = true;
+              break;
             }
             // A failed batch costs the whole batch its answers when a
             // public engine merges or swallows some of its texts — a
@@ -182,6 +223,7 @@ class TranslationController extends ChangeNotifier {
                   TranslationRequest(
                     texts: [batch.texts[i]],
                     targetLanguage: target,
+                    sourceLanguage: batchSource,
                   ),
                 );
                 if (single.texts.length != 1) {
@@ -226,6 +268,13 @@ class TranslationController extends ChangeNotifier {
     }
   }
 
+  /// Announces that the settings' part defaults changed.
+  ///
+  /// The lookup the holder installed is read on every build, so a
+  /// flip needs nothing but the announcement: no texts move, no runs
+  /// retire, and a page that translates on its own keeps its own.
+  void defaultsChanged() => notifyListeners();
+
   /// Turns the translation on and runs the registered texts.
   void enable() {
     if (_enabled) return;
@@ -234,14 +283,21 @@ class TranslationController extends ChangeNotifier {
     unawaited(translateAll(_texts.toList()));
   }
 
-  /// Turns the translation off and drops the translations.
+  /// Turns the global switch off.
+  ///
+  /// The translations stay: a page that translates on its own keeps
+  /// its answers, and the pages that follow the global switch stop
+  /// showing theirs through [categoryEnabledByDefault] and the
+  /// scopes' own gates — not through a wipe. A wipe would couple
+  /// the switches the other way round: the settings' switch would
+  /// kill a page's own translation, which is the page's to kill.
   void disable() {
-    // A run may still be in flight even with the switch off (the
-    // pages can call for one directly), and its answers must be
-    // retired with the rest.
-    if (!_enabled && _translations.isEmpty && !translating) return;
+    if (!_enabled && !translating) return;
     _enabled = false;
-    _translations.clear();
+    // The runs in flight keep their answers — they land in the cache
+    // for whoever asks again — but their later batches stop: a reader
+    // who turned the switch off does not want the rest of the quota
+    // spent on texts nobody is looking at anymore.
     _retireRuns();
     notifyListeners();
   }

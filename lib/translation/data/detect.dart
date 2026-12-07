@@ -118,3 +118,21 @@ bool needsTranslation(String text, {required String targetLanguage}) {
   if (detected == null) return true;
   return detected != baseLanguageOf(targetLanguage);
 }
+
+/// The source language a batch of texts rides an engine with.
+///
+/// The engines that demand an explicit source get the detector's
+/// verdict over the batch's dominant text — the longest one, because
+/// a one-word label beside a full sentence must not speak for the
+/// sentence. No verdict rides 'auto', which every engine resolves in
+/// its own way: the autodetecting ones detect, the explicit ones fall
+/// back to the english the pages mostly are.
+String batchSourceLanguage(List<String> texts) {
+  String? dominant;
+  for (final text in texts) {
+    if (dominant == null || text.length > dominant.length) {
+      dominant = text;
+    }
+  }
+  return detectLanguage(dominant ?? '') ?? 'auto';
+}

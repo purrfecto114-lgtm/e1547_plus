@@ -307,6 +307,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory（免费）';
 
   @override
+  String get translationContactEmail => '联系邮箱（可选）';
+
+  @override
+  String get translationMymemoryQuotaHint => '匿名使用每日上限 5000 字符；填写邮箱可提升至 50000';
+
+  @override
   String get translationServiceGlm => 'GLM（免费）';
 
   @override
@@ -2972,6 +2978,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get translationServiceMyMemory => 'MyMemory（免費）';
+
+  @override
+  String get translationContactEmail => '聯絡信箱（可選）';
+
+  @override
+  String get translationMymemoryQuotaHint => '匿名使用每日上限 5000 字元；填寫信箱可提升至 50000';
 
   @override
   String get translationServiceGlm => 'GLM（免費）';

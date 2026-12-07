@@ -323,6 +323,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory (darmowy)';
 
   @override
+  String get translationContactEmail =>
+      'Adres e-mail do kontaktu (opcjonalnie)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      'Użycie anonimowe jest ograniczone do 5000 znaków dziennie; e-mail podnosi limit do 50000';
+
+  @override
   String get translationServiceGlm => 'GLM (bezpłatny)';
 
   @override

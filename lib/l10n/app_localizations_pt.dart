@@ -316,6 +316,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory (grátis)';
 
   @override
+  String get translationContactEmail => 'E-mail de contato (opcional)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      'O uso anônimo é limitado a 5000 caracteres por dia; um e-mail aumenta para 50000';
+
+  @override
   String get translationServiceGlm => 'GLM (grátis)';
 
   @override

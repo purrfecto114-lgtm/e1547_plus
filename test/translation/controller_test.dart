@@ -118,10 +118,42 @@ void main() {
     expect(service.requests, isEmpty);
   });
 
-  test('disable drops the translations', () async {
+  test('disable keeps the translations for the pages that want them', () async {
     await controller.translateAll(['this is an english sentence']);
     controller.disable();
-    expect(controller.translated('this is an english sentence'), isNull);
+    // A global off is not a wipe: a page that translates on its own
+    // keeps its answers, and the pages that follow the global switch
+    // stop showing theirs through their own gates.
+    expect(
+      controller.translated('this is an english sentence'),
+      'translated:this is an english sentence',
+    );
+  });
+
+  test('a run retired by disable stops its later batches', () async {
+    // A three-batch run — twenty texts a batch over the fake engine's
+    // limits — whose first answer retires it: the reader flipped the
+    // global switch off mid-run, and the texts nobody is looking at
+    // anymore must not spend the engine's quota.
+    final texts = [for (var i = 0; i < 45; i++) 'english sentence $i'];
+    final run = controller.translateAll(texts);
+    await Future<void>.delayed(Duration.zero);
+    controller.disable();
+    await run;
+    expect(service.requests.length, lessThan(45));
+    expect(service.requests.first.texts, hasLength(20));
+  });
+
+  test('the category defaults gate nothing on their own', () async {
+    // The lookup only answers what the pages ask it: a category
+    // turned off in the settings leaves the controller's own runs
+    // untouched, and the texts still translate.
+    controller.categoryEnabledByDefault = (_) => false;
+    await controller.translateAll(['this is an english sentence']);
+    expect(
+      controller.translated('this is an english sentence'),
+      'translated:this is an english sentence',
+    );
   });
 
   test('a new target language drops the old translations', () async {

@@ -647,6 +647,18 @@ abstract class AppLocalizations {
   /// **'MyMemory (free)'**
   String get translationServiceMyMemory;
 
+  /// No description provided for @translationContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email (optional)'**
+  String get translationContactEmail;
+
+  /// No description provided for @translationMymemoryQuotaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous use is capped at 5,000 characters a day; an email lifts it to 50,000'**
+  String get translationMymemoryQuotaHint;
+
   /// No description provided for @translationServiceGlm.
   ///
   /// In en, this message translates to:

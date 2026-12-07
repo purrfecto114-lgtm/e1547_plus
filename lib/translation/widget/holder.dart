@@ -39,6 +39,7 @@ class _TranslationHolderState extends State<TranslationHolder> {
     controller = TranslationController(
       service: TranslationServiceFactory.create(settings),
       repository: TranslationRepository(database: storage.sqlite),
+      categoryEnabledByDefault: _categoryDefault,
       // The stored language is known at init; the resolved locale is
       // not. Reading Localizations here would register a dependency
       // before this state is ready, which flutter rejects — the first
@@ -49,11 +50,15 @@ class _TranslationHolderState extends State<TranslationHolder> {
     // told outside any build: a notification while a descendant is
     // building is something flutter rejects.
     settings.translationEnabled.addListener(_onEnabled);
+    settings.translationCategoryDescription.addListener(_onCategories);
+    settings.translationCategoryComment.addListener(_onCategories);
+    settings.translationCategoryLabel.addListener(_onCategories);
     settings.language.addListener(_onLanguage);
     settings.translationService.addListener(_onEngine);
     settings.translationEndpoint.addListener(_onEngine);
     settings.translationModel.addListener(_onEngine);
     settings.translationApiKey.addListener(_onEngine);
+    settings.translationContactEmail.addListener(_onEngine);
     settings.translationRegion.addListener(_onEngine);
     if (settings.translationEnabled.value) {
       controller.enable();
@@ -94,6 +99,21 @@ class _TranslationHolderState extends State<TranslationHolder> {
     );
   }
 
+  /// The settings' own verdict for a part, which the controller
+  /// hands the pages under the global switch.
+  bool _categoryDefault(TranslationCategory category) => switch (category) {
+    TranslationCategory.description =>
+      _settings.translationCategoryDescription.value,
+    TranslationCategory.comment => _settings.translationCategoryComment.value,
+    TranslationCategory.label => _settings.translationCategoryLabel.value,
+  };
+
+  /// A part's default flipped: the pages that follow the global
+  /// switch show or hide that part's translations, so the controller
+  /// announces the change to its listeners — but the texts stay, and
+  /// a page that translates on its own keeps showing its own.
+  void _onCategories() => controller.defaultsChanged();
+
   void _onEnabled() {
     if (_settings.translationEnabled.value) {
       controller.enable();
@@ -120,11 +140,15 @@ class _TranslationHolderState extends State<TranslationHolder> {
   void dispose() {
     _engineTimer?.cancel();
     _settings.translationEnabled.removeListener(_onEnabled);
+    _settings.translationCategoryDescription.removeListener(_onCategories);
+    _settings.translationCategoryComment.removeListener(_onCategories);
+    _settings.translationCategoryLabel.removeListener(_onCategories);
     _settings.language.removeListener(_onLanguage);
     _settings.translationService.removeListener(_onEngine);
     _settings.translationEndpoint.removeListener(_onEngine);
     _settings.translationModel.removeListener(_onEngine);
     _settings.translationApiKey.removeListener(_onEngine);
+    _settings.translationContactEmail.removeListener(_onEngine);
     _settings.translationRegion.removeListener(_onEngine);
     controller.dispose();
     super.dispose();

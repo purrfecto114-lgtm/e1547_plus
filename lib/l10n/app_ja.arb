@@ -88,6 +88,8 @@
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
   "translationServiceMyMemory": "MyMemory（無料）",
+  "translationContactEmail": "連絡先メールアドレス（任意）",
+  "translationMymemoryQuotaHint": "匿名利用は1日5000文字まで。メールアドレスで5万文字に増加",
   "translationServiceGlm": "GLM（無料）",
   "translationTranslatePost": "この投稿を翻訳",
   "translationShowOriginal": "原文を表示",

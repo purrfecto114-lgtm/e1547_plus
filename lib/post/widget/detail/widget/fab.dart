@@ -8,8 +8,9 @@ import 'package:flutter/material.dart';
 /// inline beside the vote controls. A tap opens the page's translation
 /// menu: the main switch flips this page's translation without touching
 /// the global one, and the part switches — the descriptions, the
-/// comments, the tag labels — let a reader keep the parts they want in
-/// the original while the rest is translated.
+/// comments, the tag labels — answer on their own: they start from the
+/// settings' part defaults and flip this page's parts over them,
+/// whether the page's main switch is on or off.
 class PostDetailTranslationFab extends StatelessWidget {
   const PostDetailTranslationFab({super.key});
 
@@ -56,33 +57,31 @@ class PostDetailTranslationFab extends StatelessWidget {
                   onChanged: (_) => page.toggle(),
                   title: Text(l10n.translationTranslatePost),
                 ),
-                // The part switches answer only while the page's
-                // translation is on: flipping the main switch off
-                // already shows the original everywhere, and the parts
-                // greyed out behind it would read as if they still
-                // did something on their own.
-                if (page.showsTranslations) ...[
-                  SwitchListTile(
-                    value: page.categoryEnabled(
-                      TranslationCategory.description,
-                    ),
-                    onChanged: (_) =>
-                        page.toggleCategory(TranslationCategory.description),
-                    title: Text(l10n.translationCategoryDescription),
-                  ),
-                  SwitchListTile(
-                    value: page.categoryEnabled(TranslationCategory.comment),
-                    onChanged: (_) =>
-                        page.toggleCategory(TranslationCategory.comment),
-                    title: Text(l10n.translationCategoryComment),
-                  ),
-                  SwitchListTile(
-                    value: page.categoryEnabled(TranslationCategory.label),
-                    onChanged: (_) =>
-                        page.toggleCategory(TranslationCategory.label),
-                    title: Text(l10n.translationCategoryLabel),
-                  ),
-                ],
+                // The part switches answer on their own: each starts
+                // from the settings' part default and flips this
+                // page's part over it. They stay reachable while the
+                // main switch is off — a reader may want the tag
+                // labels translated on this page while its
+                // descriptions and comments stay original — so none
+                // of them greys out behind the main switch.
+                SwitchListTile(
+                  value: page.categoryEnabled(TranslationCategory.description),
+                  onChanged: (_) =>
+                      page.toggleCategory(TranslationCategory.description),
+                  title: Text(l10n.translationCategoryDescription),
+                ),
+                SwitchListTile(
+                  value: page.categoryEnabled(TranslationCategory.comment),
+                  onChanged: (_) =>
+                      page.toggleCategory(TranslationCategory.comment),
+                  title: Text(l10n.translationCategoryComment),
+                ),
+                SwitchListTile(
+                  value: page.categoryEnabled(TranslationCategory.label),
+                  onChanged: (_) =>
+                      page.toggleCategory(TranslationCategory.label),
+                  title: Text(l10n.translationCategoryLabel),
+                ),
                 if (error != null)
                   ListTile(
                     dense: true,

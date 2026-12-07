@@ -88,6 +88,8 @@
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
   "translationServiceMyMemory": "MyMemory (бесплатно)",
+  "translationContactEmail": "Контактный e-mail (необязательно)",
+  "translationMymemoryQuotaHint": "Анонимное использование ограничено 5000 символами в день; e-mail поднимает лимит до 50000",
   "translationServiceGlm": "GLM (бесплатно)",
   "translationTranslatePost": "Перевести этот пост",
   "translationShowOriginal": "Показать оригинал",

@@ -315,6 +315,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory (miễn phí)';
 
   @override
+  String get translationContactEmail => 'Email liên hệ (không bắt buộc)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      'Sử dụng ẩn danh giới hạn 5000 ký tự mỗi ngày; email nâng lên 50000';
+
+  @override
   String get translationServiceGlm => 'GLM (miễn phí)';
 
   @override

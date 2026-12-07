@@ -307,6 +307,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory（無料）';
 
   @override
+  String get translationContactEmail => '連絡先メールアドレス（任意）';
+
+  @override
+  String get translationMymemoryQuotaHint => '匿名利用は1日5000文字まで。メールアドレスで5万文字に増加';
+
+  @override
   String get translationServiceGlm => 'GLM（無料）';
 
   @override

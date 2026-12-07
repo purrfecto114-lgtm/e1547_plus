@@ -46,11 +46,19 @@ class _TranslatableTextState extends State<TranslatableText> {
     if (holder != null) {
       unawaited(holder([widget.text]));
     }
-    final String? translated = page?.forcedOriginal ?? false
-        ? null
-        : page != null && !page.categoryEnabled(TranslationCategory.label)
-        ? null
-        : controller?.translated(widget.text);
+    final bool labelShown;
+    if (page?.forcedOriginal ?? false) {
+      labelShown = false;
+    } else if (page != null) {
+      labelShown = page.categoryEnabled(TranslationCategory.label);
+    } else {
+      labelShown =
+          controller?.categoryEnabledByDefault(TranslationCategory.label) ??
+          false;
+    }
+    final String? translated = labelShown
+        ? controller?.translated(widget.text)
+        : null;
     return Text(
       translated ?? widget.text,
       style: widget.style,

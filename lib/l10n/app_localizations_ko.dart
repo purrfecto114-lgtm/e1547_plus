@@ -311,6 +311,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory (무료)';
 
   @override
+  String get translationContactEmail => '연락처 이메일 (선택)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      '익명 사용은 하루 5000자까지입니다. 이메일을 입력하면 5만 자로 늘어납니다';
+
+  @override
   String get translationServiceGlm => 'GLM (무료)';
 
   @override

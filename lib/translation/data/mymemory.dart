@@ -13,13 +13,31 @@ class MyMemoryTranslationService implements TranslationService {
   /// Builds the engine. A caller-provided [dio] keeps its adapter, so
   /// a test can hand in its own; the engine's own dio rides the app's
   /// proxy-aware adapter.
-  MyMemoryTranslationService({Dio? dio})
+  ///
+  /// The [contactEmail] rides every request as MyMemory's own `de`
+  /// parameter: an anonymous address is capped at five thousand
+  /// characters a day, and an address the service can reach lifts the
+  /// cap to fifty thousand — the tenfold quota is the difference
+  /// between a page that translates and one that runs dry halfway
+  /// through.
+  MyMemoryTranslationService({Dio? dio, String? contactEmail})
     : _dio = dio ?? Dio(),
-      _ownDio = dio == null;
+      _ownDio = dio == null,
+      contactEmail = (contactEmail?.trim().isEmpty ?? true)
+          ? null
+          : contactEmail!.trim();
 
   final Dio _dio;
   final bool _ownDio;
+
+  /// Where the service reaches the reader, or null for anonymous use.
+  final String? contactEmail;
   ProxyConfig? _lastProxy;
+
+  /// The service's own cap on the q parameter, in UTF-8 bytes on the
+  /// wire. The engine sends 480 and keeps the rest of the room for
+  /// the langpair and the query's own padding.
+  static const int _maxQueryBytes = 480;
 
   @override
   String get id => 'mymemory';
@@ -27,16 +45,31 @@ class MyMemoryTranslationService implements TranslationService {
   @override
   String get cacheKey => id;
 
-  /// MyMemory takes one segment per request and caps it near five
-  /// hundred bytes; the batcher keeps both promises for it.
+  /// MyMemory takes one segment per request.
   @override
   int get maxTextsPerRequest => 1;
 
   @override
-  int get maxCharactersPerRequest => 450;
+  int get maxCharactersPerRequest => _maxQueryBytes;
 
   @override
   Future<TranslationResult> translate(TranslationRequest request) async {
+    if (request.texts.length != 1) {
+      // Every failure this engine states rides the same exception,
+      // whatever shape it came from: the controller shows the message
+      // and never learns the engine.
+      throw const TranslationException('mymemory takes one text per request');
+    }
+    final text = request.texts.single;
+    if (byteLength(text) > _maxQueryBytes) {
+      // A segment the service refuses on its own must fail before the
+      // wire: the controller's retry path would otherwise send the
+      // same oversized text twice — once in the batch, once on its
+      // own — and the daily quota pays for both.
+      throw const TranslationException(
+        'mymemory takes at most $_maxQueryBytes bytes per text',
+      );
+    }
     // The proxy is re-resolved per request, the way every public
     // endpoint in the app follows a mid-session proxy switch.
     if (_ownDio) {
@@ -47,9 +80,11 @@ class MyMemoryTranslationService implements TranslationService {
       }
     }
     // MyMemory demands an explicit source language — the service has
-    // no autodetect — and the app's pages are english posts with the
-    // app's own language behind them, so an automatic source rides
-    // english.
+    // no autodetect — so an automatic one rides the page's own guess
+    // (the detector's, the english default behind no guess). A wrong
+    // guess costs one refused answer, not a silently wrong one: the
+    // service translates what it is told, so the guess names itself
+    // in the request instead of hiding behind a hardcoded language.
     final source = request.sourceLanguage == 'auto'
         ? 'en'
         : mymemoryLanguage(request.sourceLanguage);
@@ -59,15 +94,28 @@ class MyMemoryTranslationService implements TranslationService {
       response = await _dio.get<Map<String, dynamic>>(
         'https://api.mymemory.translated.net/get',
         queryParameters: {
-          'q': request.texts.single,
+          'q': text,
           'langpair': '$source|$target',
+          if (contactEmail != null) 'de': contactEmail,
         },
         // A hanging service must not leave the page's translating
         // state spinning forever.
         options: Options(receiveTimeout: const Duration(seconds: 20)),
       );
     } on DioException catch (error) {
-      throw TranslationException('mymemory request failed: ${error.message}');
+      // A 429 is the daily quota running out, and its body names the
+      // allowance; every other transport failure names its own cause.
+      // The upstream's own words stay out of the message: they are
+      // neither localized nor trusted markup, and a fixed code reads
+      // the same in every log.
+      if (error.response?.statusCode == 429) {
+        throw const TranslationException(
+          'mymemory daily quota exhausted (429)',
+        );
+      }
+      throw TranslationException(
+        'mymemory request failed (${error.response?.statusCode ?? 'network'})',
+      );
     }
     final data = response.data;
     final translated = data?['responseData'] is Map
@@ -76,17 +124,23 @@ class MyMemoryTranslationService implements TranslationService {
     if (translated is! String || translated.isEmpty) {
       throw const TranslationException('mymemory sent no translation');
     }
-    // The service states its refusals in the answer's status — the
-    // daily free allowance runs out as 429 — and some of them also
-    // ride the translated text as a warning banner; both must read as
-    // an error, not as the translation.
+    // The service states its refusals in the answer's status, and
+    // some of them also ride the translated text as a banner — the
+    // daily allowance's own words among them. Both must read as a
+    // failure, not as the translation: a missing status is no refusal
+    // (a shape without one still carries a working answer), but a
+    // banner always is, whatever the status says.
     final status = data?['responseStatus'];
     final code = status is num ? status.toInt() : int.tryParse('$status');
-    if (translated.startsWith('MYMEMORY WARNING')) {
-      throw TranslationException('mymemory: $translated');
+    final banner = translated.toUpperCase();
+    if (banner.contains('MYMEMORY WARNING') ||
+        banner.contains('QUERY LENGTH LIMIT') ||
+        banner.contains('INVALID LANGUAGE PAIR') ||
+        code == 429) {
+      throw const TranslationException('mymemory refused the text (see logs)');
     }
-    if (code != 200) {
-      throw TranslationException('mymemory refused: $translated');
+    if (code != null && code != 200) {
+      throw TranslationException('mymemory refused (status $code)');
     }
     return TranslationResult(texts: [translated]);
   }

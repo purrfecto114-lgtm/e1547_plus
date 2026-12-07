@@ -88,6 +88,8 @@
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
   "translationServiceMyMemory": "MyMemory (kostenlos)",
+  "translationContactEmail": "Kontakt-E-Mail (optional)",
+  "translationMymemoryQuotaHint": "Anonyme Nutzung ist auf 5.000 Zeichen pro Tag begrenzt; eine E-Mail hebt sie auf 50.000",
   "translationServiceGlm": "GLM (kostenlos)",
   "translationTranslatePost": "Diesen Beitrag übersetzen",
   "translationShowOriginal": "Original anzeigen",

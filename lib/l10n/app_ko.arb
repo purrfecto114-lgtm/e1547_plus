@@ -148,6 +148,8 @@
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
   "translationServiceMyMemory": "MyMemory (무료)",
+  "translationContactEmail": "연락처 이메일 (선택)",
+  "translationMymemoryQuotaHint": "익명 사용은 하루 5000자까지입니다. 이메일을 입력하면 5만 자로 늘어납니다",
   "translationServiceGlm": "GLM (무료)",
   "translationTranslatePost": "이 게시물 번역",
   "translationShowOriginal": "원문 표시",

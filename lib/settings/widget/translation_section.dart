@@ -33,6 +33,7 @@ class _TranslationSectionState extends State<TranslationSection> {
   late final TextEditingController model;
   late final TextEditingController apiKey;
   late final TextEditingController region;
+  late final TextEditingController contactEmail;
 
   @override
   void initState() {
@@ -45,6 +46,9 @@ class _TranslationSectionState extends State<TranslationSection> {
     model = TextEditingController(text: settings.translationModel.value);
     apiKey = TextEditingController(text: settings.translationApiKey.value);
     region = TextEditingController(text: settings.translationRegion.value);
+    contactEmail = TextEditingController(
+      text: settings.translationContactEmail.value,
+    );
   }
 
   @override
@@ -53,6 +57,7 @@ class _TranslationSectionState extends State<TranslationSection> {
     model.dispose();
     apiKey.dispose();
     region.dispose();
+    contactEmail.dispose();
     super.dispose();
   }
 
@@ -140,8 +145,28 @@ class _TranslationSectionState extends State<TranslationSection> {
                     value == 'openai-compatible' || value == 'libretranslate';
                 final showModel =
                     value == 'openai-compatible' || value == 'gemini';
-                if (value == 'google' || value == 'mymemory') {
+                if (value == 'google') {
                   return const SizedBox.shrink();
+                }
+                if (value == 'mymemory') {
+                  // The daily quota lifts tenfold behind an address
+                  // the service can reach: anonymous use answers five
+                  // thousand characters a day, a contact email fifty
+                  // thousand.
+                  return ListTile(
+                    leading: const Icon(Icons.mail_outline),
+                    title: TextField(
+                      controller: contactEmail,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        labelText: l10n.translationContactEmail,
+                        helperText: l10n.translationMymemoryQuotaHint,
+                        helperMaxLines: 3,
+                      ),
+                      onChanged: (value) =>
+                          settings.translationContactEmail.value = value,
+                    ),
+                  );
                 }
                 return Column(
                   children: [

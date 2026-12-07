@@ -30,14 +30,40 @@ class TranslationPageController extends ChangeNotifier {
   /// widgets of a disabled part render the original.
   final Set<TranslationCategory> _disabledCategories = {};
 
-  /// Whether the page shows the translations of [category].
-  bool categoryEnabled(TranslationCategory category) =>
-      !_disabledCategories.contains(category);
+  /// The parts of the page whose translations are turned on over the
+  /// settings' own default, beside the page's main switch.
+  final Set<TranslationCategory> _enabledCategories = {};
 
-  /// Flips the page's own switch for [category].
+  /// Whether the page shows the translations of [category].
+  ///
+  /// The page's own verdict for the part wins in both directions: a
+  /// part the page turned on translates even while the settings leave
+  /// it off, and a part the page turned off stays original whatever
+  /// the settings say. A part the page never touched follows the
+  /// settings' own default — and behind a forced-on page switch, the
+  /// part rides the page's own verdict: the page's reader already
+  /// decided this page translates, and the settings' global default
+  /// must not reach into a page that answers for itself.
+  bool categoryEnabled(TranslationCategory category) {
+    if (_disabledCategories.contains(category)) return false;
+    if (_enabledCategories.contains(category)) return true;
+    final controller = this.controller;
+    if (_override == true && controller != null) {
+      return controller.categoryEnabledByDefault(category);
+    }
+    return controller?.categoryEnabledByDefault(category) ?? false;
+  }
+
+  /// Flips the page's own switch for [category] over whatever it
+  /// currently shows: a part following the settings' default turns
+  /// off for this page, a part this page turned off turns back on.
   void toggleCategory(TranslationCategory category) {
-    if (!_disabledCategories.remove(category)) {
+    if (categoryEnabled(category)) {
       _disabledCategories.add(category);
+      _enabledCategories.remove(category);
+    } else {
+      _disabledCategories.remove(category);
+      _enabledCategories.add(category);
     }
     notifyListeners();
   }

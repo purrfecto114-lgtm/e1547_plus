@@ -310,11 +310,47 @@ class Settings extends NotifiedSettings {
   /// Whether the translation is on.
   ///
   /// The feature ships as a beta: it starts off, and the switch lives
-  /// in the settings rather than on a page.
+  /// in the settings rather than on a page. The parts below it split
+  /// the feature: a part turned off here stays original wherever a
+  /// page has no override of its own, and the page's own switches
+  /// still answer for their page alone.
   late final ValueNotifier<bool> translationEnabled = createSetting<bool>(
     key: 'translationEnabled',
     initialValue: false,
   );
+
+  /// Whether post descriptions translate while the master switch is
+  /// on. A page's own part switch overrides this for that page.
+  late final ValueNotifier<bool> translationCategoryDescription =
+      createSetting<bool>(
+        key: 'translationCategoryDescription',
+        initialValue: true,
+      );
+
+  /// Whether comments translate while the master switch is on.
+  late final ValueNotifier<bool> translationCategoryComment =
+      createSetting<bool>(
+        key: 'translationCategoryComment',
+        initialValue: true,
+      );
+
+  /// Whether tag labels translate while the master switch is on.
+  late final ValueNotifier<bool> translationCategoryLabel = createSetting<bool>(
+    key: 'translationCategoryLabel',
+    initialValue: true,
+  );
+
+  /// The address MyMemory's daily quota is lifted under, or null.
+  ///
+  /// The service caps an anonymous address at five thousand
+  /// characters a day; an address it can reach answers fifty
+  /// thousand. The address rides the `de` parameter of every request
+  /// and is not an api key: no other engine reads it.
+  late final ValueNotifier<String?> translationContactEmail =
+      createSetting<String?>(
+        key: 'translationContactEmail',
+        initialValue: null,
+      );
 
   /// Which engine the translations come from.
   late final ValueNotifier<String> translationService = createSetting<String>(

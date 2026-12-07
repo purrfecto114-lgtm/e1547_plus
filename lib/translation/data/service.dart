@@ -40,7 +40,11 @@ abstract class TranslationService {
   /// How many texts one request may carry.
   int get maxTextsPerRequest;
 
-  /// How many characters one request may carry.
+  /// How many UTF-8 bytes one request may carry.
+  ///
+  /// The unit is bytes because the public engines cap the payload on
+  /// the wire: a CJK text carries three bytes per character, and a
+  /// character-counted promise would oversell it threefold.
   int get maxCharactersPerRequest;
 
   Future<TranslationResult> translate(TranslationRequest request);

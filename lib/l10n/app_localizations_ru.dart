@@ -323,6 +323,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationServiceMyMemory => 'MyMemory (бесплатно)';
 
   @override
+  String get translationContactEmail => 'Контактный e-mail (необязательно)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      'Анонимное использование ограничено 5000 символами в день; e-mail поднимает лимит до 50000';
+
+  @override
   String get translationServiceGlm => 'GLM (бесплатно)';
 
   @override

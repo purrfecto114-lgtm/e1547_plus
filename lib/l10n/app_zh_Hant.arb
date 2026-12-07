@@ -88,6 +88,8 @@
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
   "translationServiceMyMemory": "MyMemory（免費）",
+  "translationContactEmail": "聯絡信箱（可選）",
+  "translationMymemoryQuotaHint": "匿名使用每日上限 5000 字元；填寫信箱可提升至 50000",
   "translationServiceGlm": "GLM（免費）",
   "translationTranslatePost": "翻譯本帖",
   "translationShowOriginal": "顯示原文",
