@@ -38,6 +38,7 @@ void main() {
       repository: TranslationRepository(database: sqlite),
       targetLanguage: 'zh',
     );
+    controller.enable();
   });
 
   tearDown(() async {

@@ -52,9 +52,12 @@ class _TranslatableTextState extends State<TranslatableText> {
     } else if (page != null) {
       labelShown = page.categoryEnabled(TranslationCategory.label);
     } else {
+      // No page of its own: the global switch gates the label, and
+      // the settings' default names whether it translates under it.
       labelShown =
-          controller?.categoryEnabledByDefault(TranslationCategory.label) ??
-          false;
+          controller != null &&
+          controller.enabled &&
+          controller.categoryEnabledByDefault(TranslationCategory.label);
     }
     final String? translated = labelShown
         ? controller?.translated(widget.text)

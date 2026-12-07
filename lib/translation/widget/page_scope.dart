@@ -45,20 +45,26 @@ class TranslationPageController extends ChangeNotifier {
   /// decided this page translates, and the settings' global default
   /// must not reach into a page that answers for itself.
   bool categoryEnabled(TranslationCategory category) {
+    // The page's own verdicts win in both directions, whatever the
+    // global switch says: a part this page turned on translates on
+    // its own, a part it turned off stays original on its own.
     if (_disabledCategories.contains(category)) return false;
     if (_enabledCategories.contains(category)) return true;
     final controller = this.controller;
-    if (_override == true && controller != null) {
-      return controller.categoryEnabledByDefault(category);
-    }
-    return controller?.categoryEnabledByDefault(category) ?? false;
+    if (controller == null) return false;
+    // Behind the page's own override the settings' defaults speak;
+    // behind no override the global switch gates the display and the
+    // settings' defaults only name the parts it translates.
+    if (_override == null && !controller.enabled) return false;
+    return controller.categoryEnabledByDefault(category);
   }
 
   /// Flips the page's own switch for [category] over whatever it
   /// currently shows: a part following the settings' default turns
   /// off for this page, a part this page turned off turns back on.
   void toggleCategory(TranslationCategory category) {
-    if (categoryEnabled(category)) {
+    final wasShown = categoryEnabled(category);
+    if (wasShown) {
       _disabledCategories.add(category);
       _enabledCategories.remove(category);
     } else {
@@ -66,6 +72,16 @@ class TranslationPageController extends ChangeNotifier {
       _enabledCategories.add(category);
     }
     notifyListeners();
+    // A part turned on while the global switch is off fetches on its
+    // own: the part's texts belong to this page, and neither the
+    // global switch nor the page's own off state may strand them.
+    // A forced-off page stays original — its reader said no.
+    if (!wasShown && _override != false) {
+      final controller = this.controller;
+      if (controller != null && !controller.enabled) {
+        unawaited(controller.translateAll(_texts));
+      }
+    }
   }
 
   /// Whether this page shows the original whatever the global switch
@@ -78,11 +94,15 @@ class TranslationPageController extends ChangeNotifier {
     if (_override != null) return _override!;
     final controller = this.controller;
     if (controller == null) return false;
-    if (controller.enabled) return true;
-    // A page that was translated on its own leaves its answers cached;
-    // a reader returning to it finds them shown, so the button says
-    // so too.
-    return _texts.any((text) => controller.translated(text) != null);
+    // Behind the global switch the page's own history speaks: a page
+    // that was translated on its own leaves its answers cached, and a
+    // reader returning to it finds them shown, so the button says so
+    // too. The switch off hides them — but the button still names the
+    // history it would turn back on.
+    if (!controller.enabled) {
+      return _texts.any((text) => controller.translated(text) != null);
+    }
+    return true;
   }
 
   /// The toggle button's action.
@@ -119,10 +139,15 @@ class TranslationPageController extends ChangeNotifier {
     if (fresh.isEmpty) return;
     final controller = this.controller;
     if (controller == null) return;
-    unawaited(controller.addTexts(fresh));
+    // A page that translates on its own runs its texts itself: the
+    // global registration would double-send them — once through the
+    // coalescing window, once through the page's own run — and the
+    // page's reader already decided this page pays its own requests.
     if (_override == true && !controller.enabled) {
       await controller.translateAll(fresh);
+      return;
     }
+    unawaited(controller.addTexts(fresh));
   }
 }
 

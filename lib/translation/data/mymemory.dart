@@ -111,6 +111,7 @@ class MyMemoryTranslationService implements TranslationService {
       if (error.response?.statusCode == 429) {
         throw const TranslationException(
           'mymemory daily quota exhausted (429)',
+          exhaustsQuota: true,
         );
       }
       throw TranslationException(
@@ -132,12 +133,21 @@ class MyMemoryTranslationService implements TranslationService {
     // banner always is, whatever the status says.
     final status = data?['responseStatus'];
     final code = status is num ? status.toInt() : int.tryParse('$status');
+    // The daily allowance runs out as a banner in the answer's own
+    // text — under a 429 status or a 200 one alike — and it names
+    // itself in the same words every time.
+    final quotaOut = code == 429 || bannerIsQuotaRefusal(translated);
+    if (quotaOut) {
+      throw const TranslationException(
+        'mymemory daily quota exhausted (429)',
+        exhaustsQuota: true,
+      );
+    }
     final banner = translated.toUpperCase();
     if (banner.contains('MYMEMORY WARNING') ||
         banner.contains('QUERY LENGTH LIMIT') ||
-        banner.contains('INVALID LANGUAGE PAIR') ||
-        code == 429) {
-      throw const TranslationException('mymemory refused the text (see logs)');
+        banner.contains('INVALID LANGUAGE PAIR')) {
+      throw const TranslationException('mymemory refused the text');
     }
     if (code != null && code != 200) {
       throw TranslationException('mymemory refused (status $code)');
@@ -145,6 +155,14 @@ class MyMemoryTranslationService implements TranslationService {
     return TranslationResult(texts: [translated]);
   }
 }
+
+/// Whether the service's answer text is its quota refusal banner.
+///
+/// The service words the exhausted allowance in capitals inside the
+/// translated text itself; a status-driven check alone misses the
+/// answers that carry it under a 200.
+bool bannerIsQuotaRefusal(String translated) =>
+    translated.toUpperCase().contains('ALL AVAILABLE FREE TRANSLATIONS');
 
 /// Maps an app language code onto MyMemory's own.
 String mymemoryLanguage(String language) => switch (language) {

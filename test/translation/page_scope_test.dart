@@ -60,14 +60,17 @@ void main() {
   });
 
   test('a page part answers over the settings default beside a global off', () {
-    // The settings leave the labels off; the page's own switch is off
-    // (no override); a label on this page must follow the settings'
-    // verdict — original — while the page's forced-on switch would
-    // still carry its own parts.
+    // The global switch is off, so a part the page never touched
+    // shows its original whatever the settings say. The page's own
+    // part switches answer on their own — and behind the page's own
+    // forced-on switch, the settings' defaults speak again.
     controller.categoryEnabledByDefault = (category) =>
         category != TranslationCategory.label;
     expect(page.categoryEnabled(TranslationCategory.label), isFalse);
+    expect(page.categoryEnabled(TranslationCategory.description), isFalse);
+    page.toggle();
     expect(page.categoryEnabled(TranslationCategory.description), isTrue);
+    expect(page.categoryEnabled(TranslationCategory.label), isFalse);
     // The page flips its own label on: its verdict wins over the
     // settings' default.
     page.toggleCategory(TranslationCategory.label);
@@ -93,7 +96,7 @@ void main() {
   test('a toggle back and forth keeps the translations', () async {
     await page.addTexts(['one first text']);
     controller.enable();
-    await Future<void>.delayed(Duration.zero);
+    await controller.translateAll(['one first text']);
     expect(controller.translated('one first text'), isNotNull);
     await page.toggle();
     await page.toggle();
@@ -160,9 +163,11 @@ void main() {
   testWidgets('DText shows the original under a forced original page', (
     tester,
   ) async {
+    // The page translates on its own first: a forced translation
+    // while the global switch stays off.
     await page.addTexts(['one first text']);
     await tester.pumpWidget(wrap(const DText('one first text')));
-    await controller.translateAll(['one first text']);
+    await page.toggle();
     await tester.pumpAndSettle();
     expect(
       find.text('translated:one first text', findRichText: true),

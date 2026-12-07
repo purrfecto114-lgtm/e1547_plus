@@ -28,7 +28,10 @@ class GlmTranslationService implements TranslationService {
   String get id => 'glm';
 
   @override
-  String get cacheKey => id;
+  // The refusal filtering and the hardened prompt changed what the
+  // model's answers mean, so the rows the earlier caches hold must
+  // not answer under the new prompt's name.
+  String get cacheKey => 'glm:v2';
 
   @override
   int get maxTextsPerRequest => 20;

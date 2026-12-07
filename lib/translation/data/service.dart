@@ -52,9 +52,16 @@ abstract class TranslationService {
 
 /// The failure the UI shows, whatever the engine.
 class TranslationException implements Exception {
-  const TranslationException(this.message);
+  const TranslationException(this.message, {this.exhaustsQuota = false});
 
   final String message;
+
+  /// Whether the failure means the engine's allowance ran out.
+  ///
+  /// A quota refusal dooms every request that follows it — the same
+  /// allowance answers them all — so the caller stops the whole run
+  /// instead of retrying into the same wall.
+  final bool exhaustsQuota;
 
   @override
   String toString() => message;

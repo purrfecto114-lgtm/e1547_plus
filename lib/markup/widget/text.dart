@@ -78,10 +78,19 @@ class _DTextState extends State<DText> {
     if (page?.forcedOriginal ?? false) {
       return widget.value;
     }
-    if (page != null && !page.categoryEnabled(widget.translationCategory)) {
+    final TranslationController? controller = TranslationScope.watch(context);
+    if (page != null) {
+      if (!page.categoryEnabled(widget.translationCategory)) {
+        return widget.value;
+      }
+    } else if (!(controller != null &&
+        controller.enabled &&
+        controller.categoryEnabledByDefault(widget.translationCategory))) {
+      // No page of its own: the global switch gates the text, and
+      // the settings' defaults name the parts it translates — the
+      // same verdict the page-scoped texts follow one scope above.
       return widget.value;
     }
-    final TranslationController? controller = TranslationScope.watch(context);
     return controller?.translated(widget.value) ?? widget.value;
   }
 

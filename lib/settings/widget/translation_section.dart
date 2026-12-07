@@ -85,6 +85,38 @@ class _TranslationSectionState extends State<TranslationSection> {
                 onChanged: (value) => settings.translationEnabled.value = value,
               ),
             ),
+            // The parts the master switch translates. Each part's
+            // switch is the default every page starts from; a page's
+            // own menu can still flip its own parts over these, so a
+            // reader who wants the descriptions everywhere but the
+            // comments only on one post has both switches in reach.
+            ValueListenableBuilder<bool>(
+              valueListenable: settings.translationCategoryDescription,
+              builder: (context, value, child) => SwitchListTile(
+                title: Text(l10n.translationCategoryDescription),
+                value: value,
+                onChanged: (value) =>
+                    settings.translationCategoryDescription.value = value,
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: settings.translationCategoryComment,
+              builder: (context, value, child) => SwitchListTile(
+                title: Text(l10n.translationCategoryComment),
+                value: value,
+                onChanged: (value) =>
+                    settings.translationCategoryComment.value = value,
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: settings.translationCategoryLabel,
+              builder: (context, value, child) => SwitchListTile(
+                title: Text(l10n.translationCategoryLabel),
+                value: value,
+                onChanged: (value) =>
+                    settings.translationCategoryLabel.value = value,
+              ),
+            ),
             ValueListenableBuilder<String>(
               valueListenable: settings.translationService,
               builder: (context, value, child) => ListTile(

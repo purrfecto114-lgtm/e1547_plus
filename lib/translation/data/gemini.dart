@@ -32,7 +32,10 @@ class GeminiTranslationService implements TranslationService {
   String get id => 'gemini';
 
   @override
-  String get cacheKey => 'gemini:$model';
+  // The refusal filtering and the hardened prompt changed what the
+  // model's answers mean, so the rows the earlier caches hold must
+  // not answer under the new prompt's name.
+  String get cacheKey => 'gemini:v2:$model';
 
   @override
   int get maxTextsPerRequest => 20;

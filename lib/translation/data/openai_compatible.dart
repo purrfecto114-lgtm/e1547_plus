@@ -33,12 +33,14 @@ class OpenAiCompatibleService implements TranslationService {
   String get cacheKey {
     // Do not persist endpoint userinfo or query-string credentials in the
     // database key; host and model are enough to isolate normal providers.
+    // The v2 marks the refusal filtering and the hardened prompt: the
+    // rows the earlier caches hold must not answer under them.
     final uri = Uri.tryParse(endpoint);
     if (uri == null || uri.host.isEmpty) {
-      return 'openai-compatible:invalid:$model';
+      return 'openai-compatible:v2:invalid:$model';
     }
     final port = uri.hasPort ? ':${uri.port}' : '';
-    return 'openai-compatible:${uri.host}$port:$model';
+    return 'openai-compatible:v2:${uri.host}$port:$model';
   }
 
   @override

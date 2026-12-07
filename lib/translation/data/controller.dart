@@ -57,6 +57,21 @@ class TranslationController extends ChangeNotifier {
   final Set<String> _texts = {};
   final Map<String, String> _translations = {};
 
+  /// The texts waiting for the coalescing window to close.
+  ///
+  /// A page registers its texts one widget at a time — every label
+  /// and every comment its own call — and a run per call would spend
+  /// one request per text on engines that batch. The window collects
+  /// the frame's builds — they all run before the microtask that
+  /// closes it — and leaves as one run, so the batcher sees the whole
+  /// page and the engine answers it in as few requests as its limits
+  /// allow. A microtask, not a timer: it rides the same turn of the
+  /// event loop the builds did, and a test's frame pump settles it
+  /// with nothing pending behind it.
+  final Set<String> _pendingRegistration = {};
+  bool _registrationScheduled = false;
+  bool _disposed = false;
+
   /// The texts a run in flight is already asking about. Each reservation
   /// belongs to the run epoch that created it, so a retired run cannot clear
   /// a same-text reservation created by the new engine.
@@ -103,7 +118,32 @@ class TranslationController extends ChangeNotifier {
       if (text.isNotEmpty && _texts.add(text)) fresh.add(text);
     }
     if (fresh.isEmpty || !_enabled) return;
-    unawaited(Future<void>(() => translateAll(fresh)));
+    // The fresh texts wait for the frame's builds to finish: the
+    // siblings still building join them, and the one run that follows
+    // carries them all. A widget that asks again before the window
+    // closes adds nothing — its text is already waiting.
+    _pendingRegistration.addAll(fresh);
+    if (!_registrationScheduled) {
+      _registrationScheduled = true;
+      scheduleMicrotask(_flushRegistration);
+    }
+  }
+
+  /// Sends the texts the window collected, as one run.
+  void _flushRegistration() {
+    _registrationScheduled = false;
+    // A microtask outlives the controller's own dispose — the last
+    // registration of a page being torn down — and a run from a dead
+    // controller would only crash into its own corpse.
+    if (_disposed) return;
+    if (!_enabled) {
+      _pendingRegistration.clear();
+      return;
+    }
+    if (_pendingRegistration.isEmpty) return;
+    final texts = _pendingRegistration.toList();
+    _pendingRegistration.clear();
+    unawaited(translateAll(texts));
   }
 
   /// Translates the [texts] that need it.
@@ -171,7 +211,11 @@ class TranslationController extends ChangeNotifier {
         }
         var offset = 0;
         for (final batch in planBatches(protected, service)) {
-          if (retired) break;
+          // A retired run stops asking — on the success path too: the
+          // configuration changed under it, and the answers nobody is
+          // waiting for must not spend the engine's quota. The flag
+          // covers the failures; the epoch covers everything else.
+          if (retired || epoch != _epoch) break;
           // The batch's source guess rides both paths — the batch's
           // own request and the per-text retry a failed batch falls
           // back to — so an explicit-source engine never falls back
@@ -209,6 +253,14 @@ class TranslationController extends ChangeNotifier {
               retired = true;
               break;
             }
+            // An exhausted allowance dooms every request this run
+            // would still make — retrying the batch text by text and
+            // walking the later batches only spend what is left of
+            // the day on refusals the page already saw.
+            if (error.exhaustsQuota) {
+              retired = true;
+              break;
+            }
             // A failed batch costs the whole batch its answers when a
             // public engine merges or swallows some of its texts — a
             // batch of tag labels comes back with the wrong count and
@@ -218,6 +270,7 @@ class TranslationController extends ChangeNotifier {
             // engine still refuses stay in the original language with
             // the failure that names them.
             for (var i = 0; i < batch.texts.length; i++) {
+              if (retired || epoch != _epoch) break;
               try {
                 final single = await service.translate(
                   TranslationRequest(
@@ -275,12 +328,19 @@ class TranslationController extends ChangeNotifier {
   /// retire, and a page that translates on its own keeps its own.
   void defaultsChanged() => notifyListeners();
 
-  /// Turns the translation on and runs the registered texts.
+  /// Turns the translation on.
+  ///
+  /// The flip itself sends nothing. The announcement rebuilds the
+  /// scopes, the widgets that now show translations register their
+  /// texts, and the coalescing window carries them out as one run —
+  /// exactly the texts the screens still hold, not everything the
+  /// session ever registered. A page that was already translated on
+  /// its own keeps its answers; the flip only adds what was missing.
   void enable() {
     if (_enabled) return;
     _enabled = true;
     _error = null;
-    unawaited(translateAll(_texts.toList()));
+    notifyListeners();
   }
 
   /// Turns the global switch off.
@@ -309,13 +369,11 @@ class TranslationController extends ChangeNotifier {
     if (language == targetLanguage) return;
     targetLanguage = language;
     _translations.clear();
-    if (_enabled) {
-      _retireRuns();
-      unawaited(translateAll(_texts.toList()));
-    } else {
-      _retireRuns();
-      notifyListeners();
-    }
+    _retireRuns();
+    // The new language's answers go to the pages that still show
+    // them: the announcement rebuilds the scopes, the widgets
+    // register their texts, and the window carries one run out.
+    notifyListeners();
   }
 
   /// Follows an engine change.
@@ -329,13 +387,18 @@ class TranslationController extends ChangeNotifier {
     if (sameTranslationEngine(newService, service)) return;
     service = newService;
     _translations.clear();
-    if (_enabled) {
-      _retireRuns();
-      unawaited(translateAll(_texts.toList()));
-    } else {
-      _retireRuns();
-      notifyListeners();
-    }
+    _retireRuns();
+    // The new engine's answers go to the pages that still show them,
+    // through the widgets' own registration — the same way a language
+    // change and the global flip work.
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _pendingRegistration.clear();
+    super.dispose();
   }
 
   /// Drops the screen state of the runs in flight.
