@@ -41,7 +41,7 @@ class _PoolsPageState extends State<PoolsPage> with RouterDrawerEntryWidget {
               return AdaptiveScaffold(
                 appBar: DefaultAppBar(
                   title: Text(AppLocalizations.of(context).poolsTitle),
-                  actions: const [ContextDrawerButton()],
+                  actions: const [PostsContextDrawerButton()],
                 ),
                 floatingActionButton: const PoolsPageFab(),
                 drawer: const RouterDrawer(),

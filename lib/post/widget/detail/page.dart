@@ -142,6 +142,7 @@ class PostDetail extends StatelessWidget {
                                       child: TranslationErrorNotice(),
                                     ),
 
+                                    DismissFade(child: upperBody(context)),
                                     DismissFade(child: middleBody(context)),
                                     DismissFade(child: lowerBody(context)),
                                   ],

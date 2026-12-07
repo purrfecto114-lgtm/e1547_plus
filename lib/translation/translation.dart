@@ -11,6 +11,7 @@ export 'data/libretranslate.dart';
 export 'data/llm.dart';
 export 'data/markup.dart';
 export 'data/microsoft.dart';
+export 'data/mymemory.dart';
 export 'data/openai_compatible.dart';
 export 'data/service.dart';
 export 'data/tag_lookup.dart';

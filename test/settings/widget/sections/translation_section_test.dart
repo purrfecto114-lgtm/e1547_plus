@@ -53,6 +53,7 @@ void main() {
     expect(find.text('Gemini'), findsOneWidget);
     expect(find.text('Microsoft Translator'), findsOneWidget);
     expect(find.text('GLM（免费）'), findsOneWidget);
+    expect(find.text('MyMemory（免费）'), findsOneWidget);
     expect(find.text('自有引擎（兼容 OpenAI）'), findsOneWidget);
 
     await tester.tap(find.text('DeepL'));
@@ -70,6 +71,8 @@ void main() {
       ('gemini', false, true, true),
       ('microsoft', false, false, true),
       ('glm', false, false, true),
+      // the keyless engine asks for nothing at all
+      ('mymemory', false, false, false),
       ('openai-compatible', true, true, true),
     ];
     for (final (service, endpoint, model, apiKey) in cases) {

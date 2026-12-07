@@ -87,6 +87,7 @@
   "translationServiceLibreTranslate": "LibreTranslate",
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
+  "translationServiceMyMemory": "MyMemory (grátis)",
   "translationServiceGlm": "GLM (grátis)",
   "translationTranslatePost": "Traduzir esta publicação",
   "translationShowOriginal": "Mostrar o original",

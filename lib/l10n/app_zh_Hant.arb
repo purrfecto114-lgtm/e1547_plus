@@ -87,6 +87,7 @@
   "translationServiceLibreTranslate": "LibreTranslate",
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
+  "translationServiceMyMemory": "MyMemory（免費）",
   "translationServiceGlm": "GLM（免費）",
   "translationTranslatePost": "翻譯本帖",
   "translationShowOriginal": "顯示原文",

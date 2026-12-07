@@ -32,6 +32,7 @@ class TranslationServiceFactory {
         region: region,
       ),
       'glm' => GlmTranslationService(apiKey: apiKey ?? ''),
+      'mymemory' => MyMemoryTranslationService(),
       _ => GoogleTranslationService(),
     };
   }
@@ -68,6 +69,9 @@ bool sameTranslationEngine(TranslationService a, TranslationService b) {
   }
   if (a is GlmTranslationService && b is GlmTranslationService) {
     return a.apiKey == b.apiKey;
+  }
+  if (a is MyMemoryTranslationService) {
+    return b is MyMemoryTranslationService;
   }
   return false;
 }

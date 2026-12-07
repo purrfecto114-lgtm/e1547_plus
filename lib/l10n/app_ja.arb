@@ -87,6 +87,7 @@
   "translationServiceLibreTranslate": "LibreTranslate",
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
+  "translationServiceMyMemory": "MyMemory（無料）",
   "translationServiceGlm": "GLM（無料）",
   "translationTranslatePost": "この投稿を翻訳",
   "translationShowOriginal": "原文を表示",

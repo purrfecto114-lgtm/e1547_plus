@@ -320,6 +320,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceMyMemory => 'MyMemory (darmowy)';
+
+  @override
   String get translationServiceGlm => 'GLM (bezpłatny)';
 
   @override

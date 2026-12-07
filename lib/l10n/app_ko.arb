@@ -147,6 +147,7 @@
   "translationServiceLibreTranslate": "LibreTranslate",
   "translationServiceGemini": "Gemini",
   "translationServiceMicrosoft": "Microsoft Translator",
+  "translationServiceMyMemory": "MyMemory (무료)",
   "translationServiceGlm": "GLM (무료)",
   "translationTranslatePost": "이 게시물 번역",
   "translationShowOriginal": "원문 표시",

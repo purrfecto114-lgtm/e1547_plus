@@ -84,6 +84,11 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'glm');
   });
 
+  test('the factory returns the keyless mymemory engine', () {
+    settings.translationService.value = 'mymemory';
+    expect(TranslationServiceFactory.create(settings).id, 'mymemory');
+  });
+
   test('the factory keeps microsoft selected without a key', () {
     settings.translationService.value = 'microsoft';
     expect(TranslationServiceFactory.create(settings).id, 'microsoft');
@@ -125,6 +130,9 @@ void main() {
     final glmAgain = GlmTranslationService(apiKey: 'key');
     final otherGlm = GlmTranslationService(apiKey: 'other');
     expect(same(google, GoogleTranslationService()), isTrue);
+    final mymemory = MyMemoryTranslationService();
+    expect(same(mymemory, MyMemoryTranslationService()), isTrue);
+    expect(same(mymemory, google), isFalse);
     expect(same(deepl, deeplAgain), isTrue);
     expect(same(deepl, otherDeepl), isFalse);
     expect(same(libre, libreAgain), isTrue);

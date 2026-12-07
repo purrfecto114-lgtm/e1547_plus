@@ -52,7 +52,7 @@ class PoolPage extends StatelessWidget {
                             onPressed: () =>
                                 showPoolPrompt(context: context, pool: pool),
                           ),
-                          const ContextDrawerButton(),
+                          const PostsContextDrawerButton(),
                         ],
                       ),
                     ),

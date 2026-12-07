@@ -312,6 +312,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationServiceMicrosoft => 'Microsoft Translator';
 
   @override
+  String get translationServiceMyMemory => 'MyMemory (gratuit)';
+
+  @override
   String get translationServiceGlm => 'GLM (gratuit)';
 
   @override

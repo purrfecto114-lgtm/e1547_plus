@@ -23,6 +23,7 @@ String _serviceLabel(AppLocalizations l10n, String service) =>
       'gemini' => l10n.translationServiceGemini,
       'microsoft' => l10n.translationServiceMicrosoft,
       'glm' => l10n.translationServiceGlm,
+      'mymemory' => l10n.translationServiceMyMemory,
       'openai-compatible' => l10n.translationServiceCustom,
       _ => l10n.translationServiceGoogle,
     };
@@ -115,6 +116,10 @@ class _TranslationSectionState extends State<TranslationSection> {
                       label: l10n.translationServiceGlm,
                     ),
                     PickerOption(
+                      value: 'mymemory',
+                      label: l10n.translationServiceMyMemory,
+                    ),
+                    PickerOption(
                       value: 'openai-compatible',
                       label: l10n.translationServiceCustom,
                     ),
@@ -135,7 +140,7 @@ class _TranslationSectionState extends State<TranslationSection> {
                     value == 'openai-compatible' || value == 'libretranslate';
                 final showModel =
                     value == 'openai-compatible' || value == 'gemini';
-                if (value == 'google') {
+                if (value == 'google' || value == 'mymemory') {
                   return const SizedBox.shrink();
                 }
                 return Column(

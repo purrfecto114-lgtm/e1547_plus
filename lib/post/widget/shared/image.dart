@@ -347,15 +347,24 @@ class ImageProgressWrapper extends StatefulWidget {
 
 class _ImageProgressWrapperState extends State<ImageProgressWrapper> {
   bool visible = false;
+  // The late-showing progress bar rides a timer; an uncancelled one
+  // outlives the widget and keeps a disposed page's clock busy.
+  Timer? _lateProgress;
 
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 1000), () {
+    _lateProgress = Timer(const Duration(milliseconds: 1000), () {
       if (mounted) {
         setState(() => visible = true);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _lateProgress?.cancel();
+    super.dispose();
   }
 
   @override

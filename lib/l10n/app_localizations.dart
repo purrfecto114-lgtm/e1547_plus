@@ -641,6 +641,12 @@ abstract class AppLocalizations {
   /// **'Microsoft Translator'**
   String get translationServiceMicrosoft;
 
+  /// No description provided for @translationServiceMyMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'MyMemory (free)'**
+  String get translationServiceMyMemory;
+
   /// No description provided for @translationServiceGlm.
   ///
   /// In en, this message translates to:
