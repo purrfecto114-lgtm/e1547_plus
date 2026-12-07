@@ -2,6 +2,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
 
@@ -93,7 +94,7 @@ class ArtistName extends StatelessWidget {
                       child: Icon(Icons.account_circle),
                     ),
                     Flexible(
-                      child: Text(
+                      child: TranslatableText(
                         tagToName(artist),
                         overflow: TextOverflow.fade,
                         style: const TextStyle(fontSize: 14),

@@ -211,7 +211,10 @@ class _PostFlagScreenState extends State<PostFlagScreen> {
                             child: Card(
                               child: Padding(
                                 padding: const EdgeInsets.all(16),
-                                child: DText(localizedFlagBody(context, type!)),
+                                child: DText(
+                                  localizedFlagBody(context, type!),
+                                  translate: false,
+                                ),
                               ),
                             ),
                           ),

@@ -320,7 +320,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get translationMymemoryQuotaHint =>
-      'O uso anônimo é limitado a 5000 caracteres por dia; um e-mail aumenta para 50000';
+      'O uso anônimo é limitado a 5000 caracteres por dia; um e-mail aumenta o limite para 50000';
 
   @override
   String get translationServiceGlm => 'GLM (grátis)';

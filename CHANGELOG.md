@@ -1,5 +1,43 @@
 # Changelog
 
+## [22.12.0-rc.7+259] - 2026-12-07
+
+### Added
+- the translation settings split their parts: the descriptions, the
+  comments and the tag labels each carry their own default switch,
+  and a page's own menu flips its parts over them — the page's
+  switches answer on their own now, whether the global one is on or
+  off
+- MyMemory lifts its daily quota tenfold behind a contact email: the
+  engine's own settings field carries the address, and anonymous use
+  keeps its five thousand characters a day
+
+### Fixed
+- the translation switch no longer chains: turning the global switch
+  off keeps a page's own translations, and a page's part switches
+  translate on their own while the global switch stays off
+- the global switch turning on translates what the screens still
+  show, not everything the session ever registered — the anonymous
+  daily quota of a one-segment engine survives the flip now
+- a page's labels register together: one request carries what a
+  whole frame of them used to spend one request each on
+- an exhausted MyMemory quota stops the run it exhausted: the
+  refusals that followed it no longer spend the rest of the day, and
+  both of the service's refusal shapes read the same message
+- the batcher counts UTF-8 bytes, not characters: a long CJK
+  description no longer overflows the engines' wire limits
+- a batch's source language rides the detector's verdict — the
+  MyMemory engine no longer hardcodes english behind an automatic
+  source, so a french or japanese post translates from its own
+  language
+- a chat model that refuses a text no longer caches its apology as
+  the translation: the refusal reads as a failure, the prompt stands
+  up for the quoted material, and the earlier engines' caches start
+  over under a new key
+- the artist line, the reply page's title and the search tile's
+  artist label ride the tag label translations; the report and flag
+  forms keep the app's own words untranslated
+
 ## [22.12.0-rc.6] - 2026-12-07
 
 ### Added
@@ -2787,3 +2825,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.3+255...22.12.0-rc.4+256
 [22.12.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.4+256...22.12.0-rc.5+257
 [22.12.0-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.5+257...22.12.0-rc.6+258
+[22.12.0-rc.7+259]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.6+258...22.12.0-rc.7+259

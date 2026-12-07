@@ -222,6 +222,7 @@ class _PostReportScreenState extends State<PostReportScreen> {
                                 padding: const EdgeInsets.all(16),
                                 child: DText(
                                   localizedPostReportTypeBody(context, type!),
+                                  translate: false,
                                 ),
                               ),
                             ),

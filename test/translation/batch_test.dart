@@ -14,6 +14,10 @@ void main() {
     test('counts a mixed text by its wire length', () {
       expect(byteLength('a汉b'), 5);
     });
+
+    test('counts an emoji as its four wire bytes', () {
+      expect(byteLength('😀'), 4);
+    });
   });
 
   group('planBatches', () {

@@ -1,0 +1,14 @@
+a release candidate: the translation switches stop chaining, the parts split their own switches, and the free engine survives a session.
+
+added:
+- translation settings split into descriptions, comments and tag labels, each with its own default switch
+- MyMemory lifts its daily quota tenfold behind a contact email field
+
+fixed:
+- turning the global translation switch off no longer clears a page's own translations; a page's part switches work on their own
+- the global switch turning on no longer re-translates everything the session ever showed
+- a page's labels translate together in one request instead of one each
+- an exhausted MyMemory daily quota stops the run instead of burning the rest of the day
+- long CJK descriptions no longer overflow the engines' request limits
+- non-english posts translate from their own language under MyMemory
+- a chat model's refusal no longer gets cached as the translation
