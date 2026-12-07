@@ -1,5 +1,32 @@
 # Changelog
 
+## [22.12.0-rc.3] - 2026-12-07
+
+### Added
+- a block action beside the share and browse ones on a post's own
+  menu, in the detail view and the fullscreen gallery alike: the
+  reader picks tags from the post, the account denylist takes them,
+  and the same trait update still works while signed out
+- the fullscreen gallery now refuses a blacklisted relation the way
+  the feed does — a show button no longer sits on a post the reader
+  blocked
+
+### Fixed
+- the translate toggle is the only floating button on a post's page
+  and carries a subtitles glyph, while the favorite heart that used
+  to float beside it sits with the vote controls now, where the
+  thumb finds it without covering the art
+- a half-configured engine no longer silently answers as the bundled
+  google one: the settings surface the picked engine's own
+  configuration error, microsoft errors carry the structured details
+  azure answered with, and a region field rides the key for the
+  accounts that need one
+- a translation run that a later run replaced can no longer clear
+  the replacement's reservations or leave its spinner stranded
+- every byte count reads in one set of units — b, kib, mib and gib —
+  from the cache budget to the transfer totals, the cache settings
+  name the platform a fresh install starts on, and a stored
+  automatic pick migrates onto the platform's own budget
 ## [22.12.0-rc.2] - 2026-12-06
 
 ### Added
@@ -2696,3 +2723,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.11.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.3+251...22.11.4+252
 [22.12.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4+252...22.12.0-rc.1+253
 [22.12.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.1+253...22.12.0-rc.2+254
+[22.12.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.2+254...22.12.0-rc.3+255
