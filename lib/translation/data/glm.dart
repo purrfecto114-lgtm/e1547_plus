@@ -28,6 +28,9 @@ class GlmTranslationService implements TranslationService {
   String get id => 'glm';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override

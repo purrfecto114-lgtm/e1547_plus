@@ -28,6 +28,9 @@ class DeeplTranslationService implements TranslationService {
   String get id => 'deepl';
 
   @override
+  String get cacheKey => 'deepl:${deeplHost(apiKey)}';
+
+  @override
   int get maxTextsPerRequest => 50;
 
   @override

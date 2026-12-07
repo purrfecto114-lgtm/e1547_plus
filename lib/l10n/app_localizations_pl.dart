@@ -338,6 +338,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get translationApiKey => 'Klucz API';
 
   @override
+  String get translationRegion => 'Region';
+
+  @override
   String get translationFailed => 'Tłumaczenie nie powiodło się';
 
   @override
@@ -362,20 +365,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsCacheSize => 'Rozmiar pamięci podręcznej';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      'Automatycznie utrzymuje 256 MB na telefonach i 1 GB na komputerach. Mniejszy limit natychmiast zwalnia wpisy, które go przekraczają.';
+      'Domyślnie: 256 MiB na telefonach i tabletach oraz 1 GiB na komputerach. Wybierz rozmiar poniżej, aby zmienić go ręcznie; zmniejszenie limitu natychmiast zwalnia nadmiarowe wpisy.';
 
   @override
   String get settingsClearCache => 'Wyczyść pamięć podręczną';

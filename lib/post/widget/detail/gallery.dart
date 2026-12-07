@@ -74,7 +74,9 @@ class _PostDetailGalleryState extends State<PostDetailGallery>
 
         if (index < 0) {
           final int? id = postId;
-          if (!_shown && id != null) return PostLoadingPage(id);
+          if (!_shown && id != null) {
+            return PostLoadingPage(id, respectDenylist: true);
+          }
           if (items != null) close();
           return const Scaffold(
             appBar: TransparentAppBar(child: DefaultAppBar()),

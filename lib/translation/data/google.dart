@@ -23,6 +23,9 @@ class GoogleTranslationService implements TranslationService {
   String get id => 'google';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override

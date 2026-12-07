@@ -10,7 +10,6 @@ import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:filesize/filesize.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:path/path.dart';
@@ -57,7 +56,9 @@ class DatabaseInfoDisplay extends StatelessWidget {
     final dbFile = File(dbPath);
 
     final name = dbPath.split(Platform.pathSeparator).last;
-    final size = dbFile.existsSync() ? filesize(dbFile.lengthSync()) : null;
+    final size = dbFile.existsSync()
+        ? formatByteSize(dbFile.lengthSync())
+        : null;
 
     return (name: name, size: size);
   }

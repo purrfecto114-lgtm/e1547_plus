@@ -338,6 +338,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationApiKey => 'Ключ API';
 
   @override
+  String get translationRegion => 'Регион';
+
+  @override
   String get translationFailed => 'Не удалось перевести';
 
   @override
@@ -362,20 +365,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsCacheSize => 'Размер кэша';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      '«Автоматически» хранит 256 МБ на телефонах и 1 ГБ на компьютерах. При уменьшении лимита лишние записи освобождаются сразу.';
+      'По умолчанию: 256 MiB на телефонах и планшетах, 1 GiB на компьютерах. Выберите размер ниже, чтобы настроить его вручную; уменьшение лимита сразу освобождает лишние записи.';
 
   @override
   String get settingsClearCache => 'Очистить кэш';

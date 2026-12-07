@@ -199,7 +199,7 @@ class SettingsAppearanceSection extends StatelessWidget {
           ),
         ),
         ListTile(
-          leading: const Icon(Icons.translate),
+          leading: const Icon(Icons.swap_horiz),
           title: Text(l10n.settingsTranslation),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (context) => const TranslationSection()),

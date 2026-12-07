@@ -31,7 +31,7 @@ class TranslationController extends ChangeNotifier {
   String targetLanguage;
 
   bool _enabled = false;
-  int _runs = 0;
+  final Map<int, int> _runsByEpoch = {};
   String? _error;
 
   /// The run counter: every configuration change (the switch, the
@@ -43,12 +43,10 @@ class TranslationController extends ChangeNotifier {
   final Set<String> _texts = {};
   final Map<String, String> _translations = {};
 
-  /// The texts a run in flight is already asking about.
-  ///
-  /// A run's answer lands on the screen through the same scope, so a
-  /// second run asking about the same text would only pay the engine
-  /// twice for the same answer.
-  final Set<String> _inFlight = {};
+  /// The texts a run in flight is already asking about. Each reservation
+  /// belongs to the run epoch that created it, so a retired run cannot clear
+  /// a same-text reservation created by the new engine.
+  final Map<String, int> _inFlight = {};
 
   /// Whether the translation is on.
   bool get enabled => _enabled;
@@ -58,7 +56,7 @@ class TranslationController extends ChangeNotifier {
   /// Counted, not flagged: two runs may overlap — a page's own toggle
   /// beside the global switch — and the state may not drop with the
   /// first answer.
-  bool get translating => _runs > 0;
+  bool get translating => (_runsByEpoch[_epoch] ?? 0) > 0;
 
   /// True once at least one translation is in.
   bool get hasTranslations => _translations.isNotEmpty;
@@ -96,12 +94,15 @@ class TranslationController extends ChangeNotifier {
   /// sends the remainder in batches.
   Future<void> translateAll(Iterable<String> texts) async {
     final pending = <String>[];
+    final seen = <String>{};
     for (final text in texts) {
-      if (text.isEmpty || _translations.containsKey(text)) continue;
+      if (text.isEmpty || !seen.add(text) || _translations.containsKey(text)) {
+        continue;
+      }
       // A run already in flight is asking about this text: its answer
       // reaches the screen through the same scope, and a second
       // request would only pay the engine twice for it.
-      if (_inFlight.contains(text)) continue;
+      if (_inFlight.containsKey(text)) continue;
       if (!needsTranslation(text, targetLanguage: targetLanguage)) continue;
       pending.add(text);
     }
@@ -116,13 +117,15 @@ class TranslationController extends ChangeNotifier {
     final service = this.service;
     final target = targetLanguage;
     final epoch = _epoch;
-    _runs++;
-    _inFlight.addAll(pending);
+    _runsByEpoch.update(epoch, (runs) => runs + 1, ifAbsent: () => 1);
+    for (final text in pending) {
+      _inFlight[text] = epoch;
+    }
     notifyListeners();
     try {
       final remaining = <String>[];
       for (final text in pending) {
-        final cached = await repository.get(service.id, target, text);
+        final cached = await repository.get(service.cacheKey, target, text);
         if (cached != null) {
           if (epoch == _epoch) {
             _translations[text] = cached;
@@ -156,7 +159,7 @@ class TranslationController extends ChangeNotifier {
             for (var i = 0; i < batch.texts.length; i++) {
               final source = remaining[offset + i];
               final restored = protectors[source]!.restore(result.texts[i]);
-              await repository.put(service.id, target, source, restored);
+              await repository.put(service.cacheKey, target, source, restored);
               if (epoch == _epoch) {
                 _translations[source] = restored;
               }
@@ -173,9 +176,16 @@ class TranslationController extends ChangeNotifier {
         }
       }
     } finally {
-      _inFlight.removeAll(pending);
-      _runs--;
-      if (epoch == _epoch && _runs == 0) {
+      for (final text in pending) {
+        if (_inFlight[text] == epoch) _inFlight.remove(text);
+      }
+      final remainingRuns = (_runsByEpoch[epoch] ?? 1) - 1;
+      if (remainingRuns == 0) {
+        _runsByEpoch.remove(epoch);
+      } else {
+        _runsByEpoch[epoch] = remainingRuns;
+      }
+      if (epoch == _epoch && remainingRuns == 0) {
         notifyListeners();
       }
     }

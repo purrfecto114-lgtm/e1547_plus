@@ -24,9 +24,9 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'openai-compatible');
   });
 
-  test('the factory falls back to the bundled engine without an endpoint', () {
+  test('the factory keeps the selected engine without an endpoint', () {
     settings.translationService.value = 'openai-compatible';
-    expect(TranslationServiceFactory.create(settings).id, 'google');
+    expect(TranslationServiceFactory.create(settings).id, 'openai-compatible');
   });
 
   test('the factory returns the deepl engine with a key', () {
@@ -35,9 +35,9 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'deepl');
   });
 
-  test('the factory falls back without a deepl key', () {
+  test('the factory keeps deepl selected without a key', () {
     settings.translationService.value = 'deepl';
-    expect(TranslationServiceFactory.create(settings).id, 'google');
+    expect(TranslationServiceFactory.create(settings).id, 'deepl');
   });
 
   test('the factory returns the libretranslate engine with an endpoint', () {
@@ -46,9 +46,9 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'libretranslate');
   });
 
-  test('the factory falls back without a libretranslate endpoint', () {
+  test('the factory keeps libretranslate selected without an endpoint', () {
     settings.translationService.value = 'libretranslate';
-    expect(TranslationServiceFactory.create(settings).id, 'google');
+    expect(TranslationServiceFactory.create(settings).id, 'libretranslate');
   });
 
   test('the factory returns the gemini engine with a key', () {
@@ -58,16 +58,19 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'gemini');
   });
 
-  test('the factory falls back without a gemini key', () {
+  test('the factory keeps gemini selected without a key', () {
     settings.translationService.value = 'gemini';
     settings.translationModel.value = 'gemini-2.5-flash';
-    expect(TranslationServiceFactory.create(settings).id, 'google');
+    expect(TranslationServiceFactory.create(settings).id, 'gemini');
   });
 
   test('the factory returns the microsoft engine with a key', () {
     settings.translationService.value = 'microsoft';
     settings.translationApiKey.value = 'key';
-    expect(TranslationServiceFactory.create(settings).id, 'microsoft');
+    settings.translationRegion.value = 'eastus';
+    final service = TranslationServiceFactory.create(settings);
+    expect(service.id, 'microsoft');
+    expect((service as MicrosoftTranslationService).region, 'eastus');
   });
 
   test('the factory returns the glm engine with a key', () {
@@ -76,14 +79,14 @@ void main() {
     expect(TranslationServiceFactory.create(settings).id, 'glm');
   });
 
-  test('the factory falls back without a glm key', () {
+  test('the factory keeps glm selected without a key', () {
     settings.translationService.value = 'glm';
-    expect(TranslationServiceFactory.create(settings).id, 'google');
+    expect(TranslationServiceFactory.create(settings).id, 'glm');
   });
 
-  test('the factory falls back without a microsoft key', () {
+  test('the factory keeps microsoft selected without a key', () {
     settings.translationService.value = 'microsoft';
-    expect(TranslationServiceFactory.create(settings).id, 'google');
+    expect(TranslationServiceFactory.create(settings).id, 'microsoft');
   });
 
   test('equal engines stay equal and different ones do not', () {
@@ -114,6 +117,10 @@ void main() {
     final microsoft = MicrosoftTranslationService(apiKey: 'key');
     final microsoftAgain = MicrosoftTranslationService(apiKey: 'key');
     final otherMicrosoft = MicrosoftTranslationService(apiKey: 'other');
+    final regionalMicrosoft = MicrosoftTranslationService(
+      apiKey: 'key',
+      region: 'eastus',
+    );
     final glm = GlmTranslationService(apiKey: 'key');
     final glmAgain = GlmTranslationService(apiKey: 'key');
     final otherGlm = GlmTranslationService(apiKey: 'other');
@@ -126,6 +133,7 @@ void main() {
     expect(same(gemini, otherGemini), isFalse);
     expect(same(microsoft, microsoftAgain), isTrue);
     expect(same(microsoft, otherMicrosoft), isFalse);
+    expect(same(microsoft, regionalMicrosoft), isFalse);
     expect(same(glm, glmAgain), isTrue);
     expect(same(glm, otherGlm), isFalse);
     expect(same(glm, microsoft), isFalse);

@@ -30,6 +30,18 @@ class OpenAiCompatibleService implements TranslationService {
   String get id => 'openai-compatible';
 
   @override
+  String get cacheKey {
+    // Do not persist endpoint userinfo or query-string credentials in the
+    // database key; host and model are enough to isolate normal providers.
+    final uri = Uri.tryParse(endpoint);
+    if (uri == null || uri.host.isEmpty) {
+      return 'openai-compatible:invalid:$model';
+    }
+    final port = uri.hasPort ? ':${uri.port}' : '';
+    return 'openai-compatible:${uri.host}$port:$model';
+  }
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override

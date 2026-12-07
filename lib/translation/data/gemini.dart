@@ -32,6 +32,9 @@ class GeminiTranslationService implements TranslationService {
   String get id => 'gemini';
 
   @override
+  String get cacheKey => 'gemini:$model';
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override

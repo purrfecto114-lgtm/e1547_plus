@@ -272,7 +272,7 @@ void main() {
     expect(find.text('Post is blacklisted'), findsOneWidget);
   });
 
-  displayTest('a blacklisted post offers show', (tester) async {
+  displayTest('a gallery fallback blocks a blacklisted post', (tester) async {
     seedDeniedChild();
     final filter = PostFilter(client);
     addTearDown(filter.dispose);
@@ -281,14 +281,8 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await openFirstRelation(tester);
     expect(find.text('Post is blacklisted'), findsOneWidget);
-    expect(find.text('Show'), findsOneWidget);
-
-    await tester.tap(find.text('Show'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
-    expect(find.text('Post is blacklisted'), findsNothing);
-    expect(find.text('Hide'), findsOneWidget);
+    expect(find.byType(PostDetail), findsNothing);
+    expect(find.text('Show'), findsNothing);
   });
 
   displayTest('the hide button leaves with the blacklist off', (tester) async {

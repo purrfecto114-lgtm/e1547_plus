@@ -328,6 +328,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translationApiKey => 'API key';
 
   @override
+  String get translationRegion => 'Region';
+
+  @override
   String get translationFailed => 'Translation failed';
 
   @override
@@ -353,20 +356,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCacheSize => 'Cache size';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      'Automatic holds 256 MB on phones and 1 GB on desktops. A smaller budget frees the entries over it at once.';
+      'Default: 256 MiB on phones and tablets, and 1 GiB on desktops. Choose a size below to adjust it manually; reducing the budget frees excess entries immediately.';
 
   @override
   String get settingsClearCache => 'Clear cache';

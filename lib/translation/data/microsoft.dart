@@ -11,12 +11,18 @@ class MicrosoftTranslationService implements TranslationService {
   /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
   /// test can hand in its own; the engine's own dio rides the app's
   /// proxy-aware adapter.
-  MicrosoftTranslationService({required this.apiKey, Dio? dio})
-    : _dio = dio ?? Dio(),
-      _ownDio = dio == null;
+  MicrosoftTranslationService({
+    required this.apiKey,
+    this.region = '',
+    Dio? dio,
+  }) : _dio = dio ?? Dio(),
+       _ownDio = dio == null;
 
   /// The key of the user's own Azure account.
   final String apiKey;
+
+  /// Optional Azure resource region (required for most regional resources).
+  final String region;
 
   final Dio _dio;
   final bool _ownDio;
@@ -24,6 +30,9 @@ class MicrosoftTranslationService implements TranslationService {
 
   @override
   String get id => 'microsoft';
+
+  @override
+  String get cacheKey => 'microsoft:$region';
 
   @override
   int get maxTextsPerRequest => 50;
@@ -34,7 +43,7 @@ class MicrosoftTranslationService implements TranslationService {
   @override
   Future<TranslationResult> translate(TranslationRequest request) async {
     if (apiKey.isEmpty) {
-      throw const TranslationException('the api key is empty');
+      throw const TranslationException('microsoft api key is empty');
     }
     // The proxy is re-resolved per request, the way every public
     // endpoint in the app follows a mid-session proxy switch.
@@ -54,7 +63,11 @@ class MicrosoftTranslationService implements TranslationService {
           'to': microsoftLanguage(request.targetLanguage),
         },
         options: Options(
-          headers: {'Ocp-Apim-Subscription-Key': apiKey},
+          headers: {
+            'Ocp-Apim-Subscription-Key': apiKey,
+            if (region.trim().isNotEmpty)
+              'Ocp-Apim-Subscription-Region': region.trim(),
+          },
           // A hanging endpoint must not leave the page's translating
           // state spinning forever.
           receiveTimeout: const Duration(seconds: 30),
@@ -64,11 +77,33 @@ class MicrosoftTranslationService implements TranslationService {
         ],
       );
     } on DioException catch (error) {
-      throw TranslationException('microsoft request failed: ${error.message}');
+      final status = error.response?.statusCode;
+      final data = error.response?.data;
+      final details = microsoftErrorDetails(data);
+      final statusText = status == null ? '' : ' (HTTP $status)';
+      final suffix = details.isEmpty ? error.message : details;
+      throw TranslationException(
+        'microsoft request failed$statusText: $suffix',
+      );
     }
     final answers = parseMicrosoftResponse(response.data, request.texts.length);
     return TranslationResult(texts: answers);
   }
+}
+
+/// Extracts Azure's structured error code/message without exposing request
+/// headers (which contain the user's subscription key).
+String microsoftErrorDetails(dynamic json) {
+  if (json is! Map) return '';
+  final error = json['error'];
+  if (error is! Map) return '';
+  final code = error['code'];
+  final message = error['message'];
+  final codeText = code?.toString() ?? '';
+  return [
+    if (codeText.isNotEmpty) codeText,
+    if (message is String && message.isNotEmpty) message,
+  ].join(': ');
 }
 
 /// Maps an app language code onto Microsoft's own BCP-47 tag.

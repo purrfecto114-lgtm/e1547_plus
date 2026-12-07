@@ -330,6 +330,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationApiKey => 'Khóa API';
 
   @override
+  String get translationRegion => 'Khu vực';
+
+  @override
   String get translationFailed => 'Dịch thất bại';
 
   @override
@@ -354,20 +357,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsCacheSize => 'Kích thước bộ nhớ đệm';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      'Tự động giữ 256 MB trên điện thoại và 1 GB trên máy tính. Ngân sách nhỏ hơn sẽ giải phóng ngay các mục vượt quá.';
+      'Mặc định: 256 MiB trên điện thoại và máy tính bảng, 1 GiB trên máy tính. Chọn dung lượng bên dưới để điều chỉnh thủ công; giảm giới hạn sẽ giải phóng ngay các mục vượt mức.';
 
   @override
   String get settingsClearCache => 'Xóa bộ nhớ đệm';

@@ -2,7 +2,6 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
-import 'package:filesize/filesize.dart';
 import 'package:flutter/material.dart';
 
 class FileDisplay extends StatelessWidget {
@@ -27,11 +26,19 @@ class FileDisplay extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TagGesture(
-                tag: 'rating:${post.rating.name}',
-                child: Text(localizedRatingName(context, post.rating)),
+              Expanded(
+                child: TagGesture(
+                  tag: 'rating:${post.rating.name}',
+                  child: _fileInfoText(
+                    localizedRatingName(context, post.rating),
+                  ),
+                ),
               ),
-              Text('${post.width} x ${post.height}'),
+              const SizedBox(width: 12),
+              _fileInfoText(
+                '${post.width} × ${post.height}',
+                textAlign: TextAlign.end,
+              ),
             ],
           ),
         ),
@@ -40,8 +47,16 @@ class FileDisplay extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(localizedDateTime(context, post.createdAt.toLocal())),
-              Text(filesize(post.size, 1)),
+              Expanded(
+                child: _fileInfoText(
+                  localizedDateTime(context, post.createdAt.toLocal()),
+                ),
+              ),
+              const SizedBox(width: 12),
+              _fileInfoText(
+                formatByteSize(post.size),
+                textAlign: TextAlign.end,
+              ),
             ],
           ),
         ),
@@ -51,8 +66,16 @@ class FileDisplay extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (post.updatedAt != null)
-                Text(localizedDateTime(context, post.updatedAt!.toLocal())),
-              TagGesture(tag: 'type:${post.ext}', child: Text(post.ext)),
+                Expanded(
+                  child: _fileInfoText(
+                    localizedDateTime(context, post.updatedAt!.toLocal()),
+                  ),
+                ),
+              const SizedBox(width: 12),
+              TagGesture(
+                tag: 'type:${post.ext}',
+                child: _fileInfoText(post.ext, textAlign: TextAlign.end),
+              ),
             ],
           ),
         ),
@@ -61,3 +84,17 @@ class FileDisplay extends StatelessWidget {
     );
   }
 }
+
+/// Keeps metadata rows inside the narrow detail layout while preserving the
+/// complete value for long-press/hover inspection.
+Widget _fileInfoText(String value, {TextAlign textAlign = TextAlign.start}) =>
+    Tooltip(
+      message: value,
+      child: Text(
+        value,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        textAlign: textAlign,
+      ),
+    );

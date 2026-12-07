@@ -322,6 +322,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationApiKey => 'API 密钥';
 
   @override
+  String get translationRegion => '区域';
+
+  @override
   String get translationFailed => '翻译失败';
 
   @override
@@ -345,19 +348,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCacheSize => '缓存大小';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
-  String get cacheSizeNote => '自动模式在手机上保留 256 MB、在桌面上保留 1 GB。改小预算会立即释放超出部分。';
+  String get cacheSizeNote =>
+      '默认值：手机/平板 256 MiB，桌面端 1 GiB。可在下方手动调整；调小预算会立即释放超出部分。';
 
   @override
   String get settingsClearCache => '清除缓存';
@@ -2958,6 +2962,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get translationApiKey => 'API 金鑰';
 
   @override
+  String get translationRegion => '區域';
+
+  @override
   String get translationFailed => '翻譯失敗';
 
   @override
@@ -2981,19 +2988,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCacheSize => '快取大小';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
-  String get cacheSizeNote => '自動模式在手機上保留 256 MB、在桌面上保留 1 GB。調小預算會立即釋放超出部分。';
+  String get cacheSizeNote =>
+      '預設值：手機／平板 256 MiB，桌面 1 GiB。可在下方手動調整；調低預算會立即釋放超出部分。';
 
   @override
   String get settingsClearCache => '清除快取';

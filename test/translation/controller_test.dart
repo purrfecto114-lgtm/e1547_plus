@@ -13,6 +13,9 @@ class _FakeService implements TranslationService {
   String get id => 'fake';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override

@@ -31,6 +31,7 @@ class _TranslationSectionState extends State<TranslationSection> {
   late final TextEditingController endpoint;
   late final TextEditingController model;
   late final TextEditingController apiKey;
+  late final TextEditingController region;
 
   @override
   void initState() {
@@ -42,6 +43,7 @@ class _TranslationSectionState extends State<TranslationSection> {
     endpoint = TextEditingController(text: settings.translationEndpoint.value);
     model = TextEditingController(text: settings.translationModel.value);
     apiKey = TextEditingController(text: settings.translationApiKey.value);
+    region = TextEditingController(text: settings.translationRegion.value);
   }
 
   @override
@@ -49,6 +51,7 @@ class _TranslationSectionState extends State<TranslationSection> {
     endpoint.dispose();
     model.dispose();
     apiKey.dispose();
+    region.dispose();
     super.dispose();
   }
 
@@ -162,9 +165,24 @@ class _TranslationSectionState extends State<TranslationSection> {
                             hintText: value == 'gemini'
                                 ? 'gemini-2.5-flash'
                                 : 'llama3',
+                            hintStyle: TextStyle(color: dimTextColor(context)),
                           ),
                           onChanged: (value) =>
                               settings.translationModel.value = value,
+                        ),
+                      ),
+                    if (value == 'microsoft')
+                      ListTile(
+                        leading: const Icon(Icons.public_outlined),
+                        title: TextField(
+                          controller: region,
+                          decoration: InputDecoration(
+                            labelText: l10n.translationRegion,
+                            hintText: 'eastus',
+                            hintStyle: TextStyle(color: dimTextColor(context)),
+                          ),
+                          onChanged: (value) =>
+                              settings.translationRegion.value = value,
                         ),
                       ),
                     ListTile(
@@ -201,9 +219,18 @@ class _TranslationSectionState extends State<TranslationSection> {
                     return const SizedBox.shrink();
                   }
                   return ListTile(
+                    isThreeLine: true,
                     leading: const Icon(Icons.error_outline),
                     title: Text(l10n.translationFailed),
-                    subtitle: Text(controller.error!),
+                    subtitle: Tooltip(
+                      message: controller.error!,
+                      child: Text(
+                        controller.error!,
+                        softWrap: true,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   );
                 },
               ),

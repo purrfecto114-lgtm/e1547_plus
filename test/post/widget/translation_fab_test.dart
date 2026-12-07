@@ -12,6 +12,9 @@ class _FakeService implements TranslationService {
   String get id => 'fake';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override
@@ -64,10 +67,10 @@ void main() {
     await page.addTexts(['one first text']);
     await tester.pumpWidget(wrap(const PostDetailTranslationFab()));
 
-    expect(find.byIcon(Icons.translate), findsOneWidget);
+    expect(find.byIcon(Icons.subtitles_outlined), findsOneWidget);
     expect(find.byTooltip('Translate this post'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.translate));
+    await tester.tap(find.byIcon(Icons.subtitles_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Show original'), findsOneWidget);
@@ -82,9 +85,9 @@ void main() {
     await page.addTexts(['one first text']);
     await tester.pumpWidget(wrap(const PostDetailTranslationFab()));
 
-    await tester.tap(find.byIcon(Icons.translate));
+    await tester.tap(find.byIcon(Icons.subtitles_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.translate));
+    await tester.tap(find.byIcon(Icons.subtitles_outlined));
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Translate this post'), findsOneWidget);
@@ -111,7 +114,7 @@ void main() {
     final inactive = tester
         .widget<FloatingActionButton>(find.byType(FloatingActionButton))
         .foregroundColor;
-    await tester.tap(find.byIcon(Icons.translate));
+    await tester.tap(find.byIcon(Icons.subtitles_outlined));
     await tester.pumpAndSettle();
     final active = tester
         .widget<FloatingActionButton>(find.byType(FloatingActionButton))

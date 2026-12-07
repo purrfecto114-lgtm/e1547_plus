@@ -117,7 +117,7 @@ class _CacheClearTileState extends State<CacheClearTile> {
       if (!mounted) return;
       setState(() => _usage = _readUsage());
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.cacheCleared(formatBytes(freed)))),
+        SnackBar(content: Text(l10n.cacheCleared(formatByteSize(freed)))),
       );
     }
   }
@@ -129,23 +129,12 @@ class _CacheClearTileState extends State<CacheClearTile> {
       future: _usage,
       builder: (context, snapshot) => ListTile(
         title: Text(l10n.settingsClearCache),
-        subtitle: snapshot.hasData ? Text(formatBytes(snapshot.data!)) : null,
+        subtitle: snapshot.hasData
+            ? Text(formatByteSize(snapshot.data!))
+            : null,
         leading: const Icon(Icons.cleaning_services_outlined),
         onTap: _clear,
       ),
     );
   }
-}
-
-/// Formats a byte count the way the storage tiles name their sizes.
-String formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  const units = ['KB', 'MB', 'GB', 'TB'];
-  var value = bytes / 1024;
-  var unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${units[unit]}';
 }

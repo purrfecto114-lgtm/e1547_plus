@@ -19,6 +19,11 @@ List<PopupMenuItem<VoidCallback>> postMenuPostActions(
       title: AppLocalizations.of(context).menuShare,
       icon: Icons.share,
     ),
+    PopupMenuTile(
+      value: () => _showPostDenylistDialog(context, post),
+      title: AppLocalizations.of(context).actionBlock,
+      icon: Icons.block,
+    ),
     if (post.file != null)
       PopupMenuTile(
         value: () => postDownloadingNotification(context, {post}),
@@ -31,6 +36,90 @@ List<PopupMenuItem<VoidCallback>> postMenuPostActions(
       icon: Icons.open_in_browser,
     ),
   ];
+}
+
+/// Lets a reader block selected tags from the current post while in the
+/// detail or fullscreen gallery. It uses the same account traits denylist as
+/// the existing tag action, so the filter applies throughout the app.
+Future<void> _showPostDenylistDialog(BuildContext context, Post post) async {
+  final client = context.read<Client>();
+  final l10n = AppLocalizations.of(context);
+  final tags = post.allTags.toSet().toList()..sort();
+  final blocked = client.traits.value.denylist
+      .map((tag) => tag.toLowerCase())
+      .toSet();
+  final selected = <String>{};
+
+  final shouldApply = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.actionBlock),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 360),
+          child: tags.isEmpty
+              ? const SizedBox.shrink()
+              : SingleChildScrollView(
+                  // A shrink-wrapping viewport cannot report intrinsic
+                  // dimensions inside the dialog's width measurement.
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final tag in tags)
+                        CheckboxListTile(
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          title: Text(tag, softWrap: true),
+                          value:
+                              blocked.contains(tag.toLowerCase()) ||
+                              selected.contains(tag),
+                          onChanged: blocked.contains(tag.toLowerCase())
+                              ? null
+                              : (value) => setState(() {
+                                  if (value ?? false) {
+                                    selected.add(tag);
+                                  } else {
+                                    selected.remove(tag);
+                                  }
+                                }),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          TextButton(
+            onPressed: selected.isEmpty
+                ? null
+                : () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.actionBlock),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (shouldApply != true || selected.isEmpty) return;
+
+  final current = client.traits.value;
+  final currentNames = current.denylist.map((tag) => tag.toLowerCase()).toSet();
+  final additions = selected
+      .where((tag) => !currentNames.contains(tag.toLowerCase()))
+      .toList();
+  if (additions.isEmpty) return;
+  try {
+    await client.accounts.push(
+      traits: current.copyWith(denylist: [...current.denylist, ...additions]),
+    );
+  } on Exception catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(error.toString())));
+  }
 }
 
 List<PopupMenuItem<VoidCallback>> postMenuUserActions(

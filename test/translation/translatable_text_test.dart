@@ -12,6 +12,9 @@ class _EchoService implements TranslationService {
   String get id => 'echo';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override

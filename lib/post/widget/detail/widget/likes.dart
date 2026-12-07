@@ -26,33 +26,42 @@ class LikeDisplay extends StatelessWidget {
               builder: (context, state, mutate) {
                 final bool enabled = client.hasLogin && !state.isLoading;
                 final failure = voteFailure(context);
-                return VoteDisplay(
-                  vote: post.vote,
-                  score: post.score,
-                  onUpvote: enabled
-                      ? (isLiked) async {
-                          if ((await mutate((
-                            upvote: true,
-                            replace: !isLiked,
-                          ))).isError) {
-                            showVoteFailed(failure, post.id, upvote: true);
-                            return isLiked;
-                          }
-                          return !isLiked;
-                        }
-                      : null,
-                  onDownvote: enabled
-                      ? (isLiked) async {
-                          if ((await mutate((
-                            upvote: false,
-                            replace: !isLiked,
-                          ))).isError) {
-                            showVoteFailed(failure, post.id, upvote: false);
-                            return isLiked;
-                          }
-                          return !isLiked;
-                        }
-                      : null,
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    VoteDisplay(
+                      vote: post.vote,
+                      score: post.score,
+                      onUpvote: enabled
+                          ? (isLiked) async {
+                              if ((await mutate((
+                                upvote: true,
+                                replace: !isLiked,
+                              ))).isError) {
+                                showVoteFailed(failure, post.id, upvote: true);
+                                return isLiked;
+                              }
+                              return !isLiked;
+                            }
+                          : null,
+                      onDownvote: enabled
+                          ? (isLiked) async {
+                              if ((await mutate((
+                                upvote: false,
+                                replace: !isLiked,
+                              ))).isError) {
+                                showVoteFailed(failure, post.id, upvote: false);
+                                return isLiked;
+                              }
+                              return !isLiked;
+                            }
+                          : null,
+                    ),
+                    if (client.hasLogin) ...[
+                      const SizedBox(width: 12),
+                      FavoriteButton(post: post),
+                    ],
+                  ],
                 );
               },
             ),

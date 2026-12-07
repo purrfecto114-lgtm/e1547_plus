@@ -677,6 +677,12 @@ abstract class AppLocalizations {
   /// **'API key'**
   String get translationApiKey;
 
+  /// No description provided for @translationRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get translationRegion;
+
   /// No description provided for @translationFailed.
   ///
   /// In en, this message translates to:
@@ -722,31 +728,31 @@ abstract class AppLocalizations {
   /// No description provided for @cacheSizeSmall.
   ///
   /// In en, this message translates to:
-  /// **'128 MB'**
+  /// **'128 MiB'**
   String get cacheSizeSmall;
 
   /// No description provided for @cacheSizeMedium.
   ///
   /// In en, this message translates to:
-  /// **'256 MB'**
+  /// **'256 MiB'**
   String get cacheSizeMedium;
 
   /// No description provided for @cacheSizeHuge.
   ///
   /// In en, this message translates to:
-  /// **'512 MB'**
+  /// **'512 MiB'**
   String get cacheSizeHuge;
 
   /// No description provided for @cacheSizeLarge.
   ///
   /// In en, this message translates to:
-  /// **'1 GB'**
+  /// **'1 GiB'**
   String get cacheSizeLarge;
 
   /// No description provided for @cacheSizeNote.
   ///
   /// In en, this message translates to:
-  /// **'Automatic holds 256 MB on phones and 1 GB on desktops. A smaller budget frees the entries over it at once.'**
+  /// **'Default: 256 MiB on phones and tablets, and 1 GiB on desktops. Choose a size below to adjust it manually; reducing the budget frees excess entries immediately.'**
   String get cacheSizeNote;
 
   /// No description provided for @settingsClearCache.

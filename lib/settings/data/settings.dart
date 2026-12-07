@@ -301,9 +301,8 @@ class Settings extends NotifiedSettings {
   /// frees its over-budget tail at once.
   late final ValueNotifier<CacheSize> cacheSize = createEnumSetting(
     key: cacheSizeKey,
-    // A stored value the enum no longer holds — the automatic tier a
-    // past install picked — falls back to this, which keeps that
-    // install's platform budget.
+    // Unknown values from older installs fall back to the current
+    // platform default.
     initialValue: CacheSize.platformDefault,
     values: CacheSize.values,
   );
@@ -336,6 +335,12 @@ class Settings extends NotifiedSettings {
   /// The key of the user's own engine.
   late final ValueNotifier<String?> translationApiKey = createSetting<String?>(
     key: 'translationApiKey',
+    initialValue: null,
+  );
+
+  /// Azure Translator resource region. Global resources may leave it blank.
+  late final ValueNotifier<String?> translationRegion = createSetting<String?>(
+    key: 'translationRegion',
     initialValue: null,
   );
 }

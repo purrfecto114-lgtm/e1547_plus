@@ -1,4 +1,3 @@
-import 'package:e1547/client/client.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -107,21 +106,11 @@ class PostDetail extends StatelessWidget {
                     floatingActionButtonLocation: Handedness.of(
                       context,
                     ).floatingActionButtonLocation,
-                    // The toggle rides above the favorite: the two are
-                    // the page's own rail over the media, and the
-                    // toggle asks for no login the way the favorite
-                    // does.
-                    floatingActionButton: Builder(
-                      builder: (context) => Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const DismissFade(child: PostDetailTranslationFab()),
-                          if (context.read<Client>().hasLogin) ...[
-                            const SizedBox(height: 16),
-                            DismissFade(child: PostDetailFab(post: post)),
-                          ],
-                        ],
-                      ),
+                    // Keep the translation toggle as the only floating
+                    // action. The favorite action lives inline beside the
+                    // vote controls, so the two actions never overlap.
+                    floatingActionButton: const DismissFade(
+                      child: PostDetailTranslationFab(),
                     ),
                     body: MediaQuery.removeViewInsets(
                       context: context,

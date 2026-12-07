@@ -32,6 +32,11 @@ abstract class TranslationService {
   /// The id this service is cached under.
   String get id;
 
+  /// Persistent cache namespace for this exact engine configuration.
+  /// Engines with selectable models or endpoints override this to avoid
+  /// reusing results produced by a different configuration.
+  String get cacheKey => id;
+
   /// How many texts one request may carry.
   int get maxTextsPerRequest;
 

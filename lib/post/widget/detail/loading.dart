@@ -6,9 +6,10 @@ import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 
 class PostLoadingPage extends StatelessWidget {
-  const PostLoadingPage(this.id, {super.key});
+  const PostLoadingPage(this.id, {super.key, this.respectDenylist = false});
 
   final int id;
+  final bool respectDenylist;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +24,25 @@ class PostLoadingPage extends StatelessWidget {
         onError: Text(AppLocalizations.of(context).failedToLoadPost),
         onRetry: query.invalidate,
         onEmpty: Text(AppLocalizations.of(context).postNotFound),
-        child: (context) => PostDetail(post: state.data!),
+        child: (context) {
+          final post = state.data!;
+          final filter = context.watch<PostFilter?>();
+          if (respectDenylist && (filter?.denies(post) ?? false)) {
+            return Scaffold(
+              appBar: const TransparentAppBar(child: DefaultAppBar()),
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    AppLocalizations.of(context).postBlacklistedOverlay,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          }
+          return PostDetail(post: post);
+        },
       ),
     );
     if (context.watch<PostFilter?>() != null) return page;

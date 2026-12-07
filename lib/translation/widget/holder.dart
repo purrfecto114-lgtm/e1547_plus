@@ -54,6 +54,7 @@ class _TranslationHolderState extends State<TranslationHolder> {
     settings.translationEndpoint.addListener(_onEngine);
     settings.translationModel.addListener(_onEngine);
     settings.translationApiKey.addListener(_onEngine);
+    settings.translationRegion.addListener(_onEngine);
     if (settings.translationEnabled.value) {
       controller.enable();
     }
@@ -124,6 +125,7 @@ class _TranslationHolderState extends State<TranslationHolder> {
     _settings.translationEndpoint.removeListener(_onEngine);
     _settings.translationModel.removeListener(_onEngine);
     _settings.translationApiKey.removeListener(_onEngine);
+    _settings.translationRegion.removeListener(_onEngine);
     controller.dispose();
     super.dispose();
   }

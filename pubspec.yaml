@@ -61,7 +61,6 @@ dependencies:
   native_dio_adapter: ^1.8.0
   # Pinned below 3.0.0: its native-assets hook fails to cross-compile for Android.
   drift: ^2.28.1
-  filesize: ^2.0.1
   file_picker: ^10.2.4
   flutter_local_notifications: ^22.0.1
   freezed_annotation: ^3.0.0

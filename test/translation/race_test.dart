@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// Answers like the fake of the controller tests, but holds every
 /// request on a gate the test opens, so a run can be caught in flight.
 class _GatedFakeService implements TranslationService {
+  _GatedFakeService({this.namespace = 'gate'});
+
+  final String namespace;
   final List<TranslationRequest> requests = [];
   Completer<void>? gate;
 
@@ -18,6 +21,9 @@ class _GatedFakeService implements TranslationService {
 
   @override
   String get id => 'gate';
+
+  @override
+  String get cacheKey => namespace;
 
   @override
   int get maxTextsPerRequest => 20;
@@ -116,6 +122,83 @@ void main() {
       controller.translated('this is an english sentence'),
       'translated:this is an english sentence',
     );
+  });
+
+  test('a different model does not reuse the previous model cache', () async {
+    final firstModel = _GatedFakeService(namespace: 'gemini:model-a');
+    controller.setService(firstModel);
+    await controller.translateAll(['one shared english sentence']);
+    expect(firstModel.requests, hasLength(1));
+
+    final secondModel = _GatedFakeService(namespace: 'gemini:model-b');
+    controller.setService(secondModel);
+    await controller.translateAll(['one shared english sentence']);
+
+    expect(secondModel.requests, hasLength(1));
+    expect(
+      await repository.get(
+        'gemini:model-a',
+        'zh',
+        'one shared english sentence',
+      ),
+      'translated:one shared english sentence',
+    );
+    expect(
+      await repository.get(
+        'gemini:model-b',
+        'zh',
+        'one shared english sentence',
+      ),
+      'translated:one shared english sentence',
+    );
+  });
+
+  test('retired requests do not keep the replacement spinner alive', () async {
+    service.gate = Completer<void>();
+    const text = 'one shared english sentence';
+    final retired = controller.translateAll([text]);
+    await Future<void>.delayed(Duration.zero);
+
+    final replacement = _GatedFakeService(namespace: 'gate-new')
+      ..gate = Completer<void>();
+    controller.setService(replacement);
+    final active = controller.translateAll([text]);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.translating, isTrue);
+
+    replacement.gate!.complete();
+    await active;
+    expect(controller.translating, isFalse);
+
+    service.gate!.complete();
+    await retired;
+    expect(controller.translating, isFalse);
+  });
+
+  test('a retired run cannot release a replacement run reservation', () async {
+    service.gate = Completer<void>();
+    const text = 'one shared english sentence';
+    final first = controller.translateAll([text]);
+    await Future<void>.delayed(Duration.zero);
+
+    final replacement = _GatedFakeService(namespace: 'gate-new')
+      ..gate = Completer<void>();
+    controller.setService(replacement);
+    final second = controller.translateAll([text]);
+    await Future<void>.delayed(Duration.zero);
+
+    // Finish the retired request first. A third run must still see the
+    // replacement request's reservation and not ask the new engine twice.
+    service.gate!.complete();
+    await first;
+    final third = controller.translateAll([text]);
+    await Future<void>.delayed(Duration.zero);
+    expect(replacement.requests, hasLength(1));
+
+    replacement.gate!.complete();
+    await second;
+    await third;
+    expect(replacement.requests, hasLength(1));
   });
 
   test('the translating state outlives the first of two runs', () async {

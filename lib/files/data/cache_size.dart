@@ -2,10 +2,9 @@ import 'dart:ffi';
 
 /// The user-facing budget the file cache holds itself to.
 ///
-/// Explicit tiers pin the budget regardless of platform. Each platform
-/// keeps its own app data, so no tier follows the platform: the fresh
-/// install starts on the phone budget, and a desktop that wants more
-/// picks it.
+/// Explicit tiers pin the budget regardless of platform. A fresh install
+/// starts with the platform-specific default (256 MiB on mobile, 1 GiB on
+/// desktop); the user can select another tier at any time.
 ///
 /// Lives apart from the cache it configures so the settings, which read
 /// it at startup and on every change, do not drag the cache's client
@@ -20,7 +19,7 @@ enum CacheSize {
   /// 512 MiB, for phones that keep more.
   huge,
 
-  /// 1 GiB, the historical full budget.
+  /// 1 GiB, the desktop default and largest selectable budget.
   large;
 
   static const int _mib = 1024 * 1024;
@@ -34,14 +33,15 @@ enum CacheSize {
   };
 
   /// The budget a fresh install starts on: 256 MiB on phones, 1 GiB on
-  /// desktops — the split the deleted automatic tier used to carry.
+  /// desktops, so each platform starts with a practical budget.
   static CacheSize get platformDefault => switch (Abi.current()) {
     Abi.androidArm ||
     Abi.androidIA32 ||
     Abi.androidArm64 ||
     Abi.androidX64 ||
     Abi.androidRiscv64 ||
-    Abi.iosArm64 => CacheSize.medium,
+    Abi.iosArm64 ||
+    Abi.iosX64 => CacheSize.medium,
     _ => CacheSize.large,
   };
 }

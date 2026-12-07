@@ -1,35 +1,37 @@
 import 'package:e1547/settings/settings.dart';
-
 import 'package:e1547/translation/translation.dart';
 
 /// Builds the engine the settings select.
 ///
-/// Every engine names the fields it needs; a half-filled setting falls
-/// back to the bundled engine, so the page is never left without
-/// translations.
+/// Every engine names the fields it needs. An incomplete configuration
+/// remains on the selected provider so its own validation/error is visible;
+/// it never silently sends text to a different translation vendor.
 class TranslationServiceFactory {
   static TranslationService create(Settings settings) {
     final endpoint = settings.translationEndpoint.value;
     final model = settings.translationModel.value;
     final apiKey = settings.translationApiKey.value;
+    final region = settings.translationRegion.value ?? '';
     return switch (settings.translationService.value) {
-      'openai-compatible' when endpoint != null && endpoint.isNotEmpty =>
-        OpenAiCompatibleService(
-          endpoint: endpoint,
-          model: model ?? '',
-          apiKey: apiKey ?? '',
-        ),
-      'deepl' when apiKey != null && apiKey.isNotEmpty =>
-        DeeplTranslationService(apiKey: apiKey),
-      'libretranslate' when endpoint != null && endpoint.isNotEmpty =>
-        LibreTranslateService(endpoint: endpoint, apiKey: apiKey ?? ''),
-      'gemini' when apiKey != null && apiKey.isNotEmpty =>
-        GeminiTranslationService(model: model ?? '', apiKey: apiKey),
-      'microsoft' when apiKey != null && apiKey.isNotEmpty =>
-        MicrosoftTranslationService(apiKey: apiKey),
-      'glm' when apiKey != null && apiKey.isNotEmpty => GlmTranslationService(
-        apiKey: apiKey,
+      'openai-compatible' => OpenAiCompatibleService(
+        endpoint: endpoint ?? '',
+        model: model ?? '',
+        apiKey: apiKey ?? '',
       ),
+      'deepl' => DeeplTranslationService(apiKey: apiKey ?? ''),
+      'libretranslate' => LibreTranslateService(
+        endpoint: endpoint ?? '',
+        apiKey: apiKey ?? '',
+      ),
+      'gemini' => GeminiTranslationService(
+        model: model ?? '',
+        apiKey: apiKey ?? '',
+      ),
+      'microsoft' => MicrosoftTranslationService(
+        apiKey: apiKey ?? '',
+        region: region,
+      ),
+      'glm' => GlmTranslationService(apiKey: apiKey ?? ''),
       _ => GoogleTranslationService(),
     };
   }
@@ -62,7 +64,7 @@ bool sameTranslationEngine(TranslationService a, TranslationService b) {
     return a.model == b.model && a.apiKey == b.apiKey;
   }
   if (a is MicrosoftTranslationService && b is MicrosoftTranslationService) {
-    return a.apiKey == b.apiKey;
+    return a.apiKey == b.apiKey && a.region == b.region;
   }
   if (a is GlmTranslationService && b is GlmTranslationService) {
     return a.apiKey == b.apiKey;

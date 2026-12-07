@@ -1,7 +1,6 @@
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/task/task.dart';
-import 'package:filesize/filesize.dart';
 import 'package:flutter/material.dart';
 
 class TaskBubble extends StatelessWidget {
@@ -205,7 +204,7 @@ class TaskBubbleContent extends StatelessWidget {
       // No length was announced; report the bytes that did arrive. This
       // is a visual readout only — the live region labels the phase, not
       // the bytes, see [semanticLabel].
-      return filesize(controller.runningTransferred, 1);
+      return formatByteSize(controller.runningTransferred);
     }
     return null;
   }

@@ -326,6 +326,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationApiKey => 'API 키';
 
   @override
+  String get translationRegion => '리전';
+
+  @override
   String get translationFailed => '번역 실패';
 
   @override
@@ -349,20 +352,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsCacheSize => '캐시 크기';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      '자동은 휴대폰에서 256 MB, 데스크톱에서 1 GB를 유지합니다. 더 작은 용량으로 설정하면 초과분이 즉시 해제됩니다.';
+      '기본값은 휴대폰과 태블릿 256 MiB, 데스크톱 1 GiB입니다. 아래에서 크기를 선택해 직접 조정할 수 있으며, 한도를 낮추면 초과 항목이 즉시 정리됩니다.';
 
   @override
   String get settingsClearCache => '캐시 지우기';

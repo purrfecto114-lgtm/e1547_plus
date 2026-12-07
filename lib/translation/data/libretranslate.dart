@@ -28,6 +28,14 @@ class LibreTranslateService implements TranslationService {
   String get id => 'libretranslate';
 
   @override
+  String get cacheKey {
+    final uri = Uri.tryParse(endpoint);
+    if (uri == null || uri.host.isEmpty) return 'libretranslate:invalid';
+    final port = uri.hasPort ? ':${uri.port}' : '';
+    return 'libretranslate:${uri.host}$port';
+  }
+
+  @override
   int get maxTextsPerRequest => 50;
 
   @override

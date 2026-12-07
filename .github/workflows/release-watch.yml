@@ -48,7 +48,7 @@ permissions:
 
 env:
   RUN_ID: "47642324030"
-  TAG: "22.11.4+252"
+  TAG: "22.12.0-rc.2+254"
   # Hours after the run started past which built assets publish without
   # the mac/windows builds. The ubuntu side finishes within the hour; six
   # hours of stuck mac/windows means the runners are not coming back any
@@ -121,6 +121,10 @@ jobs:
                 echo "::error::release for $TAG is still a draft"
                 exit 1
               fi
+              if [[ "$TAG" == *-* ]] && ! jq -e '.prerelease' <<<"$REL" >/dev/null; then
+                echo "::error::tag $TAG looks like a prerelease, but the release is not marked prerelease"
+                exit 1
+              fi
               FAIL=0
               echo "| asset | size | ok |" >> "$GITHUB_STEP_SUMMARY"
               echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
@@ -133,18 +137,25 @@ jobs:
                   FAIL=1
                 fi
               done
-              LATEST=$(gh api "repos/$REPO/releases/latest" | jq -r '.tag_name')
-              echo "" >> "$GITHUB_STEP_SUMMARY"
-              echo "releases/latest: \`$LATEST\`" >> "$GITHUB_STEP_SUMMARY"
-              if [ "$LATEST" != "$TAG" ]; then
-                echo "::error::releases/latest points at $LATEST, expected $TAG"
-                FAIL=1
+              if [[ "$TAG" == *-* ]]; then
+                # GitHub's latest-release endpoint deliberately excludes
+                # prereleases, so an RC can never become releases/latest.
+                echo "prerelease $TAG: skip the stable releases/latest pointer check" \
+                  >> "$GITHUB_STEP_SUMMARY"
+              else
+                LATEST=$(gh api "repos/$REPO/releases/latest" | jq -r '.tag_name')
+                echo "" >> "$GITHUB_STEP_SUMMARY"
+                echo "releases/latest: \`$LATEST\`" >> "$GITHUB_STEP_SUMMARY"
+                if [ "$LATEST" != "$TAG" ]; then
+                  echo "::error::releases/latest points at $LATEST, expected $TAG"
+                  FAIL=1
+                fi
               fi
               if [ "$FAIL" -ne 0 ]; then
                 echo "::error::asset verification failed — watch stays enabled"
                 exit 1
               fi
-              echo "all 8 assets present, latest points at $TAG — disabling watch"
+              echo "all 8 assets verified for $TAG — disabling watch"
               gh api -X PUT "repos/$REPO/actions/workflows/release-watch.yml/disable"
               ;;
             *)
