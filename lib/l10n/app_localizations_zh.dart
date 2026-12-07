@@ -322,6 +322,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationApiKey => 'API 密钥';
 
   @override
+  String get translationCategoryDescription => '描述';
+
+  @override
+  String get translationCategoryComment => '评论';
+
+  @override
+  String get translationCategoryLabel => '标签';
+
+  @override
+  String get translationApiKeyOptional => 'API 密钥（可选）';
+
+  @override
   String get translationRegion => '区域';
 
   @override
@@ -2960,6 +2972,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get translationApiKey => 'API 金鑰';
+
+  @override
+  String get translationCategoryDescription => '描述';
+
+  @override
+  String get translationCategoryComment => '留言';
+
+  @override
+  String get translationCategoryLabel => '標籤';
+
+  @override
+  String get translationApiKeyOptional => 'API 金鑰（可選）';
 
   @override
   String get translationRegion => '區域';

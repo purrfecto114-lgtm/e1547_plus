@@ -331,6 +331,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get translationApiKey => 'Chiave API';
 
   @override
+  String get translationCategoryDescription => 'Descrizioni';
+
+  @override
+  String get translationCategoryComment => 'Commenti';
+
+  @override
+  String get translationCategoryLabel => 'Etichette';
+
+  @override
+  String get translationApiKeyOptional => 'Chiave API (facoltativa)';
+
+  @override
   String get translationRegion => 'Area geografica';
 
   @override

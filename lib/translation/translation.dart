@@ -1,4 +1,5 @@
 export 'data/batch.dart';
+export 'data/category.dart';
 export 'data/controller.dart';
 export 'data/deepl.dart';
 export 'data/detect.dart';
@@ -13,6 +14,7 @@ export 'data/microsoft.dart';
 export 'data/openai_compatible.dart';
 export 'data/service.dart';
 export 'data/tag_lookup.dart';
+export 'widget/error_notice.dart';
 export 'widget/holder.dart';
 export 'widget/page_scope.dart';
 export 'widget/scope.dart';

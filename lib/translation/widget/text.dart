@@ -48,6 +48,8 @@ class _TranslatableTextState extends State<TranslatableText> {
     }
     final String? translated = page?.forcedOriginal ?? false
         ? null
+        : page != null && !page.categoryEnabled(TranslationCategory.label)
+        ? null
         : controller?.translated(widget.text);
     return Text(
       translated ?? widget.text,

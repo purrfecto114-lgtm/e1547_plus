@@ -322,6 +322,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationApiKey => 'API キー';
 
   @override
+  String get translationCategoryDescription => '説明';
+
+  @override
+  String get translationCategoryComment => 'コメント';
+
+  @override
+  String get translationCategoryLabel => 'タグラベル';
+
+  @override
+  String get translationApiKeyOptional => 'API キー（任意）';
+
+  @override
   String get translationRegion => 'リージョン';
 
   @override

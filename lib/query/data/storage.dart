@@ -254,3 +254,24 @@ Future<void> removeIdentityQueries({
   );
   await QueryStorageRepository(database: database).removeIdentity(identity);
 }
+
+/// Marks every cached query of [identity] stale instead of deleting it.
+///
+/// An account switch cancels the switched-away identity's in-flight
+/// requests, and a cancellation that unwinds as an error latches onto
+/// the query's state; the reader switching back sees the failure
+/// instead of the data. Invalidating keeps the stored pages — an
+/// offline reader still gets them — while the error clears and the
+/// next mount refetches.
+Future<void> invalidateIdentityQueries({
+  required CachedQuery cache,
+  required int identity,
+}) {
+  return cache.invalidateCache(
+    filterFn: (unencoded, _) =>
+        unencoded is List &&
+        unencoded.length >= 2 &&
+        unencoded[0] == identityKeyTag &&
+        unencoded[1] == identity,
+  );
+}

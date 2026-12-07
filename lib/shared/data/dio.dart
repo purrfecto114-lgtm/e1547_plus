@@ -36,11 +36,22 @@ class ClientExceptionInterceptor extends Interceptor {
       handler.next(err);
       return;
     }
+    // A request its owner cancelled — an account switch disposes the
+    // client and cancels its in-flight requests — unwinds through the
+    // native adapter as an unknown error wrapping package:http's
+    // RequestAbortedException, whose toString begins with the
+    // ClientException family the offline fallbacks key on. Rewriting
+    // those as a cancel keeps a disposal from reading as the network
+    // being down: CancelToken.isCancel recognizes the type, and the
+    // retry policy skips it.
+    final bool aborted =
+        err.type == DioExceptionType.unknown &&
+        err.error?.toString().contains('Request aborted by') == true;
     handler.next(
       ClientException(
         requestOptions: err.requestOptions,
         response: err.response,
-        type: err.type,
+        type: aborted ? DioExceptionType.cancel : err.type,
         error: err.error,
         stackTrace: err.stackTrace,
         message: err.message,
@@ -77,8 +88,15 @@ bool isConnectionError(Object? error) => switch (error) {
   DioException(:final type, :final error) => switch (type) {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout ||
-    DioExceptionType.connectionError => true,
+    DioExceptionType.receiveTimeout => true,
+    DioExceptionType.connectionError =>
+      // A retry landing on a dio the account switch already closed
+      // fails as a connectionError with this fixed message; the engine
+      // being gone is not the network being down, and the retry loop
+      // must not chase it.
+      !error.toString().contains(
+        "can't establish a new connection after it was closed",
+      ),
     DioExceptionType.unknown =>
       error is SocketException ||
           // The native dio adapter surfaces platform http failures as unknown
@@ -86,7 +104,9 @@ bool isConnectionError(Object? error) => switch (error) {
           // (CronetClientException, NetworkClientException,
           // NSErrorClientException, ...). That package is not a direct
           // dependency, so the family is recognized by its stable
-          // toString format instead of its type.
+          // toString format instead of its type. The aborted-request
+          // subclass is rewritten to a cancel upstream, so a plain
+          // ClientException here stays a real network failure.
           error.toString().startsWith('ClientException:'),
     _ => false,
   },

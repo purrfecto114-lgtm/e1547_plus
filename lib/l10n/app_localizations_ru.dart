@@ -338,6 +338,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationApiKey => 'Ключ API';
 
   @override
+  String get translationCategoryDescription => 'Описания';
+
+  @override
+  String get translationCategoryComment => 'Комментарии';
+
+  @override
+  String get translationCategoryLabel => 'Метки тегов';
+
+  @override
+  String get translationApiKeyOptional => 'API-ключ (необязательно)';
+
+  @override
   String get translationRegion => 'Регион';
 
   @override

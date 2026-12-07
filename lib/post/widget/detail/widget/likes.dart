@@ -26,62 +26,68 @@ class LikeDisplay extends StatelessWidget {
               builder: (context, state, mutate) {
                 final bool enabled = client.hasLogin && !state.isLoading;
                 final failure = voteFailure(context);
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    VoteDisplay(
-                      vote: post.vote,
-                      score: post.score,
-                      onUpvote: enabled
-                          ? (isLiked) async {
-                              if ((await mutate((
-                                upvote: true,
-                                replace: !isLiked,
-                              ))).isError) {
-                                showVoteFailed(failure, post.id, upvote: true);
-                                return isLiked;
-                              }
-                              return !isLiked;
-                            }
-                          : null,
-                      onDownvote: enabled
-                          ? (isLiked) async {
-                              if ((await mutate((
-                                upvote: false,
-                                replace: !isLiked,
-                              ))).isError) {
-                                showVoteFailed(failure, post.id, upvote: false);
-                                return isLiked;
-                              }
-                              return !isLiked;
-                            }
-                          : null,
-                    ),
-                    if (client.hasLogin) ...[
-                      const SizedBox(width: 12),
-                      FavoriteButton(post: post),
-                    ],
-                  ],
+                return VoteDisplay(
+                  vote: post.vote,
+                  score: post.score,
+                  onUpvote: enabled
+                      ? (isLiked) async {
+                          if ((await mutate((
+                            upvote: true,
+                            replace: !isLiked,
+                          ))).isError) {
+                            showVoteFailed(failure, post.id, upvote: true);
+                            return isLiked;
+                          }
+                          return !isLiked;
+                        }
+                      : null,
+                  onDownvote: enabled
+                      ? (isLiked) async {
+                          if ((await mutate((
+                            upvote: false,
+                            replace: !isLiked,
+                          ))).isError) {
+                            showVoteFailed(failure, post.id, upvote: false);
+                            return isLiked;
+                          }
+                          return !isLiked;
+                        }
+                      : null,
                 );
               },
             ),
-            Row(
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(post.favCount.toString()),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(
-                    Icons.favorite,
-                    color: post.isFavorited
-                        ? Colors.pinkAccent
-                        : IconTheme.of(context).color,
+            // The favorite keeps the tile layout: the heart is the
+            // button and the count sits beside it, so the two never
+            // read as two hearts.
+            if (client.hasLogin)
+              Row(
+                children: [
+                  FavoriteButton(post: post),
+                  const SizedBox(width: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(post.favCount.toString()),
                   ),
-                ),
-              ],
-            ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Icon(
+                      Icons.favorite,
+                      color: post.isFavorited
+                          ? Colors.pinkAccent
+                          : IconTheme.of(context).color,
+                    ),
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(post.favCount.toString()),
+                  ),
+                ],
+              ),
           ],
         ),
         const Divider(),
@@ -107,58 +113,53 @@ class FavoriteButton extends StatelessWidget {
     return MutationBuilder(
       mutation: post.isFavorited ? removeMutation : addMutation,
       builder: (context, state, mutate) {
-        return InkResponse(
-          onTap: state.isLoading ? null : () {},
-          child: Tooltip(
-            // Reuses the task action names, which match the action of
-            // this button, since no dedicated tooltip key exists.
-            message: post.isFavorited
-                ? l10n.taskActionUnfavorite
-                : l10n.taskActionFavorite,
-            child: LikeButton(
-              isLiked: post.isFavorited,
-              circleColor: const CircleColor(
-                start: Colors.pink,
-                end: Colors.red,
-              ),
-              bubblesColor: const BubblesColor(
-                dotPrimaryColor: Colors.pink,
-                dotSecondaryColor: Colors.red,
-              ),
-              likeBuilder: (isLiked) => Icon(
-                Icons.favorite,
-                color: isLiked
-                    ? Colors.pinkAccent
-                    : IconTheme.of(context).color,
-              ),
-              onTap: (isLiked) async {
-                // cached_query swallows failures into the returned state,
-                // so the outcome has to be checked instead of caught.
-                final state = await mutate(post.id);
-                if (state.isError) {
-                  messenger.showSnackBar(
-                    SnackBar(
-                      duration: shortSnackBarDuration,
-                      content: Text(
-                        isLiked
-                            ? l10n.postRemoveFavoriteFailed(post.id)
-                            : l10n.postAddFavoriteFailed(post.id),
-                      ),
-                    ),
-                  );
-                  return isLiked;
-                }
-                if (!isLiked && settings.upvoteFavs.value) {
-                  // upvote is best-effort once the favorite succeeded, its
-                  // failure stays silent by design
-                  await client.posts.useVote(id: post.id).mutate((
-                    upvote: true,
-                    replace: true,
-                  ));
-                }
-                return !isLiked;
-              },
+        return Tooltip(
+          // Reuses the task action names, which match the action of
+          // this button, since no dedicated tooltip key exists.
+          message: post.isFavorited
+              ? l10n.taskActionUnfavorite
+              : l10n.taskActionFavorite,
+          child: LikeButton(
+            isLiked: post.isFavorited,
+            circleColor: const CircleColor(start: Colors.pink, end: Colors.red),
+            bubblesColor: const BubblesColor(
+              dotPrimaryColor: Colors.pink,
+              dotSecondaryColor: Colors.red,
             ),
+            likeBuilder: (isLiked) => Icon(
+              Icons.favorite,
+              color: isLiked ? Colors.pinkAccent : IconTheme.of(context).color,
+            ),
+            onTap: state.isLoading
+                ? null
+                : (isLiked) async {
+                    // cached_query swallows failures into the returned
+                    // state, so the outcome has to be checked instead
+                    // of caught.
+                    final state = await mutate(post.id);
+                    if (state.isError) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          duration: shortSnackBarDuration,
+                          content: Text(
+                            isLiked
+                                ? l10n.postRemoveFavoriteFailed(post.id)
+                                : l10n.postAddFavoriteFailed(post.id),
+                          ),
+                        ),
+                      );
+                      return isLiked;
+                    }
+                    if (!isLiked && settings.upvoteFavs.value) {
+                      // upvote is best-effort once the favorite
+                      // succeeded, its failure stays silent by design
+                      await client.posts.useVote(id: post.id).mutate((
+                        upvote: true,
+                        replace: true,
+                      ));
+                    }
+                    return !isLiked;
+                  },
           ),
         );
       },

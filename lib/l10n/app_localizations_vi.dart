@@ -330,6 +330,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationApiKey => 'Khóa API';
 
   @override
+  String get translationCategoryDescription => 'Mô tả';
+
+  @override
+  String get translationCategoryComment => 'Bình luận';
+
+  @override
+  String get translationCategoryLabel => 'Nhãn thẻ';
+
+  @override
+  String get translationApiKeyOptional => 'Khoá API (không bắt buộc)';
+
+  @override
   String get translationRegion => 'Khu vực';
 
   @override

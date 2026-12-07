@@ -330,6 +330,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get translationApiKey => 'Clave de API';
 
   @override
+  String get translationCategoryDescription => 'Descripciones';
+
+  @override
+  String get translationCategoryComment => 'Comentarios';
+
+  @override
+  String get translationCategoryLabel => 'Etiquetas';
+
+  @override
+  String get translationApiKeyOptional => 'Clave de API (opcional)';
+
+  @override
   String get translationRegion => 'Región';
 
   @override

@@ -24,6 +24,7 @@ class DText extends StatefulWidget {
     this.textAlign = TextAlign.start,
     this.softWrap = true,
     this.translate = true,
+    this.translationCategory = TranslationCategory.description,
   });
 
   final TextStyle? style;
@@ -39,6 +40,15 @@ class DText extends StatefulWidget {
   /// translating that would rewrite what they are typing. They pass
   /// false; the read-only content passes true.
   final bool translate;
+
+  /// Which part of the page this text belongs to.
+  ///
+  /// The page's toggle menu offers each part its own switch, and a
+  /// part switched off renders its originals whatever the page's main
+  /// switch says. The comment sections pass [TranslationCategory.comment]
+  /// so their readers can keep the descriptions translated while the
+  /// comments stay as they were written.
+  final TranslationCategory translationCategory;
 
   @override
   State<DText> createState() => _DTextState();
@@ -64,7 +74,11 @@ class _DTextState extends State<DText> {
     // watch() registers the dependency the scope needs to rebuild this
     // widget when a translation arrives. It is legal here because the
     // getter runs from build().
-    if (TranslationPageScope.watch(context)?.forcedOriginal ?? false) {
+    final page = TranslationPageScope.watch(context);
+    if (page?.forcedOriginal ?? false) {
+      return widget.value;
+    }
+    if (page != null && !page.categoryEnabled(widget.translationCategory)) {
       return widget.value;
     }
     final TranslationController? controller = TranslationScope.watch(context);

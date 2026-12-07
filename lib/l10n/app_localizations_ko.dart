@@ -326,6 +326,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationApiKey => 'API 키';
 
   @override
+  String get translationCategoryDescription => '설명';
+
+  @override
+  String get translationCategoryComment => '댓글';
+
+  @override
+  String get translationCategoryLabel => '태그 라벨';
+
+  @override
+  String get translationApiKeyOptional => 'API 키 (선택 사항)';
+
+  @override
   String get translationRegion => '리전';
 
   @override

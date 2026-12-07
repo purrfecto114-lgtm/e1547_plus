@@ -23,6 +23,25 @@ class TranslationPageController extends ChangeNotifier {
   bool? _override;
   final Set<String> _texts = {};
 
+  /// The parts of the page whose translations are turned off.
+  ///
+  /// The texts still register and their translations still arrive —
+  /// a part switched back on shows what already came back — but the
+  /// widgets of a disabled part render the original.
+  final Set<TranslationCategory> _disabledCategories = {};
+
+  /// Whether the page shows the translations of [category].
+  bool categoryEnabled(TranslationCategory category) =>
+      !_disabledCategories.contains(category);
+
+  /// Flips the page's own switch for [category].
+  void toggleCategory(TranslationCategory category) {
+    if (!_disabledCategories.remove(category)) {
+      _disabledCategories.add(category);
+    }
+    notifyListeners();
+  }
+
   /// Whether this page shows the original whatever the global switch
   /// says.
   bool get forcedOriginal => _override == false;

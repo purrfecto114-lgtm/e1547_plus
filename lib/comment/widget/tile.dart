@@ -5,6 +5,7 @@ import 'package:e1547/markup/markup.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
 
@@ -45,7 +46,14 @@ class CommentTile extends StatelessWidget {
                       CommentHeader(comment: comment),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [Expanded(child: DText(comment.body))],
+                        children: [
+                          Expanded(
+                            child: DText(
+                              comment.body,
+                              translationCategory: TranslationCategory.comment,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

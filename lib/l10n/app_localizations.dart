@@ -677,6 +677,30 @@ abstract class AppLocalizations {
   /// **'API key'**
   String get translationApiKey;
 
+  /// No description provided for @translationCategoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptions'**
+  String get translationCategoryDescription;
+
+  /// No description provided for @translationCategoryComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get translationCategoryComment;
+
+  /// No description provided for @translationCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag labels'**
+  String get translationCategoryLabel;
+
+  /// No description provided for @translationApiKeyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'API key (optional)'**
+  String get translationApiKeyOptional;
+
   /// No description provided for @translationRegion.
   ///
   /// In en, this message translates to:

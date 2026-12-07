@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 /// The page's own translate toggle.
 ///
 /// It is the only floating action on the detail page; favorite now lives
-/// inline beside the vote controls. A reader can flip this post's translation
-/// without changing the global switch, which stays as it was for every page.
+/// inline beside the vote controls. A tap opens the page's translation
+/// menu: the main switch flips this page's translation without touching
+/// the global one, and the part switches — the descriptions, the
+/// comments, the tag labels — let a reader keep the parts they want in
+/// the original while the rest is translated.
 class PostDetailTranslationFab extends StatelessWidget {
   const PostDetailTranslationFab({super.key});
 
@@ -23,11 +26,82 @@ class PostDetailTranslationFab extends StatelessWidget {
       foregroundColor: showsTranslations
           ? Theme.of(context).colorScheme.primary
           : Theme.of(context).iconTheme.color,
-      onPressed: () => page.toggle(),
+      onPressed: () => _showTranslationMenu(context, page, l10n),
       tooltip: showsTranslations
           ? l10n.translationShowOriginal
           : l10n.translationTranslatePost,
       child: const Icon(Icons.subtitles_outlined),
+    );
+  }
+
+  Future<void> _showTranslationMenu(
+    BuildContext context,
+    TranslationPageController page,
+    AppLocalizations l10n,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => ListenableBuilder(
+        listenable: page,
+        builder: (context, child) {
+          final controller = TranslationScope.watch(context);
+          final error = controller?.error;
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SwitchListTile(
+                  value: page.showsTranslations,
+                  onChanged: (_) => page.toggle(),
+                  title: Text(l10n.translationTranslatePost),
+                ),
+                // The part switches answer only while the page's
+                // translation is on: flipping the main switch off
+                // already shows the original everywhere, and the parts
+                // greyed out behind it would read as if they still
+                // did something on their own.
+                if (page.showsTranslations) ...[
+                  SwitchListTile(
+                    value: page.categoryEnabled(
+                      TranslationCategory.description,
+                    ),
+                    onChanged: (_) =>
+                        page.toggleCategory(TranslationCategory.description),
+                    title: Text(l10n.translationCategoryDescription),
+                  ),
+                  SwitchListTile(
+                    value: page.categoryEnabled(TranslationCategory.comment),
+                    onChanged: (_) =>
+                        page.toggleCategory(TranslationCategory.comment),
+                    title: Text(l10n.translationCategoryComment),
+                  ),
+                  SwitchListTile(
+                    value: page.categoryEnabled(TranslationCategory.label),
+                    onChanged: (_) =>
+                        page.toggleCategory(TranslationCategory.label),
+                    title: Text(l10n.translationCategoryLabel),
+                  ),
+                ],
+                if (error != null)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.error_outline),
+                    title: Text(l10n.translationFailed),
+                    subtitle: Tooltip(
+                      message: error,
+                      child: Text(
+                        error,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

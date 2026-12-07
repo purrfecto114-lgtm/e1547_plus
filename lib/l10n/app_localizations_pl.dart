@@ -338,6 +338,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get translationApiKey => 'Klucz API';
 
   @override
+  String get translationCategoryDescription => 'Opisy';
+
+  @override
+  String get translationCategoryComment => 'Komentarze';
+
+  @override
+  String get translationCategoryLabel => 'Etykiety tagów';
+
+  @override
+  String get translationApiKeyOptional => 'Klucz API (opcjonalnie)';
+
+  @override
   String get translationRegion => 'Region';
 
   @override

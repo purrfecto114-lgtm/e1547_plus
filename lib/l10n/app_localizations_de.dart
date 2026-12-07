@@ -331,6 +331,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get translationApiKey => 'API-Schlüssel';
 
   @override
+  String get translationCategoryDescription => 'Beschreibungen';
+
+  @override
+  String get translationCategoryComment => 'Kommentare';
+
+  @override
+  String get translationCategoryLabel => 'Tag-Bezeichnungen';
+
+  @override
+  String get translationApiKeyOptional => 'API-Schlüssel (optional)';
+
+  @override
   String get translationRegion => 'Region';
 
   @override

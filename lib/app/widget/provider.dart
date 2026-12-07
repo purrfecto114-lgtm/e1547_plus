@@ -5,11 +5,14 @@
 /// because no two controllers should be attached to global singletons.
 library;
 
+import 'dart:async';
+
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/files/files.dart';
 import 'package:e1547/identity/identity.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/traits/traits.dart';
@@ -157,7 +160,20 @@ class ClientProvider
           context.watch<TraitsClient>(), // notifier is created per identity
           context.watch<AppStorage>().queryCache,
         ],
-        dispose: (context, client) => client.dispose(),
+        dispose: (context, client) {
+          // A switch disposes the switched-away client, and the
+          // cancellations it lands on the client's queries latch as
+          // errors in their state. Invalidating keeps their stored
+          // pages — an offline reader still gets them — while the
+          // error clears, so switching back shows data instead of a
+          // failure that never happened.
+          final cache = client.storage.queryCache;
+          final identity = client.identity.id;
+          client.dispose();
+          unawaited(
+            invalidateIdentityQueries(cache: cache, identity: identity),
+          );
+        },
       );
 }
 

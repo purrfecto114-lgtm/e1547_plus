@@ -168,9 +168,44 @@ class TranslationController extends ChangeNotifier {
             if (epoch == _epoch) {
               _error = error.message;
             }
-            // The run continues with the next batch; the offset moves
-            // past the failed batch either way, so the answers of the
-            // next one land on their own texts.
+            // A failed batch costs the whole batch its answers when a
+            // public engine merges or swallows some of its texts — a
+            // batch of tag labels comes back with the wrong count and
+            // every label in it stays untranslated. Asking each text on
+            // its own recovers the batch's texts: a single-text request
+            // cannot lose its place in a count, and the ones the
+            // engine still refuses stay in the original language with
+            // the failure that names them.
+            for (var i = 0; i < batch.texts.length; i++) {
+              try {
+                final single = await service.translate(
+                  TranslationRequest(
+                    texts: [batch.texts[i]],
+                    targetLanguage: target,
+                  ),
+                );
+                if (single.texts.length != 1) {
+                  throw const TranslationException(
+                    'the engine sent a different number of answers',
+                  );
+                }
+                final source = remaining[offset + i];
+                final restored = protectors[source]!.restore(single.texts[0]);
+                await repository.put(
+                  service.cacheKey,
+                  target,
+                  source,
+                  restored,
+                );
+                if (epoch == _epoch) {
+                  _translations[source] = restored;
+                }
+              } on TranslationException catch (error) {
+                if (epoch == _epoch) {
+                  _error = error.message;
+                }
+              }
+            }
           }
           offset += batch.texts.length;
         }

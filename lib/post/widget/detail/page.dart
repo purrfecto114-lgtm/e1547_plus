@@ -135,7 +135,13 @@ class PostDetail extends StatelessWidget {
                                   ),
                                   children: [
                                     image(context, size),
-                                    DismissFade(child: upperBody(context)),
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                      ),
+                                      child: TranslationErrorNotice(),
+                                    ),
+
                                     DismissFade(child: middleBody(context)),
                                     DismissFade(child: lowerBody(context)),
                                   ],

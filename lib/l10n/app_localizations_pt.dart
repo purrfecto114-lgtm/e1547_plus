@@ -331,6 +331,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get translationApiKey => 'Chave de API';
 
   @override
+  String get translationCategoryDescription => 'Descrições';
+
+  @override
+  String get translationCategoryComment => 'Comentários';
+
+  @override
+  String get translationCategoryLabel => 'Rótulos de tags';
+
+  @override
+  String get translationApiKeyOptional => 'Chave de API (opcional)';
+
+  @override
   String get translationRegion => 'Região';
 
   @override
