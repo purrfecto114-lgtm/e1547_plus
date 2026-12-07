@@ -248,7 +248,7 @@ class PostRowSection extends StatelessWidget {
             onPressed: onAll,
             iconAlignment: IconAlignment.end,
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('See all'),
+            label: Text(AppLocalizations.of(context).menuSeeAll),
           ),
         ],
       ),

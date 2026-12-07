@@ -331,6 +331,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationCategoryLabel => 'タグラベル';
 
   @override
+  String get translationGlmKeyHint => 'Zhipu の無料アカウントキー（open.bigmodel.cn で登録）';
+
+  @override
+  String get menuSeeAll => 'すべて見る';
+
+  @override
   String get translationApiKeyOptional => 'API キー（任意）';
 
   @override
@@ -1302,6 +1308,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wikiInfoNo => 'いいえ';
+
+  @override
+  String get userSectionAbout => 'プロフィール';
+
+  @override
+  String get userSectionInfo => '情報';
 
   @override
   String userTitle(String idOrName) {

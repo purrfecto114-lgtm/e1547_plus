@@ -335,6 +335,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationCategoryLabel => '태그 라벨';
 
   @override
+  String get translationGlmKeyHint => 'Zhipu 무료 계정 키 — open.bigmodel.cn에서 등록';
+
+  @override
+  String get menuSeeAll => '모두 보기';
+
+  @override
   String get translationApiKeyOptional => 'API 키 (선택 사항)';
 
   @override
@@ -1306,6 +1312,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get wikiInfoNo => '아니오';
+
+  @override
+  String get userSectionAbout => '소개';
+
+  @override
+  String get userSectionInfo => '정보';
 
   @override
   String userTitle(String idOrName) {

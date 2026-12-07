@@ -349,9 +349,13 @@ class UserInfo extends StatelessWidget {
               Card(
                 child: ExpandablePanel(
                   controller: Expandables.of(context, 'about'),
-                  header: const ListTile(
-                    leading: Icon(Icons.person),
-                    title: Text('About'),
+                  header: Builder(
+                    builder: (context) => ListTile(
+                      leading: const Icon(Icons.person),
+                      title: Text(
+                        AppLocalizations.of(context).userSectionAbout,
+                      ),
+                    ),
                   ),
                   collapsed: const SizedBox.shrink(),
                   expanded: Padding(
@@ -368,9 +372,11 @@ class UserInfo extends StatelessWidget {
               Card(
                 child: ExpandablePanel(
                   controller: Expandables.of(context, 'comission'),
-                  header: const ListTile(
-                    leading: Icon(Icons.attach_money),
-                    title: Text('Comission'),
+                  header: Builder(
+                    builder: (context) => ListTile(
+                      leading: const Icon(Icons.attach_money),
+                      title: Text(AppLocalizations.of(context).userComission),
+                    ),
                   ),
                   collapsed: const SizedBox.shrink(),
                   expanded: Padding(
@@ -385,9 +391,11 @@ class UserInfo extends StatelessWidget {
             Card(
               child: ExpandablePanel(
                 controller: Expandables.of(context, 'info', expanded: false),
-                header: const ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text('Info'),
+                header: Builder(
+                  builder: (context) => ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(AppLocalizations.of(context).userSectionInfo),
+                  ),
                 ),
                 collapsed: const SizedBox.shrink(),
                 expanded: Padding(
@@ -396,7 +404,7 @@ class UserInfo extends StatelessWidget {
                     children: [
                       info(
                         Icons.tag,
-                        'id',
+                        l10n.userId,
                         user.id.toString(),
                         onLongPress: () {
                           Share.clipboard(
@@ -409,21 +417,33 @@ class UserInfo extends StatelessWidget {
                       if (user.stats case final stats?) ...[
                         info(
                           Icons.calendar_today,
-                          'joined',
+                          l10n.userJoined,
                           stats.createdAt != null
                               ? DateFormatting.named(stats.createdAt!)
                               : null,
                         ),
                         info(
                           Icons.shield,
-                          'rank',
+                          l10n.userRank,
                           stats.levelString?.toLowerCase(),
                         ),
-                        info(Icons.upload, 'posts', stats.postUploadCount),
-                        info(Icons.edit, 'edits', stats.postUpdateCount),
-                        info(Icons.favorite, 'favorites', stats.favoriteCount),
-                        info(Icons.comment, 'comments', stats.commentCount),
-                        info(Icons.forum, 'forum', stats.forumPostCount),
+                        info(
+                          Icons.upload,
+                          l10n.userPosts,
+                          stats.postUploadCount,
+                        ),
+                        info(Icons.edit, l10n.userEdits, stats.postUpdateCount),
+                        info(
+                          Icons.favorite,
+                          l10n.userFavorites,
+                          stats.favoriteCount,
+                        ),
+                        info(
+                          Icons.comment,
+                          l10n.userComments,
+                          stats.commentCount,
+                        ),
+                        info(Icons.forum, l10n.userForum, stats.forumPostCount),
                         if (stats.poolUpdateCount case final count?
                             when count != 0)
                           info(Icons.collections, 'pool edits', count),

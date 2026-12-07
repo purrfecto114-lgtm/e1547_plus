@@ -156,6 +156,8 @@
   "translationCategoryDescription": "Mô tả",
   "translationCategoryComment": "Bình luận",
   "translationCategoryLabel": "Nhãn thẻ",
+  "translationGlmKeyHint": "Khoá tài khoản Zhipu miễn phí — đăng ký tại open.bigmodel.cn",
+  "menuSeeAll": "Xem tất cả",
   "translationApiKeyOptional": "Khoá API (không bắt buộc)",
   "translationRegion": "Khu vực",
   "translationFailed": "Dịch thất bại",
@@ -966,6 +968,8 @@
   "@wikiInfoNo": {
     "description": "Negative value of info rows."
   },
+  "userSectionAbout": "Giới thiệu",
+  "userSectionInfo": "Thông tin",
   "userTitle": "Người dùng {idOrName}",
   "@userTitle": {
     "description": "Title of the user loading page. The placeholder is an id reference like '#123' or a username.",

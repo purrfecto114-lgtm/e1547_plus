@@ -156,6 +156,8 @@
   "translationCategoryDescription": "설명",
   "translationCategoryComment": "댓글",
   "translationCategoryLabel": "태그 라벨",
+  "translationGlmKeyHint": "Zhipu 무료 계정 키 — open.bigmodel.cn에서 등록",
+  "menuSeeAll": "모두 보기",
   "translationApiKeyOptional": "API 키 (선택 사항)",
   "translationRegion": "리전",
   "translationFailed": "번역 실패",
@@ -966,6 +968,8 @@
   "@wikiInfoNo": {
     "description": "Negative value of info rows."
   },
+  "userSectionAbout": "소개",
+  "userSectionInfo": "정보",
   "userTitle": "사용자 {idOrName}",
   "@userTitle": {
     "description": "Title of the user loading page. The placeholder is an id reference like '#123' or a username.",

@@ -347,6 +347,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationCategoryLabel => 'Метки тегов';
 
   @override
+  String get translationGlmKeyHint =>
+      'Бесплатный ключ аккаунта Zhipu — регистрация на open.bigmodel.cn';
+
+  @override
+  String get menuSeeAll => 'Показать все';
+
+  @override
   String get translationApiKeyOptional => 'API-ключ (необязательно)';
 
   @override
@@ -1351,6 +1358,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get wikiInfoNo => 'нет';
+
+  @override
+  String get userSectionAbout => 'Обзор';
+
+  @override
+  String get userSectionInfo => 'Информация';
 
   @override
   String userTitle(String idOrName) {

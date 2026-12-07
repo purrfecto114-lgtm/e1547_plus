@@ -164,6 +164,8 @@
   "translationCategoryDescription": "Descriptions",
   "translationCategoryComment": "Comments",
   "translationCategoryLabel": "Tag labels",
+  "translationGlmKeyHint": "A free Zhipu account key — register at open.bigmodel.cn",
+  "menuSeeAll": "See all",
   "translationApiKeyOptional": "API key (optional)",
   "translationRegion": "Region",
   "translationFailed": "Translation failed",
@@ -991,6 +993,8 @@
   "@wikiInfoNo": {
     "description": "Negative value of info rows."
   },
+  "userSectionAbout": "About",
+  "userSectionInfo": "Info",
   "userTitle": "User {idOrName}",
   "@userTitle": {
     "description": "Title of the user loading page. The placeholder is an id reference like '#123' or a username.",

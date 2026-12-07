@@ -339,6 +339,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationCategoryLabel => 'Nhãn thẻ';
 
   @override
+  String get translationGlmKeyHint =>
+      'Khoá tài khoản Zhipu miễn phí — đăng ký tại open.bigmodel.cn';
+
+  @override
+  String get menuSeeAll => 'Xem tất cả';
+
+  @override
   String get translationApiKeyOptional => 'Khoá API (không bắt buộc)';
 
   @override
@@ -1331,6 +1338,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get wikiInfoNo => 'không';
+
+  @override
+  String get userSectionAbout => 'Giới thiệu';
+
+  @override
+  String get userSectionInfo => 'Thông tin';
 
   @override
   String userTitle(String idOrName) {

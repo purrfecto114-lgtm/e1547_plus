@@ -86,7 +86,7 @@ void main() {
         reason: service,
       );
       expect(
-        find.text('API 密钥'),
+        find.textContaining('API 密钥'),
         apiKey ? findsOneWidget : findsNothing,
         reason: service,
       );

@@ -331,6 +331,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationCategoryLabel => '标签';
 
   @override
+  String get translationGlmKeyHint => '智谱免费账号的密钥，注册 open.bigmodel.cn 即可获取';
+
+  @override
+  String get menuSeeAll => '查看全部';
+
+  @override
   String get translationApiKeyOptional => 'API 密钥（可选）';
 
   @override
@@ -1297,6 +1303,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wikiInfoNo => '否';
+
+  @override
+  String get userSectionAbout => '关于';
+
+  @override
+  String get userSectionInfo => '信息';
 
   @override
   String userTitle(String idOrName) {
@@ -2983,6 +2995,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get translationCategoryLabel => '標籤';
 
   @override
+  String get translationGlmKeyHint => '智譜免費帳號的金鑰，註冊 open.bigmodel.cn 即可取得';
+
+  @override
+  String get menuSeeAll => '查看全部';
+
+  @override
   String get translationApiKeyOptional => 'API 金鑰（可選）';
 
   @override
@@ -3948,6 +3966,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get wikiInfoNo => '否';
+
+  @override
+  String get userSectionAbout => '關於';
+
+  @override
+  String get userSectionInfo => '資訊';
 
   @override
   String userTitle(String idOrName) {

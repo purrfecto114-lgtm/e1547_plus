@@ -156,6 +156,8 @@
   "translationCategoryDescription": "Opisy",
   "translationCategoryComment": "Komentarze",
   "translationCategoryLabel": "Etykiety tagów",
+  "translationGlmKeyHint": "Darmowy klucz konta Zhipu — zarejestruj się na open.bigmodel.cn",
+  "menuSeeAll": "Zobacz wszystkie",
   "translationApiKeyOptional": "Klucz API (opcjonalnie)",
   "translationRegion": "Region",
   "translationFailed": "Tłumaczenie nie powiodło się",
@@ -966,6 +968,8 @@
   "@wikiInfoNo": {
     "description": "Negative value of info rows."
   },
+  "userSectionAbout": "O użytkowniku",
+  "userSectionInfo": "Informacje",
   "userTitle": "Użytkownik {idOrName}",
   "@userTitle": {
     "description": "Title of the user loading page. The placeholder is an id reference like '#123' or a username.",

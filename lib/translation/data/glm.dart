@@ -39,7 +39,10 @@ class GlmTranslationService implements TranslationService {
   @override
   Future<TranslationResult> translate(TranslationRequest request) async {
     if (apiKey.isEmpty) {
-      throw const TranslationException('the api key is empty');
+      throw const TranslationException(
+        'the glm engine needs an api key: register a free account at '
+        'open.bigmodel.cn and paste its key into the translation settings',
+      );
     }
     // The proxy is re-resolved per request, the way every public
     // endpoint in the app follows a mid-session proxy switch.

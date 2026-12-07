@@ -191,7 +191,19 @@ class _TranslationSectionState extends State<TranslationSection> {
                         controller: apiKey,
                         obscureText: true,
                         decoration: InputDecoration(
-                          labelText: l10n.translationApiKey,
+                          // The hosted engines ask for their key; the two
+                          // the user can point at their own instance — a
+                          // public LibreTranslate, a local
+                          // OpenAI-compatible model — work without one.
+                          labelText:
+                              value == 'libretranslate' ||
+                                  value == 'openai-compatible'
+                              ? l10n.translationApiKeyOptional
+                              : l10n.translationApiKey,
+                          helperText: value == 'glm'
+                              ? l10n.translationGlmKeyHint
+                              : null,
+                          helperMaxLines: 2,
                         ),
                         onChanged: (value) =>
                             settings.translationApiKey.value = value,

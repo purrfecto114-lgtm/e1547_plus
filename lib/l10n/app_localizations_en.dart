@@ -337,6 +337,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translationCategoryLabel => 'Tag labels';
 
   @override
+  String get translationGlmKeyHint =>
+      'A free Zhipu account key — register at open.bigmodel.cn';
+
+  @override
+  String get menuSeeAll => 'See all';
+
+  @override
   String get translationApiKeyOptional => 'API key (optional)';
 
   @override
@@ -1328,6 +1335,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wikiInfoNo => 'no';
+
+  @override
+  String get userSectionAbout => 'About';
+
+  @override
+  String get userSectionInfo => 'Info';
 
   @override
   String userTitle(String idOrName) {

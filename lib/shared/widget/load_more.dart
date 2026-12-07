@@ -1,3 +1,4 @@
+import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 
@@ -57,7 +58,7 @@ class RetryButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppStyle.of(context).smallRadius),
         ),
       ),
-      child: const Text('Retry'),
+      child: Text(AppLocalizations.of(context).actionTryAgain),
     );
   }
 }

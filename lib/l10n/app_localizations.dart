@@ -695,6 +695,18 @@ abstract class AppLocalizations {
   /// **'Tag labels'**
   String get translationCategoryLabel;
 
+  /// No description provided for @translationGlmKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A free Zhipu account key — register at open.bigmodel.cn'**
+  String get translationGlmKeyHint;
+
+  /// No description provided for @menuSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get menuSeeAll;
+
   /// No description provided for @translationApiKeyOptional.
   ///
   /// In en, this message translates to:
@@ -2464,6 +2476,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'no'**
   String get wikiInfoNo;
+
+  /// No description provided for @userSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get userSectionAbout;
+
+  /// No description provided for @userSectionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get userSectionInfo;
 
   /// Title of the user loading page. The placeholder is an id reference like '#123' or a username.
   ///
