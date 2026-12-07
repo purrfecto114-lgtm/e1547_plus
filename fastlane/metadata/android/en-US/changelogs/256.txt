@@ -1,0 +1,11 @@
+a release candidate: the translate menu, the favorite fix and the translation recovery.
+
+added:
+- the page's translate button opens a menu: the descriptions, the comments and the tag labels each carry their own switch
+- a failed translation names itself under the post
+
+fixed:
+- the favorite heart answers its tap again, and no longer shows twice
+- a half-translated page is whole again: a failed batch asks each of its texts on its own
+- switching accounts no longer shows the offline banner
+- blocking a tag reaches both ends of the account (e926 and e621)

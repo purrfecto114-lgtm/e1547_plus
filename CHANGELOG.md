@@ -1,5 +1,33 @@
 # Changelog
 
+## [22.12.0-rc.4] - 2026-12-07
+
+### Added
+- the page's translate button opens a menu now: beside the page's
+  own switch, the descriptions, the comments and the tag labels each
+  carry their own — a reader keeps the comment section or the tags in
+  the original while the rest of the page translates
+- a failed translation names itself under the post, in two lines,
+  with the whole message behind a long press
+
+### Fixed
+- the favorite heart sits beside the vote controls again, as one
+  heart: the button answers its tap (the wrapper that ate it is
+  gone) and the count rides beside it the way the feed tiles show it
+- a half-translated page is whole again: an engine that merges or
+  swallows some texts of a batch used to cost the whole batch its
+  answers, and every label in it stayed untranslated — a failed
+  batch now asks each of its texts on its own
+- switching accounts no longer shows the offline banner: the
+  cancelled requests of the switched-away account read as
+  cancellations now, and their stored pages stay instead of a
+  failure that never happened
+- blocking a tag reaches both ends of the account: e926 and e621
+  share one, and the blacklist mirrors onto the other identity of
+  the same username, whose account id the app finally stores
+- the comment and reply lists carry their localized empty and error
+  states again
+
 ## [22.12.0-rc.3] - 2026-12-07
 
 ### Added
@@ -2724,3 +2752,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4+252...22.12.0-rc.1+253
 [22.12.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.1+253...22.12.0-rc.2+254
 [22.12.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.2+254...22.12.0-rc.3+255
+[22.12.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.3+255...22.12.0-rc.4+256
