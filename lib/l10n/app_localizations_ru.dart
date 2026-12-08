@@ -32,6 +32,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionCancel => 'ОТМЕНА';
 
   @override
+  String get actionContinue => 'Продолжить';
+
+  @override
   String get actionOk => 'ОК';
 
   @override
@@ -386,6 +389,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationImportEmpty => 'В файле не было читаемых описаний.';
 
   @override
+  String get translationImportTooLarge => 'Файл слишком большой для импорта';
+
+  @override
   String translationImportDone(int count) {
     return 'Импортировано описаний: $count.';
   }
@@ -656,6 +662,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => 'Доступна новая версия: ';
+
+  @override
+  String get updaterInstallAction => 'Установить';
+
+  @override
+  String get updaterDownloadFailed =>
+      'Загрузка не удалась или не прошла проверку:';
+
+  @override
+  String get updaterDownloadDone => 'Загрузка проверена. Установить сейчас?';
+
+  @override
+  String get updaterDownloading => 'Загрузка новой версии…';
+
+  @override
+  String get updaterDownloadTitle => 'Загрузка обновления';
 
   @override
   String get aboutExperimentalPlatform => 'Экспериментальная платформа';
@@ -1412,6 +1434,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get userEdits => 'правки';
 
   @override
+  String get userStatus => 'статус';
+
+  @override
+  String get userPermissions => 'права';
+
+  @override
+  String get userFeedback => 'отзывы';
+
+  @override
+  String get userUploadSlots => 'слоты загрузки';
+
+  @override
+  String get userUploadKarma => 'карма загрузок';
+
+  @override
+  String get userNoteEdits => 'правки заметок';
+
+  @override
+  String get userWikiEdits => 'правки вики';
+
+  @override
+  String get userArtistEdits => 'правки артистов';
+
+  @override
+  String get userPoolEdits => 'правки пулов';
+
+  @override
   String get userFavorites => 'избранное';
 
   @override
@@ -1600,6 +1649,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get identityHostHint =>
       'Сайт, на котором находятся ваш аккаунт и посты.';
+
+  @override
+  String get identityInsecureHostBody =>
+      'Этот адрес использует http://, поэтому имя пользователя и ключ API идут по сети без шифрования. Любой в той же сети сможет их прочитать. Продолжайте только в доверенных сетях.';
+
+  @override
+  String get identityInsecureHostTitle => 'Продолжить с незащищённым сайтом?';
 
   @override
   String get identitySignIn => 'Войти';
@@ -2806,6 +2862,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get databaseExportLoginsNeedPassword =>
       'Для данных входа нужен пароль шифрования';
+
+  @override
+  String get databaseExportPasswordTooShort =>
+      'Пароль должен содержать минимум 4 символа';
 
   @override
   String get poolsTitle => 'Пулы';

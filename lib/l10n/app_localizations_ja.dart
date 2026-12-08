@@ -30,6 +30,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionCancel => 'キャンセル';
 
   @override
+  String get actionContinue => '続行';
+
+  @override
   String get actionOk => 'OK';
 
   @override
@@ -368,6 +371,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationImportEmpty => 'ファイルに読み取り可能な説明がありませんでした。';
 
   @override
+  String get translationImportTooLarge => 'ファイルが大きすぎてインポートできません';
+
+  @override
   String translationImportDone(int count) {
     return '$count 件の説明をインポートしました。';
   }
@@ -630,6 +636,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => '新しいバージョンがあります：';
+
+  @override
+  String get updaterInstallAction => 'インストール';
+
+  @override
+  String get updaterDownloadFailed => 'ダウンロードに失敗したか、検証できませんでした：';
+
+  @override
+  String get updaterDownloadDone => 'ダウンロードを検証しました。今すぐインストールしますか？';
+
+  @override
+  String get updaterDownloading => '新しいバージョンをダウンロード中…';
+
+  @override
+  String get updaterDownloadTitle => 'アップデートをダウンロード中';
 
   @override
   String get aboutExperimentalPlatform => '実験的なプラットフォーム';
@@ -1361,6 +1382,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userEdits => '編集';
 
   @override
+  String get userStatus => 'ステータス';
+
+  @override
+  String get userPermissions => '権限';
+
+  @override
+  String get userFeedback => 'フィードバック';
+
+  @override
+  String get userUploadSlots => 'アップロード枠';
+
+  @override
+  String get userUploadKarma => 'アップロードカルマ';
+
+  @override
+  String get userNoteEdits => 'ノート編集';
+
+  @override
+  String get userWikiEdits => 'ウィキ編集';
+
+  @override
+  String get userArtistEdits => 'アーティスト編集';
+
+  @override
+  String get userPoolEdits => 'プール編集';
+
+  @override
   String get userFavorites => 'お気に入り';
 
   @override
@@ -1535,6 +1583,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get identityHostHint => 'あなたのアカウントと投稿があるサイトです。';
+
+  @override
+  String get identityInsecureHostBody =>
+      'このアドレスは http:// を使用するため、ユーザー名と API キーが暗号化されずにネットワークを流れます。同じネットワーク上の誰にでも読み取られる可能性があります。信頼できるネットワークでのみ続行してください。';
+
+  @override
+  String get identityInsecureHostTitle => '安全でないサイトで続行しますか？';
 
   @override
   String get identitySignIn => 'ログイン';
@@ -2688,6 +2743,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get databaseExportLoginsNeedPassword => 'ログイン情報には暗号化パスワードが必要です';
+
+  @override
+  String get databaseExportPasswordTooShort => 'パスワードは4文字以上必要です';
 
   @override
   String get poolsTitle => 'プール';

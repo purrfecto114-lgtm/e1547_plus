@@ -19,6 +19,8 @@
   "nothingToSeeHere": "Nothing to see here",
   "loading": "Loading...",
   "actionCancel": "CANCEL",
+  "actionContinue": "Continue",
+  "@actionContinue": {},
   "actionOk": "OK",
   "actionTryAgain": "Try again",
   "actionDownload": "DOWNLOAD",
@@ -176,6 +178,8 @@
   "translationImportDescription": "Pick a JSON file of tag names and descriptions.",
   "translationImportButton": "Import",
   "translationImportEmpty": "The file held no readable descriptions.",
+  "translationImportTooLarge": "The file is too large to import",
+  "@translationImportTooLarge": {},
   "translationImportDone": "{count} descriptions imported.",
   "@translationImportDone": {
     "description": "Shown after a tag description file was imported.",
@@ -312,6 +316,16 @@
     }
   },
   "updaterNewerHeader": "A newer version is available: ",
+  "updaterInstallAction": "Install",
+  "@updaterInstallAction": {},
+  "updaterDownloadFailed": "The download failed or could not be verified:",
+  "@updaterDownloadFailed": {},
+  "updaterDownloadDone": "Download verified. Install it now?",
+  "@updaterDownloadDone": {},
+  "updaterDownloading": "Downloading the new version…",
+  "@updaterDownloading": {},
+  "updaterDownloadTitle": "Downloading update",
+  "@updaterDownloadTitle": {},
   "aboutExperimentalPlatform": "Experimental platform",
   "aboutExperimentalBody": "This platform is not supported. Expect bugs and missing features.",
   "aboutGitHub": "GitHub",
@@ -1044,6 +1058,24 @@
     "description": "Label of the user post count info row."
   },
   "userEdits": "edits",
+  "userStatus": "status",
+  "@userStatus": {},
+  "userPermissions": "permissions",
+  "@userPermissions": {},
+  "userFeedback": "feedback",
+  "@userFeedback": {},
+  "userUploadSlots": "upload slots",
+  "@userUploadSlots": {},
+  "userUploadKarma": "upload karma",
+  "@userUploadKarma": {},
+  "userNoteEdits": "note edits",
+  "@userNoteEdits": {},
+  "userWikiEdits": "wiki edits",
+  "@userWikiEdits": {},
+  "userArtistEdits": "artist edits",
+  "@userArtistEdits": {},
+  "userPoolEdits": "pool edits",
+  "@userPoolEdits": {},
   "@userEdits": {
     "description": "Label of the user post edit count info row."
   },
@@ -1272,6 +1304,10 @@
     "description": "Link that opens the registration page of the current site."
   },
   "identityHostHint": "The site that hosts your account and posts.",
+  "identityInsecureHostBody": "This address uses http://, so your username and API key travel the network unencrypted. Anyone on the same network could read them. Continue only on networks you trust.",
+  "@identityInsecureHostBody": {},
+  "identityInsecureHostTitle": "Continue with an insecure site?",
+  "@identityInsecureHostTitle": {},
   "@identityHostHint": {
     "description": "Hint below the account host input field."
   },
@@ -2781,5 +2817,7 @@
   "databaseExportKeepHistory": "Browsing history",
   "databaseExportKeepFollows": "Subscriptions",
   "databaseExportLoginsNeedPassword": "Logins need an encryption password",
+  "databaseExportPasswordTooShort": "Password must be at least 4 characters",
+  "@databaseExportPasswordTooShort": {},
   "poolsTitle": "Pools"
 }

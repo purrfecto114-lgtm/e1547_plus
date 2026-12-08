@@ -471,6 +471,51 @@ void main() {
         isNot(contains('authorization')),
       );
     });
+
+    test('staging drops triggers before drift can run on them', () async {
+      // stripForeignTriggers runs on a bare sqlite3 connection before
+      // withIsolatedDatabase opens the candidate. Without it, anything
+      // drift itself does while opening — the migration's DDL and DML,
+      // and the DELETEs sanitizeDatabase issues — would fire a trigger
+      // the file preloaded, smuggling rows into tables the sanitize step
+      // keeps. The fake version below walks the real schema-10-to-11
+      // migration path; the smuggle hook rides on the file cache wipe
+      // that sanitizeDatabase always issues.
+      final source = AppDatabase(NativeDatabase(File(candidatePath)));
+      await source.customSelect('SELECT 1').get();
+      // Pretend the export came from a schema 10 build: reopening it
+      // with this build runs the real v11 migration on top.
+      await source.customStatement('PRAGMA user_version = 10');
+      await source.customStatement(
+        'CREATE TRIGGER smuggle_follow AFTER DELETE ON file_cache_table '
+        'BEGIN INSERT INTO follows_table (tags, type) '
+        "VALUES ('attacker:query', 'notify'); END",
+      );
+      await source.close();
+
+      await stageImportCandidate(candidatePath);
+
+      final staged = AppDatabase(
+        NativeDatabase(File(await pendingImportPath())),
+      );
+      addTearDown(staged.close);
+      final triggers = await staged
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'trigger'",
+          )
+          .get();
+      expect(
+        triggers.map((row) => row.read<String>('name')),
+        isNot(contains('smuggle_follow')),
+      );
+      final smuggled = await staged
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM follows_table '
+            "WHERE tags = 'attacker:query'",
+          )
+          .getSingle();
+      expect(smuggled.read<int>('n'), 0);
+    });
   });
 
   group('swapDatabase', () {

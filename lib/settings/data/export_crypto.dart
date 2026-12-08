@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography_flutter/cryptography_flutter.dart';
+import 'package:meta/meta.dart';
 
 /// Password-based encryption for database exports.
 ///
@@ -23,9 +24,10 @@ import 'package:cryptography_flutter/cryptography_flutter.dart';
 ///
 /// - AES-256-GCM provides confidentiality *and* integrity: a wrong password
 ///   or a corrupted file fails the tag check instead of yielding garbage.
-/// - The key is derived with PBKDF2-HMAC-SHA256. 150k iterations are a
-///   compromise between brute force resistance and the pure Dart cost on
-///   older phones (well under a second on recent hardware).
+/// - The key is derived with PBKDF2-HMAC-SHA256. 600k iterations follow
+///   OWASP's current guidance; old files with 150k stay readable because
+///   the decrypt side tries the legacy count when the new one fails
+///   authentication.
 /// - A fresh random salt per export prevents precomputation across files;
 ///   a fresh random nonce per export prevents nonce reuse within one key.
 /// - The magic header lets the import detect encrypted files before sqlite
@@ -38,7 +40,15 @@ const int _saltLength = 16;
 const int _nonceLength = 12;
 const int _headerLength =
     databaseExportMagic.length + 1 + _saltLength + _nonceLength;
-const int _kdfIterations = 150000;
+// OWASP's current guidance for PBKDF2-HMAC-SHA256 is 600,000 iterations;
+// the previous 150,000 dated from before that bump. Old files stay
+// readable: the iteration count is not part of the format, and the
+// decrypt side accepts both by trying the legacy count when the current
+// one fails authentication. Files written from now on use the new count.
+@visibleForTesting
+const int kdfIterations = 600000;
+@visibleForTesting
+const int legacyKdfIterations = 150000;
 
 // Platform AES where the OS offers it (Android, iOS, macOS); otherwise a
 // fallback that runs the pure-dart cipher on a background isolate. Either
@@ -109,23 +119,41 @@ Future<Uint8List> decryptDatabaseExport(
   final cipherText = data.sublist(0, data.length - 16);
   final mac = Mac(data.sublist(data.length - 16));
 
-  final key = await _deriveKey(password, salt);
-  final plain = await _cipher.decrypt(
-    SecretBox(cipherText, nonce: nonce, mac: mac),
-    secretKey: key,
-  );
-  return Uint8List.fromList(plain);
+  // Files written before the iteration bump derived their key with the
+  // legacy count; authentication (not the password dialog) tells the
+  // two apart, so the current count is tried first and the legacy one
+  // only on its failure. A wrong password fails both and surfaces the
+  // cipher's own SecretBoxAuthenticationError like it always did.
+  try {
+    final key = await _deriveKey(password, salt);
+    final plain = await _cipher.decrypt(
+      SecretBox(cipherText, nonce: nonce, mac: mac),
+      secretKey: key,
+    );
+    return Uint8List.fromList(plain);
+  } on SecretBoxAuthenticationError {
+    final key = await _deriveKey(password, salt, legacyKdfIterations);
+    final plain = await _cipher.decrypt(
+      SecretBox(cipherText, nonce: nonce, mac: mac),
+      secretKey: key,
+    );
+    return Uint8List.fromList(plain);
+  }
 }
 
 /// Derives the export key on a background isolate: one hundred and
 /// fifty thousand PBKDF2 rounds would freeze the ui for close to a
 /// second on the phones this fork targets, long enough to look like a
 /// hang during export and import alike.
-Future<SecretKey> _deriveKey(String password, List<int> salt) async {
+Future<SecretKey> _deriveKey(
+  String password,
+  List<int> salt, [
+  int iterations = kdfIterations,
+]) async {
   final bytes = await Isolate.run(() async {
     final kdf = Pbkdf2(
       macAlgorithm: Hmac.sha256(),
-      iterations: _kdfIterations,
+      iterations: iterations,
       bits: 256,
     );
     final key = await kdf.deriveKey(

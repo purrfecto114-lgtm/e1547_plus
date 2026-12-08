@@ -5,6 +5,7 @@ import 'package:e1547/files/data/cache_size.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:notified_preferences/notified_preferences.dart';
 
 /// The storage key behind `Settings.onboardingSeen`, so startup code
@@ -30,6 +31,33 @@ class Settings extends NotifiedSettings {
   static Future<void> migratePreferences(SharedPreferences prefs) async {
     await _migrateLegacyDefaults(prefs);
     await _migrateQualityTiers(prefs);
+    await _migrateTranslationApiKey(prefs);
+  }
+
+  /// Copies the translation API key from plain preferences into secure
+  /// storage, once, and clears the plain copy.
+  ///
+  /// The key used to be a plain preference; anything that can read the
+  /// app sandbox could read it. The migration runs once, keeps whatever
+  /// the user already has in secure storage on a race, and removes the
+  /// plain value so it stops riding along with preference backups.
+  static Future<void> _migrateTranslationApiKey(SharedPreferences prefs) async {
+    if (prefs.getBool(SecureStringSetting.migrationMarker) ?? false) {
+      return;
+    }
+    String? plain = prefs.getString('translationApiKey');
+    if (plain != null && plain.isNotEmpty) {
+      try {
+        await const FlutterSecureStorage().write(
+          key: 'translationApiKey',
+          value: plain,
+        );
+      } on Object {
+        return; // try again on the next boot
+      }
+    }
+    await prefs.remove('translationApiKey');
+    await prefs.setBool(SecureStringSetting.migrationMarker, true);
   }
 
   /// Resets settings that were persisted with outdated defaults.
@@ -369,9 +397,12 @@ class Settings extends NotifiedSettings {
   );
 
   /// The key of the user's own engine.
-  late final ValueNotifier<String?> translationApiKey = createSetting<String?>(
+  ///
+  /// Backed by the platform's secure storage instead of shared
+  /// preferences: translation keys are often valuable, reused master
+  /// keys, and preferences are plain files in the app sandbox.
+  late final SecureStringSetting translationApiKey = SecureStringSetting(
     key: 'translationApiKey',
-    initialValue: null,
   );
 
   /// Azure Translator resource region. Global resources may leave it blank.

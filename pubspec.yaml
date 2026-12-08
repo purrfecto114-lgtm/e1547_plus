@@ -91,18 +91,21 @@ dependencies:
   media_scanner: ^2.2.0
   saf_stream: ^0.12.0
   saf_util: ^0.11.0
+  flutter_secure_storage: ^10.3.4
+  # the import porter opens untrusted database files on a bare sqlite3
+  # connection before drift touches them; 3.3.4 stabilizes the native
+  # asset's shared download directory across processes.
+  sqlite3: ^3.3.4
 
 dev_dependencies:
   local_auth_platform_interface: ^1.1.0
+  # test/settings/data/secure_setting_test.dart fakes the preference
+  # store the key migration reads from.
+  shared_preferences: ^2.3.2
   # test/task/data/fetcher_test.dart fakes the temporary directory
   path_provider_platform_interface: ^2.1.2
   flutter_test:
     sdk: flutter
-  # test/files/data/storage_test.dart locks the database file to provoke
-  # write failures in a background isolate. 3.3.4 stabilizes the build
-  # hook's shared download directory across processes, so the native
-  # asset is not re-downloaded on every clean build.
-  sqlite3: ^3.3.4
   # test/_support/fake_e621.dart
   shelf: ^1.4.2
   shelf_router: ^1.1.4

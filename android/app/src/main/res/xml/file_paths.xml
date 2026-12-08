@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The install provider exposes exactly the directory the updater
+     downloads into: the app-specific external Download directory. -->
+<paths>
+    <external-files-path
+        name="updates"
+        path="Download/"/>
+</paths>

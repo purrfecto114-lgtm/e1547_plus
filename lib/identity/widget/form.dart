@@ -114,6 +114,39 @@ class _AccountFormState extends State<AccountForm> {
     if (withAuth == null) return;
     // A double tap would stack a second loading dialog on the first one.
     if (ModalRoute.of(context)?.isCurrent == false) return;
+    // A plaintext host sends the basic auth header (and any cookie the
+    // login earns) in the clear. Desktop platforms allow it while the
+    // mobile ones block cleartext outright, so the credentials would
+    // cross the network readable by anyone on the path. Ask before
+    // that happens; a guest identity keeps the old silent behaviour.
+    final host = hostController.text.trim();
+    final carriesCredentials =
+        withAuth == true &&
+        usernameController.text.trim().isNotEmpty &&
+        apikeyController.text.trim().isNotEmpty;
+    if (host.startsWith('http://') && carriesCredentials) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(AppLocalizations.of(context).identityInsecureHostTitle),
+          content: Text(
+            AppLocalizations.of(context).identityInsecureHostBody,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(AppLocalizations.of(context).actionCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(AppLocalizations.of(context).actionContinue),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      if (ModalRoute.of(context)?.isCurrent == false) return;
+    }
     // e621 is an adults-only community: every new identity — logged in
     // or guest — confirms the age gate before it is created, unless the
     // surrounding flow (the onboarding's own age page) already did.

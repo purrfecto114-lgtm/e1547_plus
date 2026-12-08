@@ -58,6 +58,7 @@ class DTextGrammar {
 
   DTextDocument parse(String input) {
     _supSubDepth = 0;
+    _inlineDepth = 0;
     _activeCloses.clear();
     _singleNewlineDepth = 0;
     _blockDepth = 0;
@@ -1042,9 +1043,35 @@ class DTextGrammar {
     final close = _tagClose(tag);
     return (
       _tagOpen(tag),
-      _inlineContainerBody(inline, close),
+      // Inline containers ([b], [i], [color], …) nest through the same
+      // recursive inline parser the block containers ride; without a
+      // cap of their own, a hostile description of ten thousand [b]s
+      // walks the parser past the isolate stack. The cap degrades the
+      // tag past it to plain text instead of failing the whole parse.
+      _withInlineDepth(_inlineContainerBody(inline, close)),
       close.optional(),
     ).toSequenceParser().map((parts) => build(parts.$2));
+  }
+
+  /// The inline container nesting depth, drained on the catch-up path
+  /// like the sup/sub one.
+  int _inlineDepth = 0;
+  static const int _inlineMaxDepth = 32;
+
+  /// Runs [body] with [_inlineDepth] bumped, failing the match at the
+  /// cap so the tag degrades to text.
+  Parser<T> _withInlineDepth<T>(Parser<T> body) {
+    return body.callCC<T>((continuation, context) {
+      if (_inlineDepth >= _inlineMaxDepth) {
+        return context.failure('inline nested deeper than $_inlineMaxDepth');
+      }
+      _inlineDepth++;
+      try {
+        return continuation(context);
+      } finally {
+        _inlineDepth--;
+      }
+    });
   }
 
   Parser<DTextInline> _supSubInline(

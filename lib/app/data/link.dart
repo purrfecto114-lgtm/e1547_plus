@@ -87,6 +87,11 @@ class LeafLinkParser extends LinkParser {
     Uri? uri = Uri.tryParse(link);
     if (uri == null) return null;
 
+    // In-app links only ever come from the app's own sites: a link
+    // whose host is set and not one of them belongs in the browser,
+    // not in the navigator — no matter how well its path matches.
+    if (uri.host.isNotEmpty && !isSiteHost(uri.host)) return null;
+
     String path = uri.path;
     if (path.length > 1 && path.endsWith('/')) {
       path = path.substring(0, path.length - 1);

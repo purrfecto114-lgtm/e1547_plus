@@ -133,7 +133,13 @@ class DatabaseExportTile extends StatelessWidget {
                 setState(change);
               }
 
-              final bool needsPassword = logins && password.isEmpty;
+              // Any password shorter than the import side's own gate
+              // would pass here and then be rejected by the very build
+              // that wrote it; the same four character floor applies.
+              final bool passwordTooShort =
+                  password.isNotEmpty && password.length < 4;
+              final bool needsPassword =
+                  (logins && password.isEmpty) || passwordTooShort;
               return AlertDialog(
                 title: Text(l10n.databaseExportTitle),
                 content: ConstrainedBox(
@@ -171,7 +177,17 @@ class DatabaseExportTile extends StatelessWidget {
                         ),
                         onChanged: (value) => onChanged(() => password = value),
                       ),
-                      if (needsPassword)
+                      if (passwordTooShort)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            l10n.databaseExportPasswordTooShort,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        )
+                      else if (needsPassword)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
@@ -393,6 +409,16 @@ class DatabaseImportTile extends StatelessWidget {
           }
         }
         if (!context.mounted) return;
+      }
+
+      // A plain database is staged with a full copy and then vacuumed;
+      // a bound keeps a mistakenly picked multi-gigabyte file from
+      // spending the disk twice before the first schema check runs.
+      if (await File(sourcePath).length() > maxImportBytes) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.databaseImportTooLarge)),
+        );
+        return;
       }
 
       // Reject files this build cannot understand before touching anything.

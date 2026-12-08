@@ -161,6 +161,12 @@ abstract class AppLocalizations {
   /// **'CANCEL'**
   String get actionCancel;
 
+  /// No description provided for @actionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get actionContinue;
+
   /// No description provided for @actionOk.
   ///
   /// In en, this message translates to:
@@ -767,6 +773,12 @@ abstract class AppLocalizations {
   /// **'The file held no readable descriptions.'**
   String get translationImportEmpty;
 
+  /// No description provided for @translationImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large to import'**
+  String get translationImportTooLarge;
+
   /// Shown after a tag description file was imported.
   ///
   /// In en, this message translates to:
@@ -1246,6 +1258,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A newer version is available: '**
   String get updaterNewerHeader;
+
+  /// No description provided for @updaterInstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updaterInstallAction;
+
+  /// No description provided for @updaterDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed or could not be verified:'**
+  String get updaterDownloadFailed;
+
+  /// No description provided for @updaterDownloadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Download verified. Install it now?'**
+  String get updaterDownloadDone;
+
+  /// No description provided for @updaterDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the new version…'**
+  String get updaterDownloading;
+
+  /// No description provided for @updaterDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update'**
+  String get updaterDownloadTitle;
 
   /// No description provided for @aboutExperimentalPlatform.
   ///
@@ -2573,6 +2615,60 @@ abstract class AppLocalizations {
   /// **'edits'**
   String get userEdits;
 
+  /// No description provided for @userStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get userStatus;
+
+  /// No description provided for @userPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'permissions'**
+  String get userPermissions;
+
+  /// No description provided for @userFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'feedback'**
+  String get userFeedback;
+
+  /// No description provided for @userUploadSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'upload slots'**
+  String get userUploadSlots;
+
+  /// No description provided for @userUploadKarma.
+  ///
+  /// In en, this message translates to:
+  /// **'upload karma'**
+  String get userUploadKarma;
+
+  /// No description provided for @userNoteEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'note edits'**
+  String get userNoteEdits;
+
+  /// No description provided for @userWikiEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'wiki edits'**
+  String get userWikiEdits;
+
+  /// No description provided for @userArtistEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'artist edits'**
+  String get userArtistEdits;
+
+  /// No description provided for @userPoolEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'pool edits'**
+  String get userPoolEdits;
+
   /// Label of the user favorite count info row.
   ///
   /// In en, this message translates to:
@@ -2854,6 +2950,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The site that hosts your account and posts.'**
   String get identityHostHint;
+
+  /// No description provided for @identityInsecureHostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This address uses http://, so your username and API key travel the network unencrypted. Anyone on the same network could read them. Continue only on networks you trust.'**
+  String get identityInsecureHostBody;
+
+  /// No description provided for @identityInsecureHostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with an insecure site?'**
+  String get identityInsecureHostTitle;
 
   /// Segment that selects the sign-in mode of the account form.
   ///
@@ -4816,6 +4924,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logins need an encryption password'**
   String get databaseExportLoginsNeedPassword;
+
+  /// No description provided for @databaseExportPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 4 characters'**
+  String get databaseExportPasswordTooShort;
 
   /// No description provided for @poolsTitle.
   ///

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
@@ -35,6 +36,45 @@ void main() {
       final encrypted = await encryptDatabaseExport(plain, 'hunter2');
       final decrypted = await decryptDatabaseExport(encrypted, 'hunter2');
       expect(decrypted, plain);
+    });
+
+    test('decrypts a legacy 150k iteration export', () async {
+      // Files written before the OWASP bump derived their key with
+      // 150,000 PBKDF2 iterations; the count is not in the header, so
+      // the decrypt side recognizes them by authentication failure
+      // with the current count. This builds a legacy file by hand and
+      // expects it to round trip.
+      final plain = _payload(256);
+      final salt = Uint8List.fromList(List.filled(16, 7));
+      final nonce = Uint8List.fromList(List.filled(12, 9));
+      final kdf = Pbkdf2(
+        macAlgorithm: Hmac.sha256(),
+        iterations: legacyKdfIterations,
+        bits: 256,
+      );
+      final key = await kdf.deriveKey(
+        secretKey: SecretKey(utf8.encode('hunter2')),
+        nonce: salt,
+      );
+      final cipher = AesGcm.with256bits();
+      final box = await cipher.encrypt(plain, secretKey: key, nonce: nonce);
+      final builder = BytesBuilder();
+      builder.add(ascii.encode(databaseExportMagic));
+      builder.addByte(databaseExportFormatVersion);
+      builder.add(salt);
+      builder.add(nonce);
+      builder.add(box.cipherText);
+      builder.add(box.mac.bytes);
+      final legacy = builder.toBytes();
+
+      final decrypted = await decryptDatabaseExport(legacy, 'hunter2');
+      expect(decrypted, plain);
+      // And the wrong password still fails on a legacy file, after
+      // both counts were tried.
+      await expectLater(
+        decryptDatabaseExport(legacy, 'hunter3'),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
     });
 
     test('handles an empty payload', () async {

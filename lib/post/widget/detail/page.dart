@@ -186,6 +186,22 @@ class PostDetail extends StatelessWidget {
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   const SizedBox(height: 56),
+                                                  // The narrow layout shows
+                                                  // the translation error
+                                                  // under the image; the
+                                                  // wide sidebar gets the
+                                                  // same notice so its
+                                                  // readers are not left
+                                                  // guessing why a
+                                                  // translation stopped.
+                                                  const Padding(
+                                                    padding: EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 20,
+                                                    ),
+                                                    child:
+                                                        TranslationErrorNotice(),
+                                                  ),
                                                   lowerBody(context),
                                                 ],
                                               ),

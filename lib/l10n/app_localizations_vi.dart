@@ -32,6 +32,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionCancel => 'HỦY';
 
   @override
+  String get actionContinue => 'Tiếp tục';
+
+  @override
   String get actionOk => 'OK';
 
   @override
@@ -378,6 +381,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationImportEmpty => 'Tệp không có mô tả nào đọc được.';
 
   @override
+  String get translationImportTooLarge => 'Tệp quá lớn để nhập';
+
+  @override
   String translationImportDone(int count) {
     return 'Đã nhập $count mô tả.';
   }
@@ -647,6 +653,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => 'Phiên bản mới hơn có sẵn: ';
+
+  @override
+  String get updaterInstallAction => 'Cài đặt';
+
+  @override
+  String get updaterDownloadFailed =>
+      'Tải xuống thất bại hoặc không thể xác minh:';
+
+  @override
+  String get updaterDownloadDone => 'Đã tải xuống và xác minh. Cài đặt ngay?';
+
+  @override
+  String get updaterDownloading => 'Đang tải phiên bản mới…';
+
+  @override
+  String get updaterDownloadTitle => 'Đang tải bản cập nhật';
 
   @override
   String get aboutExperimentalPlatform => 'Nền tảng thử nghiệm';
@@ -1392,6 +1414,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String get userEdits => 'chỉnh sửa';
 
   @override
+  String get userStatus => 'trạng thái';
+
+  @override
+  String get userPermissions => 'quyền hạn';
+
+  @override
+  String get userFeedback => 'phản hồi';
+
+  @override
+  String get userUploadSlots => 'slot tải lên';
+
+  @override
+  String get userUploadKarma => 'karma tải lên';
+
+  @override
+  String get userNoteEdits => 'sửa ghi chú';
+
+  @override
+  String get userWikiEdits => 'sửa wiki';
+
+  @override
+  String get userArtistEdits => 'sửa nghệ sĩ';
+
+  @override
+  String get userPoolEdits => 'sửa pool';
+
+  @override
   String get userFavorites => 'yêu thích';
 
   @override
@@ -1572,6 +1621,13 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get identityHostHint =>
       'Trang web lưu trữ tài khoản và bài đăng của bạn.';
+
+  @override
+  String get identityInsecureHostBody =>
+      'Địa chỉ này dùng http:// nên tên người dùng và khóa API đi qua mạng không được mã hóa. Bất kỳ ai trong cùng mạng đều có thể đọc được. Chỉ tiếp tục trên mạng đáng tin cậy.';
+
+  @override
+  String get identityInsecureHostTitle => 'Tiếp tục với trang không an toàn?';
 
   @override
   String get identitySignIn => 'Đăng nhập';
@@ -2753,6 +2809,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get databaseExportLoginsNeedPassword =>
       'Thông tin đăng nhập cần mật khẩu mã hóa';
+
+  @override
+  String get databaseExportPasswordTooShort =>
+      'Mật khẩu phải có ít nhất 4 ký tự';
 
   @override
   String get poolsTitle => 'Bộ sưu tập';

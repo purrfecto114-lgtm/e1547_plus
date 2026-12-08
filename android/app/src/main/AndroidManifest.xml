@@ -12,6 +12,12 @@
          here and requested through the platform channel once such a host
          is resolved; on older releases the declaration is ignored. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK"/>
+    <!-- The in-app updater downloads the release apk into the app's own
+         external storage and hands it to the system installer. Android 8+
+         requires this permission for ACTION_VIEW package installs; the
+         user grants it per-app through the "install unknown apps" screen
+         the installer flow opens on its own. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="e1547"
         android:name="${applicationName}"
@@ -19,6 +25,19 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
+        <!-- Serves the downloaded update apk to the system installer. The
+             paths config exposes only the app's external Download directory,
+             so nothing else on the device can be reached through this
+             provider. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"/>
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"

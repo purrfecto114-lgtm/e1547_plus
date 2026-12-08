@@ -23,7 +23,10 @@ Map<String, String> parseTagDictionary(String json) {
       if (key is String && value is String) entries[key] = value;
     });
     return entries;
-  } on FormatException {
+  } on Object {
+    // FormatException covers malformed json; a deeply nested file can
+    // instead exhaust the parser's stack, which surfaces as a
+    // StackOverflowError and must fail the import just as quietly.
     return {};
   }
 }
@@ -72,6 +75,16 @@ class TranslationImportPage extends StatelessWidget {
     );
     final bytes = result?.files.single.bytes;
     if (bytes == null) return;
+    // The file is buffered whole before it is parsed; a bound keeps a
+    // mistakenly picked huge file from parking itself in memory. 8 MiB
+    // holds every realistic dictionary with orders of room to spare.
+    const maxDictionaryBytes = 8 * 1024 * 1024;
+    if (bytes.length > maxDictionaryBytes) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.translationImportTooLarge)),
+      );
+      return;
+    }
     final entries = parseTagDictionary(utf8.decode(bytes));
     if (entries.isEmpty) {
       messenger.showSnackBar(

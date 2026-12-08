@@ -7,6 +7,7 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/identity/identity.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:path/path.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 /// The schema version this build understands.
 ///
@@ -216,6 +217,46 @@ class ExportSelection {
   final bool follows;
 }
 
+/// The tables whose rows are attacker-controllable content caches.
+///
+/// Translations, tag dictionary entries and query storage blobs are all
+/// filled from responses to user content and rebuilt on demand; a crafted
+/// import that preloads them poisons what the app renders (a translated
+/// post body, a tag description, a cached query result) long after the
+/// import installed. They are dropped on import like the file cache.
+const Set<String> importedCacheTables = {
+  'translations_table',
+  'tag_dictionary_table',
+  'query_storage_table',
+};
+
+/// Drops every trigger from the database file at [path] through a plain
+/// sqlite3 connection, before drift ever opens it.
+///
+/// Drift's migration runs while opening a candidate and issues DML of its
+/// own (a `DELETE FROM identities_table` for versions below 4); a trigger
+/// preloaded into the file would fire on those statements before
+/// [sanitizeDatabase] — which runs after the migration — could drop it,
+/// and write attacker rows into tables the sanitize step does not clear.
+/// A bare connection has no drift schema, so nothing runs but the DROPs.
+void stripForeignTriggers(String path) {
+  final db = sqlite3.open(path);
+  try {
+    final triggers = db.select(
+      "SELECT name FROM sqlite_master WHERE type = 'trigger'",
+    );
+    for (final row in triggers) {
+      final name = row['name'] as String;
+      // sqlite_master names cannot contain a double quote, but a crafted
+      // file may still try; the identifier is quoted regardless.
+      final quoted = '"${name.replaceAll('"', '""')}"';
+      db.execute('DROP TRIGGER IF EXISTS $quoted');
+    }
+  } finally {
+    db.close();
+  }
+}
+
 /// Strips the credentials from [db] and rebuilds the file so the removed
 /// rows cannot be recovered from free pages left behind by the UPDATE.
 ///
@@ -262,6 +303,15 @@ Future<void> sanitizeDatabase(
   }
   await db.customStatement(identityCascadeTriggers);
   await db.customStatement('DELETE FROM file_cache_table');
+  // Content caches are as untrusted as the file cache: translations, tag
+  // dictionary entries and stored query blobs all render attacker-made
+  // strings if a crafted import preloads them. Their rows cost a request
+  // to rebuild, never data, so the import starts them empty. Dropping
+  // the whole rows (not just their content) also keeps the unique
+  // lookup indexes from colliding with anything the import carried.
+  for (final table in importedCacheTables) {
+    await db.customStatement('DELETE FROM $table');
+  }
   // Imported pending/running tasks are executable todos from another
   // device. Their download URLs and filenames come straight from the
   // backup's TaskMetadata, so the task controller would auto-claim
@@ -345,6 +395,11 @@ Future<Set<String>> stageImportCandidate(String sourcePath) async {
   if (markerFile.existsSync()) await markerFile.delete();
   await File(sourcePath).copy(newDbPath);
   try {
+    // The candidate's own triggers must be gone before drift opens it:
+    // the migration inside the open fires DML a preloaded trigger could
+    // ride on. sanitizeDatabase drops triggers too, but it runs after
+    // that migration — this is the earlier gate it cannot be.
+    stripForeignTriggers(newDbPath);
     final hosts = await withIsolatedDatabase('import', newDbPath, (db) async {
       await db.customSelect('SELECT 1').get();
       final tables = await db

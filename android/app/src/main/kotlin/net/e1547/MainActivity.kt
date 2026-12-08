@@ -1,11 +1,16 @@
 package net.e1547
 
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.biometric.BiometricManager
+import androidx.core.content.FileProvider
 import androidx.core.hardware.fingerprint.FingerprintManagerCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : FlutterFragmentActivity() {
     // The pending result of a local network permission request, completed
@@ -40,6 +45,72 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "e1547/biometrics")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    // The in-app updater hands its verified download to the
+                    // system installer here. The digest check already proved
+                    // the bytes are what GitHub serves; the signature check
+                    // below proves they are signed with the same key as the
+                    // running app, so a re-signed package cannot ride the
+                    // updater in. The install intent itself is user-initiated
+                    // (the dialog's install button), which is also what
+                    // Android 14+'s background activity launch rules require.
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path == null) {
+                            result.error("invalid_arguments", "path is required", null)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            val file = File(path)
+                            if (!file.exists()) {
+                                result.error("file_missing", "the download is gone", null)
+                                return@setMethodCallHandler
+                            }
+                            // Signature pre-check: the downloaded apk's
+                            // signer must match the running app's. An
+                            // unsigned or re-signed package is refused here,
+                            // before the installer dialog ever shows.
+                            val pm = packageManager
+                            val ownSigner = pm.getPackageInfo(
+                                packageName,
+                                PackageManager.GET_SIGNING_CERTIFICATES,
+                            ).signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
+                            val downloadedSigner = pm.getPackageArchiveInfo(
+                                path,
+                                PackageManager.GET_SIGNING_CERTIFICATES,
+                            )?.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
+                            if (ownSigner == null || downloadedSigner == null ||
+                                ownSigner != downloadedSigner
+                            ) {
+                                result.error(
+                                    "signature_mismatch",
+                                    "the downloaded apk is signed by a different key",
+                                    null,
+                                )
+                                return@setMethodCallHandler
+                            }
+                            // Hand the file to the system installer through
+                            // the FileProvider; a bare file:// uri dies on
+                            // FileUriExposedException since Android 7.
+                            val uri: Uri = FileProvider.getUriForFile(
+                                this@MainActivity,
+                                "$packageName.fileprovider",
+                                file,
+                            )
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(uri, "application/vnd.android.package-archive")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            if (intent.resolveActivity(pm) == null) {
+                                result.error("no_installer", "no package installer is available", null)
+                                return@setMethodCallHandler
+                            }
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("install_failed", e.message, null)
+                        }
+                    }
                     // The cronet engine ignores the android system proxy, so
                     // users behind one (wifi proxy settings, local proxy apps)
                     // cannot reach hosts their proxy would unlock. The dart

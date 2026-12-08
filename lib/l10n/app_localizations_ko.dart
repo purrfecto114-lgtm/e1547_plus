@@ -30,6 +30,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionCancel => '취소';
 
   @override
+  String get actionContinue => '계속';
+
+  @override
   String get actionOk => '확인';
 
   @override
@@ -372,6 +375,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationImportEmpty => '파일에 읽을 수 있는 설명이 없습니다.';
 
   @override
+  String get translationImportTooLarge => '파일이 너무 커서 가져올 수 없습니다';
+
+  @override
   String translationImportDone(int count) {
     return '설명 $count개를 가져왔습니다.';
   }
@@ -634,6 +640,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => '새 버전이 있습니다: ';
+
+  @override
+  String get updaterInstallAction => '설치';
+
+  @override
+  String get updaterDownloadFailed => '다운로드에 실패했거나 확인할 수 없습니다:';
+
+  @override
+  String get updaterDownloadDone => '다운로드가 확인되었습니다. 지금 설치할까요?';
+
+  @override
+  String get updaterDownloading => '새 버전을 다운로드하는 중…';
+
+  @override
+  String get updaterDownloadTitle => '업데이트 다운로드 중';
 
   @override
   String get aboutExperimentalPlatform => '실험적 플랫폼';
@@ -1365,6 +1386,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get userEdits => '편집';
 
   @override
+  String get userStatus => '상태';
+
+  @override
+  String get userPermissions => '권한';
+
+  @override
+  String get userFeedback => '피드백';
+
+  @override
+  String get userUploadSlots => '업로드 슬롯';
+
+  @override
+  String get userUploadKarma => '업로드 카르마';
+
+  @override
+  String get userNoteEdits => '노트 편집';
+
+  @override
+  String get userWikiEdits => '위키 편집';
+
+  @override
+  String get userArtistEdits => '아티스트 편집';
+
+  @override
+  String get userPoolEdits => '풀 편집';
+
+  @override
   String get userFavorites => '즐겨찾기';
 
   @override
@@ -1540,6 +1588,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get identityHostHint => '계정과 게시물을 호스팅하는 사이트.';
+
+  @override
+  String get identityInsecureHostBody =>
+      '이 주소는 http://를 사용해 사용자 이름과 API 키가 암호화되지 않은 채 네트워크를 통과합니다. 같은 네트워크의 누구나 읽을 수 있습니다. 신뢰하는 네트워크에서만 계속하세요.';
+
+  @override
+  String get identityInsecureHostTitle => '안전하지 않은 사이트로 계속할까요?';
 
   @override
   String get identitySignIn => '로그인';
@@ -2705,6 +2760,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get databaseExportLoginsNeedPassword => '로그인 정보에는 암호화 비밀번호가 필요합니다';
+
+  @override
+  String get databaseExportPasswordTooShort => '비밀번호는 4자 이상이어야 합니다';
 
   @override
   String get poolsTitle => '풀';

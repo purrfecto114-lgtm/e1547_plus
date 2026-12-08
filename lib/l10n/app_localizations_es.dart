@@ -32,6 +32,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionCancel => 'CANCELAR';
 
   @override
+  String get actionContinue => 'Continuar';
+
+  @override
   String get actionOk => 'OK';
 
   @override
@@ -379,6 +382,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El archivo no contenía descripciones legibles.';
 
   @override
+  String get translationImportTooLarge =>
+      'El archivo es demasiado grande para importar';
+
+  @override
   String translationImportDone(int count) {
     return '$count descripciones importadas.';
   }
@@ -650,6 +657,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => 'Hay una versión más reciente: ';
+
+  @override
+  String get updaterInstallAction => 'Instalar';
+
+  @override
+  String get updaterDownloadFailed =>
+      'La descarga falló o no se pudo verificar:';
+
+  @override
+  String get updaterDownloadDone => 'Descarga verificada. ¿Instalar ahora?';
+
+  @override
+  String get updaterDownloading => 'Descargando la nueva versión…';
+
+  @override
+  String get updaterDownloadTitle => 'Descargando actualización';
 
   @override
   String get aboutExperimentalPlatform => 'Plataforma experimental';
@@ -1404,6 +1427,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get userEdits => 'ediciones';
 
   @override
+  String get userStatus => 'estado';
+
+  @override
+  String get userPermissions => 'permisos';
+
+  @override
+  String get userFeedback => 'valoraciones';
+
+  @override
+  String get userUploadSlots => 'huecos de subida';
+
+  @override
+  String get userUploadKarma => 'karma de subidas';
+
+  @override
+  String get userNoteEdits => 'ediciones de notas';
+
+  @override
+  String get userWikiEdits => 'ediciones del wiki';
+
+  @override
+  String get userArtistEdits => 'ediciones de artistas';
+
+  @override
+  String get userPoolEdits => 'ediciones de pools';
+
+  @override
   String get userFavorites => 'favoritos';
 
   @override
@@ -1586,6 +1636,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get identityHostHint => 'El sitio donde están tu cuenta y tus posts.';
+
+  @override
+  String get identityInsecureHostBody =>
+      'Esta dirección usa http://, por lo que tu usuario y clave de API viajan sin cifrar por la red. Cualquiera en la misma red podría leerlos. Continúa solo en redes de confianza.';
+
+  @override
+  String get identityInsecureHostTitle => '¿Continuar con un sitio inseguro?';
 
   @override
   String get identitySignIn => 'Iniciar sesión';
@@ -2781,6 +2838,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get databaseExportLoginsNeedPassword =>
       'Los inicios de sesión necesitan una contraseña de cifrado';
+
+  @override
+  String get databaseExportPasswordTooShort =>
+      'La contraseña debe tener al menos 4 caracteres';
 
   @override
   String get poolsTitle => 'Pools';

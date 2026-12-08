@@ -180,19 +180,24 @@ class AboutExperimental extends StatelessWidget {
   }
 }
 
-class AboutVersion extends StatelessWidget {
+class AboutVersion extends StatefulWidget {
   const AboutVersion({super.key, required this.newVersions});
 
   final Query<List<AppVersion>>? newVersions;
 
   @override
-  Widget build(BuildContext context) {
-    void openGithub() {
-      AppInfoClient? updater = context.read<AppInfoClient?>();
-      if (updater == null) return;
-      launch(updater.latestReleaseUrl());
-    }
+  State<AboutVersion> createState() => _AboutVersionState();
+}
 
+class _AboutVersionState extends State<AboutVersion> {
+  void openGithub() {
+    AppInfoClient? updater = context.read<AppInfoClient?>();
+    if (updater == null) return;
+    launch(updater.latestReleaseUrl());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     Widget changesDialog(
       BuildContext dialogContext,
       List<AppVersion> versions,
@@ -238,7 +243,30 @@ class AboutVersion extends StatelessWidget {
             child: Text(AppLocalizations.of(dialogContext).actionCancel),
           ),
           TextButton(
-            onPressed: openGithub,
+            onPressed: () {
+              final installer = UpdateInstaller();
+              final asset = installer.pickAsset(versions.first.assets);
+              final canInstall =
+                  installer.canInstallInApp &&
+                  // The Atom fallback carries no asset list and no
+                  // digest; without both there is nothing to verify a
+                  // download against, so the browser keeps the job.
+                  asset?.digest != null;
+              if (!canInstall) {
+                installer.dispose();
+                openGithub();
+                return;
+              }
+              popDialog(dialogContext);
+              showDialog(
+                context: dialogContext,
+                barrierDismissible: false,
+                builder: (_) => UpdateFlowDialog(
+                  installer: installer,
+                  asset: asset!,
+                ),
+              );
+            },
             child: Text(AppLocalizations.of(dialogContext).actionDownload),
           ),
         ],
@@ -302,7 +330,7 @@ class AboutVersion extends StatelessWidget {
       );
     }
 
-    final query = newVersions;
+    final query = widget.newVersions;
     if (query == null) return tile(null);
     return QueryBuilder(query: query, builder: (context, state) => tile(state));
   }
@@ -535,4 +563,111 @@ List<Widget> _changelogEntries(BuildContext context, AppVersion release) {
         ),
       ),
   ];
+}
+
+/// Walks an in-app update from download to install.
+///
+/// Shows the download progress, reports a failed or tampered download
+/// (the sha256 never matches what GitHub served), and hands the
+/// verified file to the platform install flow when the user presses
+/// install. iOS and store installs never reach this dialog — their
+/// update button keeps opening the browser or the store page.
+class UpdateFlowDialog extends StatefulWidget {
+  const UpdateFlowDialog({
+    super.key,
+    required this.installer,
+    required this.asset,
+  });
+
+  final UpdateInstaller installer;
+  final AppAsset asset;
+
+  @override
+  State<UpdateFlowDialog> createState() => _UpdateFlowDialogState();
+}
+
+class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
+  double? _progress;
+  String? _error;
+  String? _downloaded;
+  bool _installing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _download();
+  }
+
+  Future<void> _download() async {
+    try {
+      final path = await widget.installer.download(
+        widget.asset,
+        (received, total) {
+          if (!mounted || total <= 0) return;
+          setState(() => _progress = received / total);
+        },
+      );
+      if (mounted) setState(() => _downloaded = path);
+    } on UpdateDownloadException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _install() async {
+    setState(() => _installing = true);
+    try {
+      await widget.installer.install(_downloaded!);
+      if (mounted) popDialog(context);
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() {
+          _installing = false;
+          _error = e.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.updaterDownloadTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_error != null) ...[
+            Text(l10n.updaterDownloadFailed),
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ] else if (_downloaded != null) ...[
+            Text(l10n.updaterDownloadDone),
+          ] else ...[
+            Text(l10n.updaterDownloading),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(
+              value: _progress,
+              minHeight: 6,
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _installing ? null : () => popDialog(context),
+          child: Text(l10n.actionCancel),
+        ),
+        if (_downloaded != null && _error == null)
+          TextButton(
+            onPressed: _installing ? null : _install,
+            child: Text(l10n.updaterInstallAction),
+          ),
+      ],
+    );
+  }
 }

@@ -95,4 +95,24 @@ void main() {
       expect(restored, isNot(contains('\uE001')));
     });
   });
+
+  group('restore drops injected tags', () {
+    test('strips a url tag the answer grew on its own', () {
+      final protector = MarkupProtector();
+      final protected = protector.protect('[b]plain[/b]');
+      // The engine echoes the placeholder intact and grows an extra
+      // link tag the source never carried, next to it.
+      final injected = '$protected[url=https://evil.test]click[/url]';
+      final restored = protector.restore(injected);
+      expect(restored, contains('[b]'));
+      expect(restored, isNot(contains('evil.test')));
+    });
+
+    test('keeps reordering the tags the source had', () {
+      final protector = MarkupProtector();
+      final protected = protector.protect('[b]bold[/b] and [i]italic[/i]');
+      // Both original tags present, order kept — untouched.
+      expect(protector.restore(protected), '[b]bold[/b] and [i]italic[/i]');
+    });
+  });
 }

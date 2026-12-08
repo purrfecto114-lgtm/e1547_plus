@@ -30,6 +30,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCancel => '取消';
 
   @override
+  String get actionContinue => '继续';
+
+  @override
   String get actionOk => '确定';
 
   @override
@@ -367,6 +370,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationImportEmpty => '文件中没有可读取的说明。';
 
   @override
+  String get translationImportTooLarge => '文件过大，无法导入';
+
+  @override
   String translationImportDone(int count) {
     return '已导入 $count 条说明。';
   }
@@ -628,6 +634,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => '有新版本可用：';
+
+  @override
+  String get updaterInstallAction => '安装';
+
+  @override
+  String get updaterDownloadFailed => '下载失败或未通过校验：';
+
+  @override
+  String get updaterDownloadDone => '下载完成并已校验。现在安装？';
+
+  @override
+  String get updaterDownloading => '正在下载新版本…';
+
+  @override
+  String get updaterDownloadTitle => '正在下载更新';
 
   @override
   String get aboutExperimentalPlatform => '实验性平台';
@@ -1355,6 +1376,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get userEdits => '编辑';
 
   @override
+  String get userStatus => '状态';
+
+  @override
+  String get userPermissions => '权限';
+
+  @override
+  String get userFeedback => '评价';
+
+  @override
+  String get userUploadSlots => '上传位';
+
+  @override
+  String get userUploadKarma => '上传业力';
+
+  @override
+  String get userNoteEdits => '注释编辑';
+
+  @override
+  String get userWikiEdits => '维基编辑';
+
+  @override
+  String get userArtistEdits => '画师编辑';
+
+  @override
+  String get userPoolEdits => '画池编辑';
+
+  @override
   String get userFavorites => '收藏';
 
   @override
@@ -1527,6 +1575,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get identityHostHint => '你的账户和帖子所在的站点。';
+
+  @override
+  String get identityInsecureHostBody =>
+      '该地址使用 http://，你的用户名和 API key 将以未加密方式经过网络，同网络的其他人可能读取到它们。仅在可信网络中继续。';
+
+  @override
+  String get identityInsecureHostTitle => '使用不安全的站点继续？';
 
   @override
   String get identitySignIn => '登录';
@@ -2674,6 +2729,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseExportLoginsNeedPassword => '包含登录信息需要设置加密密码';
 
   @override
+  String get databaseExportPasswordTooShort => '密码至少需要 4 个字符';
+
+  @override
   String get poolsTitle => '图集';
 }
 
@@ -2701,6 +2759,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionCancel => '取消';
+
+  @override
+  String get actionContinue => '繼續';
 
   @override
   String get actionOk => '確定';
@@ -3040,6 +3101,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get translationImportEmpty => '檔案中沒有可讀取的說明。';
 
   @override
+  String get translationImportTooLarge => '檔案過大，無法匯入';
+
+  @override
   String translationImportDone(int count) {
     return '已匯入 $count 條說明。';
   }
@@ -3300,6 +3364,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updaterNewerHeader => '有新版本可用：';
+
+  @override
+  String get updaterInstallAction => '安裝';
+
+  @override
+  String get updaterDownloadFailed => '下載失敗或未通過驗證：';
+
+  @override
+  String get updaterDownloadDone => '下載完成並已驗證。現在安裝？';
+
+  @override
+  String get updaterDownloading => '正在下載新版本…';
+
+  @override
+  String get updaterDownloadTitle => '正在下載更新';
 
   @override
   String get aboutExperimentalPlatform => '實驗性平台';
@@ -4027,6 +4106,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get userEdits => '編輯';
 
   @override
+  String get userStatus => '狀態';
+
+  @override
+  String get userPermissions => '權限';
+
+  @override
+  String get userFeedback => '評價';
+
+  @override
+  String get userUploadSlots => '上傳位';
+
+  @override
+  String get userUploadKarma => '上傳業力';
+
+  @override
+  String get userNoteEdits => '註解編輯';
+
+  @override
+  String get userWikiEdits => '維基編輯';
+
+  @override
+  String get userArtistEdits => '作者編輯';
+
+  @override
+  String get userPoolEdits => '圖池編輯';
+
+  @override
   String get userFavorites => '收藏';
 
   @override
@@ -4199,6 +4305,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get identityHostHint => '你的帳戶和貼文所在的網站。';
+
+  @override
+  String get identityInsecureHostBody =>
+      '該位址使用 http://，你的使用者名稱和 API 金鑰將以未加密方式經過網路，同網路的其他人可能讀取到它們。僅在可信網路中繼續。';
+
+  @override
+  String get identityInsecureHostTitle => '使用不安全的網站繼續？';
 
   @override
   String get identitySignIn => '登入';
@@ -5344,6 +5457,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get databaseExportLoginsNeedPassword => '包含登入資訊需要設定加密密碼';
+
+  @override
+  String get databaseExportPasswordTooShort => '密碼至少需要 4 個字元';
 
   @override
   String get poolsTitle => '圖集';

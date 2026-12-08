@@ -109,6 +109,24 @@ class AppInfoClient {
                       binaries: e('assets').asListOrEmpty(
                         (e) => e('name').asStringOrThrow().split('.').last,
                       ),
+                      // An asset without a download url or size (an
+                      // old API response, a handcrafted fixture) is
+                      // still listed; it just never becomes an in-app
+                      // download, whose gate needs the digest anyway.
+                      assets: e('assets').asListOrEmpty(
+                        (e) => AppAsset(
+                          name: e('name').asStringOrThrow(),
+                          url: e('browser_download_url').asStringOrNull() ?? '',
+                          size: e('size').asIntOrNull() ?? 0,
+                          // GitHub's own digest of the uploaded file,
+                          // computed at upload time and immutable since.
+                          // "sha256:<hex>" or null for assets that
+                          // predate the field.
+                          digest: e(
+                            'digest',
+                          ).asStringOrNull()?.replaceFirst('sha256:', ''),
+                        ),
+                      ),
                     ),
                   ),
                 );
@@ -244,7 +262,11 @@ class AppInfoClient {
       if (!beta && Version.prioritize(e.version, current) < 1) {
         return false;
       }
-      if (binary != null && e.binaries?.contains(binary) == false) {
+      // A release whose binaries are unknown (the Atom fallback carries
+      // no asset list) cannot be confirmed to ship this platform's
+      // package; claiming it anyway points the user at a release page
+      // that may have nothing to install.
+      if (binary != null && e.binaries?.contains(binary) != true) {
         return false;
       }
       if (fromStore &&
@@ -317,6 +339,7 @@ class AppVersion {
     this.description,
     this.date,
     this.binaries,
+    this.assets,
   });
 
   /// The GitHub release page for this version.
@@ -341,6 +364,38 @@ class AppVersion {
 
   /// List of file extensions of available binaries.
   final List<String>? binaries;
+
+  /// The release's downloadable assets, with their digests.
+  ///
+  /// Only the GitHub API path fills this; the Atom fallback carries no
+  /// asset list at all, which is why [binaries] null means the whole
+  /// release is unverifiable and never offered as an update.
+  final List<AppAsset>? assets;
 }
 
 typedef AppUpdaterException = DioException;
+
+/// One downloadable file of a release.
+class AppAsset {
+  const AppAsset({
+    required this.name,
+    required this.url,
+    required this.size,
+    this.digest,
+  });
+
+  /// The asset's file name, e.g. `e1547-arm64.apk`.
+  final String name;
+
+  /// The browser download url GitHub serves the asset from.
+  final String url;
+
+  /// The asset's size in bytes.
+  final int size;
+
+  /// The asset's sha256 hex digest, as GitHub computed it at upload
+  /// time. Null for assets uploaded before the field existed — those
+  /// cannot be verified against their origin and are not downloaded
+  /// by the in-app updater.
+  final String? digest;
+}

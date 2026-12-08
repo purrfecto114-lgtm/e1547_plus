@@ -64,7 +64,31 @@ class MarkupProtector {
       final placeholder = '\uE000${match[1]}\uE001';
       return _placeholders[placeholder] ?? '';
     });
-    return restored.replaceAll(_strayRunes, '');
+    final cleaned = restored.replaceAll(_strayRunes, '');
+    // An answer may only move the tags the source had, never invent
+    // them: a translation that grew a `url` tag the original never
+    // carried is a crafted link, not a translation. Dropping tags
+    // stays allowed — engines eat placeholders despite the prompt, and
+    // a lost layout beats a refused translation. The extra tags are
+    // stripped so they never reach the screen.
+    final sourceTags = _placeholders.values.toList(growable: false);
+    if (sourceTags.isEmpty) return cleaned;
+    final tagPattern = RegExp(r'\[[^\[\]]+\]');
+    final answerTags = tagPattern.allMatches(cleaned).map((m) => m[0]!).toList();
+    if (answerTags.length <= sourceTags.length) return cleaned;
+    final budget = <String, int>{};
+    for (final tag in sourceTags) {
+      budget[tag] = (budget[tag] ?? 0) + 1;
+    }
+    var stripped = cleaned;
+    for (final tag in answerTags) {
+      if ((budget[tag] ?? 0) > 0) {
+        budget[tag] = budget[tag]! - 1;
+      } else {
+        stripped = stripped.replaceFirst(tag, '');
+      }
+    }
+    return stripped;
   }
 
   /// The tags of [dtext], in order of appearance, opening and closing

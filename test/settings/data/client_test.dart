@@ -214,9 +214,12 @@ void main() {
     });
 
     test('releases without the platform binary are hidden', () {
+      // A null binaries list (the Atom fallback) is as unconfirmable as
+      // a wrong one: only releases that list the platform's binary are
+      // offered.
       List<AppVersion> input = [
         version('21.3.1+122', binaries: ['exe']),
-        version('21.3.2+123'),
+        version('21.3.2+123', binaries: ['apk']),
       ];
       List<AppVersion> result = AppInfoClient.filterNewVersions(
         input,

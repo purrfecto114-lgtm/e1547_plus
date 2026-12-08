@@ -446,24 +446,24 @@ class UserInfo extends StatelessWidget {
                         info(Icons.forum, l10n.userForum, stats.forumPostCount),
                         if (stats.poolUpdateCount case final count?
                             when count != 0)
-                          info(Icons.collections, 'pool edits', count),
+                          info(Icons.collections, l10n.userPoolEdits, count),
                         if (stats.artistUpdateCount case final count?
                             when count != 0)
-                          info(Icons.brush, 'artist edits', count),
+                          info(Icons.brush, l10n.userArtistEdits, count),
                         if (stats.wikiUpdateCount case final count?
                             when count != 0)
-                          info(Icons.menu_book, 'wiki edits', count),
+                          info(Icons.menu_book, l10n.userWikiEdits, count),
                         if (stats.noteUpdateCount case final count?
                             when count != 0)
-                          info(Icons.sticky_note_2, 'note edits', count),
+                          info(Icons.sticky_note_2, l10n.userNoteEdits, count),
                         info(
                           Icons.trending_up,
-                          'upload karma',
+                          l10n.userUploadKarma,
                           stats.uploadKarma,
                         ),
                         info(
                           Icons.hourglass_empty,
-                          'upload slots',
+                          l10n.userUploadSlots,
                           stats.canUploadFree ? null : stats.uploadSlots,
                         ),
                         if ((
@@ -475,7 +475,7 @@ class UserInfo extends StatelessWidget {
                             when positive + neutral + negative > 0)
                           info(
                             Icons.thumbs_up_down,
-                            'feedback',
+                            l10n.userFeedback,
                             '$positive positive, $neutral neutral, '
                                 '$negative negative',
                           ),
@@ -486,7 +486,7 @@ class UserInfo extends StatelessWidget {
                             case final permissions when permissions.isNotEmpty)
                           info(
                             Icons.verified_user,
-                            'permissions',
+                            l10n.userPermissions,
                             permissions.join(', '),
                           ),
                         if ([
@@ -494,7 +494,7 @@ class UserInfo extends StatelessWidget {
                               if (!stats.isVerified) 'unactivated',
                             ]
                             case final status when status.isNotEmpty)
-                          info(Icons.gavel, 'status', status.join(', ')),
+                          info(Icons.gavel, l10n.userStatus, status.join(', ')),
                       ],
                     ],
                   ),

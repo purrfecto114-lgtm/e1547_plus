@@ -11,6 +11,8 @@
   "nothingToSeeHere": "Không có gì để xem ở đây",
   "loading": "Đang tải...",
   "actionCancel": "HỦY",
+  "actionContinue": "Tiếp tục",
+  "@actionContinue": {},
   "actionOk": "OK",
   "actionTryAgain": "Thử lại",
   "actionDownload": "TẢI VỀ",
@@ -168,6 +170,8 @@
   "translationImportDescription": "Chọn tệp JSON chứa tên và mô tả thẻ.",
   "translationImportButton": "Nhập",
   "translationImportEmpty": "Tệp không có mô tả nào đọc được.",
+  "translationImportTooLarge": "Tệp quá lớn để nhập",
+  "@translationImportTooLarge": {},
   "translationImportDone": "Đã nhập {count} mô tả.",
   "@translationImportDone": {
     "description": "Shown after a tag description file was imported.",
@@ -293,6 +297,16 @@
     }
   },
   "updaterNewerHeader": "Phiên bản mới hơn có sẵn: ",
+  "updaterInstallAction": "Cài đặt",
+  "@updaterInstallAction": {},
+  "updaterDownloadFailed": "Tải xuống thất bại hoặc không thể xác minh:",
+  "@updaterDownloadFailed": {},
+  "updaterDownloadDone": "Đã tải xuống và xác minh. Cài đặt ngay?",
+  "@updaterDownloadDone": {},
+  "updaterDownloading": "Đang tải phiên bản mới…",
+  "@updaterDownloading": {},
+  "updaterDownloadTitle": "Đang tải bản cập nhật",
+  "@updaterDownloadTitle": {},
   "aboutExperimentalPlatform": "Nền tảng thử nghiệm",
   "aboutExperimentalBody": "Nền tảng này không được hỗ trợ. Dự kiến có lỗi và tính năng thiếu.",
   "aboutGitHub": "GitHub",
@@ -1019,6 +1033,24 @@
     "description": "Label of the user post count info row."
   },
   "userEdits": "chỉnh sửa",
+  "userStatus": "trạng thái",
+  "@userStatus": {},
+  "userPermissions": "quyền hạn",
+  "@userPermissions": {},
+  "userFeedback": "phản hồi",
+  "@userFeedback": {},
+  "userUploadSlots": "slot tải lên",
+  "@userUploadSlots": {},
+  "userUploadKarma": "karma tải lên",
+  "@userUploadKarma": {},
+  "userNoteEdits": "sửa ghi chú",
+  "@userNoteEdits": {},
+  "userWikiEdits": "sửa wiki",
+  "@userWikiEdits": {},
+  "userArtistEdits": "sửa nghệ sĩ",
+  "@userArtistEdits": {},
+  "userPoolEdits": "sửa pool",
+  "@userPoolEdits": {},
   "@userEdits": {
     "description": "Label of the user post edit count info row."
   },
@@ -1241,6 +1273,10 @@
     "description": "Link that opens the registration page of the current site."
   },
   "identityHostHint": "Trang web lưu trữ tài khoản và bài đăng của bạn.",
+  "identityInsecureHostBody": "Địa chỉ này dùng http:// nên tên người dùng và khóa API đi qua mạng không được mã hóa. Bất kỳ ai trong cùng mạng đều có thể đọc được. Chỉ tiếp tục trên mạng đáng tin cậy.",
+  "@identityInsecureHostBody": {},
+  "identityInsecureHostTitle": "Tiếp tục với trang không an toàn?",
+  "@identityInsecureHostTitle": {},
   "@identityHostHint": {
     "description": "Hint below the account host input field."
   },
@@ -2633,5 +2669,7 @@
   "databaseExportKeepHistory": "Lịch sử",
   "databaseExportKeepFollows": "Theo dõi",
   "databaseExportLoginsNeedPassword": "Thông tin đăng nhập cần mật khẩu mã hóa",
+  "databaseExportPasswordTooShort": "Mật khẩu phải có ít nhất 4 ký tự",
+  "@databaseExportPasswordTooShort": {},
   "poolsTitle": "Bộ sưu tập"
 }

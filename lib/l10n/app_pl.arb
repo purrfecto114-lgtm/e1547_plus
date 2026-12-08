@@ -11,6 +11,8 @@
   "nothingToSeeHere": "Tu nic nie ma",
   "loading": "Ładowanie...",
   "actionCancel": "ANULUJ",
+  "actionContinue": "Kontynuuj",
+  "@actionContinue": {},
   "actionOk": "OK",
   "actionTryAgain": "Spróbuj ponownie",
   "actionDownload": "POBIERZ",
@@ -168,6 +170,8 @@
   "translationImportDescription": "Wybierz plik JSON z nazwami i opisami tagów.",
   "translationImportButton": "Importuj",
   "translationImportEmpty": "Plik nie zawierał czytelnych opisów.",
+  "translationImportTooLarge": "Plik jest zbyt duży, aby go zaimportować",
+  "@translationImportTooLarge": {},
   "translationImportDone": "Zaimportowano {count} opisów.",
   "@translationImportDone": {
     "description": "Shown after a tag description file was imported.",
@@ -293,6 +297,16 @@
     }
   },
   "updaterNewerHeader": "Dostępna jest nowsza wersja: ",
+  "updaterInstallAction": "Zainstaluj",
+  "@updaterInstallAction": {},
+  "updaterDownloadFailed": "Pobieranie nie powiodło się lub nie zostało sprawdzone:",
+  "@updaterDownloadFailed": {},
+  "updaterDownloadDone": "Pobrano i sprawdzono. Zainstalować teraz?",
+  "@updaterDownloadDone": {},
+  "updaterDownloading": "Pobieranie nowej wersji…",
+  "@updaterDownloading": {},
+  "updaterDownloadTitle": "Pobieranie aktualizacji",
+  "@updaterDownloadTitle": {},
   "aboutExperimentalPlatform": "Platforma eksperymentalna",
   "aboutExperimentalBody": "Ta platforma nie jest wspierana. Spodziewaj się błędów i brakujących funkcji.",
   "aboutGitHub": "GitHub",
@@ -1019,6 +1033,24 @@
     "description": "Label of the user post count info row."
   },
   "userEdits": "edycje",
+  "userStatus": "status",
+  "@userStatus": {},
+  "userPermissions": "uprawnienia",
+  "@userPermissions": {},
+  "userFeedback": "opinie",
+  "@userFeedback": {},
+  "userUploadSlots": "sloty przesyłania",
+  "@userUploadSlots": {},
+  "userUploadKarma": "karma przesłań",
+  "@userUploadKarma": {},
+  "userNoteEdits": "edycje notatek",
+  "@userNoteEdits": {},
+  "userWikiEdits": "edycje wiki",
+  "@userWikiEdits": {},
+  "userArtistEdits": "edycje artystów",
+  "@userArtistEdits": {},
+  "userPoolEdits": "edycje pul",
+  "@userPoolEdits": {},
   "@userEdits": {
     "description": "Label of the user post edit count info row."
   },
@@ -1241,6 +1273,10 @@
     "description": "Link that opens the registration page of the current site."
   },
   "identityHostHint": "Strona, na której znajduje się Twoje konto i wpisy.",
+  "identityInsecureHostBody": "Ten adres używa http://, więc nazwa użytkownika i klucz API przechodzą przez sieć bez szyfrowania. Każdy w tej samej sieci może je odczytać. Kontynuuj tylko w zaufanych sieciach.",
+  "@identityInsecureHostBody": {},
+  "identityInsecureHostTitle": "Kontynuować z niezabezpieczoną stroną?",
+  "@identityInsecureHostTitle": {},
   "@identityHostHint": {
     "description": "Hint below the account host input field."
   },
@@ -2633,5 +2669,7 @@
   "databaseExportKeepHistory": "Historia",
   "databaseExportKeepFollows": "Subskrypcje",
   "databaseExportLoginsNeedPassword": "Dane logowania wymagają hasła szyfrowania",
+  "databaseExportPasswordTooShort": "Hasło musi mieć co najmniej 4 znaki",
+  "@databaseExportPasswordTooShort": {},
   "poolsTitle": "Pule"
 }

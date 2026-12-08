@@ -32,6 +32,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionCancel => 'ANNULER';
 
   @override
+  String get actionContinue => 'Continuer';
+
+  @override
   String get actionOk => 'OK';
 
   @override
@@ -379,6 +382,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier ne contenait aucune description lisible.';
 
   @override
+  String get translationImportTooLarge =>
+      'Le fichier est trop volumineux pour être importé';
+
+  @override
   String translationImportDone(int count) {
     return '$count descriptions importées.';
   }
@@ -651,6 +658,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updaterNewerHeader => 'Une nouvelle version est disponible : ';
+
+  @override
+  String get updaterInstallAction => 'Installer';
+
+  @override
+  String get updaterDownloadFailed =>
+      'Le téléchargement a échoué ou n’a pas pu être vérifié :';
+
+  @override
+  String get updaterDownloadDone =>
+      'Téléchargement vérifié. Installer maintenant ?';
+
+  @override
+  String get updaterDownloading => 'Téléchargement de la nouvelle version…';
+
+  @override
+  String get updaterDownloadTitle => 'Téléchargement de la mise à jour';
 
   @override
   String get aboutExperimentalPlatform => 'Plateforme expérimentale';
@@ -1406,6 +1430,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get userEdits => 'modifications';
 
   @override
+  String get userStatus => 'statut';
+
+  @override
+  String get userPermissions => 'autorisations';
+
+  @override
+  String get userFeedback => 'évaluations';
+
+  @override
+  String get userUploadSlots => 'créneaux d’envoi';
+
+  @override
+  String get userUploadKarma => 'karma d’envoi';
+
+  @override
+  String get userNoteEdits => 'éditions de notes';
+
+  @override
+  String get userWikiEdits => 'éditions du wiki';
+
+  @override
+  String get userArtistEdits => 'éditions d’artistes';
+
+  @override
+  String get userPoolEdits => 'éditions de pools';
+
+  @override
   String get userFavorites => 'favoris';
 
   @override
@@ -1587,6 +1638,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get identityHostHint => 'Le site qui héberge ton compte et tes posts.';
+
+  @override
+  String get identityInsecureHostBody =>
+      'Cette adresse utilise http:// : votre identifiant et votre clé d’API circulent non chiffrés sur le réseau. N’importe qui sur le même réseau pourrait les lire. Ne continuez que sur des réseaux de confiance.';
+
+  @override
+  String get identityInsecureHostTitle =>
+      'Continuer avec un site non sécurisé ?';
 
   @override
   String get identitySignIn => 'Se connecter';
@@ -2785,6 +2844,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get databaseExportLoginsNeedPassword =>
       'Les connexions nécessitent un mot de passe de chiffrement';
+
+  @override
+  String get databaseExportPasswordTooShort =>
+      'Le mot de passe doit contenir au moins 4 caractères';
 
   @override
   String get poolsTitle => 'Pools';
