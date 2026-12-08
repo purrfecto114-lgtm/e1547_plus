@@ -104,6 +104,31 @@ jobs:
               gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
               ;;
             failure)
+              # A starved job reports cancelled at zero steps, but the
+              # run it kills reports failure — the macOS pool's
+              # capacity windows reap queued jobs at exactly 15
+              # minutes, and a run whose only red jobs never reached a
+              # runner starved rather than failed. Such a run takes
+              # the cancelled branch's patience (10 reruns), not this
+              # branch's 2: real code failures show steps and logs,
+              # and those still give up fast.
+              STARVED=0
+              for JOB_URL in $(jq -r '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .url' <<<"$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")"); do
+                JOB=$(gh api "$JOB_URL")
+                if [ "$(jq -r '.conclusion' <<<"$JOB")" == "cancelled" ] && [ "$(jq -r '.steps | length' <<<"$JOB")" -eq 0 ]; then
+                  STARVED=1
+                  break
+                fi
+              done
+              if [ "$STARVED" -eq 1 ]; then
+                if [ "$ATTEMPT" -ge 10 ]; then
+                  echo "::error::starved at attempt $ATTEMPT — pool window never opened, manual rerun required"
+                  exit 1
+                fi
+                echo "failed by starvation (queued job reaped at zero steps) — rerunning failed jobs (attempt $ATTEMPT -> +1)"
+                gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+                exit 0
+              fi
               if [ "$ATTEMPT" -ge 2 ]; then
                 echo "::error::failed at attempt $ATTEMPT — real failure, manual fix required"
                 exit 1
