@@ -599,6 +599,12 @@ abstract class AppLocalizations {
   /// **'Translate posts and comments'**
   String get translationEnabled;
 
+  /// No description provided for @translationDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations are machine-generated and may be inaccurate or awkward. They are not a substitute for the original text.'**
+  String get translationDisclaimer;
+
   /// No description provided for @translationEnabledHint.
   ///
   /// In en, this message translates to:

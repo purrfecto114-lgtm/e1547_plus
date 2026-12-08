@@ -298,6 +298,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationEnabled => 'Переводить посты и комментарии';
 
   @override
+  String get translationDisclaimer =>
+      'Переводы созданы машиной и могут быть неточными или неестественными. Они не заменяют оригинальный текст.';
+
+  @override
   String get translationEnabledHint =>
       'Показывать описание и комментарии на языке приложения';
 

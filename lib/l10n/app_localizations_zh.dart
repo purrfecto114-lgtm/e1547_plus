@@ -283,6 +283,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationEnabled => '翻译帖子和评论';
 
   @override
+  String get translationDisclaimer => '翻译由机器生成，可能不准确或生硬，不能替代原文。';
+
+  @override
   String get translationEnabledHint => '按应用语言显示帖子描述和评论';
 
   @override
@@ -3012,6 +3015,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get translationEnabled => '翻譯貼文和留言';
+
+  @override
+  String get translationDisclaimer => '翻譯由機器生成，可能不準確或生硬，不能取代原文。';
 
   @override
   String get translationEnabledHint => '按應用語言顯示貼文描述和留言';

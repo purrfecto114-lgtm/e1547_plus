@@ -81,6 +81,8 @@
   "settingsDownloadLocation": "Carpeta de descargas",
   "settingsTranslation": "Traducción (Beta)",
   "translationEnabled": "Traducir publicaciones y comentarios",
+  "translationDisclaimer": "Las traducciones son generadas por máquina y pueden ser inexactas o forzadas. No sustituyen al texto original.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Mostrar la descripción y los comentarios en el idioma de la app",
   "settingsTranslationService": "Motor",
   "translationServiceGoogle": "Motor integrado",

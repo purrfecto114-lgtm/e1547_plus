@@ -292,6 +292,21 @@ class FakeE621 {
       final wanted = ids.group(1)!.split(',').map(int.parse).toSet();
       posts = posts.where((e) => wanted.contains(e['id'])).toList();
     }
+    // The pool page's search speaks e621's `pool:<id> order:*`: a post
+    // matches when its pool list carries the id.
+    final poolMatch = RegExp(r'^pool:(\d+)(?: .*)?$').firstMatch(tags);
+    if (poolMatch != null) {
+      final wanted = int.parse(poolMatch.group(1)!);
+      posts = posts
+          .where(
+            (e) =>
+                ((e['pools'] as List?) ?? const []).contains(wanted) ||
+                ((e['pools'] as List?) ?? const [])
+                    .map((pool) => '$pool')
+                    .contains('$wanted'),
+          )
+          .toList();
+    }
     final userMatch = RegExp(r'^user:(.+)$').firstMatch(tags);
     if (userMatch != null) {
       final Object? id = [

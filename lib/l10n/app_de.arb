@@ -81,6 +81,8 @@
   "settingsDownloadLocation": "Download-Ordner",
   "settingsTranslation": "Übersetzung (Beta)",
   "translationEnabled": "Beiträge und Kommentare übersetzen",
+  "translationDisclaimer": "Übersetzungen sind maschinell erstellt und können ungenau oder holprig sein. Sie ersetzen nicht den Originaltext.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Beschreibung und Kommentare in der App-Sprache anzeigen",
   "settingsTranslationService": "Engine",
   "translationServiceGoogle": "Eingebaute Engine",

@@ -81,6 +81,8 @@
   "settingsDownloadLocation": "Папка для загрузок",
   "settingsTranslation": "Перевод (Beta)",
   "translationEnabled": "Переводить посты и комментарии",
+  "translationDisclaimer": "Переводы созданы машиной и могут быть неточными или неестественными. Они не заменяют оригинальный текст.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Показывать описание и комментарии на языке приложения",
   "settingsTranslationService": "Движок",
   "translationServiceGoogle": "Встроенный движок",

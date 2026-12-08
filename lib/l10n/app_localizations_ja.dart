@@ -283,6 +283,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationEnabled => '投稿とコメントを翻訳';
 
   @override
+  String get translationDisclaimer =>
+      '翻訳は機械生成のため、不正確または不自然な場合があります。原文の代わりにはなりません。';
+
+  @override
   String get translationEnabledHint => '説明とコメントをアプリの言語で表示';
 
   @override

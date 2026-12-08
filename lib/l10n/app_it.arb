@@ -141,6 +141,8 @@
   "settingsDownloadLocation": "Posizione download",
   "settingsTranslation": "Traduzione (Beta)",
   "translationEnabled": "Traduci post e commenti",
+  "translationDisclaimer": "Le traduzioni sono generate automaticamente e possono essere inesatte o innaturali. Non sostituiscono il testo originale.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Mostra la descrizione e i commenti nella lingua dell'app",
   "settingsTranslationService": "Motore",
   "translationServiceGoogle": "Motore integrato",

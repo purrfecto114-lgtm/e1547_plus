@@ -287,6 +287,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationEnabled => '게시물과 댓글 번역';
 
   @override
+  String get translationDisclaimer =>
+      '번역은 기계로 생성되어 부정확하거나 어색할 수 있습니다. 원문을 대신하지 않습니다.';
+
+  @override
   String get translationEnabledHint => '설명과 댓글을 앱 언어로 표시';
 
   @override

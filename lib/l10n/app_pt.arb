@@ -81,6 +81,8 @@
   "settingsDownloadLocation": "Local de download",
   "settingsTranslation": "Tradução (Beta)",
   "translationEnabled": "Traduzir postagens e comentários",
+  "translationDisclaimer": "As traduções são geradas por máquina e podem ser imprecisas ou estranhas. Não substituem o texto original.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Mostrar a descrição e os comentários no idioma do app",
   "settingsTranslationService": "Mecanismo",
   "translationServiceGoogle": "Mecanismo integrado",

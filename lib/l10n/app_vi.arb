@@ -141,6 +141,8 @@
   "settingsDownloadLocation": "Vị trí tải",
   "settingsTranslation": "Dịch (Beta)",
   "translationEnabled": "Dịch bài đăng và bình luận",
+  "translationDisclaimer": "Bản dịch do máy tạo và có thể không chính xác hoặc vụng về. Chúng không thay thế văn bản gốc.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Hiển thị mô tả và bình luận theo ngôn ngữ của ứng dụng",
   "settingsTranslationService": "Engine",
   "translationServiceGoogle": "Engine tích hợp sẵn",

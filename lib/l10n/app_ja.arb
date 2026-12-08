@@ -81,6 +81,8 @@
   "settingsDownloadLocation": "ダウンロード先",
   "settingsTranslation": "翻訳（Beta）",
   "translationEnabled": "投稿とコメントを翻訳",
+  "translationDisclaimer": "翻訳は機械生成のため、不正確または不自然な場合があります。原文の代わりにはなりません。",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "説明とコメントをアプリの言語で表示",
   "settingsTranslationService": "エンジン",
   "translationServiceGoogle": "内蔵エンジン",

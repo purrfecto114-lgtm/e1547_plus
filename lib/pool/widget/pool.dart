@@ -62,6 +62,13 @@ class PoolPage extends StatelessWidget {
                         const PoolReaderSwitch(),
                         const PoolOrderSwitch(),
                         const DrawerDenySwitch(),
+                        // The posts search's context drawer keeps a page
+                        // jump within reach because the footer's own
+                        // hides behind infinite scrolling; a pool's post
+                        // list pages the same way and needs the same
+                        // reach. This was lost when the pool page's
+                        // drawer was rebuilt without it.
+                        DrawerPageJumper(state: state, query: query),
                         DrawerTagCounter(
                           posts: state.data?.pages.expand((p) => p).toList(),
                           error: state.error,

@@ -298,6 +298,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get translationEnabled => 'Tłumacz posty i komentarze';
 
   @override
+  String get translationDisclaimer =>
+      'Tłumaczenia są generowane maszynowo i mogą być niedokładne lub niezgrabne. Nie zastępują oryginalnego tekstu.';
+
+  @override
   String get translationEnabledHint =>
       'Pokazuj opis i komentarze w języku aplikacji';
 

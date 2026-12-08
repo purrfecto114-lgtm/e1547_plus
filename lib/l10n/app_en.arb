@@ -149,6 +149,8 @@
   "settingsDownloadLocation": "Download location",
   "settingsTranslation": "Translation (Beta)",
   "translationEnabled": "Translate posts and comments",
+  "translationDisclaimer": "Translations are machine-generated and may be inaccurate or awkward. They are not a substitute for the original text.",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "Show the description and comments in the app's language",
   "settingsTranslationService": "Engine",
   "translationServiceGoogle": "Built-in engine",

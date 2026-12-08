@@ -23,6 +23,9 @@ void main() {
   });
 
   Future<void> pumpSection(WidgetTester tester) async {
+    // The section's engine area is gated behind the master switch; a
+    // test that touches engines or part toggles flips it on first.
+    settings.translationEnabled.value = true;
     await tester.pumpWidget(
       MultiProvider(
         providers: [Provider<Settings>.value(value: settings)],
@@ -100,5 +103,75 @@ void main() {
     settings.translationService.value = 'deepl';
     await pumpSection(tester);
     expect(find.text('DeepL'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the master switch dims and locks everything below it while off',
+    (tester) async {
+      // The engine rows stay visible with the feature off — a reader
+      // flipping through settings should still see what the feature
+      // is — but nothing below the switch answers a tap, and the
+      // whole area reads as inactive.
+      settings.translationEnabled.value = false;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [Provider<Settings>.value(value: settings)],
+          child: const MaterialApp(
+            locale: Locale('zh'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: TranslationSection()),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // The part toggle is off and ignores taps.
+      final descriptionTile = find.widgetWithText(SwitchListTile, '描述');
+      expect(descriptionTile, findsOneWidget);
+      final descriptionSwitch = tester.widget<SwitchListTile>(descriptionTile);
+      expect(descriptionSwitch.onChanged, isNotNull);
+      // The tile sits below the disclaimer in the list; bring it on
+      // screen so the tap lands on it and not on whatever overlaps it.
+      await tester.ensureVisible(descriptionTile);
+      await tester.pump();
+      await tester.tap(descriptionTile);
+      await tester.pump();
+      // The tap landed on the tile but the gate swallowed it: the
+      // part keeps the value it started with.
+      expect(settings.translationCategoryDescription.value, isTrue);
+
+      // The engine picker tile ignores taps too.
+      await tester.tap(find.byIcon(Icons.dns_outlined));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('DeepL'), findsNothing);
+
+      // Turning the switch back on unlocks the area on the same frame
+      // the switch itself lands on.
+      await tester.tap(find.text('翻译帖子和评论'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byIcon(Icons.dns_outlined));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('DeepL'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the machine translation disclaimer is shown', (tester) async {
+    settings.translationEnabled.value = true;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [Provider<Settings>.value(value: settings)],
+        child: const MaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: TranslationSection()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('翻译由机器生成'), findsOneWidget);
   });
 }

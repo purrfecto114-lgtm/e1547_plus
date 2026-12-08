@@ -290,6 +290,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get translationEnabled => 'Traduire les publications et commentaires';
 
   @override
+  String get translationDisclaimer =>
+      'Les traductions sont générées par machine et peuvent être inexactes ou maladroites. Elles ne remplacent pas le texte original.';
+
+  @override
   String get translationEnabledHint =>
       'Afficher la description et les commentaires dans la langue de l\'application';
 

@@ -81,6 +81,8 @@
   "settingsDownloadLocation": "下載位置",
   "settingsTranslation": "翻譯（Beta）",
   "translationEnabled": "翻譯貼文和留言",
+  "translationDisclaimer": "翻譯由機器生成，可能不準確或生硬，不能取代原文。",
+  "@translationDisclaimer": {},
   "translationEnabledHint": "按應用語言顯示貼文描述和留言",
   "settingsTranslationService": "引擎",
   "translationServiceGoogle": "內建引擎",

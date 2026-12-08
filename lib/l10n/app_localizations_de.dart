@@ -291,6 +291,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get translationEnabled => 'Beiträge und Kommentare übersetzen';
 
   @override
+  String get translationDisclaimer =>
+      'Übersetzungen sind maschinell erstellt und können ungenau oder holprig sein. Sie ersetzen nicht den Originaltext.';
+
+  @override
   String get translationEnabledHint =>
       'Beschreibung und Kommentare in der App-Sprache anzeigen';
 

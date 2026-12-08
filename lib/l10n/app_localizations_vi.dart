@@ -290,6 +290,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translationEnabled => 'Dịch bài đăng và bình luận';
 
   @override
+  String get translationDisclaimer =>
+      'Bản dịch do máy tạo và có thể không chính xác hoặc vụng về. Chúng không thay thế văn bản gốc.';
+
+  @override
   String get translationEnabledHint =>
       'Hiển thị mô tả và bình luận theo ngôn ngữ của ứng dụng';
 
