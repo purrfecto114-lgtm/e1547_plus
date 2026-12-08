@@ -35,7 +35,12 @@ class DenylistTagDisplay extends StatelessWidget {
                       leading: const Icon(Icons.block),
                       title: Wrap(
                         children: [
-                          ...e.split(' ').trim().map(DenyListTagCard.new),
+                          // A group entry like "-( a b )" is one token
+                          // to the denylist grammar; a bare split
+                          // tears it into "-(", "a", "b", ")" cards,
+                          // each colored by the prefix it no longer
+                          // carries. TagMap keeps the grammar's view.
+                          ...TagMap(e).tags.map(DenyListTagCard.new),
                         ],
                       ),
                     ),

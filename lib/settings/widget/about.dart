@@ -44,8 +44,11 @@ class AboutPage extends StatelessWidget {
               ?bundledDonors?.revalidate(),
               ?donors?.revalidate(),
             ]);
-            results.every((success) => success);
-            return null;
+            // The verdict must leave this callback: a null return tells
+            // the header nothing, so an offline refresh completed as if
+            // it had succeeded. The queries' own outcomes are the
+            // refresh's outcome.
+            return results.every((success) => success);
           },
           child: ListView(
             padding: LimitedWidthLayout.of(context).padding,
