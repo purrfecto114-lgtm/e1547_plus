@@ -1,5 +1,33 @@
 # Changelog
 
+## [22.12.0] - 2026-12-08
+
+The translation feature graduates from its beta flag, and the release
+line since 22.11.4 lands as one stable version.
+
+### Added
+- post and comment translation through eight engines: the bundled
+  google engine, deepl, libretranslate, gemini, microsoft, glm,
+  mymemory and any openai-compatible endpoint — with per-page switches
+  for descriptions, comments and tag labels, a settings master switch
+  that gates them all, and a machine-translation disclaimer
+- in-app updates on every platform but iOS: the update dialog checks,
+  downloads and installs the next version
+- the media file cache holds itself to a budget the user picks in the
+  settings, and a per-post block action joins the share and browse
+  ones
+
+### Fixed
+- the bundled google engine survives its primary endpoint rate
+  limiting a whole network range: a failed request retries on a
+  fallback endpoint with its own quota
+- an engine that eats a placeholder's runes no longer leaves its index
+  digit on the screen in front of a quote block
+- pool pages offer a page jump again, and the page jump prompt guards
+  against double taps and out-of-range pages
+- a security sweep of the dependency tree, and the release pipeline
+  links against the libraries the linux build needs
+
 ## [22.12.0-rc.9] - 2026-12-08
 
 ### Added
@@ -2891,3 +2919,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.7+259]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.6+258...22.12.0-rc.7+259
 [22.12.0-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.7+259...22.12.0-rc.8+260
 [22.12.0-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.8+260...22.12.0-rc.9+261
+[22.12.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4...22.12.0+262
