@@ -1,8 +1,6 @@
 # Changelog
 
-# Changelog
-
-## [22.12.0-rc.9] - {DATE}
+## [22.12.0-rc.9] - 2026-12-08
 
 ### Added
 - the translation settings answer their master switch: everything
