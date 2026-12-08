@@ -754,58 +754,62 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(l10n.updaterDownloadTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (_error != null) ...[
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            if (_errorDetail != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  _errorDetail!,
-                  style: TextStyle(
-                    color: dimTextColor(context, 0.5),
-                    fontSize: 12,
+      content: SingleChildScrollView(
+        // A network error's technical detail can run lines long; the
+        // dialog scrolls instead of stretching past the screen.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_error != null) ...[
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              if (_errorDetail != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    _errorDetail!,
+                    style: TextStyle(
+                      color: dimTextColor(context, 0.5),
+                      fontSize: 12,
+                    ),
                   ),
                 ),
+            ] else if (_installing) ...[
+              // The installer hands over to the system flow, which the
+              // app cannot observe: an indeterminate line is the honest
+              // signal that the app is doing its part and the rest is
+              // out of its hands.
+              Text(l10n.updaterInstalling),
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(minHeight: 6),
+            ] else if (_downloaded != null) ...[
+              Text(l10n.updaterDownloadDone),
+            ] else ...[
+              Text(l10n.updaterDownloading),
+              const SizedBox(height: 12),
+              LinearProgressIndicator(value: _progress, minHeight: 6),
+              const SizedBox(height: 8),
+              // A bare percentage hides what it costs: the received
+              // count against the asset's size, and the speed the
+              // connection is actually giving, tell a reader whether
+              // the bar is minutes or seconds from done.
+              Text(
+                _progress == null
+                    ? l10n.updaterDownloadConnecting
+                    : l10n.updaterDownloadProgress(
+                        formatByteSize(_received),
+                        formatByteSize(widget.asset.size),
+                        '${(_progress! * 100).round()}%',
+                        _speed > 0 ? formatByteSize(_speed) : '—',
+                      ),
+                style: TextStyle(color: dimTextColor(context, 0.5)),
               ),
-          ] else if (_installing) ...[
-            // The installer hands over to the system flow, which the
-            // app cannot observe: an indeterminate line is the honest
-            // signal that the app is doing its part and the rest is
-            // out of its hands.
-            Text(l10n.updaterInstalling),
-            const SizedBox(height: 12),
-            const LinearProgressIndicator(minHeight: 6),
-          ] else if (_downloaded != null) ...[
-            Text(l10n.updaterDownloadDone),
-          ] else ...[
-            Text(l10n.updaterDownloading),
-            const SizedBox(height: 12),
-            LinearProgressIndicator(value: _progress, minHeight: 6),
-            const SizedBox(height: 8),
-            // A bare percentage hides what it costs: the received
-            // count against the asset's size, and the speed the
-            // connection is actually giving, tell a reader whether
-            // the bar is minutes or seconds from done.
-            Text(
-              _progress == null
-                  ? l10n.updaterDownloadConnecting
-                  : l10n.updaterDownloadProgress(
-                      formatByteSize(_received),
-                      formatByteSize(widget.asset.size),
-                      '${(_progress! * 100).round()}%',
-                      _speed > 0 ? formatByteSize(_speed) : '—',
-                    ),
-              style: TextStyle(color: dimTextColor(context, 0.5)),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
       actions: [
         TextButton(
