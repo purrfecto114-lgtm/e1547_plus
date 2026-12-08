@@ -31,6 +31,16 @@ class MarkupProtector {
   /// lone closing rune.
   static final RegExp _strayRunes = RegExp('\uE000\\s*\\d*|\uE001');
 
+  /// The index digits an engine leaves when it ate both runes of a
+  /// placeholder: a digit run at the start of the text, or one that
+  /// follows whitespace or an opening bracket — the places a
+  /// placeholder could have stood before the engine swallowed its
+  /// runes. Digits inside a word are the translation's own numbers and
+  /// never match.
+  static final RegExp _residualIndex = RegExp(
+    r'(?:(?<=^)|(?<=[\s\[]))(\d+)(?=[\s\[,!.\]]|$)',
+  );
+
   final Map<String, String> _placeholders = {};
 
   String _placeholder(int index) => '\uE000$index\uE001';
@@ -65,6 +75,30 @@ class MarkupProtector {
       return _placeholders[placeholder] ?? '';
     });
     final cleaned = restored.replaceAll(_strayRunes, '');
+    // An engine that ate both runes of a placeholder leaves its index
+    // digit behind — a lone `0` in front of a quote block that no
+    // regex above could recognize as a placeholder. A digit run
+    // directly against the start of the text, or wedged between
+    // whitespace and punctuation the markup uses, is only ever the
+    // residue of this protection: a translation never grows leading
+    // digits out of nowhere. Cleaning it costs an engine-padded real
+    // digit at worst, which the padded restore above has already
+    // handled for the placeholders that survived.
+    final residueCleaned = cleaned.replaceAllMapped(_residualIndex, (match) {
+      // Only the digit runs that name a placeholder this text actually
+      // had count as residue; anything else is the translation's own
+      // number and stays.
+      final index = int.tryParse(match[1]!);
+      if (index == null) return match[0]!;
+      final placeholder = _placeholder(index);
+      return _placeholders.containsKey(placeholder) ? '' : match[0]!;
+    });
+    // Removing a residue at the text's start or a doubled space it
+    // leaves behind would otherwise trade a stray digit for stray
+    // whitespace.
+    final whitespaceTrimmed = residueCleaned
+        .replaceAll(RegExp(r' {2,}'), ' ')
+        .trimLeft();
     // An answer may only move the tags the source had, never invent
     // them: a translation that grew a `url` tag the original never
     // carried is a crafted link, not a translation. Dropping tags
@@ -72,18 +106,18 @@ class MarkupProtector {
     // a lost layout beats a refused translation. The extra tags are
     // stripped so they never reach the screen.
     final sourceTags = _placeholders.values.toList(growable: false);
-    if (sourceTags.isEmpty) return cleaned;
+    if (sourceTags.isEmpty) return whitespaceTrimmed;
     final tagPattern = RegExp(r'\[[^\[\]]+\]');
     final answerTags = tagPattern
-        .allMatches(cleaned)
+        .allMatches(whitespaceTrimmed)
         .map((m) => m[0]!)
         .toList();
-    if (answerTags.length <= sourceTags.length) return cleaned;
+    if (answerTags.length <= sourceTags.length) return whitespaceTrimmed;
     final budget = <String, int>{};
     for (final tag in sourceTags) {
       budget[tag] = (budget[tag] ?? 0) + 1;
     }
-    var stripped = cleaned;
+    var stripped = whitespaceTrimmed;
     for (final tag in answerTags) {
       if ((budget[tag] ?? 0) > 0) {
         budget[tag] = budget[tag]! - 1;

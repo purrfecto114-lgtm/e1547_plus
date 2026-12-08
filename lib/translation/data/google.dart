@@ -7,6 +7,13 @@ import 'package:e1547/translation/translation.dart';
 /// It speaks Google's public endpoint with `format=html`, so the engine
 /// keeps the markup it is given. Its dio goes through the app's
 /// proxy-aware adapter, so a user behind a system proxy reaches it.
+///
+/// The primary endpoint rate-limits whole network ranges at times —
+/// a reader then sees every translation fail with a 429 while the
+/// rest of the app works. The dict-chrome-ex client on clients5
+/// answers the same translation from a different quota, so a failed
+/// primary request retries there before the reader is told the engine
+/// is down.
 class GoogleTranslationService implements TranslationService {
   /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
   /// test can hand in its own; the engine's own dio rides the app's
@@ -44,16 +51,34 @@ class GoogleTranslationService implements TranslationService {
         _lastProxy = proxy;
       }
     }
+    try {
+      final result = await _translate(request, fallback: false);
+      return result;
+    } on TranslationException {
+      // A rate-limited or unreachable primary endpoint gets one retry
+      // on the fallback, which rides its own quota; a shape error the
+      // primary already answered correctly would fail there too, and
+      // the first exception is the more honest one to rethrow.
+      return _translate(request, fallback: true);
+    }
+  }
+
+  Future<TranslationResult> _translate(
+    TranslationRequest request, {
+    required bool fallback,
+  }) async {
     final Response<List<dynamic>> response;
     try {
       response = await _dio.post<List<dynamic>>(
-        'https://translate.googleapis.com/translate_a/single',
+        fallback
+            ? 'https://clients5.google.com/translate_a/t'
+            : 'https://translate.googleapis.com/translate_a/single',
         queryParameters: {
-          'client': 'gtx',
+          'client': fallback ? 'dict-chrome-ex' : 'gtx',
           'sl': request.sourceLanguage,
           'tl': _engineLanguage(request.targetLanguage),
           'dt': 't',
-          'format': 'html',
+          if (!fallback) 'format': 'html',
         },
         options: Options(
           contentType: 'application/x-www-form-urlencoded',
@@ -75,14 +100,18 @@ class GoogleTranslationService implements TranslationService {
     final answers = <String>[];
     if (data.length == request.texts.length) {
       for (final entry in data) {
-        final parsed = parseGoogleResponse(entry);
+        final parsed = fallback
+            ? _parseFallbackAnswer(entry)
+            : parseGoogleResponse(entry);
         if (parsed == null) {
           throw const TranslationException('google sent no translation');
         }
         answers.add(parsed);
       }
     } else if (request.texts.length == 1) {
-      final parsed = parseGoogleResponse(data);
+      final parsed = fallback
+          ? _parseFallbackAnswer(data)
+          : parseGoogleResponse(data);
       if (parsed == null) {
         throw const TranslationException('google sent no translation');
       }
@@ -123,4 +152,17 @@ String? parseGoogleResponse(dynamic json) {
     buffer.write('${segment[0]}');
   }
   return buffer.toString();
+}
+
+/// Takes one answer of the fallback endpoint apart.
+///
+/// The dict-chrome-ex client answers each text as a `[translated,
+/// detectedLanguage]` pair, and a plain string when it carries no
+/// language verdict.
+String? _parseFallbackAnswer(dynamic json) {
+  if (json is String) return json;
+  if (json is List && json.isNotEmpty && json[0] is String) {
+    return json[0] as String;
+  }
+  return null;
 }
