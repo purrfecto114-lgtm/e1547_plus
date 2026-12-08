@@ -859,5 +859,10 @@
   "databaseExportLoginsNeedPassword": "包含登录信息需要设置加密密码",
   "databaseExportPasswordTooShort": "密码至少需要 4 个字符",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "图集"
+  "poolsTitle": "图集",
+  "translationTranslating": "翻译中…",
+  "updaterInstalling": "正在启动安装器…",
+  "updaterDownloadRetry": "重试",
+  "updaterDownloadConnecting": "连接中…",
+  "updaterDownloadProgress": "{received} / {total}（{percent}）· {speed}/s"
 }

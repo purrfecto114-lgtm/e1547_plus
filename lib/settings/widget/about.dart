@@ -586,6 +586,8 @@ class UpdateFlowDialog extends StatefulWidget {
 
 class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
   double? _progress;
+  int _received = 0;
+  int _speed = 0;
   String? _error;
   String? _downloaded;
   bool _installing = false;
@@ -597,13 +599,38 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
   }
 
   Future<void> _download() async {
+    setState(() {
+      _error = null;
+      _downloaded = null;
+      _progress = null;
+    });
+    var windowStart = DateTime.now();
+    var windowReceived = 0;
     try {
       final path = await widget.installer.download(widget.asset, (
         received,
         total,
       ) {
         if (!mounted || total <= 0) return;
-        setState(() => _progress = received / total);
+        // The speed rides a one-second window: a per-chunk division
+        // jumps with every packet, and a whole-download average says
+        // nothing about a connection that just recovered.
+        final now = DateTime.now();
+        if (now.difference(windowStart).inMilliseconds >= 1000) {
+          setState(() {
+            _speed =
+                ((received - windowReceived) *
+                        1000 /
+                        now.difference(windowStart).inMilliseconds)
+                    .round();
+          });
+          windowStart = now;
+          windowReceived = received;
+        }
+        setState(() {
+          _progress = received / total;
+          _received = received;
+        });
       });
       if (mounted) setState(() => _downloaded = path);
     } on UpdateDownloadException catch (e) {
@@ -635,6 +662,7 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
       title: Text(l10n.updaterDownloadTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_error != null) ...[
             Text(l10n.updaterDownloadFailed),
@@ -643,12 +671,36 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
               _error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
+          ] else if (_installing) ...[
+            // The installer hands over to the system flow, which the
+            // app cannot observe: an indeterminate line is the honest
+            // signal that the app is doing its part and the rest is
+            // out of its hands.
+            Text(l10n.updaterInstalling),
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(minHeight: 6),
           ] else if (_downloaded != null) ...[
             Text(l10n.updaterDownloadDone),
           ] else ...[
             Text(l10n.updaterDownloading),
             const SizedBox(height: 12),
             LinearProgressIndicator(value: _progress, minHeight: 6),
+            const SizedBox(height: 8),
+            // A bare percentage hides what it costs: the received
+            // count against the asset's size, and the speed the
+            // connection is actually giving, tell a reader whether
+            // the bar is minutes or seconds from done.
+            Text(
+              _progress == null
+                  ? l10n.updaterDownloadConnecting
+                  : l10n.updaterDownloadProgress(
+                      formatByteSize(_received),
+                      formatByteSize(widget.asset.size),
+                      '${(_progress! * 100).round()}%',
+                      _speed > 0 ? formatByteSize(_speed) : '—',
+                    ),
+              style: TextStyle(color: dimTextColor(context, 0.5)),
+            ),
           ],
         ],
       ),
@@ -657,6 +709,11 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
           onPressed: _installing ? null : () => popDialog(context),
           child: Text(l10n.actionCancel),
         ),
+        if (_error != null)
+          TextButton(
+            onPressed: _installing ? null : _download,
+            child: Text(l10n.updaterDownloadRetry),
+          ),
         if (_downloaded != null && _error == null)
           TextButton(
             onPressed: _installing ? null : _install,

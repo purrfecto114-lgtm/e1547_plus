@@ -2753,4 +2753,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get poolsTitle => 'プール';
+
+  @override
+  String get translationTranslating => '翻訳中…';
+
+  @override
+  String get updaterInstalling => 'インストーラーを起動しています…';
+
+  @override
+  String get updaterDownloadRetry => '再試行';
+
+  @override
+  String get updaterDownloadConnecting => '接続中…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$total 中 $received（$percent）· $speed/s';
+  }
 }

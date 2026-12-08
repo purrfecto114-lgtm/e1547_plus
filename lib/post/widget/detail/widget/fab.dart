@@ -20,6 +20,11 @@ class PostDetailTranslationFab extends StatelessWidget {
     final page = TranslationPageScope.watch(context);
     if (page == null) return const SizedBox.shrink();
     final showsTranslations = page.showsTranslations;
+    // The engine may take seconds on a slow connection, and a button
+    // that flips with no sign of the work behind it reads as broken.
+    // The icon swaps for a spinner while any run is in flight, so the
+    // reader knows the words are on their way.
+    final translating = TranslationScope.watch(context)?.translating ?? false;
     return FloatingActionButton(
       heroTag: null,
       clipBehavior: Clip.antiAlias,
@@ -28,10 +33,18 @@ class PostDetailTranslationFab extends StatelessWidget {
           ? Theme.of(context).colorScheme.primary
           : Theme.of(context).iconTheme.color,
       onPressed: () => _showTranslationMenu(context, page, l10n),
-      tooltip: showsTranslations
+      tooltip: translating
+          ? l10n.translationTranslating
+          : showsTranslations
           ? l10n.translationShowOriginal
           : l10n.translationTranslatePost,
-      child: const Icon(Icons.subtitles_outlined),
+      child: translating
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            )
+          : const Icon(Icons.subtitles_outlined),
     );
   }
 
@@ -48,6 +61,7 @@ class PostDetailTranslationFab extends StatelessWidget {
         builder: (context, child) {
           final controller = TranslationScope.watch(context);
           final error = controller?.error;
+          final translating = controller?.translating ?? false;
           return SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -82,6 +96,16 @@ class PostDetailTranslationFab extends StatelessWidget {
                       page.toggleCategory(TranslationCategory.label),
                   title: Text(l10n.translationCategoryLabel),
                 ),
+                if (translating)
+                  ListTile(
+                    dense: true,
+                    leading: const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    title: Text(l10n.translationTranslating),
+                  ),
                 if (error != null)
                   ListTile(
                     dense: true,

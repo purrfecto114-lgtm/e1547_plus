@@ -2770,4 +2770,26 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get poolsTitle => '풀';
+
+  @override
+  String get translationTranslating => '번역 중…';
+
+  @override
+  String get updaterInstalling => '설치 관리자를 시작하는 중…';
+
+  @override
+  String get updaterDownloadRetry => '다시 시도';
+
+  @override
+  String get updaterDownloadConnecting => '연결 중…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$total 중 $received ($percent) · $speed/s';
+  }
 }

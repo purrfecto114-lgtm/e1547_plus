@@ -859,5 +859,10 @@
   "databaseExportLoginsNeedPassword": "Anmeldungen benötigen ein Verschlüsselungspasswort",
   "databaseExportPasswordTooShort": "Das Passwort muss mindestens 4 Zeichen lang sein",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Pools"
+  "poolsTitle": "Pools",
+  "translationTranslating": "Übersetze…",
+  "updaterInstalling": "Installer wird gestartet…",
+  "updaterDownloadRetry": "Erneut versuchen",
+  "updaterDownloadConnecting": "Verbinde…",
+  "updaterDownloadProgress": "{received} von {total} ({percent}) · {speed}/s"
 }

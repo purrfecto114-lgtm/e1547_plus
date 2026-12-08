@@ -2673,5 +2673,10 @@
   "databaseExportLoginsNeedPassword": "Dane logowania wymagają hasła szyfrowania",
   "databaseExportPasswordTooShort": "Hasło musi mieć co najmniej 4 znaki",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Pule"
+  "poolsTitle": "Pule",
+  "translationTranslating": "Tłumaczenie…",
+  "updaterInstalling": "Uruchamianie instalatora…",
+  "updaterDownloadRetry": "Ponów",
+  "updaterDownloadConnecting": "Łączenie…",
+  "updaterDownloadProgress": "{received} z {total} ({percent}) · {speed}/s"
 }

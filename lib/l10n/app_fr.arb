@@ -859,5 +859,10 @@
   "databaseExportLoginsNeedPassword": "Les connexions nécessitent un mot de passe de chiffrement",
   "databaseExportPasswordTooShort": "Le mot de passe doit contenir au moins 4 caractères",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Pools"
+  "poolsTitle": "Pools",
+  "translationTranslating": "Traduction…",
+  "updaterInstalling": "Démarrage du programme d’installation…",
+  "updaterDownloadRetry": "Réessayer",
+  "updaterDownloadConnecting": "Connexion…",
+  "updaterDownloadProgress": "{received} sur {total} ({percent}) · {speed}/s"
 }

@@ -2855,4 +2855,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get poolsTitle => 'Pools';
+
+  @override
+  String get translationTranslating => 'Traduction…';
+
+  @override
+  String get updaterInstalling => 'Démarrage du programme d’installation…';
+
+  @override
+  String get updaterDownloadRetry => 'Réessayer';
+
+  @override
+  String get updaterDownloadConnecting => 'Connexion…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$received sur $total ($percent) · $speed/s';
+  }
 }

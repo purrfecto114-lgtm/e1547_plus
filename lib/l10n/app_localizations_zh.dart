@@ -2736,6 +2736,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get poolsTitle => '图集';
+
+  @override
+  String get translationTranslating => '翻译中…';
+
+  @override
+  String get updaterInstalling => '正在启动安装器…';
+
+  @override
+  String get updaterDownloadRetry => '重试';
+
+  @override
+  String get updaterDownloadConnecting => '连接中…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$received / $total（$percent）· $speed/s';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5469,4 +5491,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get poolsTitle => '圖集';
+
+  @override
+  String get translationTranslating => '翻譯中…';
+
+  @override
+  String get updaterInstalling => '正在啟動安裝器…';
+
+  @override
+  String get updaterDownloadRetry => '重試';
+
+  @override
+  String get updaterDownloadConnecting => '連線中…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$received / $total（$percent）· $speed/s';
+  }
 }

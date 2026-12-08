@@ -2821,5 +2821,22 @@
   "databaseExportLoginsNeedPassword": "Logins need an encryption password",
   "databaseExportPasswordTooShort": "Password must be at least 4 characters",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Pools"
+  "poolsTitle": "Pools",
+  "translationTranslating": "Translating…",
+  "@translationTranslating": {},
+  "updaterInstalling": "Starting the installer…",
+  "@updaterInstalling": {},
+  "updaterDownloadRetry": "Retry",
+  "@updaterDownloadRetry": {},
+  "updaterDownloadConnecting": "Connecting…",
+  "@updaterDownloadConnecting": {},
+  "updaterDownloadProgress": "{received} of {total} ({percent}) · {speed}/s",
+  "@updaterDownloadProgress": {
+    "placeholders": {
+      "received": {"type": "String"},
+      "total": {"type": "String"},
+      "percent": {"type": "String"},
+      "speed": {"type": "String"}
+    }
+  }
 }

@@ -2673,5 +2673,10 @@
   "databaseExportLoginsNeedPassword": "로그인 정보에는 암호화 비밀번호가 필요합니다",
   "databaseExportPasswordTooShort": "비밀번호는 4자 이상이어야 합니다",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "풀"
+  "poolsTitle": "풀",
+  "translationTranslating": "번역 중…",
+  "updaterInstalling": "설치 관리자를 시작하는 중…",
+  "updaterDownloadRetry": "다시 시도",
+  "updaterDownloadConnecting": "연결 중…",
+  "updaterDownloadProgress": "{total} 중 {received} ({percent}) · {speed}/s"
 }

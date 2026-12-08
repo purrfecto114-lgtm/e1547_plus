@@ -305,6 +305,9 @@ class DrawerPageJumper extends StatelessWidget {
             // Everything the jump needs is captured before the drawer closes,
             // so this tile going away with it cannot break the jump.
             final NavigatorState navigator = Navigator.of(context);
+            final ScaffoldMessengerState messenger = ScaffoldMessenger.of(
+              context,
+            );
             final ScrollController? scrollController =
                 PrimaryScrollController.maybeOf(context);
             Scaffold.maybeOf(context)?.closeEndDrawer();
@@ -313,6 +316,17 @@ class DrawerPageJumper extends StatelessWidget {
               currentPage: state.currentPage,
             );
             if (page == null) return;
+            // The drawer is closed and the footer is behind a wall of
+            // posts: without a word, a jump that has to wait out a slow
+            // request looks like nothing happened. The snack says
+            // where the list is going, and goes quiet once it is there.
+            messenger.clearSnackBars();
+            messenger.showSnackBar(
+              SnackBar(
+                duration: const Duration(seconds: 2),
+                content: Text(l10n.postListGoingToPage(page)),
+              ),
+            );
             await jumpPostsSearchToPage(
               query: query,
               page: page,

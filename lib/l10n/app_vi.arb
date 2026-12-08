@@ -2673,5 +2673,10 @@
   "databaseExportLoginsNeedPassword": "Thông tin đăng nhập cần mật khẩu mã hóa",
   "databaseExportPasswordTooShort": "Mật khẩu phải có ít nhất 4 ký tự",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Bộ sưu tập"
+  "poolsTitle": "Bộ sưu tập",
+  "translationTranslating": "Đang dịch…",
+  "updaterInstalling": "Đang khởi động trình cài đặt…",
+  "updaterDownloadRetry": "Thử lại",
+  "updaterDownloadConnecting": "Đang kết nối…",
+  "updaterDownloadProgress": "{received}/{total} ({percent}) · {speed}/s"
 }

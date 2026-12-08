@@ -2873,4 +2873,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get poolsTitle => 'Пулы';
+
+  @override
+  String get translationTranslating => 'Перевод…';
+
+  @override
+  String get updaterInstalling => 'Запуск установщика…';
+
+  @override
+  String get updaterDownloadRetry => 'Повторить';
+
+  @override
+  String get updaterDownloadConnecting => 'Подключение…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$received из $total ($percent) · $speed/s';
+  }
 }

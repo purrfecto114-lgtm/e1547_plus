@@ -2820,4 +2820,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get poolsTitle => 'Bộ sưu tập';
+
+  @override
+  String get translationTranslating => 'Đang dịch…';
+
+  @override
+  String get updaterInstalling => 'Đang khởi động trình cài đặt…';
+
+  @override
+  String get updaterDownloadRetry => 'Thử lại';
+
+  @override
+  String get updaterDownloadConnecting => 'Đang kết nối…';
+
+  @override
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  ) {
+    return '$received/$total ($percent) · $speed/s';
+  }
 }

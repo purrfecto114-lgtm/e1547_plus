@@ -303,6 +303,16 @@ class TranslationController extends ChangeNotifier {
             }
           }
           offset += batch.texts.length;
+          // A page's texts arrive batch by batch, and a reader staring
+          // at a translated screen should not wait for the last batch
+          // to see the first ones land. The announcement between
+          // batches is cheap — the scopes rebuild, the texts that
+          // already hold an answer show it — and a run that retired
+          // mid-batch stays silent: its answers belong to a screen
+          // nobody is looking at.
+          if (epoch == _epoch && !retired) {
+            notifyListeners();
+          }
         }
       }
     } finally {

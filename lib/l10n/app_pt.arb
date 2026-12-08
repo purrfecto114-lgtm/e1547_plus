@@ -859,5 +859,10 @@
   "databaseExportLoginsNeedPassword": "Os logins precisam de uma senha de criptografia",
   "databaseExportPasswordTooShort": "A senha deve ter pelo menos 4 caracteres",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Pools"
+  "poolsTitle": "Pools",
+  "translationTranslating": "Traduzindo…",
+  "updaterInstalling": "Iniciando o instalador…",
+  "updaterDownloadRetry": "Tentar novamente",
+  "updaterDownloadConnecting": "Conectando…",
+  "updaterDownloadProgress": "{received} de {total} ({percent}) · {speed}/s"
 }

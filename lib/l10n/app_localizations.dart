@@ -4942,6 +4942,41 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pools'**
   String get poolsTitle;
+
+  /// No description provided for @translationTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translationTranslating;
+
+  /// No description provided for @updaterInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the installer…'**
+  String get updaterInstalling;
+
+  /// No description provided for @updaterDownloadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get updaterDownloadRetry;
+
+  /// No description provided for @updaterDownloadConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get updaterDownloadConnecting;
+
+  /// No description provided for @updaterDownloadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total} ({percent}) · {speed}/s'**
+  String updaterDownloadProgress(
+    String received,
+    String total,
+    String percent,
+    String speed,
+  );
 }
 
 class _AppLocalizationsDelegate

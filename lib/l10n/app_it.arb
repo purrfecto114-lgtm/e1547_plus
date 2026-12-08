@@ -2673,5 +2673,10 @@
   "databaseExportLoginsNeedPassword": "Gli accessi richiedono una password di crittografia",
   "databaseExportPasswordTooShort": "La password deve contenere almeno 4 caratteri",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Collezioni"
+  "poolsTitle": "Collezioni",
+  "translationTranslating": "Traduzione…",
+  "updaterInstalling": "Avvio del programma di installazione…",
+  "updaterDownloadRetry": "Riprova",
+  "updaterDownloadConnecting": "Connessione…",
+  "updaterDownloadProgress": "{received} di {total} ({percent}) · {speed}/s"
 }

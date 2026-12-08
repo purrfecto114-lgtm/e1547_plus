@@ -859,5 +859,10 @@
   "databaseExportLoginsNeedPassword": "ログイン情報には暗号化パスワードが必要です",
   "databaseExportPasswordTooShort": "パスワードは4文字以上必要です",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "プール"
+  "poolsTitle": "プール",
+  "translationTranslating": "翻訳中…",
+  "updaterInstalling": "インストーラーを起動しています…",
+  "updaterDownloadRetry": "再試行",
+  "updaterDownloadConnecting": "接続中…",
+  "updaterDownloadProgress": "{total} 中 {received}（{percent}）· {speed}/s"
 }

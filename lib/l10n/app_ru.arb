@@ -859,5 +859,10 @@
   "databaseExportLoginsNeedPassword": "Для данных входа нужен пароль шифрования",
   "databaseExportPasswordTooShort": "Пароль должен содержать минимум 4 символа",
   "@databaseExportPasswordTooShort": {},
-  "poolsTitle": "Пулы"
+  "poolsTitle": "Пулы",
+  "translationTranslating": "Перевод…",
+  "updaterInstalling": "Запуск установщика…",
+  "updaterDownloadRetry": "Повторить",
+  "updaterDownloadConnecting": "Подключение…",
+  "updaterDownloadProgress": "{received} из {total} ({percent}) · {speed}/s"
 }

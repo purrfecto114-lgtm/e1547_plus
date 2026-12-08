@@ -1,10 +1,13 @@
 /// Placeholder extraction and restoration for DText markup.
 ///
 /// The translation engine must never see raw DText: `[b]`, `[quote]` and
-/// `[url=...]` tags would be mangled or misunderstood by any engine. The
-/// protector swaps every tag for a placeholder made of private-use
-/// runes — which no engine treats as markup and no translation rewrites
-/// — and puts the tags back after the answer returns.
+/// `[url=...]` tags would be mangled or understood as markup by any
+/// engine, and the bare id links — `pool #50023`, `user #123` — would
+/// have their prefix translated (`pool` becomes `池`), which the
+/// grammar's `\bpool\s*#` no longer recognizes. The protector swaps
+/// every tag and every id link for a placeholder made of private-use
+/// runes — which no engine treats as markup and no translation
+/// rewrites — and puts them back after the answer returns.
 library;
 
 /// Holds the tags of one text across a translation.
@@ -15,6 +18,22 @@ library;
 /// instance would share one placeholder map across every use.
 class MarkupProtector {
   static final RegExp _tag = RegExp(r'\[[^\[\]]+\]');
+
+  /// The bare id links of DText: `pool #50023`, `topic #99`, and every
+  /// other `prefix #number` the grammar turns into a link.
+  ///
+  /// The prefixes are the grammar's own id-link vocabulary; keeping a
+  /// second copy here is the price of the translation layer staying
+  /// ignorant of the grammar's parser, and the tests keep the two in
+  /// step. The lookbehind keeps a word like `carpool #1` out: its
+  /// `pool` is part of a longer word, not a link prefix.
+  static final RegExp _idLink = RegExp(
+    r'(?<![a-z])(?:post changes|take down request|take down|takedown request'
+    r'|takedown|mod action|post|thumb|flag|note|forum|topic|comment|pool'
+    r'|user|artist|ban|bur|alias|implication|record|wiki|set|blip|ticket)'
+    r'\s+#(\d+)(?!\w)',
+    caseSensitive: false,
+  );
 
   /// A placeholder as an engine may leave it: padded with spaces
   /// around its index, or with its runes swapped.
@@ -45,14 +64,26 @@ class MarkupProtector {
 
   String _placeholder(int index) => '\uE000$index\uE001';
 
-  /// Returns [dtext] with every DText tag replaced by a placeholder.
+  /// Returns [dtext] with every DText tag and id link replaced by a
+  /// placeholder.
   String protect(String dtext) {
     _placeholders.clear();
     var index = 0;
-    return dtext.replaceAllMapped(_tag, (match) {
+    String placeholderFor(String text) {
       final placeholder = _placeholder(index++);
-      _placeholders[placeholder] = match[0]!;
+      _placeholders[placeholder] = text;
       return placeholder;
+    }
+
+    // The tags go first: a `[url=...]` label may hold an id link, and
+    // the placeholder the label becomes leaves the link nothing to
+    // match against — the link rides inside the tag's placeholder,
+    // safe from the engine with the tag itself.
+    final tagged = dtext.replaceAllMapped(_tag, (match) {
+      return placeholderFor(match[0]!);
+    });
+    return tagged.replaceAllMapped(_idLink, (match) {
+      return placeholderFor(match[0]!);
     });
   }
 
