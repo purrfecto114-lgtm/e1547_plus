@@ -261,10 +261,8 @@ class _AboutVersionState extends State<AboutVersion> {
               showDialog(
                 context: dialogContext,
                 barrierDismissible: false,
-                builder: (_) => UpdateFlowDialog(
-                  installer: installer,
-                  asset: asset!,
-                ),
+                builder: (_) =>
+                    UpdateFlowDialog(installer: installer, asset: asset!),
               );
             },
             child: Text(AppLocalizations.of(dialogContext).actionDownload),
@@ -600,13 +598,13 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
 
   Future<void> _download() async {
     try {
-      final path = await widget.installer.download(
-        widget.asset,
-        (received, total) {
-          if (!mounted || total <= 0) return;
-          setState(() => _progress = received / total);
-        },
-      );
+      final path = await widget.installer.download(widget.asset, (
+        received,
+        total,
+      ) {
+        if (!mounted || total <= 0) return;
+        setState(() => _progress = received / total);
+      });
       if (mounted) setState(() => _downloaded = path);
     } on UpdateDownloadException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -650,10 +648,7 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
           ] else ...[
             Text(l10n.updaterDownloading),
             const SizedBox(height: 12),
-            LinearProgressIndicator(
-              value: _progress,
-              minHeight: 6,
-            ),
+            LinearProgressIndicator(value: _progress, minHeight: 6),
           ],
         ],
       ),

@@ -74,7 +74,10 @@ class MarkupProtector {
     final sourceTags = _placeholders.values.toList(growable: false);
     if (sourceTags.isEmpty) return cleaned;
     final tagPattern = RegExp(r'\[[^\[\]]+\]');
-    final answerTags = tagPattern.allMatches(cleaned).map((m) => m[0]!).toList();
+    final answerTags = tagPattern
+        .allMatches(cleaned)
+        .map((m) => m[0]!)
+        .toList();
     if (answerTags.length <= sourceTags.length) return cleaned;
     final budget = <String, int>{};
     for (final tag in sourceTags) {

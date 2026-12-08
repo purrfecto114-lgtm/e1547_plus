@@ -500,9 +500,7 @@ void main() {
       );
       addTearDown(staged.close);
       final triggers = await staged
-          .customSelect(
-            "SELECT name FROM sqlite_master WHERE type = 'trigger'",
-          )
+          .customSelect("SELECT name FROM sqlite_master WHERE type = 'trigger'")
           .get();
       expect(
         triggers.map((row) => row.read<String>('name')),

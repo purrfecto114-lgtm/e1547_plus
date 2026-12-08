@@ -477,7 +477,7 @@ class UserInfo extends StatelessWidget {
                             Icons.thumbs_up_down,
                             l10n.userFeedback,
                             '$positive positive, $neutral neutral, '
-                                '$negative negative',
+                            '$negative negative',
                           ),
                         if ([
                               if (stats.canApprovePosts) 'approve posts',

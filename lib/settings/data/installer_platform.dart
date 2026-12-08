@@ -170,14 +170,12 @@ class UnsupportedInstallPlatform extends InstallPlatform {
   AppAsset? pickAsset(List<AppAsset>? assets) => null;
 
   @override
-  Future<String> downloadTarget(String name) => throw UnsupportedError(
-    'this platform cannot install updates in-app',
-  );
+  Future<String> downloadTarget(String name) =>
+      throw UnsupportedError('this platform cannot install updates in-app');
 
   @override
-  Future<void> install(String path) => throw UnsupportedError(
-    'this platform cannot install updates in-app',
-  );
+  Future<void> install(String path) =>
+      throw UnsupportedError('this platform cannot install updates in-app');
 }
 
 /// A failure of the platform install step.

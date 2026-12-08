@@ -25,13 +25,16 @@ void main() {
       expect(node.children.single, isA<DTextParagraph>());
     });
 
-    test('inline depth limit ten thousand bolds degrade to text instead of overflowing', () {
-      final hostile = '${'[b]' * 10000}text${'[/b]' * 10000}';
-      final result = DTextGrammar().parse(hostile);
-      // The parse must complete and never overflow; the tag past the
-      // cap degrades to plain text.
-      expect(result, isNotNull);
-    });
+    test(
+      'inline depth limit ten thousand bolds degrade to text instead of overflowing',
+      () {
+        final hostile = '${'[b]' * 10000}text${'[/b]' * 10000}';
+        final result = DTextGrammar().parse(hostile);
+        // The parse must complete and never overflow; the tag past the
+        // cap degrades to plain text.
+        expect(result, isNotNull);
+      },
+    );
 
     test('deeply nested sections degrade to text instead of overflowing', () {
       final input = '${'[section]' * 10000}text${'[/section]' * 10000}';

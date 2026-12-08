@@ -195,10 +195,10 @@ class PostDetail extends StatelessWidget {
                                                   // guessing why a
                                                   // translation stopped.
                                                   const Padding(
-                                                    padding: EdgeInsets
-                                                        .symmetric(
-                                                      horizontal: 20,
-                                                    ),
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          horizontal: 20,
+                                                        ),
                                                     child:
                                                         TranslationErrorNotice(),
                                                   ),

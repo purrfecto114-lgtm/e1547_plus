@@ -129,9 +129,7 @@ class _AccountFormState extends State<AccountForm> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(AppLocalizations.of(context).identityInsecureHostTitle),
-          content: Text(
-            AppLocalizations.of(context).identityInsecureHostBody,
-          ),
+          content: Text(AppLocalizations.of(context).identityInsecureHostBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),

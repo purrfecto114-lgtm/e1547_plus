@@ -64,13 +64,16 @@ void main() {
       expect(store.containsKey('translationApiKey'), isFalse);
     });
 
-    test('a write before the load completes wins over the stored value', () async {
-      store['translationApiKey'] = 'stale';
-      final setting = SecureStringSetting(key: 'translationApiKey');
-      setting.value = 'fresh';
-      await setting.loaded.future;
-      expect(setting.value, 'fresh');
-    });
+    test(
+      'a write before the load completes wins over the stored value',
+      () async {
+        store['translationApiKey'] = 'stale';
+        final setting = SecureStringSetting(key: 'translationApiKey');
+        setting.value = 'fresh';
+        await setting.loaded.future;
+        expect(setting.value, 'fresh');
+      },
+    );
   });
 
   group('migration from plain preferences', () {
@@ -82,20 +85,14 @@ void main() {
       await Settings.migratePreferences(prefs);
       expect(store['translationApiKey'], 'plain-secret');
       expect(prefs.getString('translationApiKey'), isNull);
-      expect(
-        prefs.getBool(SecureStringSetting.migrationMarker),
-        isTrue,
-      );
+      expect(prefs.getBool(SecureStringSetting.migrationMarker), isTrue);
     });
 
     test('stamps the marker without a stored key', () async {
       final prefs = await SharedPreferences.getInstance();
       await Settings.migratePreferences(prefs);
       expect(store.isEmpty, isTrue);
-      expect(
-        prefs.getBool(SecureStringSetting.migrationMarker),
-        isTrue,
-      );
+      expect(prefs.getBool(SecureStringSetting.migrationMarker), isTrue);
     });
 
     test('never resurrects a key the user replaced', () async {
