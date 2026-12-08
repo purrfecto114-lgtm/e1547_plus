@@ -49,11 +49,10 @@ class DrawerDenyTile extends StatelessWidget {
         children: [
           Expanded(
             child: Wrap(
-              children: entry
-                  .split(' ')
-                  .where((tag) => tag.isNotEmpty)
-                  .map(DenyListTagCard.new)
-                  .toList(),
+              // TagMap keeps group entries like "-( a b )" whole: a
+              // bare split tears them into bracket cards that lose
+              // their prefix's color and meaning.
+              children: TagMap(entry).tags.map(DenyListTagCard.new).toList(),
             ),
           ),
         ],
