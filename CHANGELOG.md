@@ -1,5 +1,23 @@
 # Changelog
 
+# Changelog
+
+## [22.12.0-rc.9] - {DATE}
+
+### Added
+- the translation settings answer their master switch: everything
+  below it — the part toggles, the engine picker and its fields, the
+  dictionary import — dims and locks while translations are off, and
+  comes back exactly as it was left when the switch flips on
+- the translation section carries a machine-translation disclaimer:
+  the words under an original text are a machine's guess, not a
+  replacement for it
+
+### Fixed
+- pool pages offer a page jump again: their context drawer lost it
+  when the drawer was rebuilt, and a pool longer than a screen had no
+  reachable jump at all — the footer's own hides behind infinite
+  scrolling, the same reason the posts search keeps a drawer copy
 ## [22.12.0-rc.8] - 2026-12-08
 
 ### Added
@@ -2874,3 +2892,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.5+257...22.12.0-rc.6+258
 [22.12.0-rc.7+259]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.6+258...22.12.0-rc.7+259
 [22.12.0-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.7+259...22.12.0-rc.8+260
+[22.12.0-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.8+260...22.12.0-rc.9+261

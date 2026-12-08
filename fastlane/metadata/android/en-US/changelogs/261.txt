@@ -1,0 +1,8 @@
+a release candidate: the translation settings now answer their master switch, and pool pages get their page jump back.
+
+added:
+- everything below the translation master switch dims and locks while translations are off
+- the translation section carries a machine-translation disclaimer
+
+fixed:
+- pool pages offer a page jump in their context drawer again
