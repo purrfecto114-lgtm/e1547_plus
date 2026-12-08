@@ -2842,4 +2842,38 @@ class AppLocalizationsVi extends AppLocalizations {
   ) {
     return '$received/$total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Dung lượng tải xuống: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Trình cài đặt của hệ thống đã tiếp quản — hãy hoàn tất cập nhật ở đó.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Bản tải xuống không khớp checksum. Nó có thể bị hỏng trên đường truyền — hãy thử lại.';
+
+  @override
+  String get updaterErrorDownload => 'Tải xuống thất bại.';
+
+  @override
+  String get updaterErrorNetwork => 'Mạng thất bại.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Gói đã tải được ký bằng khóa khác nên không thể cài đè lên ứng dụng này.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Thiết bị này không có trình cài đặt gói.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Tệp đã tải không còn nữa. Hãy tải lại.';
+
+  @override
+  String get updaterErrorInstall => 'Cài đặt thất bại.';
 }

@@ -2678,5 +2678,14 @@
   "updaterInstalling": "Avvio del programma di installazione…",
   "updaterDownloadRetry": "Riprova",
   "updaterDownloadConnecting": "Connessione…",
-  "updaterDownloadProgress": "{received} di {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} di {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Dimensione del download: {size}",
+  "updaterInstallHandedOver": "Il programma di installazione del sistema ha preso il controllo — concludi l’aggiornamento lì.",
+  "updaterErrorDigest": "Il download non corrisponde al checksum. Potrebbe essersi corrotto lungo la strada — riprova.",
+  "updaterErrorDownload": "Il download non è riuscito.",
+  "updaterErrorNetwork": "La rete non è riuscita.",
+  "updaterErrorSignature": "Il pacchetto scaricato è firmato con una chiave diversa e non può sostituire questa app.",
+  "updaterErrorNoInstaller": "Nessun programma di installazione di pacchetti disponibile su questo dispositivo.",
+  "updaterErrorFileMissing": "Il file scaricato è scomparso. Scaricalo di nuovo.",
+  "updaterErrorInstall": "L’installazione non è riuscita."
 }

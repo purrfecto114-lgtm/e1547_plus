@@ -2678,5 +2678,14 @@
   "updaterInstalling": "Uruchamianie instalatora…",
   "updaterDownloadRetry": "Ponów",
   "updaterDownloadConnecting": "Łączenie…",
-  "updaterDownloadProgress": "{received} z {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} z {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Rozmiar pobierania: {size}",
+  "updaterInstallHandedOver": "Instalator systemu przejął stery — dokończ aktualizację tam.",
+  "updaterErrorDigest": "Pobrany plik nie zgadza się z sumą kontrolną. Mógł zostać uszkodzony w drodze — spróbuj ponownie.",
+  "updaterErrorDownload": "Pobieranie nie powiodło się.",
+  "updaterErrorNetwork": "Sieć zawiodła.",
+  "updaterErrorSignature": "Pobrana paczka jest podpisana innym kluczem i nie może zastąpić tej aplikacji.",
+  "updaterErrorNoInstaller": "Na tym urządzeniu nie ma instalatora pakietów.",
+  "updaterErrorFileMissing": "Pobrany plik zniknął. Pobierz go ponownie.",
+  "updaterErrorInstall": "Instalacja nie powiodła się."
 }

@@ -864,5 +864,14 @@
   "updaterInstalling": "正在启动安装器…",
   "updaterDownloadRetry": "重试",
   "updaterDownloadConnecting": "连接中…",
-  "updaterDownloadProgress": "{received} / {total}（{percent}）· {speed}/s"
+  "updaterDownloadProgress": "{received} / {total}（{percent}）· {speed}/s",
+  "updaterDownloadSize": "下载大小：{size}",
+  "updaterInstallHandedOver": "已交给系统安装器——请在系统界面完成更新。",
+  "updaterErrorDigest": "下载内容与校验和不符，可能传输中损坏——请重试。",
+  "updaterErrorDownload": "下载失败。",
+  "updaterErrorNetwork": "网络出错。",
+  "updaterErrorSignature": "下载的安装包签名与当前应用不一致，无法覆盖安装。",
+  "updaterErrorNoInstaller": "此设备上没有可用的包安装器。",
+  "updaterErrorFileMissing": "下载的文件已不存在，请重新下载。",
+  "updaterErrorInstall": "安装失败。"
 }

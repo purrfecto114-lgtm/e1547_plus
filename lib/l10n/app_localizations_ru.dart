@@ -2895,4 +2895,38 @@ class AppLocalizationsRu extends AppLocalizations {
   ) {
     return '$received из $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Размер загрузки: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Системный установщик принял эстафету — завершите обновление там.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Загрузка не совпадает с контрольной суммой. Она могла повредиться в пути — попробуйте ещё раз.';
+
+  @override
+  String get updaterErrorDownload => 'Не удалось скачать.';
+
+  @override
+  String get updaterErrorNetwork => 'Сеть не работает.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Скачанный пакет подписан другим ключом и не может заменить это приложение.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'На этом устройстве нет установщика пакетов.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Скачанный файл исчез. Скачайте его заново.';
+
+  @override
+  String get updaterErrorInstall => 'Не удалось установить.';
 }

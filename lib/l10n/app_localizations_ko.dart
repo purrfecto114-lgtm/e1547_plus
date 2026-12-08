@@ -2792,4 +2792,36 @@ class AppLocalizationsKo extends AppLocalizations {
   ) {
     return '$total 중 $received ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return '다운로드 크기: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      '시스템 설치 관리자가 이어받았습니다. 그쪽에서 업데이트를 완료하세요.';
+
+  @override
+  String get updaterErrorDigest =>
+      '다운로드가 체크섬과 일치하지 않습니다. 전송 중 손상되었을 수 있으니 다시 시도하세요.';
+
+  @override
+  String get updaterErrorDownload => '다운로드에 실패했습니다.';
+
+  @override
+  String get updaterErrorNetwork => '네트워크에 실패했습니다.';
+
+  @override
+  String get updaterErrorSignature =>
+      '다운로드한 패키지가 다른 키로 서명되어 이 앱 위에 설치할 수 없습니다.';
+
+  @override
+  String get updaterErrorNoInstaller => '이 기기에서는 패키지 설치 관리자를 사용할 수 없습니다.';
+
+  @override
+  String get updaterErrorFileMissing => '다운로드한 파일이 사라졌습니다. 다시 다운로드하세요.';
+
+  @override
+  String get updaterErrorInstall => '설치에 실패했습니다.';
 }

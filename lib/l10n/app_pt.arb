@@ -864,5 +864,14 @@
   "updaterInstalling": "Iniciando o instalador…",
   "updaterDownloadRetry": "Tentar novamente",
   "updaterDownloadConnecting": "Conectando…",
-  "updaterDownloadProgress": "{received} de {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} de {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Tamanho do download: {size}",
+  "updaterInstallHandedOver": "O instalador do sistema assumiu — conclua a atualização lá.",
+  "updaterErrorDigest": "O download não corresponde à soma de verificação. Ele pode ter sido corrompido no caminho — tente de novo.",
+  "updaterErrorDownload": "O download falhou.",
+  "updaterErrorNetwork": "A rede falhou.",
+  "updaterErrorSignature": "O pacote baixado está assinado com uma chave diferente e não pode ser instalado sobre este app.",
+  "updaterErrorNoInstaller": "Nenhum instalador de pacotes está disponível neste dispositivo.",
+  "updaterErrorFileMissing": "O arquivo baixado sumiu. Baixe novamente.",
+  "updaterErrorInstall": "A instalação falhou."
 }

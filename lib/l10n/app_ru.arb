@@ -864,5 +864,14 @@
   "updaterInstalling": "Запуск установщика…",
   "updaterDownloadRetry": "Повторить",
   "updaterDownloadConnecting": "Подключение…",
-  "updaterDownloadProgress": "{received} из {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} из {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Размер загрузки: {size}",
+  "updaterInstallHandedOver": "Системный установщик принял эстафету — завершите обновление там.",
+  "updaterErrorDigest": "Загрузка не совпадает с контрольной суммой. Она могла повредиться в пути — попробуйте ещё раз.",
+  "updaterErrorDownload": "Не удалось скачать.",
+  "updaterErrorNetwork": "Сеть не работает.",
+  "updaterErrorSignature": "Скачанный пакет подписан другим ключом и не может заменить это приложение.",
+  "updaterErrorNoInstaller": "На этом устройстве нет установщика пакетов.",
+  "updaterErrorFileMissing": "Скачанный файл исчез. Скачайте его заново.",
+  "updaterErrorInstall": "Не удалось установить."
 }

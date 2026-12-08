@@ -864,5 +864,14 @@
   "updaterInstalling": "Iniciando el instalador…",
   "updaterDownloadRetry": "Reintentar",
   "updaterDownloadConnecting": "Conectando…",
-  "updaterDownloadProgress": "{received} de {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} de {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Tamaño de la descarga: {size}",
+  "updaterInstallHandedOver": "El instalador del sistema ha tomado el control — termina la actualización allí.",
+  "updaterErrorDigest": "La descarga no coincide con la suma de verificación. Puede haberse corrompido en el camino — inténtalo de nuevo.",
+  "updaterErrorDownload": "La descarga falló.",
+  "updaterErrorNetwork": "La red falló.",
+  "updaterErrorSignature": "El paquete descargado está firmado con una clave distinta y no puede instalarse sobre esta app.",
+  "updaterErrorNoInstaller": "No hay ningún instalador de paquetes disponible en este dispositivo.",
+  "updaterErrorFileMissing": "El archivo descargado ya no está. Descárgalo de nuevo.",
+  "updaterErrorInstall": "La instalación falló."
 }

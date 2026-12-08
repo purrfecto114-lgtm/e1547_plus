@@ -864,5 +864,14 @@
   "updaterInstalling": "インストーラーを起動しています…",
   "updaterDownloadRetry": "再試行",
   "updaterDownloadConnecting": "接続中…",
-  "updaterDownloadProgress": "{total} 中 {received}（{percent}）· {speed}/s"
+  "updaterDownloadProgress": "{total} 中 {received}（{percent}）· {speed}/s",
+  "updaterDownloadSize": "ダウンロードサイズ：{size}",
+  "updaterInstallHandedOver": "システムのインストーラーに引き継ぎました。そちらで更新を完了してください。",
+  "updaterErrorDigest": "ダウンロードがチェックサムと一致しません。転送中に破損した可能性があります。もう一度お試しください。",
+  "updaterErrorDownload": "ダウンロードに失敗しました。",
+  "updaterErrorNetwork": "ネットワークに失敗しました。",
+  "updaterErrorSignature": "ダウンロードしたパッケージは別の鍵で署名されており、このアプリの上にインストールできません。",
+  "updaterErrorNoInstaller": "このデバイスではパッケージインストーラーを利用できません。",
+  "updaterErrorFileMissing": "ダウンロードしたファイルが見つかりません。もう一度ダウンロードしてください。",
+  "updaterErrorInstall": "インストールに失敗しました。"
 }

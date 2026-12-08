@@ -2838,5 +2838,23 @@
       "percent": {"type": "String"},
       "speed": {"type": "String"}
     }
-  }
+  },
+  "updaterDownloadSize": "Download size: {size}",
+  "@updaterDownloadSize": {"placeholders": {"size": {"type": "String"}}},
+  "updaterInstallHandedOver": "The system installer has taken over \u2014 finish the update there.",
+  "@updaterInstallHandedOver": {},
+  "updaterErrorDigest": "The download did not match the checksum. It may have been corrupted on the way \u2014 try again.",
+  "@updaterErrorDigest": {},
+  "updaterErrorDownload": "The download failed.",
+  "@updaterErrorDownload": {},
+  "updaterErrorNetwork": "The network failed.",
+  "@updaterErrorNetwork": {},
+  "updaterErrorSignature": "The downloaded package is signed by a different key and cannot be installed over this app.",
+  "@updaterErrorSignature": {},
+  "updaterErrorNoInstaller": "No package installer is available on this device.",
+  "@updaterErrorNoInstaller": {},
+  "updaterErrorFileMissing": "The downloaded file is gone. Download it again.",
+  "@updaterErrorFileMissing": {},
+  "updaterErrorInstall": "The install failed.",
+  "@updaterErrorInstall": {}
 }

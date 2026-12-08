@@ -864,5 +864,14 @@
   "updaterInstalling": "正在啟動安裝器…",
   "updaterDownloadRetry": "重試",
   "updaterDownloadConnecting": "連線中…",
-  "updaterDownloadProgress": "{received} / {total}（{percent}）· {speed}/s"
+  "updaterDownloadProgress": "{received} / {total}（{percent}）· {speed}/s",
+  "updaterDownloadSize": "下載大小：{size}",
+  "updaterInstallHandedOver": "已交給系統安裝器——請在系統介面完成更新。",
+  "updaterErrorDigest": "下載內容與校驗和不符，可能傳輸中損壞——請重試。",
+  "updaterErrorDownload": "下載失敗。",
+  "updaterErrorNetwork": "網路出錯。",
+  "updaterErrorSignature": "下載的安裝包簽名與目前應用不一致，無法覆蓋安裝。",
+  "updaterErrorNoInstaller": "此裝置上沒有可用的套件安裝器。",
+  "updaterErrorFileMissing": "下載的檔案已不存在，請重新下載。",
+  "updaterErrorInstall": "安裝失敗。"
 }

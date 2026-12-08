@@ -233,6 +233,29 @@ class _AboutVersionState extends State<AboutVersion> {
                       ],
                     )
                     .reduce((a, b) => [...a, ...b]),
+                // The package's size names what the download button
+                // costs: the universal apk is twice the arm64 one, and
+                // a reader on a metered connection deserves to know
+                // before the button starts spending it.
+                Builder(
+                  builder: (context) {
+                    final installer = UpdateInstaller();
+                    final asset = installer.pickAsset(versions.first.assets);
+                    installer.dispose();
+                    if (asset == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        AppLocalizations.of(
+                          dialogContext,
+                        ).updaterDownloadSize(formatByteSize(asset.size)),
+                        style: TextStyle(
+                          color: dimTextColor(dialogContext, 0.5),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -257,9 +280,13 @@ class _AboutVersionState extends State<AboutVersion> {
                 openGithub();
                 return;
               }
+              // The page's context outlives this dialog; the dialog's
+              // own context dies with the pop below, and opening the
+              // next dialog through it races the route's teardown.
+              final pageContext = context;
               popDialog(dialogContext);
               showDialog(
-                context: dialogContext,
+                context: pageContext,
                 barrierDismissible: false,
                 builder: (_) =>
                     UpdateFlowDialog(installer: installer, asset: asset!),
@@ -280,11 +307,16 @@ class _AboutVersionState extends State<AboutVersion> {
         message = AppLocalizations.of(context).updaterFetching;
         icon = aboutIcon(FontAwesomeIcons.clockRotateLeft);
       } else if (data == null) {
+        // A failed check stays on its own tile: the reader taps again
+        // to retry, and only the tile's own subtitle explains the
+        // failure — jumping straight to the browser hides whether the
+        // next attempt would have worked.
         message = AppLocalizations.of(context).updaterCheckFailed;
-        onTap = openGithub;
+        onTap = widget.newVersions?.revalidate;
         icon = aboutIcon(FontAwesomeIcons.circleExclamation);
       } else if (data.isEmpty) {
         message = AppLocalizations.of(context).updaterNewest;
+        onTap = widget.newVersions?.revalidate;
         icon = aboutIcon(FontAwesomeIcons.clockRotateLeft);
       } else {
         message = AppLocalizations.of(
@@ -589,6 +621,7 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
   int _received = 0;
   int _speed = 0;
   String? _error;
+  String? _errorDetail;
   String? _downloaded;
   bool _installing = false;
 
@@ -598,9 +631,52 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
     _download();
   }
 
+  @override
+  void dispose() {
+    // The dialog owns its installer: the dio it holds must not
+    // outlive the route it was built for.
+    widget.installer.dispose();
+    super.dispose();
+  }
+
+  /// Maps an exception of the download or install path onto a message
+  /// a reader can act on, with the technical detail kept for the
+  /// tooltip.
+  ///
+  /// The raw errors name their cause in English developer terms
+  /// ("the asset digest does not match"); the interface speaks the
+  /// reader's language and says what to do about it.
+  (String, String?) _describeError(Object error) {
+    final l10n = AppLocalizations.of(context);
+    switch (error) {
+      case UpdateDownloadException _:
+        if (error.message.contains('digest')) {
+          return (l10n.updaterErrorDigest, null);
+        }
+        return (l10n.updaterErrorDownload, error.message);
+      case InstallException _:
+        final detail = error.cause?.toString();
+        // The android channel's codes name what the platform refused;
+        // the platform's own exception carries them.
+        if (detail?.contains('signature_mismatch') ?? false) {
+          return (l10n.updaterErrorSignature, null);
+        }
+        if (detail?.contains('no_installer') ?? false) {
+          return (l10n.updaterErrorNoInstaller, null);
+        }
+        if (detail?.contains('file_missing') ?? false) {
+          return (l10n.updaterErrorFileMissing, null);
+        }
+        return (l10n.updaterErrorInstall, detail);
+      default:
+        return (l10n.updaterErrorNetwork, error.toString());
+    }
+  }
+
   Future<void> _download() async {
     setState(() {
       _error = null;
+      _errorDetail = null;
       _downloaded = null;
       _progress = null;
     });
@@ -633,10 +709,14 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
         });
       });
       if (mounted) setState(() => _downloaded = path);
-    } on UpdateDownloadException catch (e) {
-      if (mounted) setState(() => _error = e.message);
     } on Object catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) {
+        final (message, detail) = _describeError(e);
+        setState(() {
+          _error = message;
+          _errorDetail = detail;
+        });
+      }
     }
   }
 
@@ -644,12 +724,26 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
     setState(() => _installing = true);
     try {
       await widget.installer.install(_downloaded!);
-      if (mounted) popDialog(context);
+      // The platform flow took over: android shows its own package
+      // installer, the desktop its own handler. The dialog says so
+      // and closes on its own — a dialog that sits silent while the
+      // system installer waits behind it reads as if nothing happened.
+      if (mounted) {
+        final messenger = ScaffoldMessenger.of(context);
+        final l10n = AppLocalizations.of(context);
+        popDialog(context);
+        messenger.clearSnackBars();
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.updaterInstallHandedOver)),
+        );
+      }
     } on Object catch (e) {
       if (mounted) {
+        final (message, detail) = _describeError(e);
         setState(() {
           _installing = false;
-          _error = e.toString();
+          _error = message;
+          _errorDetail = detail;
         });
       }
     }
@@ -665,12 +759,21 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_error != null) ...[
-            Text(l10n.updaterDownloadFailed),
-            const SizedBox(height: 8),
             Text(
               _error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
+            if (_errorDetail != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _errorDetail!,
+                  style: TextStyle(
+                    color: dimTextColor(context, 0.5),
+                    fontSize: 12,
+                  ),
+                ),
+              ),
           ] else if (_installing) ...[
             // The installer hands over to the system flow, which the
             // app cannot observe: an indeterminate line is the honest

@@ -864,5 +864,14 @@
   "updaterInstalling": "Démarrage du programme d’installation…",
   "updaterDownloadRetry": "Réessayer",
   "updaterDownloadConnecting": "Connexion…",
-  "updaterDownloadProgress": "{received} sur {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} sur {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Taille du téléchargement : {size}",
+  "updaterInstallHandedOver": "Le programme d’installation du système a pris le relais — terminez la mise à jour là-bas.",
+  "updaterErrorDigest": "Le téléchargement ne correspond pas à la somme de contrôle. Il a peut-être été corrompu en route — réessaie.",
+  "updaterErrorDownload": "Le téléchargement a échoué.",
+  "updaterErrorNetwork": "Le réseau a échoué.",
+  "updaterErrorSignature": "Le paquet téléchargé est signé avec une autre clé et ne peut pas remplacer cette application.",
+  "updaterErrorNoInstaller": "Aucun programme d’installation de paquets n’est disponible sur cet appareil.",
+  "updaterErrorFileMissing": "Le fichier téléchargé a disparu. Télécharge-le à nouveau.",
+  "updaterErrorInstall": "L’installation a échoué."
 }

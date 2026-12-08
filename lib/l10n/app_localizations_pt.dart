@@ -2864,4 +2864,38 @@ class AppLocalizationsPt extends AppLocalizations {
   ) {
     return '$received de $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Tamanho do download: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'O instalador do sistema assumiu — conclua a atualização lá.';
+
+  @override
+  String get updaterErrorDigest =>
+      'O download não corresponde à soma de verificação. Ele pode ter sido corrompido no caminho — tente de novo.';
+
+  @override
+  String get updaterErrorDownload => 'O download falhou.';
+
+  @override
+  String get updaterErrorNetwork => 'A rede falhou.';
+
+  @override
+  String get updaterErrorSignature =>
+      'O pacote baixado está assinado com uma chave diferente e não pode ser instalado sobre este app.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Nenhum instalador de pacotes está disponível neste dispositivo.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'O arquivo baixado sumiu. Baixe novamente.';
+
+  @override
+  String get updaterErrorInstall => 'A instalação falhou.';
 }

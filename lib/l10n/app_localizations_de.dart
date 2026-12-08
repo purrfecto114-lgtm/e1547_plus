@@ -2877,4 +2877,38 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return '$received von $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Downloadgröße: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Das System-Installationsprogramm hat übernommen — schließe das Update dort ab.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Der Download stimmt nicht mit der Prüfsumme überein. Er wurde vielleicht auf dem Weg beschädigt — versuche es erneut.';
+
+  @override
+  String get updaterErrorDownload => 'Der Download ist fehlgeschlagen.';
+
+  @override
+  String get updaterErrorNetwork => 'Das Netzwerk ist fehlgeschlagen.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Das geladene Paket ist mit einem anderen Schlüssel signiert und kann diese App nicht ersetzen.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Auf diesem Gerät ist kein Paket-Installationsprogramm verfügbar.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Die geladene Datei ist verschwunden. Lade sie erneut.';
+
+  @override
+  String get updaterErrorInstall => 'Die Installation ist fehlgeschlagen.';
 }

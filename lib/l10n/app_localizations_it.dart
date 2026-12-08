@@ -2860,4 +2860,38 @@ class AppLocalizationsIt extends AppLocalizations {
   ) {
     return '$received di $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Dimensione del download: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Il programma di installazione del sistema ha preso il controllo — concludi l’aggiornamento lì.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Il download non corrisponde al checksum. Potrebbe essersi corrotto lungo la strada — riprova.';
+
+  @override
+  String get updaterErrorDownload => 'Il download non è riuscito.';
+
+  @override
+  String get updaterErrorNetwork => 'La rete non è riuscita.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Il pacchetto scaricato è firmato con una chiave diversa e non può sostituire questa app.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Nessun programma di installazione di pacchetti disponibile su questo dispositivo.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Il file scaricato è scomparso. Scaricalo di nuovo.';
+
+  @override
+  String get updaterErrorInstall => 'L’installazione non è riuscita.';
 }

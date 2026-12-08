@@ -2901,4 +2901,38 @@ class AppLocalizationsPl extends AppLocalizations {
   ) {
     return '$received z $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Rozmiar pobierania: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Instalator systemu przejął stery — dokończ aktualizację tam.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Pobrany plik nie zgadza się z sumą kontrolną. Mógł zostać uszkodzony w drodze — spróbuj ponownie.';
+
+  @override
+  String get updaterErrorDownload => 'Pobieranie nie powiodło się.';
+
+  @override
+  String get updaterErrorNetwork => 'Sieć zawiodła.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Pobrana paczka jest podpisana innym kluczem i nie może zastąpić tej aplikacji.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Na tym urządzeniu nie ma instalatora pakietów.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Pobrany plik zniknął. Pobierz go ponownie.';
+
+  @override
+  String get updaterErrorInstall => 'Instalacja nie powiodła się.';
 }

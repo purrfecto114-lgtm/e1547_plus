@@ -2678,5 +2678,14 @@
   "updaterInstalling": "Đang khởi động trình cài đặt…",
   "updaterDownloadRetry": "Thử lại",
   "updaterDownloadConnecting": "Đang kết nối…",
-  "updaterDownloadProgress": "{received}/{total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received}/{total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Dung lượng tải xuống: {size}",
+  "updaterInstallHandedOver": "Trình cài đặt của hệ thống đã tiếp quản — hãy hoàn tất cập nhật ở đó.",
+  "updaterErrorDigest": "Bản tải xuống không khớp checksum. Nó có thể bị hỏng trên đường truyền — hãy thử lại.",
+  "updaterErrorDownload": "Tải xuống thất bại.",
+  "updaterErrorNetwork": "Mạng thất bại.",
+  "updaterErrorSignature": "Gói đã tải được ký bằng khóa khác nên không thể cài đè lên ứng dụng này.",
+  "updaterErrorNoInstaller": "Thiết bị này không có trình cài đặt gói.",
+  "updaterErrorFileMissing": "Tệp đã tải không còn nữa. Hãy tải lại.",
+  "updaterErrorInstall": "Cài đặt thất bại."
 }

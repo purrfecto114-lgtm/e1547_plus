@@ -2758,6 +2758,35 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '$received / $total（$percent）· $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return '下载大小：$size';
+  }
+
+  @override
+  String get updaterInstallHandedOver => '已交给系统安装器——请在系统界面完成更新。';
+
+  @override
+  String get updaterErrorDigest => '下载内容与校验和不符，可能传输中损坏——请重试。';
+
+  @override
+  String get updaterErrorDownload => '下载失败。';
+
+  @override
+  String get updaterErrorNetwork => '网络出错。';
+
+  @override
+  String get updaterErrorSignature => '下载的安装包签名与当前应用不一致，无法覆盖安装。';
+
+  @override
+  String get updaterErrorNoInstaller => '此设备上没有可用的包安装器。';
+
+  @override
+  String get updaterErrorFileMissing => '下载的文件已不存在，请重新下载。';
+
+  @override
+  String get updaterErrorInstall => '安装失败。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5513,4 +5542,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   ) {
     return '$received / $total（$percent）· $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return '下載大小：$size';
+  }
+
+  @override
+  String get updaterInstallHandedOver => '已交給系統安裝器——請在系統介面完成更新。';
+
+  @override
+  String get updaterErrorDigest => '下載內容與校驗和不符，可能傳輸中損壞——請重試。';
+
+  @override
+  String get updaterErrorDownload => '下載失敗。';
+
+  @override
+  String get updaterErrorNetwork => '網路出錯。';
+
+  @override
+  String get updaterErrorSignature => '下載的安裝包簽名與目前應用不一致，無法覆蓋安裝。';
+
+  @override
+  String get updaterErrorNoInstaller => '此裝置上沒有可用的套件安裝器。';
+
+  @override
+  String get updaterErrorFileMissing => '下載的檔案已不存在，請重新下載。';
+
+  @override
+  String get updaterErrorInstall => '安裝失敗。';
 }

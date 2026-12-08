@@ -864,5 +864,14 @@
   "updaterInstalling": "Installer wird gestartet…",
   "updaterDownloadRetry": "Erneut versuchen",
   "updaterDownloadConnecting": "Verbinde…",
-  "updaterDownloadProgress": "{received} von {total} ({percent}) · {speed}/s"
+  "updaterDownloadProgress": "{received} von {total} ({percent}) · {speed}/s",
+  "updaterDownloadSize": "Downloadgröße: {size}",
+  "updaterInstallHandedOver": "Das System-Installationsprogramm hat übernommen — schließe das Update dort ab.",
+  "updaterErrorDigest": "Der Download stimmt nicht mit der Prüfsumme überein. Er wurde vielleicht auf dem Weg beschädigt — versuche es erneut.",
+  "updaterErrorDownload": "Der Download ist fehlgeschlagen.",
+  "updaterErrorNetwork": "Das Netzwerk ist fehlgeschlagen.",
+  "updaterErrorSignature": "Das geladene Paket ist mit einem anderen Schlüssel signiert und kann diese App nicht ersetzen.",
+  "updaterErrorNoInstaller": "Auf diesem Gerät ist kein Paket-Installationsprogramm verfügbar.",
+  "updaterErrorFileMissing": "Die geladene Datei ist verschwunden. Lade sie erneut.",
+  "updaterErrorInstall": "Die Installation ist fehlgeschlagen."
 }

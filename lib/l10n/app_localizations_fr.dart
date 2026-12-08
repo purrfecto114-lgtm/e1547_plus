@@ -2877,4 +2877,38 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return '$received sur $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Taille du téléchargement : $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Le programme d’installation du système a pris le relais — terminez la mise à jour là-bas.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Le téléchargement ne correspond pas à la somme de contrôle. Il a peut-être été corrompu en route — réessaie.';
+
+  @override
+  String get updaterErrorDownload => 'Le téléchargement a échoué.';
+
+  @override
+  String get updaterErrorNetwork => 'Le réseau a échoué.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Le paquet téléchargé est signé avec une autre clé et ne peut pas remplacer cette application.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Aucun programme d’installation de paquets n’est disponible sur cet appareil.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Le fichier téléchargé a disparu. Télécharge-le à nouveau.';
+
+  @override
+  String get updaterErrorInstall => 'L’installation a échoué.';
 }

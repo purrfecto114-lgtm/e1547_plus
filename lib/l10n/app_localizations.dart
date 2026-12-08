@@ -4977,6 +4977,60 @@ abstract class AppLocalizations {
     String percent,
     String speed,
   );
+
+  /// No description provided for @updaterDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download size: {size}'**
+  String updaterDownloadSize(String size);
+
+  /// No description provided for @updaterInstallHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The system installer has taken over — finish the update there.'**
+  String get updaterInstallHandedOver;
+
+  /// No description provided for @updaterErrorDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not match the checksum. It may have been corrupted on the way — try again.'**
+  String get updaterErrorDigest;
+
+  /// No description provided for @updaterErrorDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed.'**
+  String get updaterErrorDownload;
+
+  /// No description provided for @updaterErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The network failed.'**
+  String get updaterErrorNetwork;
+
+  /// No description provided for @updaterErrorSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded package is signed by a different key and cannot be installed over this app.'**
+  String get updaterErrorSignature;
+
+  /// No description provided for @updaterErrorNoInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'No package installer is available on this device.'**
+  String get updaterErrorNoInstaller;
+
+  /// No description provided for @updaterErrorFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is gone. Download it again.'**
+  String get updaterErrorFileMissing;
+
+  /// No description provided for @updaterErrorInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The install failed.'**
+  String get updaterErrorInstall;
 }
 
 class _AppLocalizationsDelegate

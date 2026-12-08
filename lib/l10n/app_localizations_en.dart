@@ -2847,4 +2847,38 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$received of $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Download size: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'The system installer has taken over — finish the update there.';
+
+  @override
+  String get updaterErrorDigest =>
+      'The download did not match the checksum. It may have been corrupted on the way — try again.';
+
+  @override
+  String get updaterErrorDownload => 'The download failed.';
+
+  @override
+  String get updaterErrorNetwork => 'The network failed.';
+
+  @override
+  String get updaterErrorSignature =>
+      'The downloaded package is signed by a different key and cannot be installed over this app.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'No package installer is available on this device.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'The downloaded file is gone. Download it again.';
+
+  @override
+  String get updaterErrorInstall => 'The install failed.';
 }

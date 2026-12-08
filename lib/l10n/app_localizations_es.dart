@@ -2871,4 +2871,38 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return '$received de $total ($percent) · $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Tamaño de la descarga: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'El instalador del sistema ha tomado el control — termina la actualización allí.';
+
+  @override
+  String get updaterErrorDigest =>
+      'La descarga no coincide con la suma de verificación. Puede haberse corrompido en el camino — inténtalo de nuevo.';
+
+  @override
+  String get updaterErrorDownload => 'La descarga falló.';
+
+  @override
+  String get updaterErrorNetwork => 'La red falló.';
+
+  @override
+  String get updaterErrorSignature =>
+      'El paquete descargado está firmado con una clave distinta y no puede instalarse sobre esta app.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'No hay ningún instalador de paquetes disponible en este dispositivo.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'El archivo descargado ya no está. Descárgalo de nuevo.';
+
+  @override
+  String get updaterErrorInstall => 'La instalación falló.';
 }

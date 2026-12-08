@@ -2775,4 +2775,37 @@ class AppLocalizationsJa extends AppLocalizations {
   ) {
     return '$total 中 $received（$percent）· $speed/s';
   }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'ダウンロードサイズ：$size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'システムのインストーラーに引き継ぎました。そちらで更新を完了してください。';
+
+  @override
+  String get updaterErrorDigest =>
+      'ダウンロードがチェックサムと一致しません。転送中に破損した可能性があります。もう一度お試しください。';
+
+  @override
+  String get updaterErrorDownload => 'ダウンロードに失敗しました。';
+
+  @override
+  String get updaterErrorNetwork => 'ネットワークに失敗しました。';
+
+  @override
+  String get updaterErrorSignature =>
+      'ダウンロードしたパッケージは別の鍵で署名されており、このアプリの上にインストールできません。';
+
+  @override
+  String get updaterErrorNoInstaller => 'このデバイスではパッケージインストーラーを利用できません。';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'ダウンロードしたファイルが見つかりません。もう一度ダウンロードしてください。';
+
+  @override
+  String get updaterErrorInstall => 'インストールに失敗しました。';
 }
