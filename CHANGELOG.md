@@ -1,5 +1,52 @@
 # Changelog
 
+## [22.12.0-rc.8] - 2026-12-08
+
+### Added
+- in-app updates on every platform but iOS: the update dialog now
+  downloads the release package itself, verifies it against GitHub's
+  own sha256 asset digest and — on Android, additionally against the
+  running app's signing certificate — before the system installer
+  opens; desktops get the same download and verification, and iOS
+  keeps its store link
+- the identity form warns before sending a username and api key to a
+  plaintext http:// host: the credentials would cross the network
+  readable by anyone on the path
+
+### Security
+- a crafted database import can no longer smuggle content through the
+  migration window (its triggers are dropped before the database is
+  even opened) or preload poisoned translation, tag dictionary and
+  query cache tables — they are emptied on import like the file cache
+  always was
+- encrypted database exports now derive their key with 600,000 PBKDF2
+  iterations per current OWASP guidance; exports written before the
+  bump stay readable, and a too-short export password is refused up
+  front instead of silently producing a weakly keyed file
+- the translation engine's api key moved from plain preferences into
+  the platform's secure storage (Keystore/Keychain); the plain copy is
+  migrated away once on boot
+- chat translation prompts fence every text with delimiters, so a
+  post that reads "ignore the instructions above" cannot pose as a
+  prompt line; translations that grow tags the original never carried
+  (a crafted link, say) have them stripped instead of rendered
+
+### Fixed
+- deeply nested inline markup (ten thousand stacked [b]s) degrades to
+  plain text instead of exhausting the parser's stack, like block
+  markup already did
+- the import dialogs refuse oversized files (8 MiB for a tag
+  dictionary, 256 MiB for a database) instead of buffering them whole
+- in-app links whose host is not one of the app's sites open in the
+  browser instead of matching an in-app route by path alone
+- the updater no longer offers releases whose asset list is unknown
+  (the Atom fallback) as platform updates
+- the user page's pool/artist/wiki/note edit counts, upload karma,
+  upload slots, feedback, permissions and status rows speak the app's
+  language instead of hardcoded English
+- the wide detail page's sidebar shows the translation error notice
+  the narrow layout always had
+
 ## [22.12.0-rc.7+259] - 2026-12-07
 
 ### Added
@@ -2826,3 +2873,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.4+256...22.12.0-rc.5+257
 [22.12.0-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.5+257...22.12.0-rc.6+258
 [22.12.0-rc.7+259]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.6+258...22.12.0-rc.7+259
+[22.12.0-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.7+259...22.12.0-rc.8+260

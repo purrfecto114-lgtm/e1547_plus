@@ -1,0 +1,17 @@
+a release candidate: security hardening across imports, exports and translation prompts, and in-app updates on every platform but iOS.
+
+added:
+- in-app updates download and verify the release package (sha256 against GitHub's digest, plus the signing certificate on Android) before installing; iOS keeps its store link
+- the identity form warns before sending credentials to a plaintext http:// host
+
+security:
+- crafted database imports cannot smuggle triggers through the migration window or preload poisoned cache tables
+- encrypted exports use 600,000 PBKDF2 iterations; old exports stay readable, short passwords are refused
+- the translation api key moved to the platform's secure storage
+- chat translation prompts fence each text against prompt injection; injected tags are stripped from answers
+
+fixed:
+- deeply nested inline markup degrades to text instead of overflowing
+- oversized imports are refused instead of buffered
+- off-site links open in the browser; releases without a known asset list are not offered as updates
+- the user page stats and the wide detail sidebar are localized
