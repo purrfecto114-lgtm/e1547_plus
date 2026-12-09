@@ -416,7 +416,6 @@
   "postListJumpPageRange": "Nhập số trang từ 1 đến {max}",
   "postDeletedOverlay": "Bài đã bị xóa",
   "postUnavailableOverlay": "Bài không có sẵn",
-  "postBlacklistedOverlay": "Bài đã bị chặn",
   "unsupportedFileType": "Tệp {ext} không được hỗ trợ",
   "@unsupportedFileType": {
     "placeholders": {
@@ -2632,7 +2631,6 @@
   "swipeToCloseOff": "nút và cử chỉ quay lại",
   "postDeleted": "Bài đăng đã bị xóa",
   "postUnavailable": "Bài đăng không khả dụng",
-  "postBlacklisted": "Bài đăng nằm trong danh sách đen",
   "postUnsupportedFiles": "Tệp {ext} không được hỗ trợ",
   "@postUnsupportedFiles": {
     "placeholders": {

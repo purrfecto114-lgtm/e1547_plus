@@ -250,7 +250,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  displayTest('an avatar opens its post under the blacklist', (tester) async {
+  displayTest('an avatar opens a blacklisted post to nothing', (tester) async {
     seedDeniedChild();
     client.posts.postCache.set(
       client.posts.postCache
@@ -268,11 +268,16 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
 
+    // The detail opens, but its image area renders nothing at all: the
+    // denylist verdict leaves no placeholder behind. The tag list still
+    // marks which tag caused it — that is its own feature.
     expect(find.byType(PostDetail), findsOneWidget);
-    expect(find.text('Post is blacklisted'), findsOneWidget);
+    expect(find.byType(IconMessage), findsNothing);
+    expect(find.byType(PostDetailImage), findsNothing);
+    expect(find.byType(PostDetailVideo), findsNothing);
   });
 
-  displayTest('a gallery fallback blocks a blacklisted post', (tester) async {
+  displayTest('a gallery fallback hides a blacklisted post', (tester) async {
     seedDeniedChild();
     final filter = PostFilter(client);
     addTearDown(filter.dispose);
@@ -280,8 +285,10 @@ void main() {
     await pushDetail(tester, filter, post: samplePost(id: 1042));
     await tester.pump(const Duration(seconds: 1));
     await openFirstRelation(tester);
-    expect(find.text('Post is blacklisted'), findsOneWidget);
+    // The denied child never joins the gallery's list, so the fallback
+    // loading page renders its empty scaffold: no detail, no notice.
     expect(find.byType(PostDetail), findsNothing);
+    expect(find.text('Post is blacklisted'), findsNothing);
     expect(find.text('Show'), findsNothing);
   });
 

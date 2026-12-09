@@ -292,7 +292,6 @@
   "postListJumpPageRange": "Digite um número de página entre 1 e {max}",
   "postDeletedOverlay": "O post foi excluído",
   "postUnavailableOverlay": "O post está indisponível",
-  "postBlacklistedOverlay": "O post está na blacklist",
   "unsupportedFileType": "Arquivos {ext} não são suportados",
   "loginRequiredVote": "Você precisa estar logado para votar!",
   "loginRequiredFavorite": "Você precisa estar logado para favoritar!",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "botões e gesto de voltar",
   "postDeleted": "O post foi excluído",
   "postUnavailable": "O post está indisponível",
-  "postBlacklisted": "O post está na blacklist",
   "postUnsupportedFiles": "Arquivos {ext} não são compatíveis",
   "@postUnsupportedFiles": {
     "placeholders": {

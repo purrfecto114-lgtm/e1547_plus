@@ -416,7 +416,6 @@
   "postListJumpPageRange": "1과 {max} 사이의 페이지 번호를 입력하세요",
   "postDeletedOverlay": "게시물이 삭제되었습니다",
   "postUnavailableOverlay": "글을 사용할 수 없습니다",
-  "postBlacklistedOverlay": "글이 차단 목록에 있습니다",
   "unsupportedFileType": "{ext} 파일은 지원되지 않습니다",
   "@unsupportedFileType": {
     "placeholders": {
@@ -2632,7 +2631,6 @@
   "swipeToCloseOff": "버튼 및 뒤로 가기 제스처",
   "postDeleted": "게시물이 삭제되었습니다",
   "postUnavailable": "게시물을 사용할 수 없습니다",
-  "postBlacklisted": "게시물이 블랙리스트에 등록되어 있습니다",
   "postUnsupportedFiles": "{ext} 파일은 지원되지 않습니다",
   "@postUnsupportedFiles": {
     "placeholders": {

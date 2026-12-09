@@ -292,7 +292,6 @@
   "postListJumpPageRange": "Introduce un número de página entre 1 y {max}",
   "postDeletedOverlay": "Post eliminado",
   "postUnavailableOverlay": "Post no disponible",
-  "postBlacklistedOverlay": "El post está en la lista negra",
   "unsupportedFileType": "Los archivos {ext} no están soportados",
   "loginRequiredVote": "¡Necesitas iniciar sesión para votar!",
   "loginRequiredFavorite": "¡Necesitas iniciar sesión para favoritar!",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "botones y gesto atrás",
   "postDeleted": "El post fue eliminado",
   "postUnavailable": "El post no está disponible",
-  "postBlacklisted": "El post está en la lista negra",
   "postUnsupportedFiles": "Los archivos {ext} no son compatibles",
   "@postUnsupportedFiles": {
     "placeholders": {

@@ -902,9 +902,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postUnavailableOverlay => '글을 사용할 수 없습니다';
 
   @override
-  String get postBlacklistedOverlay => '글이 차단 목록에 있습니다';
-
-  @override
   String unsupportedFileType(String ext) {
     return '$ext 파일은 지원되지 않습니다';
   }
@@ -2698,9 +2695,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postUnavailable => '게시물을 사용할 수 없습니다';
-
-  @override
-  String get postBlacklisted => '게시물이 블랙리스트에 등록되어 있습니다';
 
   @override
   String postUnsupportedFiles(Object ext) {

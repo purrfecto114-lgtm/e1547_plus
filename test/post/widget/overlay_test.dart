@@ -1,6 +1,8 @@
 import 'package:e1547/post/post.dart';
+import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import '../../_support/environment.dart';
 import '../../_support/harness.dart';
@@ -69,4 +71,40 @@ void main() {
     expect(find.byIcon(Icons.open_in_new), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
   });
+
+  displayTest(
+    'the post page shows nothing at all for a denylisted post',
+    (tester) async {
+      env.traits.value = env.traits.value.copyWith(
+        denylist: const ['bad_tag'],
+      );
+      final Post denied = samplePost(
+        id: 1,
+        file: 'https://e621.example/full.jpg',
+        tags: const {
+          'general': ['bad_tag'],
+        },
+      );
+
+      await tester.pumpWidget(
+        env.app(
+          Scaffold(
+            body: PostImageOverlay(
+              post: denied,
+              builder: (context) => const Text('image'),
+            ),
+          ),
+          providers: [
+            ListenableProvider<PostFilter>.value(value: PostFilter(env.client)),
+          ],
+        ),
+      );
+
+      // No image, no block placeholder: the denylist verdict renders
+      // the same nothing the search lists do.
+      expect(find.text('image'), findsNothing);
+      expect(find.byIcon(Icons.block), findsNothing);
+      expect(find.byType(IconMessage), findsNothing);
+    },
+  );
 }

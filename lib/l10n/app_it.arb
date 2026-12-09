@@ -416,7 +416,6 @@
   "postListJumpPageRange": "Inserisci un numero di pagina tra 1 e {max}",
   "postDeletedOverlay": "Post eliminato",
   "postUnavailableOverlay": "Post non disponibile",
-  "postBlacklistedOverlay": "Post nella blacklist",
   "unsupportedFileType": "I file {ext} non sono supportati",
   "@unsupportedFileType": {
     "placeholders": {
@@ -2632,7 +2631,6 @@
   "swipeToCloseOff": "pulsanti e gesto indietro",
   "postDeleted": "Il post è stato eliminato",
   "postUnavailable": "Il post non è disponibile",
-  "postBlacklisted": "Il post è nella lista nera",
   "postUnsupportedFiles": "I file {ext} non sono supportati",
   "@postUnsupportedFiles": {
     "placeholders": {

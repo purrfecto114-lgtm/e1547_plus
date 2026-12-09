@@ -292,7 +292,6 @@
   "postListJumpPageRange": "请输入 1 到 {max} 之间的页码",
   "postDeletedOverlay": "帖子已被删除",
   "postUnavailableOverlay": "帖子不可用",
-  "postBlacklistedOverlay": "帖子已被屏蔽",
   "unsupportedFileType": "不支持 {ext} 文件",
   "loginRequiredVote": "必须登录才能投票！",
   "loginRequiredFavorite": "必须登录才能收藏！",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "使用按钮和返回手势",
   "postDeleted": "帖子已被删除",
   "postUnavailable": "帖子不可用",
-  "postBlacklisted": "帖子已被黑名单屏蔽",
   "postUnsupportedFiles": "不支持 {ext} 文件",
   "@postUnsupportedFiles": {
     "placeholders": {

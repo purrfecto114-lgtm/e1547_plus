@@ -922,9 +922,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get postUnavailableOverlay => 'Bài không có sẵn';
 
   @override
-  String get postBlacklistedOverlay => 'Bài đã bị chặn';
-
-  @override
   String unsupportedFileType(String ext) {
     return 'Tệp $ext không được hỗ trợ';
   }
@@ -2745,9 +2742,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get postUnavailable => 'Bài đăng không khả dụng';
-
-  @override
-  String get postBlacklisted => 'Bài đăng nằm trong danh sách đen';
 
   @override
   String postUnsupportedFiles(Object ext) {

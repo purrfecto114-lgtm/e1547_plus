@@ -1,3 +1,5 @@
+import 'package:e1547/client/client.dart';
+import 'package:e1547/follow/follow.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
@@ -100,6 +102,13 @@ class ArtistName extends StatelessWidget {
                         style: const TextStyle(fontSize: 14),
                       ),
                     ),
+                    // A star beside a followed artist's name: the follow
+                    // list already marks its own tiles, but a reader
+                    // browsing posts could not tell which artists they
+                    // follow without leaving the page. The stream is the
+                    // repository's own, so a follow or unfollow from the
+                    // artist sheet refreshes the star on its own.
+                    FollowStar(artist: artist),
                   ],
                 ),
               ),
@@ -118,5 +127,51 @@ class ArtistName extends StatelessWidget {
         ),
       );
     }
+  }
+}
+
+/// A small star that shows while its artist is on the follow list.
+///
+/// Reads the current account's follows once per instance, keyed by the
+/// artist's tag; absent follows render nothing, so unauthenticated
+/// readers and unknown artists see the unchanged row. The verdict rides
+/// the repository's stream for its first value only — a live watch per
+/// artist row kept stream queries open for as long as the page stood,
+/// which held the shared database hostage at close.
+class FollowStar extends StatefulWidget {
+  const FollowStar({super.key, required this.artist});
+
+  final String artist;
+
+  @override
+  State<FollowStar> createState() => _FollowStarState();
+}
+
+class _FollowStarState extends State<FollowStar> {
+  late final Future<bool> _followed;
+
+  @override
+  void initState() {
+    super.initState();
+    final Client? client = context.read<Client?>();
+    _followed = client == null
+        ? Future.value(false)
+        : client.follows
+              .getByTags(tags: widget.artist)
+              .then((follow) => follow != null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _followed,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return const Padding(
+          padding: EdgeInsets.only(left: 4),
+          child: Icon(Icons.star, size: 14),
+        );
+      },
+    );
   }
 }

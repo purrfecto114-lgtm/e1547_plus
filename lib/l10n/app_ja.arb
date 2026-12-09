@@ -292,7 +292,6 @@
   "postListJumpPageRange": "1～{max} のページ番号を入力してください",
   "postDeletedOverlay": "削除された投稿です",
   "postUnavailableOverlay": "利用できない投稿です",
-  "postBlacklistedOverlay": "ブラックリストに登録された投稿です",
   "unsupportedFileType": "{ext} ファイルは未対応です",
   "loginRequiredVote": "評価するにはログインが必要です！",
   "loginRequiredFavorite": "お気に入りにはログインが必要です！",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "ボタンと戻るジェスチャー",
   "postDeleted": "投稿は削除されました",
   "postUnavailable": "投稿は利用できません",
-  "postBlacklisted": "投稿はブラックリストに登録されています",
   "postUnsupportedFiles": "{ext} ファイルはサポートされていません",
   "@postUnsupportedFiles": {
     "placeholders": {

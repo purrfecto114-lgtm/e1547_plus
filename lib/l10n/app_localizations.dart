@@ -1721,12 +1721,6 @@ abstract class AppLocalizations {
   /// **'Post is unavailable'**
   String get postUnavailableOverlay;
 
-  /// No description provided for @postBlacklistedOverlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Post is blacklisted'**
-  String get postBlacklistedOverlay;
-
   /// No description provided for @unsupportedFileType.
   ///
   /// In en, this message translates to:
@@ -4810,12 +4804,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Post is unavailable'**
   String get postUnavailable;
-
-  /// No description provided for @postBlacklisted.
-  ///
-  /// In en, this message translates to:
-  /// **'Post is blacklisted'**
-  String get postBlacklisted;
 
   /// No description provided for @postUnsupportedFiles.
   ///

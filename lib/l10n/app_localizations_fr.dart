@@ -932,9 +932,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get postUnavailableOverlay => 'Ce post est indisponible';
 
   @override
-  String get postBlacklistedOverlay => 'Ce post est blacklisté';
-
-  @override
   String unsupportedFileType(String ext) {
     return 'Les fichiers $ext ne sont pas pris en charge';
   }
@@ -2775,9 +2772,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get postUnavailable => 'Le post n\'est pas disponible';
-
-  @override
-  String get postBlacklisted => 'Le post est sur la liste noire';
 
   @override
   String postUnsupportedFiles(Object ext) {

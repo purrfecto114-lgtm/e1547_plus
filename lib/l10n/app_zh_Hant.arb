@@ -292,7 +292,6 @@
   "postListJumpPageRange": "請輸入 1 到 {max} 之間的頁碼",
   "postDeletedOverlay": "貼文已被刪除",
   "postUnavailableOverlay": "貼文無法使用",
-  "postBlacklistedOverlay": "貼文已被封鎖",
   "unsupportedFileType": "不支援 {ext} 檔案",
   "loginRequiredVote": "必須登入才能投票！",
   "loginRequiredFavorite": "必須登入才能收藏！",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "使用按鈕和返回手勢",
   "postDeleted": "貼文已被刪除",
   "postUnavailable": "貼文無法使用",
-  "postBlacklisted": "貼文已被黑名單封鎖",
   "postUnsupportedFiles": "不支援 {ext} 檔案",
   "@postUnsupportedFiles": {
     "placeholders": {

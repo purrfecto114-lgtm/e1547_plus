@@ -892,9 +892,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postUnavailableOverlay => '帖子不可用';
 
   @override
-  String get postBlacklistedOverlay => '帖子已被屏蔽';
-
-  @override
   String unsupportedFileType(String ext) {
     return '不支持 $ext 文件';
   }
@@ -2668,9 +2665,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postUnavailable => '帖子不可用';
 
   @override
-  String get postBlacklisted => '帖子已被黑名单屏蔽';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return '不支持 $ext 文件';
   }
@@ -3685,9 +3679,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postUnavailableOverlay => '貼文無法使用';
-
-  @override
-  String get postBlacklistedOverlay => '貼文已被封鎖';
 
   @override
   String unsupportedFileType(String ext) {
@@ -5461,9 +5452,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postUnavailable => '貼文無法使用';
-
-  @override
-  String get postBlacklisted => '貼文已被黑名單封鎖';
 
   @override
   String postUnsupportedFiles(Object ext) {

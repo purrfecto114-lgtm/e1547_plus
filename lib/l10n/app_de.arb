@@ -292,7 +292,6 @@
   "postListJumpPageRange": "Seitennummer zwischen 1 und {max} eingeben",
   "postDeletedOverlay": "Beitrag wurde gelöscht",
   "postUnavailableOverlay": "Beitrag nicht verfügbar",
-  "postBlacklistedOverlay": "Beitrag ist auf der Blacklist",
   "unsupportedFileType": "{ext}-Dateien werden nicht unterstützt",
   "loginRequiredVote": "Du musst angemeldet sein, um zu bewerten!",
   "loginRequiredFavorite": "Du musst angemeldet sein, um zu favorisieren!",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "Schaltflächen und Zurück-Geste",
   "postDeleted": "Beitrag wurde gelöscht",
   "postUnavailable": "Beitrag ist nicht verfügbar",
-  "postBlacklisted": "Beitrag ist auf der Blacklist",
   "postUnsupportedFiles": "{ext}-Dateien werden nicht unterstützt",
   "@postUnsupportedFiles": {
     "placeholders": {

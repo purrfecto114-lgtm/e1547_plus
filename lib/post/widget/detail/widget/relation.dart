@@ -38,18 +38,17 @@ class PostRelationPreview extends StatelessWidget {
             post != null && filter != null && !filter.filter(post);
         final VoidCallback open =
             onTap ?? () => pushPostLoadingPage(context, id);
-        if (post != null && !denied) {
+        // A denylisted relation vanishes instead of wearing a block icon,
+        // the same verdict the search lists already render: nothing.
+        if (denied) return const SizedBox.shrink();
+        if (post != null) {
           return PostRowTile(post: post, size: size, onTap: open);
         }
         return RelationPreviewCard(
           size: size,
           onTap: open,
           child: RelationPreviewIcon(
-            icon: denied
-                ? Icons.block
-                : state.error != null
-                ? Icons.warning_amber_outlined
-                : null,
+            icon: state.error != null ? Icons.warning_amber_outlined : null,
           ),
         );
       },

@@ -28,17 +28,12 @@ class PostLoadingPage extends StatelessWidget {
           final post = state.data!;
           final filter = context.watch<PostFilter?>();
           if (respectDenylist && (filter?.denies(post) ?? false)) {
-            return Scaffold(
-              appBar: const TransparentAppBar(child: DefaultAppBar()),
-              body: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    AppLocalizations.of(context).postBlacklistedOverlay,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
+            // The denylisted post leaves nothing on screen, the same
+            // verdict the search lists render: no placeholder, no icon,
+            // just the empty scaffold of a page nobody should see.
+            return const Scaffold(
+              appBar: TransparentAppBar(child: DefaultAppBar()),
+              body: SizedBox.shrink(),
             );
           }
           return PostDetail(post: post);

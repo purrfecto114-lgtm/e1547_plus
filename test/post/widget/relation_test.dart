@@ -146,7 +146,7 @@ void main() {
       expect(find.text('Children'), findsNothing);
     });
 
-    displayTest('marks a denied child as blocked', (tester) async {
+    displayTest('hides a denied child entirely', (tester) async {
       env.traits.value = env.traits.value.copyWith(denylist: const ['bad_tag']);
       env.client.posts.postCache.set(
         samplePost(
@@ -156,6 +156,13 @@ void main() {
           },
           file: 'http://example.invalid/21.jpg',
           preview: 'http://example.invalid/21.jpg',
+        ),
+      );
+      env.client.posts.postCache.set(
+        samplePost(
+          id: 22,
+          file: 'http://example.invalid/22.jpg',
+          preview: 'http://example.invalid/22.jpg',
         ),
       );
 
@@ -168,15 +175,17 @@ void main() {
               parentId: null,
               hasChildren: true,
               hasActiveChildren: true,
-              children: [21],
+              children: [21, 22],
             ),
           ),
         ),
         filter: PostFilter(env.client),
       );
 
-      expect(find.byIcon(Icons.block), findsOneWidget);
-      expect(find.byType(PostImageWidget), findsNothing);
+      // The denied child renders nothing at all — no block icon, no
+      // placeholder card — while its sibling still shows.
+      expect(find.byIcon(Icons.block), findsNothing);
+      expect(find.byType(PostImageWidget), findsOneWidget);
     });
   });
 

@@ -292,7 +292,6 @@
   "postListJumpPageRange": "Введите номер страницы от 1 до {max}",
   "postDeletedOverlay": "Пост удалён",
   "postUnavailableOverlay": "Пост недоступен",
-  "postBlacklistedOverlay": "Пост в чёрном списке",
   "unsupportedFileType": "Файлы {ext} не поддерживаются",
   "loginRequiredVote": "Вы должны войти, чтобы голосовать!",
   "loginRequiredFavorite": "Вы должны войти, чтобы добавлять в избранное!",
@@ -818,7 +817,6 @@
   "swipeToCloseOff": "кнопки и жест назад",
   "postDeleted": "Пост был удалён",
   "postUnavailable": "Пост недоступен",
-  "postBlacklisted": "Пост в чёрном списке",
   "postUnsupportedFiles": "Файлы {ext} не поддерживаются",
   "@postUnsupportedFiles": {
     "placeholders": {
