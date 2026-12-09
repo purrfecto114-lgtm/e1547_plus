@@ -36,9 +36,12 @@ class MarkupProtector {
   );
 
   /// A placeholder as an engine may leave it: padded with spaces
-  /// around its index, or with its runes swapped.
+  /// around its index, or with its runes swapped. Group 1 (before the
+  /// runes) and group 3 (after them) record whatever whitespace the
+  /// engine grew around the whole placeholder, so a restore can drop
+  /// it where the source had none.
   static final RegExp _paddedPlaceholder = RegExp(
-    '[\uE000\uE001]\\s*(\\d+)\\s*[\uE000\uE001]',
+    r'(\s*)[\uE000\uE001]\s*(\d+)\s*[\uE000\uE001](\s*)',
   );
 
   /// A placeholder rune escaped into a numeric character reference by
@@ -62,16 +65,54 @@ class MarkupProtector {
 
   final Map<String, String> _placeholders = {};
 
+  /// The whitespace the source itself had on each side of a
+  /// placeholder, keyed by the placeholder: left then right. The
+  /// restore puts it back in place of whatever the engine grew there:
+  /// an engine that pads a restored `[u]` with a newline on its inside
+  /// turns `[u]text[/u]` into `[u]\ntext [/u]`, and the grammar then
+  /// reads the tags as plain text and the style is lost; an engine
+  /// that swallows the source's own break instead gets it back.
+  final Map<String, (String, String)> _padding = {};
+
   String _placeholder(int index) => '\uE000$index\uE001';
+
+  static bool _isWs(int codeUnit) =>
+      codeUnit == 0x20 ||
+      codeUnit == 0x09 ||
+      codeUnit == 0x0a ||
+      codeUnit == 0x0d;
 
   /// Returns [dtext] with every DText tag and id link replaced by a
   /// placeholder.
   String protect(String dtext) {
     _placeholders.clear();
+    _padding.clear();
     var index = 0;
-    String placeholderFor(String text) {
+    // The subject is the string the matches come from: dtext for the
+    // tag pass, the already-substituted text for the id link pass. A
+    // neighbour that became a placeholder rune was a tag in the
+    // source — its padding is what this pass leaves there.
+    String placeholderFor(String subject, String text, int start, int end) {
       final placeholder = _placeholder(index++);
       _placeholders[placeholder] = text;
+      // Scanned outwards, each run collected in one buffer; the left
+      // one is read backwards at the end to face the placeholder.
+      final leftBuffer = StringBuffer();
+      var i = start - 1;
+      while (i >= 0 && _isWs(subject.codeUnitAt(i))) {
+        leftBuffer.writeCharCode(subject.codeUnitAt(i));
+        i--;
+      }
+      final left = String.fromCharCodes(
+        leftBuffer.toString().codeUnits.reversed,
+      );
+      final rightBuffer = StringBuffer();
+      var j = end;
+      while (j < subject.length && _isWs(subject.codeUnitAt(j))) {
+        rightBuffer.writeCharCode(subject.codeUnitAt(j));
+        j++;
+      }
+      _padding[placeholder] = (left, rightBuffer.toString());
       return placeholder;
     }
 
@@ -80,10 +121,10 @@ class MarkupProtector {
     // match against — the link rides inside the tag's placeholder,
     // safe from the engine with the tag itself.
     final tagged = dtext.replaceAllMapped(_tag, (match) {
-      return placeholderFor(match[0]!);
+      return placeholderFor(dtext, match[0]!, match.start, match.end);
     });
     return tagged.replaceAllMapped(_idLink, (match) {
-      return placeholderFor(match[0]!);
+      return placeholderFor(tagged, match[0]!, match.start, match.end);
     });
   }
 
@@ -102,8 +143,23 @@ class MarkupProtector {
       (match) => String.fromCharCode(int.parse(match[1]!)),
     );
     final restored = unescaped.replaceAllMapped(_paddedPlaceholder, (match) {
-      final placeholder = '\uE000${match[1]}\uE001';
-      return _placeholders[placeholder] ?? '';
+      final placeholder = '\uE000${match[2]}\uE001';
+      final tag = _placeholders[placeholder] ?? '';
+      // The source's own padding goes back wherever the engine left
+      // anything — or nothing — in its place: an invented newline on a
+      // tag's inside turns `[u]text[/u]` into `[u]\ntext [/u]`, the
+      // grammar reads the tags as plain text and the style is lost,
+      // and a source's own break an engine swallowed comes back. What
+      // the engine grew is never trusted.
+      final (wsBefore, wsAfter) = _padding[placeholder] ?? ('', '');
+      var restoredTag = tag;
+      if (wsBefore.isEmpty) {
+        restoredTag = restoredTag.replaceFirst(RegExp(r'^\s+'), '');
+      }
+      if (wsAfter.isEmpty) {
+        restoredTag = restoredTag.replaceFirst(RegExp(r'\s+$'), '');
+      }
+      return '$wsBefore$restoredTag$wsAfter';
     });
     final cleaned = restored.replaceAll(_strayRunes, '');
     // An engine that ate both runes of a placeholder leaves its index
