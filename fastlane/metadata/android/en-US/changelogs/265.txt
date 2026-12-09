@@ -1,3 +1,6 @@
 fixed:
 - denylisted posts now hide everywhere: no more block placeholders in the detail image area, the fallback loading page or the relation previews
 - a followed artist's name on the post page carries a star
+added:
+- an eye care reminder blinks a dark mask over the app every twenty minutes of continuous use; it never blocks touches, ignores background time, and a switch in the appearance settings turns it off
+- the blacklist page's toolbar button adds the site's canonical AI tags (ai_generated, ai_assisted) in one tap, the entries a literal "ai" never matched
