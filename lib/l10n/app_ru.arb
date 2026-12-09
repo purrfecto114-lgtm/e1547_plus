@@ -867,6 +867,8 @@
   "updaterDownloadRetry": "Повторить",
   "updaterDownloadConnecting": "Подключение…",
   "updaterDownloadProgress": "{received} из {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} из {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Размер загрузки: {size}",
   "updaterInstallHandedOver": "Системный установщик принял эстафету — завершите обновление там.",
   "updaterErrorDigest": "Загрузка не совпадает с контрольной суммой. Она могла повредиться в пути — попробуйте ещё раз.",

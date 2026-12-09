@@ -2766,6 +2766,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total（$percent）';
+  }
+
+  @override
   String updaterDownloadSize(String size) {
     return '下载大小：$size';
   }
@@ -5553,6 +5558,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String speed,
   ) {
     return '$received / $total（$percent）· $speed/s';
+  }
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total（$percent）';
   }
 
   @override

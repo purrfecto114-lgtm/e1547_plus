@@ -2869,6 +2869,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received di $total ($percent)';
+  }
+
+  @override
   String updaterDownloadSize(String size) {
     return 'Dimensione del download: $size';
   }

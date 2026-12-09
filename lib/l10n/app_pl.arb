@@ -2681,6 +2681,8 @@
   "updaterDownloadRetry": "Ponów",
   "updaterDownloadConnecting": "Łączenie…",
   "updaterDownloadProgress": "{received} z {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} z {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Rozmiar pobierania: {size}",
   "updaterInstallHandedOver": "Instalator systemu przejął stery — dokończ aktualizację tam.",
   "updaterErrorDigest": "Pobrany plik nie zgadza się z sumą kontrolną. Mógł zostać uszkodzony w drodze — spróbuj ponownie.",

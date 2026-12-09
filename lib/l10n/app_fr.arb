@@ -867,6 +867,8 @@
   "updaterDownloadRetry": "Réessayer",
   "updaterDownloadConnecting": "Connexion…",
   "updaterDownloadProgress": "{received} sur {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} sur {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Taille du téléchargement : {size}",
   "updaterInstallHandedOver": "Le programme d’installation du système a pris le relais — terminez la mise à jour là-bas.",
   "updaterErrorDigest": "Le téléchargement ne correspond pas à la somme de contrôle. Il a peut-être été corrompu en route — réessaie.",

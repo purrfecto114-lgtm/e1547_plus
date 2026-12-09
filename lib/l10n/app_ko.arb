@@ -2681,6 +2681,8 @@
   "updaterDownloadRetry": "다시 시도",
   "updaterDownloadConnecting": "연결 중…",
   "updaterDownloadProgress": "{total} 중 {received} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} / {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "다운로드 크기: {size}",
   "updaterInstallHandedOver": "시스템 설치 관리자가 이어받았습니다. 그쪽에서 업데이트를 완료하세요.",
   "updaterErrorDigest": "다운로드가 체크섬과 일치하지 않습니다. 전송 중 손상되었을 수 있으니 다시 시도하세요.",

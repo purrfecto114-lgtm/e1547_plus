@@ -2681,6 +2681,8 @@
   "updaterDownloadRetry": "Thử lại",
   "updaterDownloadConnecting": "Đang kết nối…",
   "updaterDownloadProgress": "{received}/{total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} / {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Dung lượng tải xuống: {size}",
   "updaterInstallHandedOver": "Trình cài đặt của hệ thống đã tiếp quản — hãy hoàn tất cập nhật ở đó.",
   "updaterErrorDigest": "Bản tải xuống không khớp checksum. Nó có thể bị hỏng trên đường truyền — hãy thử lại.",

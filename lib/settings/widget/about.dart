@@ -798,18 +798,36 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
               // A bare percentage hides what it costs: the received
               // count against the asset's size, and the speed the
               // connection is actually giving, tell a reader whether
-              // the bar is minutes or seconds from done.
-              Text(
-                _progress == null
-                    ? l10n.updaterDownloadConnecting
-                    : l10n.updaterDownloadProgress(
-                        formatByteSize(_received),
-                        formatByteSize(widget.asset.size),
-                        '${(_progress! * 100).round()}%',
-                        _speed > 0 ? formatByteSize(_speed) : '—',
-                      ),
-                style: TextStyle(color: dimTextColor(context, 0.5)),
-              ),
+              // the bar is minutes or seconds from done. The count and
+              // the speed sit on their own lines: one long run wraps
+              // at the widest word on a scaled font and pushed the
+              // cancel row far below the bar, which read as the dialog
+              // coming apart.
+              if (_progress == null)
+                Text(
+                  l10n.updaterDownloadConnecting,
+                  style: TextStyle(color: dimTextColor(context, 0.5)),
+                )
+              else ...[
+                // The count line rides the count-only key: a single
+                // run holding bytes, total and percent wrapped at the
+                // widest word on a scaled font and pushed the cancel
+                // row far below the bar, which read as the dialog
+                // coming apart. The speed sits on its own short line
+                // under it.
+                Text(
+                  l10n.updaterDownloadCount(
+                    formatByteSize(_received),
+                    formatByteSize(widget.asset.size),
+                    '${(_progress! * 100).round()}%',
+                  ),
+                  style: TextStyle(color: dimTextColor(context, 0.5)),
+                ),
+                Text(
+                  '${_speed > 0 ? formatByteSize(_speed) : '—'}/s',
+                  style: TextStyle(color: dimTextColor(context, 0.5)),
+                ),
+              ],
             ],
           ],
         ),

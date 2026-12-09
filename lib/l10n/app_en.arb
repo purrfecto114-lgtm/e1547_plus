@@ -2833,6 +2833,8 @@
   "updaterDownloadConnecting": "Connecting…",
   "@updaterDownloadConnecting": {},
   "updaterDownloadProgress": "{received} of {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} of {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "@updaterDownloadProgress": {
     "placeholders": {
       "received": {"type": "String"},

@@ -2904,6 +2904,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received из $total ($percent)';
+  }
+
+  @override
   String updaterDownloadSize(String size) {
     return 'Размер загрузки: $size';
   }

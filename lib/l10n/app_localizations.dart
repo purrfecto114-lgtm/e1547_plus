@@ -4990,6 +4990,12 @@ abstract class AppLocalizations {
     String speed,
   );
 
+  /// No description provided for @updaterDownloadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total} ({percent})'**
+  String updaterDownloadCount(String received, String total, String percent);
+
   /// No description provided for @updaterDownloadSize.
   ///
   /// In en, this message translates to:

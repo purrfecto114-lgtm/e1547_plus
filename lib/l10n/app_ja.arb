@@ -867,6 +867,8 @@
   "updaterDownloadRetry": "再試行",
   "updaterDownloadConnecting": "接続中…",
   "updaterDownloadProgress": "{total} 中 {received}（{percent}）· {speed}/s",
+  "updaterDownloadCount": "{received} / {total}（{percent}）",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "ダウンロードサイズ：{size}",
   "updaterInstallHandedOver": "システムのインストーラーに引き継ぎました。そちらで更新を完了してください。",
   "updaterErrorDigest": "ダウンロードがチェックサムと一致しません。転送中に破損した可能性があります。もう一度お試しください。",

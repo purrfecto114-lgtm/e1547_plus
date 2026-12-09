@@ -867,6 +867,8 @@
   "updaterDownloadRetry": "Erneut versuchen",
   "updaterDownloadConnecting": "Verbinde…",
   "updaterDownloadProgress": "{received} von {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} von {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Downloadgröße: {size}",
   "updaterInstallHandedOver": "Das System-Installationsprogramm hat übernommen — schließe das Update dort ab.",
   "updaterErrorDigest": "Der Download stimmt nicht mit der Prüfsumme überein. Er wurde vielleicht auf dem Weg beschädigt — versuche es erneut.",

@@ -2800,6 +2800,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total ($percent)';
+  }
+
+  @override
   String updaterDownloadSize(String size) {
     return '다운로드 크기: $size';
   }

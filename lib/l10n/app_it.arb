@@ -2681,6 +2681,8 @@
   "updaterDownloadRetry": "Riprova",
   "updaterDownloadConnecting": "Connessione…",
   "updaterDownloadProgress": "{received} di {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} di {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Dimensione del download: {size}",
   "updaterInstallHandedOver": "Il programma di installazione del sistema ha preso il controllo — concludi l’aggiornamento lì.",
   "updaterErrorDigest": "Il download non corrisponde al checksum. Potrebbe essersi corrotto lungo la strada — riprova.",

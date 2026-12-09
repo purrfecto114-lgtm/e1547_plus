@@ -867,6 +867,8 @@
   "updaterDownloadRetry": "重試",
   "updaterDownloadConnecting": "連線中…",
   "updaterDownloadProgress": "{received} / {total}（{percent}）· {speed}/s",
+  "updaterDownloadCount": "{received} / {total}（{percent}）",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "下載大小：{size}",
   "updaterInstallHandedOver": "已交給系統安裝器——請在系統介面完成更新。",
   "updaterErrorDigest": "下載內容與校驗和不符，可能傳輸中損壞——請重試。",

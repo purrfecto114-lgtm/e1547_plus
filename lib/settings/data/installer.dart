@@ -25,7 +25,16 @@ class UpdateInstaller {
     // proxy-aware adapter and the loggers are what the app's own dio
     // gets.
     if (_externalDio == null) {
-      _dio.httpClientAdapter = proxyAwareAdapter(null);
+      // The updater's transport rides the dart http stack like the
+      // media client, not the cronet engine the default adapter
+      // picks. The cronet path delivered a response stream whose
+      // completion event never reached dart on android: the download
+      // walked to its last chunk, the progress bar sat at 100% and
+      // the dialog never moved past "downloading" — no done state, no
+      // install button, nothing to hand to the system installer. The
+      // dart stack's stream completes the way dart expects, and the
+      // digest check stays the final arbiter of what gets installed.
+      _dio.httpClientAdapter = mediaAdapter(systemProxy.value);
       _dio.interceptors.add(LoggingDioInterceptor());
       _dio.interceptors.add(ClientExceptionInterceptor());
     }

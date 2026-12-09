@@ -867,6 +867,8 @@
   "updaterDownloadRetry": "Reintentar",
   "updaterDownloadConnecting": "Conectando…",
   "updaterDownloadProgress": "{received} de {total} ({percent}) · {speed}/s",
+  "updaterDownloadCount": "{received} de {total} ({percent})",
+  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Tamaño de la descarga: {size}",
   "updaterInstallHandedOver": "El instalador del sistema ha tomado el control — termina la actualización allí.",
   "updaterErrorDigest": "La descarga no coincide con la suma de verificación. Puede haberse corrompido en el camino — inténtalo de nuevo.",
