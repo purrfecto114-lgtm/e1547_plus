@@ -1,5 +1,20 @@
 # Changelog
 
+## [22.12.1-rc.2] - 2026-12-09
+
+### Fixed
+- an in-app update's download no longer stalls at 100%: the updater's
+  transport rode the cronet engine's response stream, whose completion
+  event never reached dart on android — the bar filled, the dialog
+  never left "downloading", no install button appeared and the system
+  installer never opened. The download now rides the dart http stack
+  like every other large download in the app; the sha256 and signature
+  verification chain is unchanged
+- the update dialog's progress stats split into a count line and a
+  speed line: one long run wrapped at the widest word on a scaled
+  font and pushed the cancel row far below the bar, which read as the
+  dialog coming apart
+
 ## [22.12.1-rc.1] - 2026-12-09
 
 ### Fixed
@@ -2944,3 +2959,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4...22.12.0+262
 
 [22.12.1-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0+262...22.12.1-rc.1+263
+
+[22.12.1-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.1+263...22.12.1-rc.2+264
