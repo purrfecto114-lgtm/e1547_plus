@@ -671,7 +671,13 @@ jobs:
 
       - name: extract version changelog markdown
         run: |
-          cider describe --only-body "${{ steps.meta.outputs.version }}" \
+          # cider describe looks a version up in the changelog by its
+          # semantic version alone; pubspec versions carry a build
+          # number (+262) that no changelog heading ever has, and the
+          # lookup dies on it. Hand describe the bare semantic version.
+          SEMVER="${{ steps.meta.outputs.version }}"
+          SEMVER="${SEMVER%%+*}"
+          cider describe --only-body "$SEMVER" \
             > version_changelog.md
 
       - name: verify changelog body is non-empty
