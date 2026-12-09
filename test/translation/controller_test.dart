@@ -1,9 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dio/dio.dart';
 
 /// Answers every text with a translated: prefix, recording each
 /// request it was asked.

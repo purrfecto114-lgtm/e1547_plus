@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dio/dio.dart';
 
 /// Answers like the fake of the controller tests, but holds every
 /// request on a gate the test opens, so a run can be caught in flight.

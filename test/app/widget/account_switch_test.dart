@@ -77,7 +77,7 @@ void main() {
                 query: query,
                 builder: (context, state) => switch (state) {
                   InfiniteQuerySuccess<List<int>, Object>() => Text(
-                    'posts:${state.data?.pages.length ?? 0}',
+                    'posts:${state.data.pages.length}',
                   ),
                   InfiniteQueryError<List<int>, Object>() => Text(
                     'error:${isConnectionError(state.error) ? 'offline' : 'other'}',
@@ -112,14 +112,6 @@ void main() {
       });
       await tester.pump(const Duration(milliseconds: 100));
       final verdict = verdictOf(tester);
-      // debugDumpApp见 built
-      if (round == 9) {
-        final texts = tester
-            .widgetList<Text>(find.byType(Text))
-            .map((e) => e.data)
-            .whereType<String>()
-            .toList();
-      }
       if (verdict != null && verdict.startsWith('posts:')) return;
     }
   }
@@ -134,7 +126,7 @@ void main() {
       IdentityRequest(host: server.url, username: 'user1'),
     );
     final Identity second = await identities.add(
-      IdentityRequest(host: server.url, username: null),
+      IdentityRequest(host: server.url),
     );
 
     // Boot with the first identity active, like a logged-in session.

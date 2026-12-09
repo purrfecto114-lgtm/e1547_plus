@@ -1,5 +1,5 @@
-import 'package:drift/native.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/markup/markup.dart';

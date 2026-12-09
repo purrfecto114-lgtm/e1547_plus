@@ -21,7 +21,7 @@ void main() {
     Object? caught;
     try {
       await dio.get('/posts.json');
-    } catch (e) {
+    } on Object catch (e) {
       caught = e;
     }
 
