@@ -32,11 +32,13 @@ class _HangingService implements TranslationService {
   }) {
     tokens.add(cancelToken);
     final completer = Completer<TranslationResult>();
-    resolvers.add(() => completer.complete(
-          TranslationResult(
-            texts: [for (final text in request.texts) 'translated:$text'],
-          ),
-        ));
+    resolvers.add(
+      () => completer.complete(
+        TranslationResult(
+          texts: [for (final text in request.texts) 'translated:$text'],
+        ),
+      ),
+    );
     cancelToken?.whenCancel.then((_) {
       if (!completer.isCompleted) {
         completer.completeError(
@@ -85,25 +87,34 @@ void main() {
     await sqlite.close();
   });
 
-  test('disable cancels the run in flight, not just its later batches', () async {
-    final run = controller.translateAll(['this is an english sentence']);
-    await Future<void>.delayed(Duration.zero);
-    expect(service.tokens, hasLength(1));
-    controller.disable();
-    // The switch went off mid-request: the request itself must be
-    // cancelled — the engine's connection, its quota window and the
-    // reader's data plan are all still being spent on it otherwise.
-    expect(service.tokens.single?.isCancelled, isTrue,
-        reason: 'disable left the in-flight request running');
-    await run;
-  });
+  test(
+    'disable cancels the run in flight, not just its later batches',
+    () async {
+      final run = controller.translateAll(['this is an english sentence']);
+      await Future<void>.delayed(Duration.zero);
+      expect(service.tokens, hasLength(1));
+      controller.disable();
+      // The switch went off mid-request: the request itself must be
+      // cancelled — the engine's connection, its quota window and the
+      // reader's data plan are all still being spent on it otherwise.
+      expect(
+        service.tokens.single?.isCancelled,
+        isTrue,
+        reason: 'disable left the in-flight request running',
+      );
+      await run;
+    },
+  );
 
   test('a language switch cancels the runs it retires', () async {
     final run = controller.translateAll(['this is an english sentence']);
     await Future<void>.delayed(Duration.zero);
     controller.setTargetLanguage('ja');
-    expect(service.tokens.single?.isCancelled, isTrue,
-        reason: 'a language change left the old language run running');
+    expect(
+      service.tokens.single?.isCancelled,
+      isTrue,
+      reason: 'a language change left the old language run running',
+    );
     await run;
   });
 
@@ -111,8 +122,11 @@ void main() {
     final run = controller.translateAll(['this is an english sentence']);
     await Future<void>.delayed(Duration.zero);
     controller.dispose();
-    expect(service.tokens.single?.isCancelled, isTrue,
-        reason: 'dispose left the in-flight request running');
+    expect(
+      service.tokens.single?.isCancelled,
+      isTrue,
+      reason: 'dispose left the in-flight request running',
+    );
     await run;
   });
 

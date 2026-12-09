@@ -23,12 +23,11 @@ class _FakeService implements TranslationService {
 
   @override
   Future<TranslationResult> translate(
-      TranslationRequest request, {
-      CancelToken? cancelToken,
-    }) async =>
-      TranslationResult(
-        texts: [for (final text in request.texts) 'translated:$text'],
-      );
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async => TranslationResult(
+    texts: [for (final text in request.texts) 'translated:$text'],
+  );
 }
 
 /// The page's own switch must beat the global one in both directions:

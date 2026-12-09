@@ -24,9 +24,9 @@ class _FakeService implements TranslationService {
 
   @override
   Future<TranslationResult> translate(
-      TranslationRequest request, {
-      CancelToken? cancelToken,
-    }) async {
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     requests.add(request);
     return TranslationResult(
       texts: [for (final text in request.texts) 'translated:$text'],

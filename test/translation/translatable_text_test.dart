@@ -23,12 +23,11 @@ class _EchoService implements TranslationService {
 
   @override
   Future<TranslationResult> translate(
-      TranslationRequest request, {
-      CancelToken? cancelToken,
-    }) async =>
-      TranslationResult(
-        texts: [for (final text in request.texts) 'translated:$text'],
-      );
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async => TranslationResult(
+    texts: [for (final text in request.texts) 'translated:$text'],
+  );
 }
 
 /// A plain label must ride the same switch a DText does: it registers

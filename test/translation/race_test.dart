@@ -34,9 +34,9 @@ class _GatedFakeService implements TranslationService {
 
   @override
   Future<TranslationResult> translate(
-      TranslationRequest request, {
-      CancelToken? cancelToken,
-    }) async {
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     requests.add(request);
     await gate?.future;
     await (gates.isEmpty ? null : gates.removeAt(0))?.future;
