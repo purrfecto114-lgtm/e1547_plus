@@ -988,6 +988,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get denylistEntryDeleted => 'Запись чёрного списка удалена';
 
   @override
+  String get denylistPresetAi => 'Заблокировать ИИ-контент';
+
+  @override
+  String get denylistPresetAiAdded => 'ИИ-контент заблокирован';
+
+  @override
+  String get denylistPresetAiExisting => 'В чёрном списке уже есть ИИ-теги';
+
+  @override
   String get blacklistEmpty => 'Ваш чёрный список пуст';
 
   @override

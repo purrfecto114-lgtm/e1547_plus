@@ -449,6 +449,9 @@
   },
   "blacklistEditTag": "태그 편집",
   "denylistEntryDeleted": "차단 항목 제거됨",
+  "denylistPresetAi": "AI 콘텐츠 차단",
+  "denylistPresetAiAdded": "AI 생성 콘텐츠를 차단했습니다",
+  "denylistPresetAiExisting": "블랙리스트에 이미 AI 관련 태그가 있습니다",
   "@blacklistEditTag": {
     "description": "Title of the prompt that edits a blacklist entry."
   },

@@ -979,6 +979,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get denylistEntryDeleted => 'Entrada de lista negra eliminada';
 
   @override
+  String get denylistPresetAi => 'Bloquear contenido de IA';
+
+  @override
+  String get denylistPresetAiAdded => 'Contenido generado por IA bloqueado';
+
+  @override
+  String get denylistPresetAiExisting =>
+      'La lista negra ya cubre el contenido de IA';
+
+  @override
   String get blacklistEmpty => 'Tu lista negra está vacía';
 
   @override

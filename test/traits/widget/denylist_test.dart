@@ -122,6 +122,46 @@ void main() {
     expect(find.text('c'), findsOneWidget);
   });
 
+  strictDisplayTest('the toolbar blocks AI content in one tap', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.byIcon(Icons.smart_toy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(
+      client.traits.value.denylist,
+      containsAll(['ai_generated', 'ai_assisted']),
+    );
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    // The tile shows the entry it added, ready to edit or delete.
+    expect(find.widgetWithText(DenylistTile, 'ai generated'), findsOneWidget);
+  });
+
+  strictDisplayTest('the toolbar leaves existing AI entries alone', (
+    tester,
+  ) async {
+    traits.value = traits.value.copyWith(denylist: ['ai_generated']);
+    await pumpPage(tester);
+
+    await tester.tap(find.byIcon(Icons.smart_toy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(
+      client.traits.value.denylist,
+      ['ai_generated', 'ai_assisted'],
+    );
+    // The second tap has nothing left to add.
+    await tester.tap(find.byIcon(Icons.smart_toy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(client.traits.value.denylist, ['ai_generated', 'ai_assisted']);
+  });
+
   strictDisplayTest('undoing a deleted entry keeps later deletions', (
     tester,
   ) async {

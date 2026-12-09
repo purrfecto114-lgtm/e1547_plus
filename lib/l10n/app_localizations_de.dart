@@ -980,6 +980,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get denylistEntryDeleted => 'Blacklist-Eintrag gelöscht';
 
   @override
+  String get denylistPresetAi => 'KI-Inhalte blockieren';
+
+  @override
+  String get denylistPresetAiAdded => 'KI-generierte Inhalte blockiert';
+
+  @override
+  String get denylistPresetAiExisting =>
+      'Die Blacklist deckt KI-Inhalte bereits ab';
+
+  @override
   String get blacklistEmpty => 'Deine Blacklist ist leer';
 
   @override

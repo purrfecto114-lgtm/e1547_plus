@@ -990,6 +990,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get denylistEntryDeleted => 'Usunięto wpis z czarnej listy';
 
   @override
+  String get denylistPresetAi => 'Zablokuj treści AI';
+
+  @override
+  String get denylistPresetAiAdded => 'Zablokowano treści generowane przez AI';
+
+  @override
+  String get denylistPresetAiExisting => 'Czarna lista już obejmuje treści AI';
+
+  @override
   String get blacklistEmpty => 'Twoja czarna lista jest pusta';
 
   @override

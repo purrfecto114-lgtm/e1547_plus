@@ -968,6 +968,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get denylistEntryDeleted => 'Đã xóa mục chặn';
 
   @override
+  String get denylistPresetAi => 'Chặn nội dung AI';
+
+  @override
+  String get denylistPresetAiAdded => 'Đã chặn nội dung do AI tạo ra';
+
+  @override
+  String get denylistPresetAiExisting => 'Danh sách đen đã có các thẻ AI';
+
+  @override
   String get blacklistEmpty => 'Danh sách chặn của bạn trống';
 
   @override

@@ -983,6 +983,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get denylistEntryDeleted => 'Entrée de la blacklist supprimée';
 
   @override
+  String get denylistPresetAi => 'Bloquer le contenu IA';
+
+  @override
+  String get denylistPresetAiAdded => 'Contenu généré par IA bloqué';
+
+  @override
+  String get denylistPresetAiExisting =>
+      'La liste noire couvre déjà le contenu IA';
+
+  @override
   String get blacklistEmpty => 'Ta blacklist est vide';
 
   @override

@@ -449,6 +449,9 @@
   },
   "blacklistEditTag": "Modifica tag",
   "denylistEntryDeleted": "Voce blacklist rimossa",
+  "denylistPresetAi": "Blocca i contenuti IA",
+  "denylistPresetAiAdded": "Contenuti generati dall’IA bloccati",
+  "denylistPresetAiExisting": "La blacklist copre già i contenuti IA",
   "@blacklistEditTag": {
     "description": "Title of the prompt that edits a blacklist entry."
   },

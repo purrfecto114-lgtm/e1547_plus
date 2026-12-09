@@ -41,6 +41,13 @@ class _DenyListPageState extends State<DenyListPage> {
                   title: Text(AppLocalizations.of(context).settingsBlacklist),
                   actions: [
                     IconButton(
+                      icon: const Icon(Icons.smart_toy),
+                      tooltip: AppLocalizations.of(
+                        context,
+                      ).denylistPresetAi,
+                      onPressed: () => _addAiDenylist(client, traits),
+                    ),
+                    IconButton(
                       icon: const Icon(Icons.edit),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -218,6 +225,39 @@ class _DenyListPageState extends State<DenyListPage> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Adds the AI preset tags the denylist is missing. The entries are
+  /// the site's canonical AI markers — blocking the plain word "ai"
+  /// matches nothing because no post carries it as a tag.
+  Future<void> _addAiDenylist(Client client, Traits traits) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    const List<String> aiTags = ['ai_generated', 'ai_assisted'];
+    final List<String> missing = aiTags
+        .where((tag) => !traits.denylist.contains(tag))
+        .toList();
+    if (missing.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.denylistPresetAiExisting)),
+      );
+      return;
+    }
+    try {
+      await client.accounts.push(
+        traits: traits.copyWith(
+          denylist: List.of(traits.denylist)..addAll(missing),
+        ),
+      );
+    } on ClientException {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.blacklistUpdateFailed)),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.denylistPresetAiAdded)),
     );
   }
 

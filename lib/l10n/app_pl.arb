@@ -449,6 +449,9 @@
   },
   "blacklistEditTag": "Edytuj tag",
   "denylistEntryDeleted": "Usunięto wpis z czarnej listy",
+  "denylistPresetAi": "Zablokuj treści AI",
+  "denylistPresetAiAdded": "Zablokowano treści generowane przez AI",
+  "denylistPresetAiExisting": "Czarna lista już obejmuje treści AI",
   "@blacklistEditTag": {
     "description": "Title of the prompt that edits a blacklist entry."
   },

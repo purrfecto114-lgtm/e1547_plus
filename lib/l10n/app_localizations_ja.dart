@@ -944,6 +944,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get denylistEntryDeleted => 'ブラックリストの項目を削除しました';
 
   @override
+  String get denylistPresetAi => 'AI生成コンテンツをブロック';
+
+  @override
+  String get denylistPresetAiAdded => 'AI生成コンテンツをブロックしました';
+
+  @override
+  String get denylistPresetAiExisting => 'ブラックリストには既にAI関連のタグがあります';
+
+  @override
   String get blacklistEmpty => 'ブラックリストは空です';
 
   @override

@@ -948,6 +948,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get denylistEntryDeleted => '차단 항목 제거됨';
 
   @override
+  String get denylistPresetAi => 'AI 콘텐츠 차단';
+
+  @override
+  String get denylistPresetAiAdded => 'AI 생성 콘텐츠를 차단했습니다';
+
+  @override
+  String get denylistPresetAiExisting => '블랙리스트에 이미 AI 관련 태그가 있습니다';
+
+  @override
   String get blacklistEmpty => '차단 목록이 비어 있습니다';
 
   @override

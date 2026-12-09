@@ -976,6 +976,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get denylistEntryDeleted => 'Entrada da blacklist removida';
 
   @override
+  String get denylistPresetAi => 'Bloquear conteúdo de IA';
+
+  @override
+  String get denylistPresetAiAdded => 'Conteúdo gerado por IA bloqueado';
+
+  @override
+  String get denylistPresetAiExisting =>
+      'A lista de bloqueio já cobre conteúdo de IA';
+
+  @override
   String get blacklistEmpty => 'Sua blacklist está vazia';
 
   @override

@@ -937,6 +937,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get denylistEntryDeleted => '已移除黑名单条目';
 
   @override
+  String get denylistPresetAi => '屏蔽 AI 生成内容';
+
+  @override
+  String get denylistPresetAiAdded => '已屏蔽 AI 生成内容';
+
+  @override
+  String get denylistPresetAiExisting => 'AI 相关词条已在黑名单中';
+
+  @override
   String get blacklistEmpty => '你的黑名单为空';
 
   @override
@@ -3724,6 +3733,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get denylistEntryDeleted => '已移除黑名單條目';
+
+  @override
+  String get denylistPresetAi => '遮蔽 AI 生成內容';
+
+  @override
+  String get denylistPresetAiAdded => '已遮蔽 AI 生成內容';
+
+  @override
+  String get denylistPresetAiExisting => 'AI 相關詞條已在黑名單中';
 
   @override
   String get blacklistEmpty => '你的黑名單是空的';

@@ -2,7 +2,6 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 
 import '../../_support/environment.dart';
 import '../../_support/harness.dart';
@@ -77,7 +76,6 @@ void main() {
   ) async {
     env.traits.value = env.traits.value.copyWith(denylist: const ['bad_tag']);
     final Post denied = samplePost(
-      id: 1,
       file: 'https://e621.example/full.jpg',
       tags: const {
         'general': ['bad_tag'],

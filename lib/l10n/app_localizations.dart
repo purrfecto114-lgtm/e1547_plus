@@ -1793,6 +1793,24 @@ abstract class AppLocalizations {
   /// **'Blacklist entry removed'**
   String get denylistEntryDeleted;
 
+  /// Tooltip of the toolbar button that adds the AI preset tags to the denylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Block AI content'**
+  String get denylistPresetAi;
+
+  /// Confirmation after the AI preset tags joined the denylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked AI-generated content'**
+  String get denylistPresetAiAdded;
+
+  /// Notice that the AI preset is already fully on the denylist.
+  ///
+  /// In en, this message translates to:
+  /// **'The blacklist already covers AI content'**
+  String get denylistPresetAiExisting;
+
   /// Message shown when the blacklist contains no entries.
   ///
   /// In en, this message translates to:

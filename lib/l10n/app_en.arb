@@ -468,6 +468,18 @@
   },
   "blacklistEditTag": "Edit tag",
   "denylistEntryDeleted": "Blacklist entry removed",
+  "denylistPresetAi": "Block AI content",
+  "denylistPresetAiAdded": "Blocked AI-generated content",
+  "denylistPresetAiExisting": "The blacklist already covers AI content",
+  "@denylistPresetAi": {
+    "description": "Tooltip of the toolbar button that adds the AI preset tags to the denylist."
+  },
+  "@denylistPresetAiAdded": {
+    "description": "Confirmation after the AI preset tags joined the denylist."
+  },
+  "@denylistPresetAiExisting": {
+    "description": "Notice that the AI preset is already fully on the denylist."
+  },
   "@blacklistEditTag": {
     "description": "Title of the prompt that edits a blacklist entry."
   },

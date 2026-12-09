@@ -449,6 +449,9 @@
   },
   "blacklistEditTag": "Chỉnh sửa thẻ",
   "denylistEntryDeleted": "Đã xóa mục chặn",
+  "denylistPresetAi": "Chặn nội dung AI",
+  "denylistPresetAiAdded": "Đã chặn nội dung do AI tạo ra",
+  "denylistPresetAiExisting": "Danh sách đen đã có các thẻ AI",
   "@blacklistEditTag": {
     "description": "Title of the prompt that edits a blacklist entry."
   },
