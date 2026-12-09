@@ -219,8 +219,18 @@ class AppInfoClient {
       binary: binary,
       beta: beta,
       fromStore: info.source.isFromStore,
+      ios14Line: isIOS14Line,
     );
   }
+
+  /// Whether this build belongs to the iOS 14 support line.
+  ///
+  /// The support line ships its own releases under tags whose prerelease
+  /// segment carries `ios14` (22.12.1-ios14+263), and its pubspec is the
+  /// only source that knows which line a build came from: the main iOS
+  /// build offers no iOS 14 IPA at all, so a device on the support line
+  /// must never hear about a release it cannot install.
+  bool get isIOS14Line => info.version.contains('-ios14');
 
   /// Removes versions which should not be offered to a user.
   ///
@@ -229,6 +239,10 @@ class AppInfoClient {
   ///   keeping versions with unknown assets
   /// * for store installs, removes versions younger than 7 days,
   ///   giving the store a chance to deliver its own update
+  /// * on the [ios14Line], removes every release that is not an
+  ///   iOS 14 line release, and vice versa on iOS: the two lines'
+  ///   releases are mutually uninstallable, so each must ignore the
+  ///   other's updates entirely
   @visibleForTesting
   static List<AppVersion> filterNewVersions(
     List<AppVersion> versions, {
@@ -236,6 +250,7 @@ class AppInfoClient {
     bool beta = false,
     String? binary,
     bool fromStore = false,
+    bool ios14Line = false,
     DateTime? now,
   }) {
     final DateTime checkTime = now ?? DateTime.now();
@@ -251,6 +266,14 @@ class AppInfoClient {
           (e.date?.isAfter(checkTime.subtract(const Duration(days: 7))) ??
               false)) {
         return false;
+      }
+      if (binary == 'ipa') {
+        // The iOS 14 support line tags its releases with an `ios14`
+        // prerelease segment; the main line's iOS releases never carry
+        // one. Only matching releases may reach the picker — anything
+        // else offers an IPA the device cannot launch.
+        final isIOS14Release = e.version.preRelease.contains('ios14');
+        if (isIOS14Release != ios14Line) return false;
       }
       return true;
     }).toList();

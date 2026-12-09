@@ -1,5 +1,44 @@
 # Changelog
 
+## [22.12.1-ios14] - 2026-12-09
+
+The iOS 14 support line releases on its own from here on: its releases
+carry an `-ios14` tag, and the updater's line filter (below) keeps the
+two lines' updates apart. This release carries the main line's fixes
+since 22.12.0-rc.1 that the support line never had.
+
+### Fixed
+- list tiles no longer resolve their images while a fling sweeps past
+  them: a fast scroll to the end of a search resolved every tile it
+  passed instead of the sixteen the resting viewport holds, and a tile
+  built mid-fling now stays on its placeholder until the scroll settles
+- a backup import that opted into carrying browsing history and
+  subscriptions wiped both before the import ever installed them: the
+  staging sanitize ran with its all-false default selection, and the
+  data was gone the moment the file was picked. Staging now sanitizes
+  with history and follows kept, while logins stay stripped as they
+  always were
+- two cache managers racing the first download of one file crashed
+  with an ArgumentError when the loser's row came up for update: the
+  insert now upserts on the unique index and hands back the surviving
+  row's id
+- the lock screen's biometric prompt appears when the sensor probe
+  turns ready after the first frame, instead of degrading into a
+  manual keyboard shortcut
+- the about page's pull-to-refresh no longer completes as if it had
+  succeeded while offline, and a denylist group like "-( male female )"
+  renders as the grouped notice it is in the detail page and the
+  denylist drawer, each fragment keeping the prefix that colored it
+
+### Changed
+- the cache size picker drops its automatic tier: every platform keeps
+  its own app data, so a fresh install starts on the platform budget
+  (128 MB to 1 GB), and a stored automatic pick migrates onto it
+- the update check knows which line it belongs to: a build from this
+  line only hears about releases tagged with the `ios14` prerelease
+  segment, and the main line's iOS releases never reach an iOS 14
+  device again — an IPA the other line builds cannot launch there
+
 ## [22.12.0-rc.1] - 2026-12-06
 
 ### Added

@@ -249,6 +249,63 @@ void main() {
         '21.3.2+123',
       ]);
     });
+
+    test('an iOS 14 line install only sees iOS 14 line releases', () {
+      // The support line tags its releases with an `ios14` prerelease
+      // segment; the main line's iOS releases never carry one. A device
+      // on either line must not hear about the other's updates — the
+      // IPAs are mutually uninstallable.
+      List<AppVersion> input = [
+        version('22.13.0+270', binaries: ['ipa']),
+        version('22.13.1-ios14+271', binaries: ['ipa']),
+      ];
+      List<AppVersion> result = AppInfoClient.filterNewVersions(
+        input,
+        current: Version.parse('22.12.1-ios14+263'),
+        binary: 'ipa',
+        beta: true,
+        ios14Line: true,
+        now: now,
+      );
+      expect(result.map((e) => e.version.toString()), ['22.13.1-ios14+271']);
+    });
+
+    test('a main line iOS install ignores iOS 14 line releases', () {
+      List<AppVersion> input = [
+        version('22.13.0+270', binaries: ['ipa']),
+        version('22.13.1-ios14+271', binaries: ['ipa']),
+      ];
+      List<AppVersion> result = AppInfoClient.filterNewVersions(
+        input,
+        current: Version.parse('22.12.0+262'),
+        binary: 'ipa',
+        beta: true,
+        now: now,
+      );
+      expect(result.map((e) => e.version.toString()), ['22.13.0+270']);
+    });
+
+    test('non-iOS platforms never apply the line filter', () {
+      // The support line only exists on iOS; an Android phone on any
+      // build sees every release as before, even ones tagged for the
+      // iOS 14 line (which an apk asset never rides anyway).
+      List<AppVersion> input = [
+        version('22.13.0+270', binaries: ['apk']),
+        version('22.13.1-ios14+271', binaries: ['apk']),
+      ];
+      List<AppVersion> result = AppInfoClient.filterNewVersions(
+        input,
+        current: Version.parse('22.12.1-ios14+263'),
+        binary: 'apk',
+        beta: true,
+        ios14Line: true,
+        now: now,
+      );
+      expect(result.map((e) => e.version.toString()), [
+        '22.13.0+270',
+        '22.13.1-ios14+271',
+      ]);
+    });
   });
 
   group('proxying the updater transport', () {

@@ -1,0 +1,108 @@
+name: iOS 14 Line Release
+
+# The iOS 14 support line releases on its own: its pubspec carries its
+# own version (an `-ios14` prerelease segment the updater's line filter
+# keys on), its tag names only that line, and its release carries only
+# the IPA the line builds. The main deployment no longer attaches this
+# line's IPA, so this workflow is the only way a support-line release
+# ships.
+on:
+  workflow_dispatch:
+    inputs:
+      release_title:
+        description: "Release title"
+        type: string
+        required: false
+      dry_run:
+        description: "Build without publishing"
+        type: boolean
+        default: false
+
+concurrency:
+  # Serialize dispatches: two runs would race the same tag.
+  group: release-ios14
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      RELEASE_TITLE: ${{ github.event.inputs.release_title }}
+      DRY_RUN: ${{ github.event.inputs.dry_run }}
+    steps:
+      - name: setup actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ios14-support
+
+      - name: parse flutter version
+        # Reads the branch's own pubspec, so the checkout builds with the
+        # support line's pin (3.44.9) without hardcoding it here.
+        run: |
+          export FLUTTER_VERSION=$(./.github/workflows/get_flutter_version.sh)
+          echo "FLUTTER_VERSION=$FLUTTER_VERSION" >> $GITHUB_ENV
+
+      - name: setup flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: get flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: read the line's version
+        # The pubspec version is the release: it was prepared on the
+        # branch (pubspec, changelog) before dispatch, so the tag, the
+        # release and the app the updater compares against all name the
+        # same version. No bump happens here — a release that bumped
+        # itself would ship a version nothing ever tested.
+        run: |
+          dart pub global activate cider 0.2.10
+          echo "VERSION=$(dart pub global run cider version)" >> $GITHUB_ENV
+          VERSION=${{ env.VERSION }}
+          echo "BUILD_NUMBER=${VERSION#*+}" >> $GITHUB_ENV
+
+      - name: build IPA
+        run: flutter build ios --no-codesign
+
+      - name: package release
+        run: |
+          cd build/ios/iphoneos
+          mkdir Payload
+          mv Runner.app Payload/Runner.app
+          zip -9 -r Runner.zip Payload
+          mv Runner.zip ../../../e1547-ios14.ipa
+
+      - name: read the version changelog
+        # cider describe looks a version up by its bare semantic
+        # version; pubspec versions carry a build number no changelog
+        # heading ever has, so the suffix is stripped first.
+        run: |
+          SEMVER="${{ env.VERSION }}"
+          SEMVER="${SEMVER%%+*}"
+          dart pub global run cider describe --only-body "$SEMVER" \
+            > version_changelog.md
+          if [ ! -s version_changelog.md ] || ! grep -q '[^[:space:]]' version_changelog.md; then
+            echo "::error::version_changelog.md is empty — prepare the changelog entry on the branch before dispatching"
+            exit 1
+          fi
+
+      - name: create release
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ env.VERSION }}
+          name: ${{ env.RELEASE_TITLE || format('iOS 14 support line {0}', env.VERSION) }}
+          body_path: ./version_changelog.md
+          # The `-ios14` prerelease segment keeps the support line's
+          # releases out of the "latest" pointer: the main line's
+          # stable stays what every other platform is offered.
+          prerelease: true
+          make_latest: false
+          files: |
+            e1547-ios14.ipa

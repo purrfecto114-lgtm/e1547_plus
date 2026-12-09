@@ -1,6 +1,10 @@
 name: e1547
 description: A sophisticated e621 browser
-version: 22.12.0-rc.1+253
+# The support line releases under its own tags: the `ios14` prerelease
+# segment is what the updater's line filter keys on, and the minor
+# stays above the main line's stable so an iOS 14 install that rode a
+# main-line version hears about the first support-line release.
+version: 22.12.1-ios14+263
 publish_to: none
 
 environment:
