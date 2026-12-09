@@ -1,0 +1,6 @@
+fixed:
+- switching accounts no longer reads as offline
+- cancelled translations stop their request on the wire instead of running out of sight
+- a post page's translation switch off covers its comments too
+- an anonymous vote or favorite tap answers with a login hint instead of silence
+- the translate button wears the translate glyph, and followed artists carry a star

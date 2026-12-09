@@ -1,5 +1,27 @@
 # Changelog
 
+## [22.12.1-rc.1] - 2026-12-09
+
+### Fixed
+- switching accounts no longer reads as offline: a retried query
+  against the switched-away account's already-closed connection was
+  classified as a network failure because the fixed "connection
+  closed" message rides a different field than the classifier read,
+  so the offline banner stayed up with nothing to clear it
+- a translation run cancelled by its reader stops its request on the
+  wire: flipping the page's switch off, changing the language or the
+  engine, or closing the page cancels the in-flight request itself —
+  its connection, its quota window and the reader's data plan —
+  instead of letting it finish out of sight
+- the post page's translation switch off covers the comments: the
+  comments route a post opens follows the post page's switch, and the
+  per-part switches in the page's menu read off behind it so the menu
+  agrees with the page
+- an anonymous reader's vote or favorite tap answers with a login
+  hint and the identity picker instead of silence
+- the translate button wears the translate glyph, and a followed
+  artist's tile carries a star beside the name
+
 ## [22.12.0] - 2026-12-08
 
 The translation feature graduates from its beta flag, and the release
@@ -2920,3 +2942,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.0-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.7+259...22.12.0-rc.8+260
 [22.12.0-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.8+260...22.12.0-rc.9+261
 [22.12.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4...22.12.0+262
+
+[22.12.1-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0+262...22.12.1-rc.1+263

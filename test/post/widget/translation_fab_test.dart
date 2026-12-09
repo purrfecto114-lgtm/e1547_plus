@@ -71,10 +71,10 @@ void main() {
     await page.addTexts(['one first text']);
     await tester.pumpWidget(wrap(const PostDetailTranslationFab()));
 
-    expect(find.byIcon(Icons.subtitles_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.translate), findsOneWidget);
     expect(find.byTooltip('Translate this post'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.subtitles_outlined));
+    await tester.tap(find.byIcon(Icons.translate));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Translate this post').last);
     await tester.pumpAndSettle();
@@ -93,13 +93,13 @@ void main() {
     await page.addTexts(['one first text']);
     await tester.pumpWidget(wrap(const PostDetailTranslationFab()));
 
-    await tester.tap(find.byIcon(Icons.subtitles_outlined));
+    await tester.tap(find.byIcon(Icons.translate));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Translate this post').last);
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.subtitles_outlined));
+    await tester.tap(find.byIcon(Icons.translate));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Translate this post').last);
     await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
     final inactive = tester
         .widget<FloatingActionButton>(find.byType(FloatingActionButton))
         .foregroundColor;
-    await tester.tap(find.byIcon(Icons.subtitles_outlined));
+    await tester.tap(find.byIcon(Icons.translate));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Translate this post').last);
     await tester.pumpAndSettle();
