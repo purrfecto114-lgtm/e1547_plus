@@ -1,5 +1,18 @@
 # Changelog
 
+## [22.12.1-rc.3] - 2026-12-09
+
+### Fixed
+- the denylist hides its posts everywhere: the lists already dropped
+  them, but the detail image area's block placeholder, the fallback
+  loading page's blacklisted notice and the relation previews' block
+  cards still announced what they hid — all three now render nothing
+  at all, and the two unused notice strings left the thirteen locales
+- a followed artist's name on the post page carries a star beside it,
+  read once per row from the follow table; a live watch per artist row
+  held stream queries open for as long as the page stood, which held
+  the shared database hostage at close
+
 ## [22.12.1-rc.2] - 2026-12-09
 
 ### Fixed

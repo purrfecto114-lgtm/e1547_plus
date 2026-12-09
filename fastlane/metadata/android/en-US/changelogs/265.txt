@@ -1,0 +1,3 @@
+fixed:
+- denylisted posts now hide everywhere: no more block placeholders in the detail image area, the fallback loading page or the relation previews
+- a followed artist's name on the post page carries a star
