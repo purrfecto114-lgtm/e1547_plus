@@ -50,7 +50,10 @@ class OpenAiCompatibleService implements TranslationService {
   int get maxCharactersPerRequest => 8000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     final uri = Uri.tryParse(endpoint);
     if (uri == null || !uri.hasScheme) {
       throw TranslationException('the endpoint has no scheme: $endpoint');
@@ -62,6 +65,7 @@ class OpenAiCompatibleService implements TranslationService {
     try {
       response = await _dio.post<Map<String, dynamic>>(
         endpoint,
+        cancelToken: cancelToken,
         options: Options(
           headers: {'Authorization': 'Bearer $apiKey'},
           // A hanging local model must not leave the page's

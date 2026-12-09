@@ -444,6 +444,8 @@
       }
     }
   },
+  "loginRequiredVote": "You must be logged in to vote!",
+  "loginRequiredFavorite": "You must be logged in to favorite!",
   "loginRequiredEdit": "You must be logged in to edit posts!",
   "loginRequiredComment": "You must be logged in to comment!",
   "loginRequiredReport": "You must be logged in to report posts!",

@@ -900,6 +900,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => '必须登录才能投票！';
+
+  @override
+  String get loginRequiredFavorite => '必须登录才能收藏！';
+
+  @override
   String get loginRequiredEdit => '必须登录才能编辑帖子！';
 
   @override
@@ -3682,6 +3688,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String unsupportedFileType(String ext) {
     return '不支援 $ext 檔案';
   }
+
+  @override
+  String get loginRequiredVote => '必須登入才能投票！';
+
+  @override
+  String get loginRequiredFavorite => '必須登入才能收藏！';
 
   @override
   String get loginRequiredEdit => '必須登入才能編輯貼文！';

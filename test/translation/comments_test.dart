@@ -3,6 +3,7 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 
 /// A comment body is an ordinary string: it rides the same controller
 /// path the description does, and this pins that the comment flow
@@ -50,7 +51,10 @@ class _EchoService implements TranslationService {
   int get maxCharactersPerRequest => 4000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async =>
+  Future<TranslationResult> translate(
+      TranslationRequest request, {
+      CancelToken? cancelToken,
+    }) async =>
       TranslationResult(
         texts: [for (final text in request.texts) 'translated:$text'],
       );

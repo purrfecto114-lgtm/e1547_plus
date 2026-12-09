@@ -910,6 +910,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => '투표하려면 로그인해야 합니다!';
+
+  @override
+  String get loginRequiredFavorite => '즐겨찾기하려면 로그인해야 합니다!';
+
+  @override
   String get loginRequiredEdit => '글을 편집하려면 로그인해야 합니다!';
 
   @override

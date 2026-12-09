@@ -41,7 +41,10 @@ class MicrosoftTranslationService implements TranslationService {
   int get maxCharactersPerRequest => 30000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     if (apiKey.isEmpty) {
       throw const TranslationException('microsoft api key is empty');
     }
@@ -58,6 +61,7 @@ class MicrosoftTranslationService implements TranslationService {
     try {
       response = await _dio.post<List<dynamic>>(
         'https://api.cognitive.microsofttranslator.com/translate',
+        cancelToken: cancelToken,
         queryParameters: {
           'api-version': '3.0',
           'to': microsoftLanguage(request.targetLanguage),

@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "Ce post est indisponible",
   "postBlacklistedOverlay": "Ce post est blacklisté",
   "unsupportedFileType": "Les fichiers {ext} ne sont pas pris en charge",
+  "loginRequiredVote": "Vous devez être connecté pour voter !",
+  "loginRequiredFavorite": "Vous devez être connecté pour ajouter aux favoris !",
   "loginRequiredEdit": "Tu dois être connecté pour modifier des posts !",
   "loginRequiredComment": "Tu dois être connecté pour commenter !",
   "loginRequiredReport": "Tu dois être connecté pour signaler des posts !",

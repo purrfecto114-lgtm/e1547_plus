@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "Post no disponible",
   "postBlacklistedOverlay": "El post está en la lista negra",
   "unsupportedFileType": "Los archivos {ext} no están soportados",
+  "loginRequiredVote": "¡Necesitas iniciar sesión para votar!",
+  "loginRequiredFavorite": "¡Necesitas iniciar sesión para favoritar!",
   "loginRequiredEdit": "¡Necesitas iniciar sesión para editar posts!",
   "loginRequiredComment": "¡Necesitas iniciar sesión para comentar!",
   "loginRequiredReport": "¡Necesitas iniciar sesión para reportar posts!",

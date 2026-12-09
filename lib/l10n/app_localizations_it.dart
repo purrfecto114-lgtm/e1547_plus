@@ -935,6 +935,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'Devi effettuare l\'accesso per votare!';
+
+  @override
+  String get loginRequiredFavorite =>
+      'Devi effettuare l\'accesso per preferire!';
+
+  @override
   String get loginRequiredEdit => 'Devi essere loggato per modificare i post!';
 
   @override

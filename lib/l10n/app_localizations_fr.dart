@@ -940,6 +940,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'Vous devez être connecté pour voter !';
+
+  @override
+  String get loginRequiredFavorite =>
+      'Vous devez être connecté pour ajouter aux favoris !';
+
+  @override
   String get loginRequiredEdit =>
       'Tu dois être connecté pour modifier des posts !';
 

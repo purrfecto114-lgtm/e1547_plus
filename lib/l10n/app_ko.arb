@@ -425,6 +425,8 @@
       }
     }
   },
+  "loginRequiredVote": "투표하려면 로그인해야 합니다!",
+  "loginRequiredFavorite": "즐겨찾기하려면 로그인해야 합니다!",
   "loginRequiredEdit": "글을 편집하려면 로그인해야 합니다!",
   "loginRequiredComment": "댓글을 남기려면 로그인해야 합니다!",
   "loginRequiredReport": "글을 신고하려면 로그인해야 합니다!",

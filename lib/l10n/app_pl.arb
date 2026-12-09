@@ -425,6 +425,8 @@
       }
     }
   },
+  "loginRequiredVote": "Musisz być zalogowany, aby głosować!",
+  "loginRequiredFavorite": "Musisz być zalogowany, aby dodawać do ulubionych!",
   "loginRequiredEdit": "Musisz być zalogowany, aby edytować posty!",
   "loginRequiredComment": "Musisz być zalogowany, aby komentować!",
   "loginRequiredReport": "Musisz być zalogowany, aby zgłaszać posty!",

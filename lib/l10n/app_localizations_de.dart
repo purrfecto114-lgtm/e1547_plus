@@ -936,6 +936,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'Du musst angemeldet sein, um zu bewerten!';
+
+  @override
+  String get loginRequiredFavorite =>
+      'Du musst angemeldet sein, um zu favorisieren!';
+
+  @override
   String get loginRequiredEdit =>
       'Zum Bearbeiten von Beiträgen musst du angemeldet sein!';
 

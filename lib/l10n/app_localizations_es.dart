@@ -937,6 +937,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => '¡Necesitas iniciar sesión para votar!';
+
+  @override
+  String get loginRequiredFavorite =>
+      '¡Necesitas iniciar sesión para favoritar!';
+
+  @override
   String get loginRequiredEdit =>
       '¡Necesitas iniciar sesión para editar posts!';
 

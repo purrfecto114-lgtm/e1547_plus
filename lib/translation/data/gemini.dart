@@ -44,7 +44,10 @@ class GeminiTranslationService implements TranslationService {
   int get maxCharactersPerRequest => 8000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     if (apiKey.isEmpty) {
       throw const TranslationException('the api key is empty');
     }
@@ -64,6 +67,7 @@ class GeminiTranslationService implements TranslationService {
     try {
       response = await _dio.post<Map<String, dynamic>>(
         'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+        cancelToken: cancelToken,
         options: Options(
           headers: {'x-goog-api-key': apiKey},
           // A hanging model must not leave the page's translating

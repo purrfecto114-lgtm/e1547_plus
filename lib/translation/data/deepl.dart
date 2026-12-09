@@ -37,7 +37,10 @@ class DeeplTranslationService implements TranslationService {
   int get maxCharactersPerRequest => 30000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     if (apiKey.isEmpty) {
       throw const TranslationException('the api key is empty');
     }
@@ -54,6 +57,7 @@ class DeeplTranslationService implements TranslationService {
     try {
       response = await _dio.post<Map<String, dynamic>>(
         'https://${deeplHost(apiKey)}/v2/translate',
+        cancelToken: cancelToken,
         options: Options(
           headers: {'Authorization': 'DeepL-Auth-Key $apiKey'},
           // A hanging endpoint must not leave the page's translating

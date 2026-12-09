@@ -930,6 +930,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'Bạn phải đăng nhập để bình chọn!';
+
+  @override
+  String get loginRequiredFavorite => 'Bạn phải đăng nhập để yêu thích!';
+
+  @override
   String get loginRequiredEdit => 'Bạn phải đăng nhập để chỉnh sửa bài!';
 
   @override

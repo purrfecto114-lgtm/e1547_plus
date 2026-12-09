@@ -40,7 +40,10 @@ class GlmTranslationService implements TranslationService {
   int get maxCharactersPerRequest => 8000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     if (apiKey.isEmpty) {
       throw const TranslationException(
         'the glm engine needs an api key: register a free account at '
@@ -60,6 +63,7 @@ class GlmTranslationService implements TranslationService {
     try {
       response = await _dio.post<Map<String, dynamic>>(
         'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+        cancelToken: cancelToken,
         options: Options(
           headers: {'Authorization': 'Bearer $apiKey'},
           // A hanging model must not leave the page's translating

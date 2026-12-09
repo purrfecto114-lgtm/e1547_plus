@@ -929,6 +929,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'You must be logged in to vote!';
+
+  @override
+  String get loginRequiredFavorite => 'You must be logged in to favorite!';
+
+  @override
   String get loginRequiredEdit => 'You must be logged in to edit posts!';
 
   @override

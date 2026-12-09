@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "帖子不可用",
   "postBlacklistedOverlay": "帖子已被屏蔽",
   "unsupportedFileType": "不支持 {ext} 文件",
+  "loginRequiredVote": "必须登录才能投票！",
+  "loginRequiredFavorite": "必须登录才能收藏！",
   "loginRequiredEdit": "必须登录才能编辑帖子！",
   "loginRequiredComment": "必须登录才能评论！",
   "loginRequiredReport": "必须登录才能举报帖子！",

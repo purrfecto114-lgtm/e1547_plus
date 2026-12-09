@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter/foundation.dart';
@@ -53,6 +54,15 @@ class TranslationController extends ChangeNotifier {
   /// it happened, so a late answer never lands on the screen under a
   /// configuration that never asked for it.
   int _epoch = 0;
+
+  /// The tokens of the runs in flight, by their epoch.
+  ///
+  /// A retired run stops walking its batches on its own, but the
+  /// request already handed to the engine keeps its connection, its
+  /// quota window and the reader's data plan open until it answers or
+  /// times out. Cancelling the token stops the request itself — that
+  /// is what the reader who flipped the switch actually wanted.
+  final Map<int, List<CancelToken>> _tokensByEpoch = {};
 
   final Set<String> _texts = {};
   final Map<String, String> _translations = {};
@@ -176,7 +186,9 @@ class TranslationController extends ChangeNotifier {
     final service = this.service;
     final target = targetLanguage;
     final epoch = _epoch;
+    final cancelToken = CancelToken();
     _runsByEpoch.update(epoch, (runs) => runs + 1, ifAbsent: () => 1);
+    _tokensByEpoch.putIfAbsent(epoch, () => []).add(cancelToken);
     for (final text in pending) {
       _inFlight[text] = epoch;
     }
@@ -228,6 +240,7 @@ class TranslationController extends ChangeNotifier {
                 targetLanguage: target,
                 sourceLanguage: batchSource,
               ),
+              cancelToken: cancelToken,
             );
             if (result.texts.length != batch.texts.length) {
               throw const TranslationException(
@@ -278,6 +291,7 @@ class TranslationController extends ChangeNotifier {
                     targetLanguage: target,
                     sourceLanguage: batchSource,
                   ),
+                  cancelToken: cancelToken,
                 );
                 if (single.texts.length != 1) {
                   throw const TranslationException(
@@ -315,9 +329,26 @@ class TranslationController extends ChangeNotifier {
           }
         }
       }
+    } on DioException catch (error) {
+      // A cancelled token unwinds the request through the engine's
+      // transport: the run was stopped on purpose, and its unwinding
+      // must not escape as an error nobody asked for. Anything else
+      // the transport raised is a real failure and surfaces as usual.
+      if (!cancelToken.isCancelled || !CancelToken.isCancel(error)) {
+        rethrow;
+      }
+    } on TranslationException {
+      // Engines wrap their transport's cancellation in their own
+      // exception type; a run stopped on purpose settles quietly.
+      if (!cancelToken.isCancelled) rethrow;
     } finally {
       for (final text in pending) {
         if (_inFlight[text] == epoch) _inFlight.remove(text);
+      }
+      final tokens = _tokensByEpoch[epoch];
+      if (tokens != null) {
+        tokens.remove(cancelToken);
+        if (tokens.isEmpty) _tokensByEpoch.remove(epoch);
       }
       final remainingRuns = (_runsByEpoch[epoch] ?? 1) - 1;
       if (remainingRuns == 0) {
@@ -325,7 +356,7 @@ class TranslationController extends ChangeNotifier {
       } else {
         _runsByEpoch[epoch] = remainingRuns;
       }
-      if (epoch == _epoch && remainingRuns == 0) {
+      if (epoch == _epoch && remainingRuns == 0 && !_disposed) {
         notifyListeners();
       }
     }
@@ -408,6 +439,9 @@ class TranslationController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _pendingRegistration.clear();
+    // The runs in flight hold engine requests open; a controller going
+    // away must stop them, not leave them to time out on their own.
+    _cancelRunTokens();
     super.dispose();
   }
 
@@ -418,6 +452,20 @@ class TranslationController extends ChangeNotifier {
     // answers belong to a configuration nobody is looking at: the
     // next one's runs must be free to ask about the same texts.
     _inFlight.clear();
+    // Their requests are stopped too: a retired run's remaining
+    // batches walk no further than the current await, and the request
+    // that await sits on is cancelled out from under it.
+    _cancelRunTokens();
     _error = null;
+  }
+
+  /// Cancels the engine requests of every run in flight.
+  void _cancelRunTokens() {
+    for (final tokens in _tokensByEpoch.values) {
+      for (final token in tokens) {
+        if (!token.isCancelled) token.cancel();
+      }
+    }
+    _tokensByEpoch.clear();
   }
 }

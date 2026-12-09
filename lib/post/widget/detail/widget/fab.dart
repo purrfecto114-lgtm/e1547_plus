@@ -44,7 +44,7 @@ class PostDetailTranslationFab extends StatelessWidget {
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2.5),
             )
-          : const Icon(Icons.subtitles_outlined),
+          : const Icon(Icons.translate),
     );
   }
 

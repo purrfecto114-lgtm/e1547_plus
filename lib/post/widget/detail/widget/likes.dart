@@ -26,9 +26,14 @@ class LikeDisplay extends StatelessWidget {
               builder: (context, state, mutate) {
                 final bool enabled = client.hasLogin && !state.isLoading;
                 final failure = voteFailure(context);
+                final l10n = AppLocalizations.of(context);
                 return VoteDisplay(
                   vote: post.vote,
                   score: post.score,
+                  // An anonymous reader's tap is not silence: the vote
+                  // needs an account, and the reader learns so with a
+                  // way to pick one instead of a button that does
+                  // nothing.
                   onUpvote: enabled
                       ? (isLiked) async {
                           if ((await mutate((
@@ -40,7 +45,14 @@ class LikeDisplay extends StatelessWidget {
                           }
                           return !isLiked;
                         }
-                      : null,
+                      : (isLiked) async {
+                          guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: l10n.loginRequiredVote,
+                          );
+                          return isLiked;
+                        },
                   onDownvote: enabled
                       ? (isLiked) async {
                           if ((await mutate((
@@ -52,7 +64,14 @@ class LikeDisplay extends StatelessWidget {
                           }
                           return !isLiked;
                         }
-                      : null,
+                      : (isLiked) async {
+                          guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: l10n.loginRequiredVote,
+                          );
+                          return isLiked;
+                        },
                 );
               },
             ),
@@ -75,11 +94,25 @@ class LikeDisplay extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Icon(
-                      Icons.favorite,
-                      color: post.isFavorited
-                          ? Colors.pinkAccent
-                          : IconTheme.of(context).color,
+                    // An anonymous reader still learns what the heart
+                    // needs: the tap answers with the login hint the
+                    // vote buttons give, not silence.
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () => guardWithLogin(
+                        context: context,
+                        callback: () {},
+                        error: AppLocalizations.of(
+                          context,
+                        ).loginRequiredFavorite,
+                      ),
+                      icon: Icon(
+                        Icons.favorite,
+                        color: post.isFavorited
+                            ? Colors.pinkAccent
+                            : IconTheme.of(context).color,
+                      ),
                     ),
                   ),
                   FittedBox(

@@ -6,6 +6,8 @@
 /// never has to know which engine failed.
 library;
 
+import 'package:dio/dio.dart';
+
 /// One batch of texts, bound for one target language.
 class TranslationRequest {
   const TranslationRequest({
@@ -47,7 +49,18 @@ abstract class TranslationService {
   /// character-counted promise would oversell it threefold.
   int get maxCharactersPerRequest;
 
-  Future<TranslationResult> translate(TranslationRequest request);
+  /// Translates one request's texts.
+  ///
+  /// The [cancelToken] stops the request itself — its connection, its
+  /// quota window, its reader's data plan — when the run that asked for
+  /// it is retired by a switch flip, a language change, an engine
+  /// change or the controller's own disposal. Engines answer a
+  /// cancelled token with whatever their transport's cancellation
+  /// raises; the caller already stopped caring.
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  });
 }
 
 /// The failure the UI shows, whatever the engine.

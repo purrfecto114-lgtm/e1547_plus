@@ -907,6 +907,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => '評価するにはログインが必要です！';
+
+  @override
+  String get loginRequiredFavorite => 'お気に入りにはログインが必要です！';
+
+  @override
   String get loginRequiredEdit => '投稿を編集するにはログインが必要です！';
 
   @override

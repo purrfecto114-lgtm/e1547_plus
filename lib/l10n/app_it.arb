@@ -425,6 +425,8 @@
       }
     }
   },
+  "loginRequiredVote": "Devi effettuare l'accesso per votare!",
+  "loginRequiredFavorite": "Devi effettuare l'accesso per preferire!",
   "loginRequiredEdit": "Devi essere loggato per modificare i post!",
   "loginRequiredComment": "Devi essere loggato per commentare!",
   "loginRequiredReport": "Devi essere loggato per segnalare i post!",

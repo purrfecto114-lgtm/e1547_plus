@@ -85,7 +85,7 @@ bool isCloudflareChallenge(Response? response) {
 /// Used to pick offline fallbacks over failure states in query UIs.
 bool isConnectionError(Object? error) => switch (error) {
   DioException e when CancelToken.isCancel(e) => false,
-  DioException(:final type, :final error) => switch (type) {
+  DioException(:final type, :final error, :final message) => switch (type) {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.sendTimeout ||
     DioExceptionType.receiveTimeout => true,
@@ -93,8 +93,10 @@ bool isConnectionError(Object? error) => switch (error) {
       // A retry landing on a dio the account switch already closed
       // fails as a connectionError with this fixed message; the engine
       // being gone is not the network being down, and the retry loop
-      // must not chase it.
-      !error.toString().contains(
+      // must not chase it. Depending on the dio version and the
+      // adapter, the message rides the error object or the plain
+      // message field — both are checked.
+      !'$error$message'.contains(
         "can't establish a new connection after it was closed",
       ),
     DioExceptionType.unknown =>

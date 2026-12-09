@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "貼文無法使用",
   "postBlacklistedOverlay": "貼文已被封鎖",
   "unsupportedFileType": "不支援 {ext} 檔案",
+  "loginRequiredVote": "必須登入才能投票！",
+  "loginRequiredFavorite": "必須登入才能收藏！",
   "loginRequiredEdit": "必須登入才能編輯貼文！",
   "loginRequiredComment": "必須登入才能評論！",
   "loginRequiredReport": "必須登入才能檢舉貼文！",

@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "Пост недоступен",
   "postBlacklistedOverlay": "Пост в чёрном списке",
   "unsupportedFileType": "Файлы {ext} не поддерживаются",
+  "loginRequiredVote": "Вы должны войти, чтобы голосовать!",
+  "loginRequiredFavorite": "Вы должны войти, чтобы добавлять в избранное!",
   "loginRequiredEdit": "Чтобы редактировать посты, необходимо войти!",
   "loginRequiredComment": "Чтобы оставлять комментарии, необходимо войти!",
   "loginRequiredReport": "Чтобы жаловаться на посты, необходимо войти!",

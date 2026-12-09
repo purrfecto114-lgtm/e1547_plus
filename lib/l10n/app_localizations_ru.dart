@@ -944,6 +944,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'Вы должны войти, чтобы голосовать!';
+
+  @override
+  String get loginRequiredFavorite =>
+      'Вы должны войти, чтобы добавлять в избранное!';
+
+  @override
   String get loginRequiredEdit =>
       'Чтобы редактировать посты, необходимо войти!';
 

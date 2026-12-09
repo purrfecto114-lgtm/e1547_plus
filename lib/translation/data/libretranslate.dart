@@ -42,7 +42,10 @@ class LibreTranslateService implements TranslationService {
   int get maxCharactersPerRequest => 30000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     final uri = Uri.tryParse(endpoint);
     if (uri == null || !uri.hasScheme) {
       throw TranslationException('the endpoint has no scheme: $endpoint');
@@ -51,6 +54,7 @@ class LibreTranslateService implements TranslationService {
     try {
       response = await _dio.post<Map<String, dynamic>>(
         endpoint,
+        cancelToken: cancelToken,
         options: Options(
           // A hanging local instance must not leave the page's
           // translating state spinning forever.

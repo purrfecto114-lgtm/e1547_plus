@@ -1733,6 +1733,18 @@ abstract class AppLocalizations {
   /// **'{ext} files are not supported'**
   String unsupportedFileType(String ext);
 
+  /// No description provided for @loginRequiredVote.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be logged in to vote!'**
+  String get loginRequiredVote;
+
+  /// No description provided for @loginRequiredFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be logged in to favorite!'**
+  String get loginRequiredFavorite;
+
   /// No description provided for @loginRequiredEdit.
   ///
   /// In en, this message translates to:

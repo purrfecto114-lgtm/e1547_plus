@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "利用できない投稿です",
   "postBlacklistedOverlay": "ブラックリストに登録された投稿です",
   "unsupportedFileType": "{ext} ファイルは未対応です",
+  "loginRequiredVote": "評価するにはログインが必要です！",
+  "loginRequiredFavorite": "お気に入りにはログインが必要です！",
   "loginRequiredEdit": "投稿を編集するにはログインが必要です！",
   "loginRequiredComment": "コメントするにはログインが必要です！",
   "loginRequiredReport": "投稿を通報するにはログインが必要です！",

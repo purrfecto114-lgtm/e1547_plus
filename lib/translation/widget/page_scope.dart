@@ -45,6 +45,11 @@ class TranslationPageController extends ChangeNotifier {
   /// decided this page translates, and the settings' global default
   /// must not reach into a page that answers for itself.
   bool categoryEnabled(TranslationCategory category) {
+    // The page's own main switch off covers every part of the page:
+    // the reader said this page shows the original, and no part
+    // verdict may open a part back up behind it — the menu's part
+    // switches read as off with it, so the page and its menu agree.
+    if (_override == false) return false;
     // The page's own verdicts win in both directions, whatever the
     // global switch says: a part this page turned on translates on
     // its own, a part it turned off stays original on its own.

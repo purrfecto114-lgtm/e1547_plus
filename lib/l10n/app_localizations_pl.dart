@@ -947,6 +947,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get loginRequiredVote => 'Musisz być zalogowany, aby głosować!';
+
+  @override
+  String get loginRequiredFavorite =>
+      'Musisz być zalogowany, aby dodawać do ulubionych!';
+
+  @override
   String get loginRequiredEdit => 'Musisz być zalogowany, aby edytować posty!';
 
   @override

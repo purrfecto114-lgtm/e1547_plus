@@ -39,7 +39,10 @@ class GoogleTranslationService implements TranslationService {
   int get maxCharactersPerRequest => 4000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     // The proxy is re-resolved per request: the connection probe reads
     // the android system proxy on a slow cadence, and every other
     // client in the app follows a mid-session switch — this one must
@@ -52,20 +55,25 @@ class GoogleTranslationService implements TranslationService {
       }
     }
     try {
-      final result = await _translate(request, fallback: false);
+      final result = await _translate(
+        request,
+        fallback: false,
+        cancelToken: cancelToken,
+      );
       return result;
     } on TranslationException {
       // A rate-limited or unreachable primary endpoint gets one retry
       // on the fallback, which rides its own quota; a shape error the
       // primary already answered correctly would fail there too, and
       // the first exception is the more honest one to rethrow.
-      return _translate(request, fallback: true);
+      return _translate(request, fallback: true, cancelToken: cancelToken);
     }
   }
 
   Future<TranslationResult> _translate(
     TranslationRequest request, {
     required bool fallback,
+    CancelToken? cancelToken,
   }) async {
     final Response<List<dynamic>> response;
     try {
@@ -73,6 +81,7 @@ class GoogleTranslationService implements TranslationService {
         fallback
             ? 'https://clients5.google.com/translate_a/t'
             : 'https://translate.googleapis.com/translate_a/single',
+        cancelToken: cancelToken,
         queryParameters: {
           'client': fallback ? 'dict-chrome-ex' : 'gtx',
           'sl': request.sourceLanguage,

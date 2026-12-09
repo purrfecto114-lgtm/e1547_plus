@@ -5,6 +5,7 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 
 /// Answers like the fake of the controller tests, but holds every
 /// request on a gate the test opens, so a run can be caught in flight.
@@ -32,7 +33,10 @@ class _GatedFakeService implements TranslationService {
   int get maxCharactersPerRequest => 4000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+      TranslationRequest request, {
+      CancelToken? cancelToken,
+    }) async {
     requests.add(request);
     await gate?.future;
     await (gates.isEmpty ? null : gates.removeAt(0))?.future;

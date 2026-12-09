@@ -53,7 +53,10 @@ class MyMemoryTranslationService implements TranslationService {
   int get maxCharactersPerRequest => _maxQueryBytes;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async {
     if (request.texts.length != 1) {
       // Every failure this engine states rides the same exception,
       // whatever shape it came from: the controller shows the message
@@ -93,6 +96,7 @@ class MyMemoryTranslationService implements TranslationService {
     try {
       response = await _dio.get<Map<String, dynamic>>(
         'https://api.mymemory.translated.net/get',
+        cancelToken: cancelToken,
         queryParameters: {
           'q': text,
           'langpair': '$source|$target',

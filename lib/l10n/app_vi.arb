@@ -425,6 +425,8 @@
       }
     }
   },
+  "loginRequiredVote": "Bạn phải đăng nhập để bình chọn!",
+  "loginRequiredFavorite": "Bạn phải đăng nhập để yêu thích!",
   "loginRequiredEdit": "Bạn phải đăng nhập để chỉnh sửa bài!",
   "loginRequiredComment": "Bạn phải đăng nhập để bình luận!",
   "loginRequiredReport": "Bạn phải đăng nhập để báo cáo bài!",

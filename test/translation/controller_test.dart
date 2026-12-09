@@ -3,6 +3,7 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
 
 /// Answers every text with a translated: prefix, recording each
 /// request it was asked.
@@ -22,7 +23,10 @@ class _FakeService implements TranslationService {
   int get maxCharactersPerRequest => 4000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async {
+  Future<TranslationResult> translate(
+      TranslationRequest request, {
+      CancelToken? cancelToken,
+    }) async {
     requests.add(request);
     return TranslationResult(
       texts: [for (final text in request.texts) 'translated:$text'],

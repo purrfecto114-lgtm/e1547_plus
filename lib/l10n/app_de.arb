@@ -294,6 +294,8 @@
   "postUnavailableOverlay": "Beitrag nicht verfügbar",
   "postBlacklistedOverlay": "Beitrag ist auf der Blacklist",
   "unsupportedFileType": "{ext}-Dateien werden nicht unterstützt",
+  "loginRequiredVote": "Du musst angemeldet sein, um zu bewerten!",
+  "loginRequiredFavorite": "Du musst angemeldet sein, um zu favorisieren!",
   "loginRequiredEdit": "Zum Bearbeiten von Beiträgen musst du angemeldet sein!",
   "loginRequiredComment": "Zum Kommentieren musst du angemeldet sein!",
   "loginRequiredReport": "Zum Melden von Beiträgen musst du angemeldet sein!",
