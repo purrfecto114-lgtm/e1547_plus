@@ -76,6 +76,8 @@
   "quiltSquare": "mosaicos quadrados",
   "quiltVertical": "mosaicos se expandem verticalmente",
   "settingsPostInfo": "Informações do post",
+  "settingsEyeCare": "Lembrete de descanso visual",
+  "settingsEyeCareSubtitle": "Pisca uma máscara escura a cada 20 minutos",
   "postInfoShown": "informações nos mosaicos",
   "postInfoHidden": "apenas imagens",
   "settingsDownloadLocation": "Local de download",

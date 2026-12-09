@@ -76,6 +76,8 @@
   "quiltSquare": "квадратные плитки",
   "quiltVertical": "вертикально растянутые плитки",
   "settingsPostInfo": "Информация о постах",
+  "settingsEyeCare": "Напоминание об отдыхе для глаз",
+  "settingsEyeCareSubtitle": "Раз в 20 минут мигает тёмной маской",
   "postInfoShown": "информация на плитках",
   "postInfoHidden": "только изображения",
   "settingsDownloadLocation": "Папка для загрузок",

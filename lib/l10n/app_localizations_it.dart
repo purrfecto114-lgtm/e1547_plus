@@ -275,6 +275,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsPostInfo => 'Info post';
 
   @override
+  String get settingsEyeCare => 'Promemoria per gli occhi';
+
+  @override
+  String get settingsEyeCareSubtitle =>
+      'Fa lampeggiare una maschera scura ogni 20 minuti';
+
+  @override
   String get postInfoShown => 'info sulle tile dei post';
 
   @override

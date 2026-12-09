@@ -276,6 +276,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPostInfo => 'Beitragsinfos';
 
   @override
+  String get settingsEyeCare => 'Augenschonung';
+
+  @override
+  String get settingsEyeCareSubtitle =>
+      'Blendet alle 20 Minuten eine dunkle Maske ein';
+
+  @override
   String get postInfoShown => 'Infos auf Kacheln';
 
   @override

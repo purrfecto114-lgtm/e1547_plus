@@ -76,6 +76,8 @@
   "quiltSquare": "方形格子",
   "quiltVertical": "纵向扩展的格子",
   "settingsPostInfo": "帖子信息",
+  "settingsEyeCare": "护眼提醒",
+  "settingsEyeCareSubtitle": "每 20 分钟眨一次暗色遮罩",
   "postInfoShown": "在缩略图上显示信息",
   "postInfoHidden": "仅显示缩略图",
   "settingsDownloadLocation": "下载位置",

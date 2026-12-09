@@ -219,6 +219,10 @@ class Settings extends NotifiedSettings {
     key: 'showPostInfo',
     initialValue: false,
   );
+  late final ValueNotifier<bool> eyeCare = createSetting<bool>(
+    key: 'eyeCare',
+    initialValue: true,
+  );
   late final ValueNotifier<bool> upvoteFavs = createSetting<bool>(
     key: 'upvoteFavs',
     initialValue: false,

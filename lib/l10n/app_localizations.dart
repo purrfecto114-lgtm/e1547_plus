@@ -569,6 +569,18 @@ abstract class AppLocalizations {
   /// **'Post info'**
   String get settingsPostInfo;
 
+  /// Title of the setting that periodically blinks a dark mask over the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye care reminder'**
+  String get settingsEyeCare;
+
+  /// Description of the eye care reminder setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Blinks a dark mask every 20 minutes'**
+  String get settingsEyeCareSubtitle;
+
   /// No description provided for @postInfoShown.
   ///
   /// In en, this message translates to:

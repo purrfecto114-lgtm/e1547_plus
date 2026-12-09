@@ -283,6 +283,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsPostInfo => 'Информация о постах';
 
   @override
+  String get settingsEyeCare => 'Напоминание об отдыхе для глаз';
+
+  @override
+  String get settingsEyeCareSubtitle => 'Раз в 20 минут мигает тёмной маской';
+
+  @override
   String get postInfoShown => 'информация на плитках';
 
   @override

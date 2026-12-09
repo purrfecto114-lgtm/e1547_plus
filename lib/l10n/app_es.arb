@@ -76,6 +76,8 @@
   "quiltSquare": "mosaicos cuadrados",
   "quiltVertical": "mosaicos verticales",
   "settingsPostInfo": "Información de posts",
+  "settingsEyeCare": "Recordatorio para los ojos",
+  "settingsEyeCareSubtitle": "Parpadea con una máscara oscura cada 20 minutos",
   "postInfoShown": "información en los mosaicos",
   "postInfoHidden": "solo imágenes",
   "settingsDownloadLocation": "Carpeta de descargas",

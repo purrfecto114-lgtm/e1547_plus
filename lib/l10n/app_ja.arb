@@ -76,6 +76,8 @@
   "quiltSquare": "正方形のタイル",
   "quiltVertical": "縦に伸びるタイル",
   "settingsPostInfo": "投稿の情報",
+  "settingsEyeCare": "目の休憩リマインダー",
+  "settingsEyeCareSubtitle": "20分ごとに暗いマスクを1回まばたきします",
   "postInfoShown": "タイルに情報を表示",
   "postInfoHidden": "画像のみ表示",
   "settingsDownloadLocation": "ダウンロード先",

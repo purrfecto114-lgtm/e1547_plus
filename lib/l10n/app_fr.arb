@@ -76,6 +76,8 @@
   "quiltSquare": "tuiles carrées",
   "quiltVertical": "tuiles étendues verticalement",
   "settingsPostInfo": "Infos des posts",
+  "settingsEyeCare": "Rappel de repos des yeux",
+  "settingsEyeCareSubtitle": "Fait clignoter un masque sombre toutes les 20 minutes",
   "postInfoShown": "infos sur les tuiles",
   "postInfoHidden": "tuiles image uniquement",
   "settingsDownloadLocation": "Emplacement de téléchargement",

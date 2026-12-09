@@ -136,6 +136,8 @@
   "quiltSquare": "타일이 정사각형",
   "quiltVertical": "타일이 세로로 확장",
   "settingsPostInfo": "게시물 정보",
+  "settingsEyeCare": "눈 건강 알림",
+  "settingsEyeCareSubtitle": "20분마다 어두운 마스크를 깜빡입니다",
   "postInfoShown": "타일에 정보 표시",
   "postInfoHidden": "이미지 타일만",
   "settingsDownloadLocation": "다운로드 위치",

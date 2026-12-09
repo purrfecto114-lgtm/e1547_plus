@@ -76,6 +76,8 @@
   "quiltSquare": "quadratische Kacheln",
   "quiltVertical": "hochkantige Kacheln",
   "settingsPostInfo": "Beitragsinfos",
+  "settingsEyeCare": "Augenschonung",
+  "settingsEyeCareSubtitle": "Blendet alle 20 Minuten eine dunkle Maske ein",
   "postInfoShown": "Infos auf Kacheln",
   "postInfoHidden": "nur Bilder",
   "settingsDownloadLocation": "Download-Ordner",

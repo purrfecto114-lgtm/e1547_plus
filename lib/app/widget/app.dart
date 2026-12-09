@@ -77,60 +77,63 @@ class App extends StatelessWidget {
                             routes: context
                                 .watch<RouterDrawerController>()
                                 .routes,
-                            builder: (context, child) => WindowFrame(
-                              child: WindowShortcuts(
-                                navigatorKey: navigatorKey,
-                                child: SecureDisplay(
-                                  child: LockScreen(
-                                    child: LoadingShell(
-                                      child: MultiProvider(
-                                        providers: [
-                                          IdentityClientProvider(),
-                                          TraitsClientProvider(),
-                                          // The resolved android system
-                                          // proxy as a dependency: clients
-                                          // below rebuild onto it when a
-                                          // proxy is switched on mid-session.
-                                          ValueListenableProvider<
-                                            ProxyConfig?
-                                          >.value(value: systemProxy),
-                                          ClientProvider(),
-                                          FileCacheProvider(),
-                                          TasksControllerProvider(),
-                                          // Below the proxy provider, so
-                                          // the updater rebuilds onto a
-                                          // mid-session proxy switch too.
-                                          AppInfoClientProvider(),
-                                        ],
-                                        child: LoadingCore(
-                                          child: OnboardingGate(
-                                            child: AccountConnector(
-                                              navigatorKey: navigatorKey,
-                                              child: FollowConnector(
-                                                child: AppLinkHandler(
-                                                  navigatorKey: navigatorKey,
-                                                  child: NotificationHandler(
+                            builder: (context, child) => EyeCareOverlay(
+                              child: WindowFrame(
+                                child: WindowShortcuts(
+                                  navigatorKey: navigatorKey,
+                                  child: SecureDisplay(
+                                    child: LockScreen(
+                                      child: LoadingShell(
+                                        child: MultiProvider(
+                                          providers: [
+                                            IdentityClientProvider(),
+                                            TraitsClientProvider(),
+                                            // The resolved android system
+                                            // proxy as a dependency: clients
+                                            // below rebuild onto it when a
+                                            // proxy is switched on mid-session.
+                                            ValueListenableProvider<
+                                              ProxyConfig?
+                                            >.value(value: systemProxy),
+                                            ClientProvider(),
+                                            FileCacheProvider(),
+                                            TasksControllerProvider(),
+                                            // Below the proxy provider, so
+                                            // the updater rebuilds onto a
+                                            // mid-session proxy switch too.
+                                            AppInfoClientProvider(),
+                                          ],
+                                          child: LoadingCore(
+                                            child: OnboardingGate(
+                                              child: AccountConnector(
+                                                navigatorKey: navigatorKey,
+                                                child: FollowConnector(
+                                                  child: AppLinkHandler(
                                                     navigatorKey: navigatorKey,
-                                                    child: AppBubbleOverlay(
+                                                    child: NotificationHandler(
                                                       navigatorKey:
                                                           navigatorKey,
-                                                      // Mirrors the layout
-                                                      // below the MaterialApp,
-                                                      // whose own
-                                                      // Directionality from
-                                                      // the locale would
-                                                      // override a mirror
-                                                      // above it.
-                                                      child: LayoutMirrorScope(
-                                                        child:
-                                                            TranslationHolder(
-                                                              // Above the
-                                                              // navigator, so
-                                                              // every route
-                                                              // reads the same
-                                                              // controller.
-                                                              child: child!,
-                                                            ),
+                                                      child: AppBubbleOverlay(
+                                                        navigatorKey:
+                                                            navigatorKey,
+                                                        // Mirrors the layout
+                                                        // below the MaterialApp,
+                                                        // whose own
+                                                        // Directionality from
+                                                        // the locale would
+                                                        // override a mirror
+                                                        // above it.
+                                                        child: LayoutMirrorScope(
+                                                          child:
+                                                              TranslationHolder(
+                                                                // Above the
+                                                                // navigator, so
+                                                                // every route
+                                                                // reads the same
+                                                                // controller.
+                                                                child: child!,
+                                                              ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),

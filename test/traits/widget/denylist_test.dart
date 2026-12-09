@@ -122,9 +122,7 @@ void main() {
     expect(find.text('c'), findsOneWidget);
   });
 
-  strictDisplayTest('the toolbar blocks AI content in one tap', (
-    tester,
-  ) async {
+  strictDisplayTest('the toolbar blocks AI content in one tap', (tester) async {
     await pumpPage(tester);
 
     await tester.tap(find.byIcon(Icons.smart_toy));
@@ -151,10 +149,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(
-      client.traits.value.denylist,
-      ['ai_generated', 'ai_assisted'],
-    );
+    expect(client.traits.value.denylist, ['ai_generated', 'ai_assisted']);
     // The second tap has nothing left to add.
     await tester.tap(find.byIcon(Icons.smart_toy));
     await tester.pump();

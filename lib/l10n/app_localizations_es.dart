@@ -275,6 +275,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPostInfo => 'Información de posts';
 
   @override
+  String get settingsEyeCare => 'Recordatorio para los ojos';
+
+  @override
+  String get settingsEyeCareSubtitle =>
+      'Parpadea con una máscara oscura cada 20 minutos';
+
+  @override
   String get postInfoShown => 'información en los mosaicos';
 
   @override

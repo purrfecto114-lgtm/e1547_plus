@@ -268,6 +268,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPostInfo => '投稿の情報';
 
   @override
+  String get settingsEyeCare => '目の休憩リマインダー';
+
+  @override
+  String get settingsEyeCareSubtitle => '20分ごとに暗いマスクを1回まばたきします';
+
+  @override
   String get postInfoShown => 'タイルに情報を表示';
 
   @override

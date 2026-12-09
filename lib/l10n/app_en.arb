@@ -144,6 +144,14 @@
   "quiltSquare": "tiles are quadratic",
   "quiltVertical": "tiles expand vertically",
   "settingsPostInfo": "Post info",
+  "settingsEyeCare": "Eye care reminder",
+  "settingsEyeCareSubtitle": "Blinks a dark mask every 20 minutes",
+  "@settingsEyeCare": {
+    "description": "Title of the setting that periodically blinks a dark mask over the app."
+  },
+  "@settingsEyeCareSubtitle": {
+    "description": "Description of the eye care reminder setting."
+  },
   "postInfoShown": "info on post tiles",
   "postInfoHidden": "image tiles only",
   "settingsDownloadLocation": "Download location",

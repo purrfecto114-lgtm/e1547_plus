@@ -272,6 +272,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPostInfo => '게시물 정보';
 
   @override
+  String get settingsEyeCare => '눈 건강 알림';
+
+  @override
+  String get settingsEyeCareSubtitle => '20분마다 어두운 마스크를 깜빡입니다';
+
+  @override
   String get postInfoShown => '타일에 정보 표시';
 
   @override

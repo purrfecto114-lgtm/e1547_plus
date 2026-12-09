@@ -136,6 +136,8 @@
   "quiltSquare": "tile quadratiche",
   "quiltVertical": "tile si espandono verticalmente",
   "settingsPostInfo": "Info post",
+  "settingsEyeCare": "Promemoria per gli occhi",
+  "settingsEyeCareSubtitle": "Fa lampeggiare una maschera scura ogni 20 minuti",
   "postInfoShown": "info sulle tile dei post",
   "postInfoHidden": "solo le tile delle immagini",
   "settingsDownloadLocation": "Posizione download",

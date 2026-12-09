@@ -42,9 +42,7 @@ class _DenyListPageState extends State<DenyListPage> {
                   actions: [
                     IconButton(
                       icon: const Icon(Icons.smart_toy),
-                      tooltip: AppLocalizations.of(
-                        context,
-                      ).denylistPresetAi,
+                      tooltip: AppLocalizations.of(context).denylistPresetAi,
                       onPressed: () => _addAiDenylist(client, traits),
                     ),
                     IconButton(
@@ -256,9 +254,7 @@ class _DenyListPageState extends State<DenyListPage> {
       );
       return;
     }
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.denylistPresetAiAdded)),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(l10n.denylistPresetAiAdded)));
   }
 
   /// Deletes the denylist entry at [position]. Every other change the

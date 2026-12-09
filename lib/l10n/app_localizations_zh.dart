@@ -268,6 +268,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPostInfo => '帖子信息';
 
   @override
+  String get settingsEyeCare => '护眼提醒';
+
+  @override
+  String get settingsEyeCareSubtitle => '每 20 分钟眨一次暗色遮罩';
+
+  @override
   String get postInfoShown => '在缩略图上显示信息';
 
   @override
@@ -3065,6 +3071,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPostInfo => '貼文資訊';
+
+  @override
+  String get settingsEyeCare => '護眼提醒';
+
+  @override
+  String get settingsEyeCareSubtitle => '每 20 分鐘眨一次暗色遮罩';
 
   @override
   String get postInfoShown => '在縮圖上顯示資訊';

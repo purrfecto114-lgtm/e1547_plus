@@ -186,6 +186,16 @@ class SettingsAppearanceSection extends StatelessWidget {
             onChanged: (value) => settings.showPostInfo.value = value,
           ),
         ),
+        ValueListenableBuilder<bool>(
+          valueListenable: settings.eyeCare,
+          builder: (context, value, child) => SwitchListTile(
+            title: Text(l10n.settingsEyeCare),
+            subtitle: Text(l10n.settingsEyeCareSubtitle),
+            secondary: const Icon(Icons.remove_red_eye),
+            value: value,
+            onChanged: (value) => settings.eyeCare.value = value,
+          ),
+        ),
         ValueListenableBuilder<Handedness>(
           valueListenable: settings.handedness,
           builder: (context, value, child) => ValueListenableBuilder<bool>(

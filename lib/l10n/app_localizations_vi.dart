@@ -275,6 +275,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsPostInfo => 'Thông tin bài';
 
   @override
+  String get settingsEyeCare => 'Nhắc nghỉ mắt';
+
+  @override
+  String get settingsEyeCareSubtitle => 'Chớp một lớp mặt nạ tối mỗi 20 phút';
+
+  @override
   String get postInfoShown => 'hiển thị thông tin';
 
   @override
