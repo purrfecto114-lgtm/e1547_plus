@@ -55,14 +55,14 @@ env:
   # time soon, and the deadline still leaves a wide margin before the
   # 24h wall kills the run.
   PARTIAL_AFTER_HOURS: "6"
-  # 7 classic assets + e1547-ios14.ipa (ios14-support line, first shipped
-  # in 22.11.4)
+  # The 7 classic assets. The ios14 line ships its own IPA through its
+  # own workflow now (deployment-ios14.yml, own tag), so a master
+  # release no longer carries e1547-ios14.ipa.
   EXPECTED_ASSETS: >-
     e1547-universal.apk
     e1547-arm64.apk
     e1547-armv7.apk
     e1547.ipa
-    e1547-ios14.ipa
     e1547-setup.exe
     e1547.deb
     e1547.tar.gz
@@ -226,7 +226,6 @@ jobs:
             [e1547.deb]=linux-build
             [e1547.tar.gz]=linux-build
             [e1547.ipa]=ios-build
-            [e1547-ios14.ipa]=ios14-build
             [e1547-setup.exe]=windows-build
           )
           declare -A ARTIFACT_OF_ASSET=(
@@ -236,7 +235,6 @@ jobs:
             [e1547.deb]=release-deb
             [e1547.tar.gz]=release-tar
             [e1547.ipa]=release-ios
-            [e1547-ios14.ipa]=release-ios14
             [e1547-setup.exe]=release-exe
           )
           SHIP=()
