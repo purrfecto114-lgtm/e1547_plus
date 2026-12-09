@@ -22,7 +22,9 @@ Future<void> main() async {
 
   Post postWithArtist(String artist) => samplePost(
     id: 1,
-    tags: {'artist': [artist]},
+    tags: {
+      'artist': [artist],
+    },
   );
 
   Widget artistName(Post post) => MaterialApp(
@@ -30,15 +32,23 @@ Future<void> main() async {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: Provider<Client>.value(value: env.client, child: ArtistName(post: post)),
+      body: Provider<Client>.value(
+        value: env.client,
+        child: ArtistName(post: post),
+      ),
     ),
   );
 
   displayTest('a followed artist wears a star beside its name', (tester) async {
     await tester.runAsync(
-      () => env.client.follows.create(tags: 'someartist', type: FollowType.update),
+      () => env.client.follows.create(
+        tags: 'someartist',
+        type: FollowType.update,
+      ),
     );
-    await tester.runAsync(() => tester.pumpWidget(artistName(postWithArtist('someartist'))));
+    await tester.runAsync(
+      () => tester.pumpWidget(artistName(postWithArtist('someartist'))),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     expect(find.byIcon(Icons.star), findsOneWidget);
@@ -53,9 +63,14 @@ Future<void> main() async {
 
   displayTest('unfollowing drops the star on the next build', (tester) async {
     await tester.runAsync(
-      () => env.client.follows.create(tags: 'someartist', type: FollowType.update),
+      () => env.client.follows.create(
+        tags: 'someartist',
+        type: FollowType.update,
+      ),
     );
-    await tester.runAsync(() => tester.pumpWidget(artistName(postWithArtist('someartist'))));
+    await tester.runAsync(
+      () => tester.pumpWidget(artistName(postWithArtist('someartist'))),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     expect(find.byIcon(Icons.star), findsOneWidget);
@@ -66,7 +81,9 @@ Future<void> main() async {
       final follow = await env.client.follows.getByTags(tags: 'someartist');
       await env.client.follows.delete(follow!.id);
     });
-    await tester.runAsync(() => tester.pumpWidget(artistName(postWithArtist('someartist'))));
+    await tester.runAsync(
+      () => tester.pumpWidget(artistName(postWithArtist('someartist'))),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     expect(find.byIcon(Icons.star), findsNothing);

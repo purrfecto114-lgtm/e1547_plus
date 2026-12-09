@@ -72,39 +72,36 @@ void main() {
     expect(find.text('Open'), findsOneWidget);
   });
 
-  displayTest(
-    'the post page shows nothing at all for a denylisted post',
-    (tester) async {
-      env.traits.value = env.traits.value.copyWith(
-        denylist: const ['bad_tag'],
-      );
-      final Post denied = samplePost(
-        id: 1,
-        file: 'https://e621.example/full.jpg',
-        tags: const {
-          'general': ['bad_tag'],
-        },
-      );
+  displayTest('the post page shows nothing at all for a denylisted post', (
+    tester,
+  ) async {
+    env.traits.value = env.traits.value.copyWith(denylist: const ['bad_tag']);
+    final Post denied = samplePost(
+      id: 1,
+      file: 'https://e621.example/full.jpg',
+      tags: const {
+        'general': ['bad_tag'],
+      },
+    );
 
-      await tester.pumpWidget(
-        env.app(
-          Scaffold(
-            body: PostImageOverlay(
-              post: denied,
-              builder: (context) => const Text('image'),
-            ),
+    await tester.pumpWidget(
+      env.app(
+        Scaffold(
+          body: PostImageOverlay(
+            post: denied,
+            builder: (context) => const Text('image'),
           ),
-          providers: [
-            ListenableProvider<PostFilter>.value(value: PostFilter(env.client)),
-          ],
         ),
-      );
+        providers: [
+          ListenableProvider<PostFilter>.value(value: PostFilter(env.client)),
+        ],
+      ),
+    );
 
-      // No image, no block placeholder: the denylist verdict renders
-      // the same nothing the search lists do.
-      expect(find.text('image'), findsNothing);
-      expect(find.byIcon(Icons.block), findsNothing);
-      expect(find.byType(IconMessage), findsNothing);
-    },
-  );
+    // No image, no block placeholder: the denylist verdict renders
+    // the same nothing the search lists do.
+    expect(find.text('image'), findsNothing);
+    expect(find.byIcon(Icons.block), findsNothing);
+    expect(find.byType(IconMessage), findsNothing);
+  });
 }
