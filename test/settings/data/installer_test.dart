@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -42,6 +43,39 @@ class FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Serves the whole body, then never closes the response stream.
+///
+/// A connection whose close event never reaches dart — a proxied cdn
+/// path that delivers every byte and drops the close — leaves the
+/// download waiting for a done event that never comes.
+class NoCloseAdapter implements HttpClientAdapter {
+  NoCloseAdapter(this.body);
+
+  final List<int> body;
+  final StreamController<Uint8List> _controller = StreamController();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    _controller.add(Uint8List.fromList(body));
+    return ResponseBody(
+      _controller.stream,
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['application/octet-stream'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {
+    _controller.close();
+  }
+}
+
 void main() {
   group('UpdateInstaller.download', () {
     late Directory dir;
@@ -74,6 +108,28 @@ void main() {
         digest: await _sha256Of(body),
       );
       final path = await installer.download(asset, (r, t) {});
+      expect(path, targetPath);
+      expect(await File(path).readAsBytes(), body);
+      installer.dispose();
+    });
+
+    test('completes the download when the close event never arrives', () async {
+      final body = 'update bytes here'.codeUnits;
+      final dio = Dio();
+      dio.httpClientAdapter = NoCloseAdapter(body);
+      final installer = UpdateInstaller(dio: dio, platform: platform);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      // Without the length check the await below never settles: the
+      // timeout turns the hang the field saw — a bar at 100% and a
+      // dialog stuck on "downloading" — into a failing test.
+      final path = await installer
+          .download(asset, (r, t) {})
+          .timeout(const Duration(seconds: 5));
       expect(path, targetPath);
       expect(await File(path).readAsBytes(), body);
       installer.dispose();

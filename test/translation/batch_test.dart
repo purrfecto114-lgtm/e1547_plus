@@ -65,4 +65,59 @@ void main() {
       expect(batches.first.texts, [oversized]);
     });
   });
+
+  group('splitForEngine', () {
+    test('returns the text whole when it fits', () {
+      const text = 'an ordinary sentence';
+      expect(splitForEngine(text, limit: 100), [text]);
+    });
+
+    test('splits at sentence boundaries and loses nothing', () {
+      const text =
+          'Sentence one is here. Sentence two follows it. And a third '
+          'one ends the list of sentences.';
+      final segments = splitForEngine(text, limit: 40);
+      expect(segments.length, greaterThan(1));
+      expect(segments.join(), text);
+      for (final segment in segments) {
+        expect(byteLength(segment), lessThanOrEqualTo(40));
+      }
+    });
+
+    test('falls back to rune boundaries without whitespace or stops', () {
+      final text = 'ab' * 200;
+      final segments = splitForEngine(text, limit: 100);
+      expect(segments.join(), text);
+      for (final segment in segments) {
+        expect(byteLength(segment), lessThanOrEqualTo(100));
+      }
+    });
+
+    test('never cuts a placeholder open', () {
+      final protector = MarkupProtector();
+      final long = protector.protect(
+        'a very long body with [b]bold text[/b] inside it, '
+                'repeated over and over ' *
+            5,
+      );
+      final segments = splitForEngine(long, limit: 40);
+      expect(segments.join(), long);
+      for (final segment in segments) {
+        expect(
+          '\uE000'.allMatches(segment).length,
+          '\uE001'.allMatches(segment).length,
+          reason: 'every placeholder rune in a segment is closed in it',
+        );
+      }
+    });
+
+    test('splits a CJK text by its wire bytes', () {
+      final text = '汉字内容重复很多遍。' * 20;
+      final segments = splitForEngine(text, limit: 100);
+      expect(segments.join(), text);
+      for (final segment in segments) {
+        expect(byteLength(segment), lessThanOrEqualTo(100));
+      }
+    });
+  });
 }

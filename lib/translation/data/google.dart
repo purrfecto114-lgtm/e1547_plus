@@ -85,7 +85,7 @@ class GoogleTranslationService implements TranslationService {
         queryParameters: {
           'client': fallback ? 'dict-chrome-ex' : 'gtx',
           'sl': request.sourceLanguage,
-          'tl': _engineLanguage(request.targetLanguage),
+          'tl': googleEngineLanguage(request.targetLanguage),
           'dt': 't',
           if (!fallback) 'format': 'html',
         },
@@ -137,9 +137,12 @@ class GoogleTranslationService implements TranslationService {
 
 /// Maps an app language code onto the engine's own.
 ///
-/// The endpoint speaks BCP-47 style codes with dashes, and the
-/// traditional chinese script under the TW country code.
-String _engineLanguage(String language) => switch (language) {
+/// The endpoint speaks BCP-47 style codes with dashes, and a bare
+/// `zh` leaves the script to the server's own default, which answered
+/// traditional chinese to readers who asked for the simplified one —
+/// the other engines pin the script explicitly, and so does this one.
+String googleEngineLanguage(String language) => switch (language) {
+  'zh' => 'zh-CN',
   'zh_Hant' => 'zh-TW',
   _ => language.replaceAll('_', '-'),
 };

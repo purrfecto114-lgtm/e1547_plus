@@ -787,13 +787,24 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
               // out of its hands.
               Text(l10n.updaterInstalling),
               const SizedBox(height: 12),
-              const LinearProgressIndicator(minHeight: 6),
+              const LinearProgressIndicator(minHeight: 6, color: primarySwatch),
             ] else if (_downloaded != null) ...[
               Text(l10n.updaterDownloadDone),
             ] else ...[
               Text(l10n.updaterDownloading),
               const SizedBox(height: 12),
-              LinearProgressIndicator(value: _progress, minHeight: 6),
+              // The bar wears the brand amber on a track the theme's
+              // own surface keeps visible: on the dark themes the
+              // material default paired the amber with a track so
+              // close to the dialog behind it that the line read as
+              // one grey smear, and a reader on a metered connection
+              // could not tell 30% from 80%.
+              LinearProgressIndicator(
+                value: _progress,
+                minHeight: 6,
+                color: primarySwatch,
+                backgroundColor: dimTextColor(context, 0.2),
+              ),
               const SizedBox(height: 8),
               // A bare percentage hides what it costs: the received
               // count against the asset's size, and the speed the

@@ -48,6 +48,28 @@ class MarkupProtector {
   /// an html-shaped engine.
   static final RegExp _escapedPlaceholder = RegExp('&#(5734[45]);');
 
+  /// The named character references an html-shaped answer carries.
+  ///
+  /// The primary google endpoint rides `format=html`, and an answer
+  /// with an apostrophe came back as `it&apos;s` — the entity landed on
+  /// the screen where the character belonged. One pass, no chaining:
+  /// an `&amp;apos;` the engine double-escaped decodes to the literal
+  /// `&apos;` a reader may have meant, and stops there.
+  static final RegExp _namedEntity = RegExp(
+    '&(?:apos|quot|lt|gt|nbsp|amp|#x27|#39);',
+  );
+
+  /// What a matched character reference stands for.
+  static String _entityOf(String reference) => switch (reference) {
+    '&apos;' || '&#39;' || '&#x27;' => "'",
+    '&quot;' => '"',
+    '&lt;' => '<',
+    '&gt;' => '>',
+    '&nbsp;' => ' ',
+    '&amp;' => '&',
+    _ => reference,
+  };
+
   /// Whatever an engine may leave of a placeholder after the restore
   /// took its toll: an opening rune with or without its index, or a
   /// lone closing rune.
@@ -138,10 +160,12 @@ class MarkupProtector {
   /// tag is a lost layout, but a private-use rune on the screen is
   /// tofu no reader should ever see.
   String restore(String translated) {
-    final unescaped = translated.replaceAllMapped(
-      _escapedPlaceholder,
-      (match) => String.fromCharCode(int.parse(match[1]!)),
-    );
+    final unescaped = translated
+        .replaceAllMapped(_namedEntity, (match) => _entityOf(match[0]!))
+        .replaceAllMapped(
+          _escapedPlaceholder,
+          (match) => String.fromCharCode(int.parse(match[1]!)),
+        );
     final restored = unescaped.replaceAllMapped(_paddedPlaceholder, (match) {
       final placeholder = '\uE000${match[2]}\uE001';
       final tag = _placeholders[placeholder] ?? '';

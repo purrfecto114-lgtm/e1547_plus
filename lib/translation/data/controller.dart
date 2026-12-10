@@ -214,13 +214,45 @@ class TranslationController extends ChangeNotifier {
         // Each text is protected on its own, because the protector's
         // placeholder map holds one text at a time, and each answer is
         // restored with the protector that made its own text.
+        //
+        // A text longer than the engine's byte limit rides as several
+        // segments under the one protector — a placeholder never
+        // breaks — and the segments' answers rejoin into one
+        // translation when the last of them lands: a long comment used
+        // to ride into a request the engine refused whole, and stayed
+        // in its original language for it.
         final protectors = <String, MarkupProtector>{};
         final protected = <String>[];
+        final segmentOwners = <String>[];
+        final segmentCounts = <String, int>{};
         for (final text in remaining) {
           final protector = MarkupProtector();
-          protected.add(protector.protect(text));
           protectors[text] = protector;
+          final segments = splitForEngine(
+            protector.protect(text),
+            limit: service.maxCharactersPerRequest,
+          );
+          segmentCounts[text] = segments.length;
+          for (final segment in segments) {
+            protected.add(segment);
+            segmentOwners.add(text);
+          }
         }
+        // A source's segments land one by one, in the order they were
+        // asked; the answers rejoin when the last of them arrives.
+        final collected = <String, List<String>>{};
+        Future<void> landSegment(String source, String answer) async {
+          collected.putIfAbsent(source, () => []).add(answer);
+          if (collected[source]!.length < segmentCounts[source]!) return;
+          final restored = protectors[source]!.restore(
+            collected[source]!.join(),
+          );
+          await repository.put(service.cacheKey, target, source, restored);
+          if (epoch == _epoch) {
+            _translations[source] = restored;
+          }
+        }
+
         var offset = 0;
         for (final batch in planBatches(protected, service)) {
           // A retired run stops asking — on the success path too: the
@@ -248,12 +280,7 @@ class TranslationController extends ChangeNotifier {
               );
             }
             for (var i = 0; i < batch.texts.length; i++) {
-              final source = remaining[offset + i];
-              final restored = protectors[source]!.restore(result.texts[i]);
-              await repository.put(service.cacheKey, target, source, restored);
-              if (epoch == _epoch) {
-                _translations[source] = restored;
-              }
+              await landSegment(segmentOwners[offset + i], result.texts[i]);
             }
           } on TranslationException catch (error) {
             if (epoch == _epoch) {
@@ -298,17 +325,7 @@ class TranslationController extends ChangeNotifier {
                     'the engine sent a different number of answers',
                   );
                 }
-                final source = remaining[offset + i];
-                final restored = protectors[source]!.restore(single.texts[0]);
-                await repository.put(
-                  service.cacheKey,
-                  target,
-                  source,
-                  restored,
-                );
-                if (epoch == _epoch) {
-                  _translations[source] = restored;
-                }
+                await landSegment(segmentOwners[offset + i], single.texts[0]);
               } on TranslationException catch (error) {
                 if (epoch == _epoch) {
                   _error = error.message;

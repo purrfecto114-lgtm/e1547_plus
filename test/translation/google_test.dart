@@ -27,5 +27,14 @@ void main() {
       expect(service.maxTextsPerRequest, 20);
       expect(service.maxCharactersPerRequest, 4000);
     });
+
+    test('pins the simplified script for a bare zh target', () {
+      // A bare zh left the script to the server's own default, which
+      // answered traditional chinese to simplified readers.
+      expect(googleEngineLanguage('zh'), 'zh-CN');
+      expect(googleEngineLanguage('zh_Hant'), 'zh-TW');
+      expect(googleEngineLanguage('en'), 'en');
+      expect(googleEngineLanguage('pt_BR'), 'pt-BR');
+    });
   });
 }
