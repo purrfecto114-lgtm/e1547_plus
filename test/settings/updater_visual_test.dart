@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/settings/data/client.dart';
 import 'package:e1547/settings/data/installer.dart';
@@ -76,4 +79,76 @@ void main() {
       'update_dialog_error_zh_1080x1920_dpr3',
     );
   });
+
+  testWidgets('the install button appears after the download is verified', (
+    tester,
+  ) async {
+    final installer = _ControlledInstaller();
+    const path = '/updates/e1547-arm64.apk';
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => UpdateFlowDialog(
+                  installer: installer,
+                  asset: const AppAsset(
+                    name: 'e1547-arm64.apk',
+                    url: 'https://example.invalid/e1547-arm64.apk',
+                    size: 1000,
+                  ),
+                ),
+              ),
+              child: const Text('Open updater'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open updater'));
+    await tester.pump();
+    installer.progress(999, 1000);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('99%'), findsOneWidget);
+    expect(find.text('Install'), findsNothing);
+
+    installer.progress(1000, 1000);
+    await tester.pump();
+    expect(find.textContaining('100%'), findsNothing);
+    expect(find.text('Install'), findsNothing);
+
+    installer.verified.complete(path);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    expect(installer.installedPath, path);
+  });
+}
+
+class _ControlledInstaller extends UpdateInstaller {
+  _ControlledInstaller() : super(dio: Dio());
+
+  final verified = Completer<String>();
+  late void Function(int, int) progress;
+  String? installedPath;
+
+  @override
+  Future<String> download(
+    AppAsset asset,
+    void Function(int received, int total) onProgress,
+  ) {
+    progress = onProgress;
+    return verified.future;
+  }
+
+  @override
+  Future<void> install(String path) async {
+    installedPath = path;
+  }
 }

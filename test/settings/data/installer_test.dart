@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:dio/dio.dart';
 import 'package:e1547/settings/settings.dart';
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 
 Future<String> _sha256Of(List<int> bytes) async {
@@ -43,16 +44,15 @@ class FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// Serves the whole body, then never closes the response stream.
-///
-/// A connection whose close event never reaches dart — a proxied cdn
-/// path that delivers every byte and drops the close — leaves the
-/// download waiting for a done event that never comes.
+/// Sends the configured bytes and keeps the connection open.
 class NoCloseAdapter implements HttpClientAdapter {
   NoCloseAdapter(this.body);
 
   final List<int> body;
-  final StreamController<Uint8List> _controller = StreamController();
+  final cancelled = Completer<void>();
+  late final StreamController<Uint8List> _controller = StreamController(
+    onCancel: cancelled.complete,
+  );
 
   @override
   Future<ResponseBody> fetch(
@@ -77,14 +77,18 @@ class NoCloseAdapter implements HttpClientAdapter {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('UpdateInstaller.download', () {
     late Directory dir;
+    late Directory updates;
     late String targetPath;
     late FakeInstallPlatform platform;
 
     setUp(() async {
       dir = await Directory.systemTemp.createTemp('e1547_installer');
-      targetPath = '${dir.path}${Platform.pathSeparator}update.apk';
+      updates = Directory('${dir.path}${Platform.pathSeparator}updates');
+      targetPath = '${updates.path}${Platform.pathSeparator}update.apk';
       platform = FakeInstallPlatform(targetPath: targetPath);
     });
 
@@ -95,28 +99,37 @@ void main() {
     UpdateInstaller installerWith(List<int> body) {
       final dio = Dio();
       dio.httpClientAdapter = FakeAdapter(body);
+      addTearDown(dio.close);
       return UpdateInstaller(dio: dio, platform: platform);
     }
 
-    test('downloads, hashes and accepts a matching digest', () async {
-      final body = 'update bytes here'.codeUnits;
-      final installer = installerWith(body);
-      final asset = AppAsset(
-        name: 'update.apk',
-        url: 'https://github.test/update.apk',
-        size: body.length,
-        digest: await _sha256Of(body),
-      );
-      final path = await installer.download(asset, (r, t) {});
-      expect(path, targetPath);
-      expect(await File(path).readAsBytes(), body);
-      installer.dispose();
-    });
+    test(
+      'creates a first-time download directory and verifies the file',
+      () async {
+        final body = 'update bytes here'.codeUnits;
+        final installer = installerWith(body);
+        final asset = AppAsset(
+          name: 'update.apk',
+          url: 'https://github.test/update.apk',
+          size: body.length,
+          digest: await _sha256Of(body),
+        );
+        final path = await installer.download(asset, (r, t) {});
+        expect(path, targetPath);
+        expect(await File(path).readAsBytes(), body);
+        expect(await updates.list().map((entry) => entry.path).toList(), [
+          path,
+        ]);
+        installer.dispose();
+      },
+    );
 
     test('completes the download when the close event never arrives', () async {
       final body = 'update bytes here'.codeUnits;
       final dio = Dio();
-      dio.httpClientAdapter = NoCloseAdapter(body);
+      final adapter = NoCloseAdapter(body);
+      dio.httpClientAdapter = adapter;
+      addTearDown(dio.close);
       final installer = UpdateInstaller(dio: dio, platform: platform);
       final asset = AppAsset(
         name: 'update.apk',
@@ -132,24 +145,103 @@ void main() {
           .timeout(const Duration(seconds: 5));
       expect(path, targetPath);
       expect(await File(path).readAsBytes(), body);
+      await adapter.cancelled.future.timeout(const Duration(seconds: 5));
       installer.dispose();
     });
 
-    test('rejects a tampered download and deletes the partial file', () async {
-      final installer = installerWith('tampered bytes'.codeUnits);
-      const asset = AppAsset(
+    test('times out and removes an almost complete stalled download', () async {
+      final body = List.filled(999, 17);
+      final dio = Dio(
+        BaseOptions(receiveTimeout: const Duration(milliseconds: 250)),
+      );
+      dio.httpClientAdapter = NoCloseAdapter(body);
+      addTearDown(dio.close);
+      final installer = UpdateInstaller(dio: dio, platform: platform);
+      final asset = AppAsset(
         name: 'update.apk',
         url: 'https://github.test/update.apk',
-        size: 5,
-        digest: 'deadbeef',
+        size: 1000,
+        digest: await _sha256Of([...body, 17]),
+      );
+      await expectLater(
+        installer.download(asset, (r, t) {}),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.type,
+            'type',
+            DioExceptionType.receiveTimeout,
+          ),
+        ),
+      );
+      expect(await updates.list().isEmpty, isTrue);
+      installer.dispose();
+    });
+
+    test('cancels the active request and cleans up on dismissal', () async {
+      final body = 'update bytes here'.codeUnits;
+      final dio = Dio();
+      final adapter = NoCloseAdapter(body);
+      dio.httpClientAdapter = adapter;
+      addTearDown(dio.close);
+      final installer = UpdateInstaller(dio: dio, platform: platform);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length + 1,
+        digest: await _sha256Of([...body, 17]),
+      );
+      await expectLater(
+        installer.download(asset, (r, t) => installer.dispose()),
+        throwsA(
+          isA<DioException>().having(
+            (error) => error.type,
+            'type',
+            DioExceptionType.cancel,
+          ),
+        ),
+      );
+      await adapter.cancelled.future.timeout(const Duration(seconds: 5));
+      expect(await updates.list().isEmpty, isTrue);
+    });
+
+    for (final sizeDifference in [-1, 1]) {
+      test(
+        'rejects bytes differing from release size by $sizeDifference',
+        () async {
+          final body = 'update bytes here'.codeUnits;
+          final installer = installerWith(body);
+          final asset = AppAsset(
+            name: 'update.apk',
+            url: 'https://github.test/update.apk',
+            size: body.length + sizeDifference,
+            digest: await _sha256Of(body),
+          );
+          await expectLater(
+            installer.download(asset, (r, t) {}),
+            throwsA(isA<UpdateDownloadException>()),
+          );
+          expect(await updates.list().isEmpty, isTrue);
+          installer.dispose();
+        },
+      );
+    }
+
+    test('rejects a tampered download and deletes the partial file', () async {
+      final body = 'tampered bytes'.codeUnits;
+      final installer = installerWith(body);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of('intended bytes'.codeUnits),
       );
       await expectLater(
         installer.download(asset, (r, t) {}),
         throwsA(isA<UpdateDownloadException>()),
       );
       expect(
-        File(targetPath).existsSync(),
-        isFalse,
+        await updates.list().isEmpty,
+        isTrue,
         reason: 'the tampered file must not stay behind',
       );
       installer.dispose();
@@ -184,17 +276,24 @@ void main() {
       expect(platform.pickAsset(null), isNull);
     });
 
-    test('desktop picks its package by extension', () {
-      final platform = DesktopInstallPlatform();
-      final assets = [
-        const AppAsset(name: 'e1547-setup.exe', url: '', size: 1),
-        const AppAsset(name: 'e1547.deb', url: '', size: 1),
-      ];
-      expect(
-        platform.pickAsset(assets)?.name,
-        Platform.isWindows ? 'e1547-setup.exe' : 'e1547.deb',
-      );
-    });
+    test(
+      'Windows and Linux pick their own installer from the same release',
+      () {
+        const assets = [
+          AppAsset(name: 'e1547-setup.exe', url: '', size: 1),
+          AppAsset(name: 'e1547.deb', url: '', size: 1),
+          AppAsset(name: 'e1547.tar.gz', url: '', size: 1),
+        ];
+        expect(
+          DesktopInstallPlatform.windows().pickAsset(assets)?.name,
+          'e1547-setup.exe',
+        );
+        expect(
+          DesktopInstallPlatform.linux().pickAsset(assets)?.name,
+          'e1547.deb',
+        );
+      },
+    );
 
     test('unsupported installs nothing', () {
       final platform = UnsupportedInstallPlatform();
@@ -202,6 +301,58 @@ void main() {
       expect(platform.pickAsset(const []), isNull);
     });
   });
+
+  test(
+    'Android sends the verified path to the APK installer channel',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const path = '/updates/e1547-arm64.apk';
+      MethodCall? request;
+      messenger.setMockMethodCallHandler(installChannel, (call) async {
+        request = call;
+        return true;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(installChannel, null),
+      );
+
+      await AndroidInstallPlatform().install(path);
+      expect(request?.method, 'installApk');
+      expect(request?.arguments, {'path': path});
+    },
+  );
+
+  test(
+    'desktop opens a local package through the system file handler',
+    () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final path = Uri.base.resolve('update package.deb').toFilePath();
+      MethodCall? request;
+      var handled = true;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        request = call;
+        return handled;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final platform = DesktopInstallPlatform.linux();
+      await platform.install(path);
+      expect(request?.method, 'launch');
+      expect(
+        request?.arguments,
+        containsPair('url', Uri.file(path).toString()),
+      );
+
+      handled = false;
+      await expectLater(
+        platform.install(path),
+        throwsA(isA<InstallException>()),
+      );
+    },
+  );
 }
 
 /// An install platform whose download target sits in a temp dir.

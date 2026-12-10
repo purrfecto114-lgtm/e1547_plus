@@ -272,13 +272,11 @@ class _AboutVersionState extends State<AboutVersion> {
             onPressed: () {
               final installer = UpdateInstaller();
               final asset = installer.pickAsset(versions.first.assets);
-              final canInstall =
-                  installer.canInstallInApp &&
-                  // The Atom fallback carries no asset list and no
-                  // digest; without both there is nothing to verify a
-                  // download against, so the browser keeps the job.
-                  asset?.digest != null;
-              if (!canInstall) {
+              if (!installer.canInstallInApp ||
+                  asset == null ||
+                  asset.digest?.isNotEmpty != true ||
+                  asset.url.isEmpty ||
+                  asset.size <= 0) {
                 installer.dispose();
                 openGithub();
                 return;
@@ -292,7 +290,7 @@ class _AboutVersionState extends State<AboutVersion> {
                 context: pageContext,
                 barrierDismissible: false,
                 builder: (_) =>
-                    UpdateFlowDialog(installer: installer, asset: asset!),
+                    UpdateFlowDialog(installer: installer, asset: asset),
               );
             },
             child: Text(AppLocalizations.of(dialogContext).actionDownload),
@@ -670,7 +668,7 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
         if (detail?.contains('file_missing') ?? false) {
           return (l10n.updaterErrorFileMissing, null);
         }
-        return (l10n.updaterErrorInstall, detail);
+        return (l10n.updaterErrorInstall, detail ?? error.message);
       default:
         return (l10n.updaterErrorNetwork, error.toString());
     }
@@ -682,6 +680,8 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
       _errorDetail = null;
       _downloaded = null;
       _progress = null;
+      _received = 0;
+      _speed = 0;
     });
     var windowStart = DateTime.now();
     var windowReceived = 0;
@@ -707,7 +707,8 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
           windowReceived = received;
         }
         setState(() {
-          _progress = received / total;
+          // Show completion only after the installer has verified the file.
+          _progress = (received / total).clamp(0.0, 0.99);
           _received = received;
         });
       });
@@ -830,7 +831,7 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
                   l10n.updaterDownloadCount(
                     formatByteSize(_received),
                     formatByteSize(widget.asset.size),
-                    '${(_progress! * 100).round()}%',
+                    '${(_progress! * 100).floor()}%',
                   ),
                   style: TextStyle(color: dimTextColor(context, 0.5)),
                 ),

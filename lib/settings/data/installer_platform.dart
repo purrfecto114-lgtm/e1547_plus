@@ -4,6 +4,7 @@ import 'package:e1547/settings/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// The platform hooks of the in-app updater.
 ///
@@ -31,8 +32,7 @@ abstract class InstallPlatform {
 /// The method channel the install step talks to the host through.
 ///
 /// Android implements the apk handoff in Kotlin (FileProvider uri +
-/// ACTION_VIEW); desktops shell out to the OS open handler, which dart
-/// can do without a host hop.
+/// ACTION_VIEW).
 @visibleForTesting
 const MethodChannel installChannel = MethodChannel('e1547/install');
 
@@ -41,10 +41,8 @@ final InstallPlatform installPlatform = _pick();
 
 InstallPlatform _pick() {
   if (Platform.isAndroid) return AndroidInstallPlatform();
-  if (Platform.isIOS) return UnsupportedInstallPlatform();
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-    return DesktopInstallPlatform();
-  }
+  if (Platform.isWindows) return DesktopInstallPlatform.windows();
+  if (Platform.isLinux) return DesktopInstallPlatform.linux();
   return UnsupportedInstallPlatform();
 }
 
@@ -87,12 +85,9 @@ class AndroidInstallPlatform extends InstallPlatform {
 
   @override
   Future<String> downloadTarget(String name) async {
-    // getExternalStorageDirectories gives the app-specific external
-    // storage (Android/data/<pkg>/files) without any storage
-    // permission; the Download subdirectory is where the FileProvider
-    // paths config points the install uri at.
-    final dirs = await getExternalStorageDirectories();
-    final dir = dirs?.first.path;
+    // The FileProvider exposes Download under the primary external
+    // files directory.
+    final dir = (await getExternalStorageDirectory())?.path;
     if (dir == null) {
       throw const FileSystemException('no external files directory');
     }
@@ -112,24 +107,24 @@ class AndroidInstallPlatform extends InstallPlatform {
   }
 }
 
-/// Desktop (Windows/Linux/macOS): downloads into the app support
+/// Desktop (Windows/Linux): downloads into the app support
 /// directory and opens the package with the OS handler — the user
 /// confirms inside the installer, as they always have.
 class DesktopInstallPlatform extends InstallPlatform {
+  DesktopInstallPlatform.windows() : _suffix = '.exe';
+
+  DesktopInstallPlatform.linux() : _suffix = '.deb';
+
+  final String _suffix;
+
   @override
   bool get canInstallInApp => true;
 
   @override
   AppAsset? pickAsset(List<AppAsset>? assets) {
     if (assets == null) return null;
-    final extension = Platform.isWindows
-        ? 'exe'
-        : Platform.isLinux
-        ? 'deb'
-        : 'tar.gz';
-    final suffix = '.$extension';
     for (final asset in assets) {
-      if (asset.name.endsWith(suffix)) return asset;
+      if (asset.name.endsWith(_suffix)) return asset;
     }
     return null;
   }
@@ -143,20 +138,18 @@ class DesktopInstallPlatform extends InstallPlatform {
 
   @override
   Future<void> install(String path) async {
-    // explorer/xdg-open hand the file to the OS's own handler: the
-    // setup.exe wizard on Windows, the package installer the desktop
-    // environment picks on Linux. Their exit codes are unreliable
-    // (explorer returns before the wizard closes), so a nonzero code
-    // is surfaced but not treated as a failed install.
-    final result = await Process.run(
-      Platform.isWindows ? 'explorer' : 'xdg-open',
-      [path],
-    );
-    if (result.exitCode != 0) {
-      throw InstallException(
-        'the OS refused to open the file: ${result.stderr}',
+    try {
+      final opened = await launchUrl(
+        Uri.file(path),
+        mode: LaunchMode.externalApplication,
       );
+      if (opened) return;
+    } on PlatformException catch (error) {
+      throw InstallException('the OS refused to open the file', error);
     }
+    throw const InstallException(
+      'no application is registered for the package',
+    );
   }
 }
 

@@ -25,15 +25,6 @@ class UpdateInstaller {
     // proxy-aware adapter and the loggers are what the app's own dio
     // gets.
     if (_externalDio == null) {
-      // The updater's transport rides the dart http stack like the
-      // media client, not the cronet engine the default adapter
-      // picks. The cronet path delivered a response stream whose
-      // completion event never reached dart on android: the download
-      // walked to its last chunk, the progress bar sat at 100% and
-      // the dialog never moved past "downloading" — no done state, no
-      // install button, nothing to hand to the system installer. The
-      // dart stack's stream completes the way dart expects, and the
-      // digest check stays the final arbiter of what gets installed.
       _dio.httpClientAdapter = mediaAdapter(systemProxy.value);
       _dio.interceptors.add(LoggingDioInterceptor());
       _dio.interceptors.add(ClientExceptionInterceptor());
@@ -47,20 +38,25 @@ class UpdateInstaller {
   /// The platform hooks the install step dispatches through.
   final InstallPlatform _platform;
 
+  final Set<CancelToken> _downloads = {};
+
   late final Dio _dio =
       _externalDio ??
       Dio(
         BaseOptions(
           headers: {HttpHeaders.userAgentHeader: AppInfo.instance.userAgent},
           connectTimeout: const Duration(seconds: 15),
-          // An install file is tens of megabytes; the receive side
-          // must not time out on a slow connection mid-body.
-          receiveTimeout: const Duration(minutes: 10),
+          // Dio applies this between chunks, so a slow transfer can
+          // continue while a stalled one offers a retry.
+          receiveTimeout: const Duration(seconds: 60),
         ),
       );
 
   void dispose() {
-    if (_externalDio == null) _dio.close();
+    for (final download in _downloads) {
+      if (!download.isCancelled) download.cancel();
+    }
+    if (_externalDio == null) _dio.close(force: true);
   }
 
   /// The asset this platform installs from a release's asset list.
@@ -83,70 +79,79 @@ class UpdateInstaller {
     AppAsset asset,
     void Function(int received, int total) onProgress,
   ) async {
-    final target = await _platform.downloadTarget(asset.name);
-    final file = File(target);
-    if (file.existsSync()) await file.delete();
-    final sink = file.openWrite();
-    final verifier = Sha256().newHashSink();
-    var received = 0;
+    final expectedDigest = asset.digest;
+    if (expectedDigest == null || expectedDigest.isEmpty) {
+      throw const UpdateDownloadException('the asset has no digest to verify');
+    }
+    if (asset.size <= 0) {
+      throw const UpdateDownloadException('the asset has no valid size');
+    }
+
+    final request = CancelToken();
+    _downloads.add(request);
+    Directory? staging;
     try {
-      // dio's download() only accepts a path or a name-picking callback,
-      // not a stream consumer; the response stream is fetched and
-      // drained here so the digest can be computed over the same bytes
-      // that hit the disk, chunk by chunk.
-      final response = await _dio.get<ResponseBody>(
-        asset.url,
-        options: Options(responseType: ResponseType.stream),
-      );
-      await for (final List<int> chunk in response.data!.stream) {
-        sink.add(chunk);
-        verifier.add(chunk);
-        received += chunk.length;
-        onProgress(received, asset.size);
-        // The download is complete the moment every byte of the asset's
-        // size has arrived — waiting for the stream's own done event
-        // left the updater hanging on connections whose close never
-        // came through: a proxied cdn path can deliver every byte and
-        // drop the close packet, and the bar sat at 100% while the
-        // dialog never left "downloading", on both the cronet and the
-        // dart stack. The size is the content length the file was
-        // served with; the digest check below stays the arbiter of
-        // whether the bytes that arrived are the bytes worth
-        // installing.
-        if (received >= asset.size) break;
+      final target = File(await _platform.downloadTarget(asset.name));
+      await target.parent.create(recursive: true);
+      staging = await target.parent.createTemp('.download-');
+      final partial = File('${staging.path}${Platform.pathSeparator}asset');
+      final verifier = Sha256().newHashSink();
+      final output = await partial.open(mode: FileMode.write);
+      var received = 0;
+      try {
+        final response = await _dio.get<ResponseBody>(
+          asset.url,
+          options: Options(responseType: ResponseType.stream),
+          cancelToken: request,
+        );
+        await for (final chunk in response.data!.stream) {
+          received += chunk.length;
+          if (received > asset.size) {
+            throw const UpdateDownloadException(
+              'the asset is larger than expected',
+            );
+          }
+          await output.writeFrom(chunk);
+          verifier.add(chunk);
+          onProgress(received, asset.size);
+          // The release provides both an exact size and a digest. Once
+          // the last byte arrives, verification can proceed even if the
+          // server or proxy leaves the stream open.
+          if (received == asset.size) break;
+        }
+        if (received != asset.size) {
+          throw const UpdateDownloadException(
+            'the asset download is incomplete',
+          );
+        }
+        await output.flush();
+      } finally {
+        await output.close();
       }
-      await sink.flush();
-      await sink.close();
+
       verifier.close();
       final digest = await verifier.hash();
       final hex = digest.bytes
           .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
           .join();
-      if (asset.digest == null) {
-        throw const UpdateDownloadException(
-          'the asset has no digest to verify against',
-        );
-      }
-      if (hex != asset.digest) {
+      if (hex != expectedDigest.toLowerCase()) {
         throw const UpdateDownloadException('the asset digest does not match');
       }
-      return target;
-    } on Object {
-      await _cleanup(sink, file);
-      rethrow;
-    }
-  }
-
-  Future<void> _cleanup(IOSink sink, File file) async {
-    try {
-      await sink.close();
-    } on Object {
-      // already closed or never opened
-    }
-    try {
-      if (file.existsSync()) await file.delete();
-    } on Object {
-      // nothing left to clean
+      if (request.cancelError case final error?) throw error;
+      await partial.rename(target.path);
+      return target.path;
+    } on FileSystemException catch (error) {
+      throw UpdateDownloadException(error.message);
+    } finally {
+      // The Dio response stream can detach while the adapter is still
+      // receiving. Cancel the underlying request even on success.
+      if (!request.isCancelled) request.cancel();
+      _downloads.remove(request);
+      try {
+        await staging?.delete(recursive: true);
+      } on FileSystemException {
+        // Cleanup can fail if the app's storage is no longer available.
+      }
     }
   }
 
