@@ -1,0 +1,109 @@
+name: Translation / dictionary report / 翻译与词典问题
+description: Report incorrect translations, language detection, dictionary entries, or formatting loss.
+title: "[Translation] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本模板适用于本 fork 的一键翻译（Beta）、翻译引擎、语言识别和离线标签词典。
+        请先阅读 [提交前必读 / READ THIS FIRST](https://github.com/purrfecto114-lgtm/e1547_plus/issues/30)。请提供最小、非敏感文本样本；不要贴出 API Key 或私有服务凭据。
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认 / Pre-submission checklist
+      options:
+        - label: 我已搜索现有 Issue，并确认这不是重复报告。
+          required: true
+        - label: 我已删除示例中的账号信息、令牌和其他隐私数据。
+          required: true
+  - type: dropdown
+    id: location
+    attributes:
+      label: 问题出现位置 / Where does it happen?
+      options:
+        - 帖子描述 / Post description
+        - 评论 / Comments
+        - 标签名称或说明 / Tag names or descriptions
+        - 画廊、图集或其他页面 / Gallery, pool, or other page
+        - 其他 / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: 使用的翻译引擎 / Translation engine
+      options:
+        - 内置引擎 / Built-in engine
+        - 自定义 OpenAI-compatible 接口 / Custom OpenAI-compatible endpoint
+        - 不确定 / Unknown
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: 应用版本 / App version
+      placeholder: 完整版本号或 rc/build 标识；未知请填写 Unknown
+    validations:
+      required: true
+  - type: input
+    id: source_language
+    attributes:
+      label: 原文语言 / Source language
+      placeholder: 例如 Japanese、English、自动识别
+    validations:
+      required: true
+  - type: input
+    id: target_language
+    attributes:
+      label: 目标语言 / Target language
+      placeholder: 例如 简体中文 / Simplified Chinese
+    validations:
+      required: true
+  - type: textarea
+    id: source_text
+    attributes:
+      label: 最小原文样本 / Minimal source text
+      description: 提供触发问题的最短文本或标签名。若内容敏感，请改写为安全示例并说明差异。
+      placeholder: 粘贴最小原文样本……
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际译文 / Actual output
+      description: 请原样粘贴错误译文，或描述丢失的格式、标点、链接、段落等。
+      placeholder: 粘贴实际译文……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected output
+      description: 可提供你认为正确的译文；若不确定，请说明具体错误点。
+      placeholder: 粘贴预期译文，或说明错误原因……
+    validations:
+      required: false
+  - type: checkboxes
+    id: symptoms
+    attributes:
+      label: 问题表现 / Symptom
+      description: 可多选。
+      options:
+        - label: 语言识别错误或混合语言判断错误 / Language detection
+        - label: 译文含义错误 / Incorrect meaning
+        - label: 标签词典条目错误或无法覆盖 / Dictionary entry or override
+        - label: 链接、图片、DText 或特殊标记损坏 / Link, image, DText, or markup corruption
+        - label: 划线、遮罩、引用或段落格式丢失 / Formatting loss
+        - label: 长文本分段、布局或性能问题 / Long-text splitting, layout, or performance
+        - label: 引擎请求失败、超时或回退异常 / Engine request, timeout, or fallback
+        - label: 其他 / Other
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其他信息 / Additional context
+      description: 是否稳定复现？是否仅某个引擎/语言/内容类型出现？自定义接口请只提供产品名或脱敏类型，不要贴出密钥、认证头或私有 URL。
+      placeholder: 补充说明……
+    validations:
+      required: false
