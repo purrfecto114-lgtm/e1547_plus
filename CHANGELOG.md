@@ -1,5 +1,54 @@
 # Changelog
 
+## [22.12.1-rc.5] - 2026-12-10
+
+### Fixed
+- a text that mixes two scripts is translated whole: one source
+  language cannot name two scripts — an english text quoting a
+  sanskrit line rode sl=en and the engine left the sanskrit standing —
+  so such a text now reads as unclassified and the batch rides auto,
+  the engine resolving each part on its own
+- a bare url in a translation no longer swallows the words that butt
+  against it into the link: the body stops at the first non-ascii
+  character, where a real url ends anyway
+- the mymemory engine no longer reads the dictionary entry for its
+  answer: a chinese-target answer's part-of-speech label (n.武器) or
+  numbered pinyin guide (音符 [yin1 fu2]) is stripped before it
+  reaches the screen; every other language pair keeps its text
+  verbatim
+- a heading or list marker (h2., * ) in a translated text no longer
+  loses its shape to the engine: the markers ride placeholders and
+  come back intact, and a marker no longer makes room for a tag an
+  engine invented
+
+### Added
+- a tile wears the reader's own marks on its corner: an orange check
+  for the upvote, a heart for the favorite, riding beside the
+  file-type tag; a post without either mark wears nothing
+
+## [22.12.1-rc.4] - 2026-12-10
+
+### Fixed
+- the in-app updater finishes when its bytes do: a proxied delivery
+  that dropped the connection close left the bar at 100% with the
+  dialog stuck on downloading — the served content length now ends the
+  download, and the digest check stays the arbiter of what installs
+- the update dialog's progress bar wears the brand amber on a track
+  the dark themes keep visible
+- a failed refresh after a search reached its end no longer shows a
+  load-failed footer whose retry never worked: the mapping claimed a
+  next page in every non-success state
+- a simplified-chinese reader's translations come back simplified:
+  the bundled engine's bare zh target left the script to the server,
+  which answered traditional
+- a translation no longer shows html escapes where the character
+  belonged (it&apos;s reads as it's)
+
+### Added
+- a text longer than the engine's byte limit rides as sentence
+  segments under one protector — a placeholder never breaks — and
+  joins back into one answer
+
 ## [22.12.1-rc.3] - 2026-12-09
 
 ### Fixed
