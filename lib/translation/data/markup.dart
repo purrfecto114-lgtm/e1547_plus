@@ -1,13 +1,13 @@
 /// Placeholder extraction and restoration for DText markup.
 ///
 /// The translation engine must never see raw DText: `[b]`, `[quote]` and
-/// `[url=...]` tags would be mangled or understood as markup by any
-/// engine, and the bare id links — `pool #50023`, `user #123` — would
-/// have their prefix translated (`pool` becomes `池`), which the
-/// grammar's `\bpool\s*#` no longer recognizes. The protector swaps
-/// every tag and every id link for a placeholder made of private-use
-/// runes — which no engine treats as markup and no translation
-/// rewrites — and puts them back after the answer returns.
+/// `[url=...]` tags would be mangled or understood as markup; Textile
+/// block markers (`h2.`, `* `) can be translated as ordinary words and
+/// stop the DText grammar recognizing the block; and bare id links —
+/// `pool #50023`, `user #123` — can lose their prefixes (`pool` becomes
+/// `池`). The protector swaps those syntax markers for private-use
+/// placeholders, which translation engines normally leave alone, and
+/// puts them back after the answer returns.
 library;
 
 /// Holds the tags of one text across a translation.
@@ -18,6 +18,18 @@ library;
 /// instance would share one placeholder map across every use.
 class MarkupProtector {
   static final RegExp _tag = RegExp(r'\[[^\[\]]+\]');
+
+  /// DText's Textile-style block markers are syntax too: headings start
+  /// with `h1.` through `h6.`, and list items start with one or more `*`
+  /// followed by a space. Leaving them in the text lets a translator
+  /// change `h2.` into `h2。` or split the marker away from its line.
+  /// The line anchors ride the multiLine flag: Dart's RegExp speaks the
+  /// ECMAScript dialect, which has no inline `(?m)` group.
+  static final RegExp _textileBlockMarker = RegExp(
+    r'^(?:h[1-6]\.|\*+(?= ))',
+    multiLine: true,
+    caseSensitive: false,
+  );
 
   /// The bare id links of DText: `pool #50023`, `topic #99`, and every
   /// other `prefix #number` the grammar turns into a link.
@@ -145,8 +157,11 @@ class MarkupProtector {
     final tagged = dtext.replaceAllMapped(_tag, (match) {
       return placeholderFor(dtext, match[0]!, match.start, match.end);
     });
-    return tagged.replaceAllMapped(_idLink, (match) {
+    final linked = tagged.replaceAllMapped(_idLink, (match) {
       return placeholderFor(tagged, match[0]!, match.start, match.end);
+    });
+    return linked.replaceAllMapped(_textileBlockMarker, (match) {
+      return placeholderFor(linked, match[0]!, match.start, match.end);
     });
   }
 
@@ -216,8 +231,12 @@ class MarkupProtector {
     // stays allowed — engines eat placeholders despite the prompt, and
     // a lost layout beats a refused translation. The extra tags are
     // stripped so they never reach the screen.
-    final sourceTags = _placeholders.values.toList(growable: false);
-    if (sourceTags.isEmpty) return whitespaceTrimmed;
+    // Only square-bracket tags count toward the answer's tag budget.
+    // Textile block markers are placeholders too, but they are not tags
+    // and must not make room for tags an engine invents.
+    final sourceTags = _placeholders.values
+        .where((value) => value.startsWith('[') && value.endsWith(']'))
+        .toList(growable: false);
     final tagPattern = RegExp(r'\[[^\[\]]+\]');
     final answerTags = tagPattern
         .allMatches(whitespaceTrimmed)

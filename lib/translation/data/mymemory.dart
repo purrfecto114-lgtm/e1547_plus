@@ -156,7 +156,14 @@ class MyMemoryTranslationService implements TranslationService {
     if (code != null && code != 200) {
       throw TranslationException('mymemory refused (status $code)');
     }
-    return TranslationResult(texts: [translated]);
+    final cleaned = cleanMyMemoryTranslation(
+      translated,
+      targetLanguage: target,
+    );
+    if (cleaned.trim().isEmpty) {
+      throw const TranslationException('mymemory sent no translation');
+    }
+    return TranslationResult(texts: [cleaned]);
   }
 }
 
@@ -174,3 +181,33 @@ String mymemoryLanguage(String language) => switch (language) {
   'zh_Hant' => 'zh-TW',
   _ => language.replaceAll('_', '-'),
 };
+
+/// Removes dictionary metadata that MyMemory sometimes appends to a
+/// translation-memory answer. This is intentionally narrow: it strips
+/// a leading part-of-speech label and a trailing numbered pinyin guide,
+/// but leaves the translated words and ordinary bracketed text intact.
+String cleanMyMemoryTranslation(
+  String translated, {
+  required String targetLanguage,
+}) {
+  // These dictionary annotations are reported in Chinese-target output.
+  // Leave every other language pair untouched: a literal `n.` or
+  // bracketed text may be part of the translation itself.
+  if (!targetLanguage.toLowerCase().startsWith('zh')) return translated;
+  var result = translated;
+  result = result.replaceFirst(
+    RegExp(
+      r'^(?:n|v|adj|adv|pron|prep|conj|interj)\.\s*',
+      caseSensitive: false,
+    ),
+    '',
+  );
+  result = result.replaceFirst(
+    RegExp(
+      r'\s*\[(?:[a-züv]+[1-5])(?:\s+[a-züv]+[1-5])*\]\s*$',
+      caseSensitive: false,
+    ),
+    '',
+  );
+  return result;
+}

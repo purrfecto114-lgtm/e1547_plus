@@ -74,6 +74,48 @@ class _RecordingAdapter implements HttpClientAdapter {
 }
 
 void main() {
+  group('cleanMyMemoryTranslation', () {
+    test('drops a leading part-of-speech label', () {
+      expect(
+        cleanMyMemoryTranslation('n.武器，凶器', targetLanguage: 'zh-CN'),
+        '武器，凶器',
+      );
+      expect(
+        cleanMyMemoryTranslation('Adj. 怀孕的', targetLanguage: 'zh-CN'),
+        '怀孕的',
+      );
+    });
+
+    test('drops a trailing numbered pinyin annotation', () {
+      expect(
+        cleanMyMemoryTranslation('音符 [yin1 fu2]', targetLanguage: 'zh-TW'),
+        '音符',
+      );
+    });
+
+    test('leaves ordinary text and non-pinyin brackets alone', () {
+      expect(
+        cleanMyMemoryTranslation('3D [3D]', targetLanguage: 'zh-CN'),
+        '3D [3D]',
+      );
+      expect(
+        cleanMyMemoryTranslation('第 3 页', targetLanguage: 'zh-CN'),
+        '第 3 页',
+      );
+      expect(
+        cleanMyMemoryTranslation('pregnant', targetLanguage: 'zh-CN'),
+        'pregnant',
+      );
+    });
+
+    test('does not change non-Chinese language pairs', () {
+      expect(
+        cleanMyMemoryTranslation('n. weapon [yin1 fu2]', targetLanguage: 'en'),
+        'n. weapon [yin1 fu2]',
+      );
+    });
+  });
+
   group('MyMemoryTranslationService', () {
     test('exposes its batching limits', () {
       final service = MyMemoryTranslationService();
@@ -165,6 +207,19 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('cleans dictionary metadata from a MyMemory answer', () async {
+      final service = MyMemoryTranslationService(
+        dio: _dio({
+          'responseData': {'translatedText': 'n.武器，凶器'},
+          'responseStatus': 200,
+        }),
+      );
+      final result = await service.translate(
+        const TranslationRequest(texts: ['weapon'], targetLanguage: 'zh'),
+      );
+      expect(result.texts, ['武器，凶器']);
     });
 
     test('reads a working answer', () async {

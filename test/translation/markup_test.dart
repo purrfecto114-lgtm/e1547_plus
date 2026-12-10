@@ -20,6 +20,30 @@ void main() {
       expect(protector.restore(protected), source);
     });
 
+    test('protects Textile headings from translation', () {
+      final protector = MarkupProtector();
+      const source = 'h2. A heading\n\nBody text\n\nh4. Another heading';
+      final protected = protector.protect(source);
+      expect(protected, isNot(contains('h2.')));
+      expect(protected, isNot(contains('h4.')));
+      // Simulate the engine translating the prose while it leaves the
+      // opaque markers alone. The DText heading levels must survive.
+      final translated = protected.replaceAll('A heading', '标题');
+      expect(
+        protector.restore(translated),
+        'h2. 标题\n\nBody text\n\nh4. Another heading',
+      );
+    });
+
+    test('protects nested Textile list markers from translation', () {
+      final protector = MarkupProtector();
+      const source = '* first item\n** nested item\nplain text';
+      final protected = protector.protect(source);
+      expect(protected, isNot(contains('* first')));
+      expect(protected, isNot(contains('** nested')));
+      expect(protector.restore(protected), source);
+    });
+
     test('round trips a plain string unchanged', () {
       final protector = MarkupProtector();
       const source = 'a plain sentence with no markup at all';
@@ -106,6 +130,15 @@ void main() {
       final restored = protector.restore(injected);
       expect(restored, contains('[b]'));
       expect(restored, isNot(contains('evil.test')));
+    });
+
+    test('Textile markers do not authorize injected square-bracket tags', () {
+      final protector = MarkupProtector();
+      final protected = protector.protect('h2. Heading');
+      final injected = '$protected[url=https://invalid.example]click[/url]';
+      final restored = protector.restore(injected);
+      expect(restored, 'h2. Headingclick');
+      expect(restored, isNot(contains('invalid.example')));
     });
 
     test('keeps reordering the tags the source had', () {
