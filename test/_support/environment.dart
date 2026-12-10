@@ -127,6 +127,7 @@ class TestEnvironment {
     Widget home, {
     ThemeData? theme,
     Locale? locale,
+    List<Locale>? supportedLocales,
     List<SingleChildWidget> providers = const [],
   }) => MultiProvider(
     providers: [
@@ -140,6 +141,10 @@ class TestEnvironment {
     child: MaterialApp(
       theme: theme,
       locale: locale,
+      // A requested locale the material default does not support falls
+      // back to en_US; a test that asks for its own language passes the
+      // app's supported locales here.
+      supportedLocales: supportedLocales ?? const [Locale('en', 'US')],
       navigatorObservers: [routeObserver],
       localizationsDelegates: testLocalizations,
       builder: (context, child) => ThemedSkeletons(child: child!),

@@ -108,22 +108,39 @@ class SliverPostList extends StatelessWidget {
       BuildContext context,
       PostPageState state,
       PostPageQuery query,
-    ) => switch (displayType ??
-        context.watch<PostDisplayController?>()?.value ??
-        PostDisplayType.grid) {
-      PostDisplayType.grid => PostGridSliver(
-        state: state.paging,
-        fetchNextPage: query.getNextPage,
-      ),
-      PostDisplayType.comic => PostComicSliver(
-        state: state.paging,
-        fetchNextPage: query.getNextPage,
-      ),
-      PostDisplayType.timeline => PostTimelineSliver(
-        state: state.paging,
-        fetchNextPage: query.getNextPage,
-      ),
-    };
+    ) {
+      // The paged mapping defaults hasNextPage to true on every
+      // non-success state, so a search that ended naturally (an empty
+      // last page) and then failed a refresh showed the load-failed
+      // footer — whose retry is getNextPage, which the ended search
+      // answers with nothing at all: the indicator never cleared and
+      // the retry never worked. The query's own next-arg verdict is
+      // the truth for the non-success states; a fetch that really did
+      // fail mid-sequence still has a next arg, still shows the
+      // indicator, and its retry still works.
+      final paging = state.paging.copyWith(
+        hasNextPage: switch (state) {
+          InfiniteQuerySuccess e => e.hasNextPage,
+          _ => query.hasNextPage(),
+        },
+      );
+      return switch (displayType ??
+          context.watch<PostDisplayController?>()?.value ??
+          PostDisplayType.grid) {
+        PostDisplayType.grid => PostGridSliver(
+          state: paging,
+          fetchNextPage: query.getNextPage,
+        ),
+        PostDisplayType.comic => PostComicSliver(
+          state: paging,
+          fetchNextPage: query.getNextPage,
+        ),
+        PostDisplayType.timeline => PostTimelineSliver(
+          state: paging,
+          fetchNextPage: query.getNextPage,
+        ),
+      };
+    }
 
     final PostPageState? state = this.state;
     final PostPageQuery? query = this.query;

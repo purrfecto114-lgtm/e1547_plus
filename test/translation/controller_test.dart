@@ -8,6 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// Answers every text with a translated: prefix, recording each
 /// request it was asked.
 class _FakeService implements TranslationService {
+  _FakeService({this.limit = 4000});
+
+  /// The byte limit this engine accepts per request.
+  final int limit;
+
   final List<TranslationRequest> requests = [];
 
   @override
@@ -20,7 +25,7 @@ class _FakeService implements TranslationService {
   int get maxTextsPerRequest => 20;
 
   @override
-  int get maxCharactersPerRequest => 4000;
+  int get maxCharactersPerRequest => limit;
 
   @override
   Future<TranslationResult> translate(
@@ -62,6 +67,39 @@ void main() {
       'translated:this is an english sentence',
     );
   });
+
+  test(
+    'translates a text longer than the engine accepts in segments',
+    () async {
+      final small = _FakeService(limit: 60);
+      final segmented = TranslationController(
+        service: small,
+        repository: repository,
+        targetLanguage: 'zh',
+      );
+      // A comment the engine would refuse whole: several sentences past
+      // its byte limit, with the english markers that make it worth one.
+      final text = [
+        for (var i = 0; i < 20; i++) 'This sentence number $i is ordinary.',
+      ].join(' ');
+      await segmented.translateAll([text]);
+      // Every request stayed inside the engine's limit.
+      for (final request in small.requests) {
+        for (final segment in request.texts) {
+          expect(byteLength(segment), lessThanOrEqualTo(60));
+        }
+      }
+      // The segments' answers rejoined into the one translation of the
+      // text, in the order they were asked.
+      expect(
+        segmented.translated(text),
+        small.requests
+            .expand((request) => request.texts)
+            .map((segment) => 'translated:$segment')
+            .join(),
+      );
+    },
+  );
 
   test('leaves a text already in the target language alone', () async {
     await controller.translateAll(['这是一段中文的说明文字内容']);

@@ -115,4 +115,30 @@ void main() {
       expect(protector.restore(protected), '[b]bold[/b] and [i]italic[/i]');
     });
   });
+
+  group('restore decodes character references', () {
+    test('decodes the named entities an html-shaped answer carries', () {
+      final protector = MarkupProtector();
+      protector.protect('a red dragon');
+      // The html-format engines escape what they translate; the reader
+      // saw the escape where the character belonged.
+      expect(
+        protector.restore('it&apos;s &quot;quoted&quot; &amp; &lt;safe&gt;'),
+        "it's \"quoted\" & <safe>",
+      );
+    });
+
+    test('decodes the numeric apostrophes by their names', () {
+      final protector = MarkupProtector();
+      protector.protect('a red dragon');
+      expect(protector.restore('it&#39;s &#x27;fine&#x27;'), "it's 'fine'");
+    });
+
+    test('does not chain a double-escaped reference', () {
+      final protector = MarkupProtector();
+      protector.protect('a red dragon');
+      // One pass: the literal `&apos;` a source may have meant survives.
+      expect(protector.restore('&amp;apos;'), '&apos;');
+    });
+  });
 }

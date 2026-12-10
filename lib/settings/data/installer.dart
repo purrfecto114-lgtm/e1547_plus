@@ -103,6 +103,17 @@ class UpdateInstaller {
         verifier.add(chunk);
         received += chunk.length;
         onProgress(received, asset.size);
+        // The download is complete the moment every byte of the asset's
+        // size has arrived — waiting for the stream's own done event
+        // left the updater hanging on connections whose close never
+        // came through: a proxied cdn path can deliver every byte and
+        // drop the close packet, and the bar sat at 100% while the
+        // dialog never left "downloading", on both the cronet and the
+        // dart stack. The size is the content length the file was
+        // served with; the digest check below stays the arbiter of
+        // whether the bytes that arrived are the bytes worth
+        // installing.
+        if (received >= asset.size) break;
       }
       await sink.flush();
       await sink.close();
