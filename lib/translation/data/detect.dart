@@ -100,14 +100,19 @@ String? detectLanguage(String text) {
   // translated its english and left the sanskrit standing, because a
   // single source language cannot name two scripts. Such a text reads
   // as none of its scripts: the batch rides auto, and the engine
-  // resolves each part on its own.
+  // resolves each part on its own. The two merges are checked before
+  // any verdict: han short-circuiting to zh ahead of the check let a
+  // chinese post quoting a russian comment ride sl=zh with the
+  // russian left standing.
+  final scripts = [latin, cyrillic, arabic, hebrew, devanagari, han, kana];
+  final present = scripts.where((script) => script).length;
+  if (present > 1) {
+    final japanese = kana && han && present == 2;
+    final chinese = han && latin && present == 2;
+    if (!japanese && !chinese) return null;
+  }
   if (kana) return 'ja';
   if (han) return 'zh';
-  final mixing = [
-    for (final script in [cyrillic, arabic, hebrew, devanagari])
-      if (script) true,
-  ].length;
-  if (mixing > 1 || (mixing == 1 && latin)) return null;
   if (cyrillic) return 'ru';
   if (arabic) return 'ar';
   if (hebrew) return 'he';

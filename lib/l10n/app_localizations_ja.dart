@@ -848,6 +848,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionSubtract => '除外';
 
   @override
+  String get upvoted => 'この投稿に投票しました';
+
+  @override
+  String get favorited => 'この投稿をお気に入りに追加しました';
+
+  @override
   String selectionPost(num id) {
     return '投稿 #$id';
   }

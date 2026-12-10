@@ -281,6 +281,8 @@
   "actionRemove": "Entfernen",
   "actionAdd": "Hinzufügen",
   "actionSubtract": "Ausschließen",
+  "upvoted": "du hast diesen Beitrag hochgewählt",
+  "favorited": "du hast diesen Beitrag favorisiert",
   "selectionPost": "Beitrag #{id}",
   "selectionPostsCount": "{count, plural, =1{1 Beitrag} other{{count} Beiträge}}",
   "noPosts": "Keine Beiträge",

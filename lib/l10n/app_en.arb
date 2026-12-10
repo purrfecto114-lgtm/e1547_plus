@@ -416,6 +416,14 @@
   "actionRemove": "Remove",
   "actionAdd": "Add",
   "actionSubtract": "Subtract",
+  "upvoted": "you upvoted this post",
+  "@upvoted": {
+    "description": "The semantics label the tile badge carries for a post the reader upvoted."
+  },
+  "favorited": "you favorited this post",
+  "@favorited": {
+    "description": "The semantics label the tile badge carries for a post the reader favorited."
+  },
   "selectionPost": "post #{id}",
   "@selectionPost": {
     "placeholders": {

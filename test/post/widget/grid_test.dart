@@ -130,10 +130,11 @@ void main() {
 
     final badges = find.byType(PostStatusBadges);
     expect(badges, findsOneWidget);
-    expect(
+    final heart = tester.widget<Icon>(
       find.descendant(of: badges, matching: find.byIcon(Icons.favorite)),
-      findsOneWidget,
     );
+    // The mark speaks: a screen reader hears what the corner shows.
+    expect(heart.semanticLabel, isNotNull);
     expect(
       find.descendant(of: badges, matching: find.byIcon(Icons.check)),
       findsNothing,

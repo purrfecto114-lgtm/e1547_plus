@@ -391,6 +391,8 @@
   "actionRemove": "Xóa",
   "actionAdd": "Thêm",
   "actionSubtract": "Trừ",
+  "upvoted": "bạn đã bỏ phiếu cho bài đăng này",
+  "favorited": "bạn đã đánh dấu bài đăng này yêu thích",
   "selectionPost": "bài #{id}",
   "@selectionPost": {
     "placeholders": {

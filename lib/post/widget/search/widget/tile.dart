@@ -132,14 +132,14 @@ class PostImageTag extends StatelessWidget {
   Widget build(BuildContext context) {
     if (post.ext == 'gif') {
       return const ColoredBox(
-        color: Colors.black12,
-        child: Icon(Icons.gif, color: Colors.white),
+        color: Colors.black45,
+        child: Icon(Icons.gif, color: Colors.white, size: 20),
       );
     }
     if (post.type == PostType.video) {
       return const ColoredBox(
-        color: Colors.black12,
-        child: Icon(Icons.play_arrow, color: Colors.white),
+        color: Colors.black45,
+        child: Icon(Icons.play_arrow, color: Colors.white, size: 20),
       );
     }
     return const SizedBox.shrink();
@@ -155,6 +155,13 @@ class PostImageTag extends StatelessWidget {
 /// that is exactly where spotting it says something. A post without
 /// either mark wears nothing, so the grids of unmarked posts stay as
 /// quiet as they were.
+///
+/// The corner mask sits at black45, not the black12 the file-type tag
+/// once wore: a colored mark must hold a 3:1 contrast against a white
+/// thumbnail underneath it, and an icon on a barely darkened white
+/// plate did not. The icons carry semantics labels, so a screen
+/// reader hears the mark too — the reader who cannot see the corner
+/// is the one the info bar's hidden state served worst.
 class PostStatusBadges extends StatelessWidget {
   const PostStatusBadges({super.key, required this.post});
 
@@ -165,17 +172,28 @@ class PostStatusBadges extends StatelessWidget {
     if (post.vote != 1 && !post.isFavorited) {
       return const SizedBox.shrink();
     }
+    final labels = AppLocalizations.of(context);
     return ColoredBox(
-      color: Colors.black12,
+      color: Colors.black45,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (post.vote == 1)
-              const Icon(Icons.check, color: Colors.deepOrange),
+              Icon(
+                Icons.check,
+                color: Colors.deepOrange,
+                size: 20,
+                semanticLabel: labels.upvoted,
+              ),
             if (post.isFavorited)
-              const Icon(Icons.favorite, color: Colors.pinkAccent),
+              Icon(
+                Icons.favorite,
+                color: Colors.pinkAccent,
+                size: 20,
+                semanticLabel: labels.favorited,
+              ),
           ],
         ),
       ),

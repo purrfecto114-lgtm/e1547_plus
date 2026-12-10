@@ -850,6 +850,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionSubtract => '제외';
 
   @override
+  String get upvoted => '이 게시물에 좋게 투표했습니다';
+
+  @override
+  String get favorited => '이 게시물을 즐겨찾기했습니다';
+
+  @override
   String selectionPost(num id) {
     return '게시물 #$id';
   }

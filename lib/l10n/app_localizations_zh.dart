@@ -841,6 +841,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionSubtract => '排除';
 
   @override
+  String get upvoted => '你已为此帖子点了赞';
+
+  @override
+  String get favorited => '你已收藏此帖子';
+
+  @override
   String selectionPost(num id) {
     return '帖子 #$id';
   }
@@ -3643,6 +3649,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionSubtract => '排除';
+
+  @override
+  String get upvoted => '你已為此帖子點了讚';
+
+  @override
+  String get favorited => '你已收藏此帖子';
 
   @override
   String selectionPost(num id) {

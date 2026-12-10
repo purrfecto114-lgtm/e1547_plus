@@ -84,11 +84,27 @@ void main() {
         cleanMyMemoryTranslation('Adj. 怀孕的', targetLanguage: 'zh-CN'),
         '怀孕的',
       );
+      expect(cleanMyMemoryTranslation('vt.挣扎', targetLanguage: 'zh-CN'), '挣扎');
+    });
+
+    test('keeps a label whose answer rides latin text', () {
+      // The label only comes off a dictionary-shaped answer: a label
+      // followed by latin words is the text's own sentence, and a
+      // roman-numeral line (V. 仇杀队) reads the same shape — the
+      // characters after the dot decide.
+      expect(
+        cleanMyMemoryTranslation('n. weapons', targetLanguage: 'zh-CN'),
+        'n. weapons',
+      );
     });
 
     test('drops a trailing numbered pinyin annotation', () {
       expect(
         cleanMyMemoryTranslation('音符 [yin1 fu2]', targetLanguage: 'zh-TW'),
+        '音符',
+      );
+      expect(
+        cleanMyMemoryTranslation('音符【yin1 fu2】', targetLanguage: 'zh-CN'),
         '音符',
       );
     });
@@ -186,6 +202,62 @@ void main() {
         const TranslationRequest(texts: ['hello'], targetLanguage: 'zh'),
       );
       expect(adapter.lastQuery?.containsKey('de'), isFalse);
+    });
+
+    test('names the detected language instead of guessing english', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio();
+      dio.httpClientAdapter = adapter;
+      final service = MyMemoryTranslationService(dio: dio);
+      // An automatic source rides the detector's verdict on the text
+      // itself: a chinese text guessed as english rode sl=en and the
+      // service translated nothing worth reading.
+      await service.translate(
+        const TranslationRequest(
+          texts: ['这是一段中文的说明文字内容'],
+          targetLanguage: 'en',
+        ),
+      );
+      expect(adapter.lastQuery?['langpair'], startsWith('zh-CN|'));
+    });
+
+    test('refuses a mixed-script text it cannot name a source for', () {
+      final service = MyMemoryTranslationService();
+      // An automatic source over a text the detector refuses to name
+      // (two scripts, one language impossible) used to fall back to
+      // english — the engine translated the english half and left the
+      // rest standing as if translated. Refusing out loud beats half a
+      // translation.
+      expectLater(
+        service.translate(
+          const TranslationRequest(
+            texts: [
+              'this artist also writes in sanskrit here: यह एक लंबा वाक्य है',
+            ],
+            targetLanguage: 'zh',
+          ),
+        ),
+        throwsA(
+          isA<TranslationException>().having(
+            (error) => error.message,
+            'message',
+            contains('cannot name a source language'),
+          ),
+        ),
+      );
+    });
+
+    test('keeps the english fallback for a text too short to judge', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio();
+      dio.httpClientAdapter = adapter;
+      final service = MyMemoryTranslationService(dio: dio);
+      // A short text gives the detector nothing; the english the pages
+      // mostly are stays the honest guess there.
+      await service.translate(
+        const TranslationRequest(texts: ['hello'], targetLanguage: 'zh'),
+      );
+      expect(adapter.lastQuery?['langpair'], startsWith('en|'));
     });
 
     test('names the daily quota when the service answers 429', () {

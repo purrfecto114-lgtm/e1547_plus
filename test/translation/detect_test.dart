@@ -62,6 +62,41 @@ void main() {
         isNull,
       );
     });
+
+    test('leaves chinese quoting russian unclassified', () {
+      // The merge exception must not swallow this: han short-circuited
+      // to zh before the mixing check ever ran, and a chinese post
+      // quoting a russian comment rode sl=zh with the russian left
+      // standing — the same failure an english text had quoting a
+      // sanskrit line.
+      expect(
+        detectLanguage('这是一段中文的说明文字引用了一段外语 это русский текст здесь'),
+        isNull,
+      );
+    });
+
+    test('leaves japanese quoting russian unclassified', () {
+      expect(detectLanguage('これは日本語のテキストです это русский текст здесь'), isNull);
+    });
+
+    test('leaves japanese quoting english unclassified', () {
+      // Kana and latin do not settle under one language either: the
+      // english words a japanese post quotes deserve their own pass
+      // under auto, not to be left standing by sl=ja.
+      expect(detectLanguage('これは日本語のテキストです with english words inside'), isNull);
+    });
+
+    test('keeps japanese for kana with han', () {
+      // Japanese writes kana and han together — that pair settles
+      // under one language by the writing system itself.
+      expect(detectLanguage('これは日本語のテキスト、漢字も混ざっています'), 'ja');
+    });
+
+    test('keeps chinese for han quoting english words', () {
+      // A chinese text quoting english words is a writing fact, not a
+      // mix the engine must split: the words ride along with zh.
+      expect(detectLanguage('这是一段中文的说明文字 with english words'), 'zh');
+    });
   });
 
   group('needsTranslation', () {

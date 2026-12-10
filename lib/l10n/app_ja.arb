@@ -281,6 +281,8 @@
   "actionRemove": "削除",
   "actionAdd": "追加",
   "actionSubtract": "除外",
+  "upvoted": "この投稿に投票しました",
+  "favorited": "この投稿をお気に入りに追加しました",
   "selectionPost": "投稿 #{id}",
   "selectionPostsCount": "{count, plural, other{{count} 件の投稿}}",
   "noPosts": "投稿がありません",

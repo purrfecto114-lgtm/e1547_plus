@@ -281,6 +281,8 @@
   "actionRemove": "Retirer",
   "actionAdd": "Ajouter",
   "actionSubtract": "Soustraire",
+  "upvoted": "vous avez voté pour cette publication",
+  "favorited": "vous avez mis cette publication en favori",
   "selectionPost": "post #{id}",
   "selectionPostsCount": "{count, plural, other{{count} posts}}",
   "noPosts": "Aucun post",

@@ -868,6 +868,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionSubtract => 'Subtract';
 
   @override
+  String get upvoted => 'you upvoted this post';
+
+  @override
+  String get favorited => 'you favorited this post';
+
+  @override
   String selectionPost(num id) {
     return 'post #$id';
   }

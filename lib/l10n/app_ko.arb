@@ -391,6 +391,8 @@
   "actionRemove": "제거",
   "actionAdd": "추가",
   "actionSubtract": "제외",
+  "upvoted": "이 게시물에 좋게 투표했습니다",
+  "favorited": "이 게시물을 즐겨찾기했습니다",
   "selectionPost": "게시물 #{id}",
   "@selectionPost": {
     "placeholders": {

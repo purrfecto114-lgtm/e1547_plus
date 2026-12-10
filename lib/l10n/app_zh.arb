@@ -281,6 +281,8 @@
   "actionRemove": "移除",
   "actionAdd": "添加",
   "actionSubtract": "排除",
+  "upvoted": "你已为此帖子点了赞",
+  "favorited": "你已收藏此帖子",
   "selectionPost": "帖子 #{id}",
   "selectionPostsCount": "{count, plural, other{{count} 个帖子}}",
   "noPosts": "没有帖子",

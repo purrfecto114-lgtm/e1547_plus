@@ -880,6 +880,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get actionSubtract => 'Odejmij';
 
   @override
+  String get upvoted => 'zagłosowałeś(-aś) na ten post';
+
+  @override
+  String get favorited => 'dodałeś(-aś) ten post do ulubionych';
+
+  @override
   String selectionPost(num id) {
     return 'post #$id';
   }

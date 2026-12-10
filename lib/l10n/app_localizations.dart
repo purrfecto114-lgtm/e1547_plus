@@ -1655,6 +1655,18 @@ abstract class AppLocalizations {
   /// **'Subtract'**
   String get actionSubtract;
 
+  /// The semantics label the tile badge carries for a post the reader upvoted.
+  ///
+  /// In en, this message translates to:
+  /// **'you upvoted this post'**
+  String get upvoted;
+
+  /// The semantics label the tile badge carries for a post the reader favorited.
+  ///
+  /// In en, this message translates to:
+  /// **'you favorited this post'**
+  String get favorited;
+
   /// No description provided for @selectionPost.
   ///
   /// In en, this message translates to:

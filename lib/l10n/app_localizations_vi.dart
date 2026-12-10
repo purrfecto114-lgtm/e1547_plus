@@ -869,6 +869,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get actionSubtract => 'Trừ';
 
   @override
+  String get upvoted => 'bạn đã bỏ phiếu cho bài đăng này';
+
+  @override
+  String get favorited => 'bạn đã đánh dấu bài đăng này yêu thích';
+
+  @override
   String selectionPost(num id) {
     return 'bài #$id';
   }

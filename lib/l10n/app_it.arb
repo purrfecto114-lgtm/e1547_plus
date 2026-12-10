@@ -391,6 +391,8 @@
   "actionRemove": "Rimuovi",
   "actionAdd": "Aggiungi",
   "actionSubtract": "Sottrai",
+  "upvoted": "hai votato positivamente questo post",
+  "favorited": "hai aggiunto questo post ai preferiti",
   "selectionPost": "post #{id}",
   "@selectionPost": {
     "placeholders": {

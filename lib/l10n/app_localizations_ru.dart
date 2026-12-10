@@ -878,6 +878,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionSubtract => 'Исключить';
 
   @override
+  String get upvoted => 'вы проголосовали за этот пост';
+
+  @override
+  String get favorited => 'вы добавили этот пост в избранное';
+
+  @override
   String selectionPost(num id) {
     return 'пост #$id';
   }

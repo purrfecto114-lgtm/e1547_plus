@@ -118,6 +118,39 @@ void main() {
       expect(restored, isNot(contains('\uE000')));
       expect(restored, isNot(contains('\uE001')));
     });
+
+    test('keeps the translation\'s own digits on a list of many markers', () {
+      final protector = MarkupProtector();
+      const source = '* 3 apples\n* 2 pears\n* 1 melon\n* 4 figs';
+      final protected = protector.protect(source);
+      // The engine ate every marker's placeholder outright: each line
+      // opens with its own number, and the four markers spent indices
+      // 0-3 — the same values the lines themselves carry. The residue
+      // sweep may only take what a swallowed square-bracket tag can
+      // leave, or the translation's own digits ride into the cache
+      // with the apples counting nothing.
+      final mangled = protected.replaceAll(RegExp('[\uE000\uE001]'), '');
+      final restored = protector.restore(mangled);
+      expect(restored, contains('3 apples'));
+      expect(restored, contains('2 pears'));
+      expect(restored, contains('1 melon'));
+      expect(restored, contains('4 figs'));
+    });
+
+    test('still cleans the indices a swallowed tag leaves behind', () {
+      final protector = MarkupProtector();
+      const source = '[quote]\nsome quoted text\n[/quote]\nafter';
+      final protected = protector.protect(source);
+      // The engine ate both runes of each tag's placeholder: the bare
+      // index digits stay on their own lines, and the sweep takes them
+      // — the tag class is the shape the residue permission exists
+      // for.
+      final mangled = protected.replaceAll(RegExp('[\uE000\uE001]'), '');
+      final restored = protector.restore(mangled);
+      expect(restored, isNot(contains('0')));
+      expect(restored, isNot(contains('1')));
+      expect(restored, contains('some quoted text'));
+    });
   });
 
   group('restore drops injected tags', () {
@@ -165,6 +198,18 @@ void main() {
       final protector = MarkupProtector();
       protector.protect('a red dragon');
       expect(protector.restore('it&#39;s &#x27;fine&#x27;'), "it's 'fine'");
+    });
+
+    test('decodes the punctuation references html answers carry', () {
+      final protector = MarkupProtector();
+      protector.protect('a red dragon');
+      // The typographic set the html-format engines escape beyond the
+      // xml five: an ellipsis, the two dashes, the curly apostrophe
+      // and the nbsp by its number.
+      expect(
+        protector.restore('wait&#8230; a&#8212;b &#8211; c&#8217;s&#160;end'),
+        'wait… a—b – c’s end',
+      );
     });
 
     test('does not chain a double-escaped reference', () {

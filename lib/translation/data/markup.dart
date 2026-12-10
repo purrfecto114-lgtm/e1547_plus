@@ -68,7 +68,8 @@ class MarkupProtector {
   /// an `&amp;apos;` the engine double-escaped decodes to the literal
   /// `&apos;` a reader may have meant, and stops there.
   static final RegExp _namedEntity = RegExp(
-    '&(?:apos|quot|lt|gt|nbsp|amp|#x27|#39);',
+    '&(?:apos|quot|lt|gt|nbsp|amp|hellip|mdash|ndash'
+    '|#x27|#39|#160|#8217|#x2019|#8212|#x2014|#8211|#x2013|#8230|#x2026);',
   );
 
   /// What a matched character reference stands for.
@@ -77,8 +78,12 @@ class MarkupProtector {
     '&quot;' => '"',
     '&lt;' => '<',
     '&gt;' => '>',
-    '&nbsp;' => ' ',
+    '&nbsp;' || '&#160;' => ' ',
     '&amp;' => '&',
+    '&hellip;' || '&#8230;' || '&#x2026;' => '…',
+    '&mdash;' || '&#8212;' || '&#x2014;' => '—',
+    '&ndash;' || '&#8211;' || '&#x2013;' => '–',
+    '&#8217;' || '&#x2019;' => '’',
     _ => reference,
   };
 
@@ -203,21 +208,26 @@ class MarkupProtector {
     final cleaned = restored.replaceAll(_strayRunes, '');
     // An engine that ate both runes of a placeholder leaves its index
     // digit behind — a lone `0` in front of a quote block that no
-    // regex above could recognize as a placeholder. A digit run
-    // directly against the start of the text, or wedged between
-    // whitespace and punctuation the markup uses, is only ever the
-    // residue of this protection: a translation never grows leading
-    // digits out of nowhere. Cleaning it costs an engine-padded real
-    // digit at worst, which the padded restore above has already
-    // handled for the placeholders that survived.
+    // regex above could recognize as a placeholder. The permission to
+    // clean such a digit rides the square-bracket tags only: every
+    // Textile marker and id link consumes an index too, and a long
+    // post of headings and lists fills the index space past the
+    // numbers the text itself carries — letting them vouch deleted
+    // the translation's own digits ("3 apples" lost its three) and the
+    // wrong translation rode into the cache. A marker's residue, if an
+    // engine ever leaves one, costs a stray digit on the screen; a
+    // tag's residue, the common shape, still sweeps.
+    final tagIndices = {
+      for (final entry in _placeholders.entries)
+        if (entry.value.startsWith('[') && entry.value.endsWith(']')) entry.key,
+    };
     final residueCleaned = cleaned.replaceAllMapped(_residualIndex, (match) {
-      // Only the digit runs that name a placeholder this text actually
-      // had count as residue; anything else is the translation's own
-      // number and stays.
+      // Only the digit runs that name a square-bracket tag this text
+      // actually had count as residue; anything else is the
+      // translation's own number and stays.
       final index = int.tryParse(match[1]!);
       if (index == null) return match[0]!;
-      final placeholder = _placeholder(index);
-      return _placeholders.containsKey(placeholder) ? '' : match[0]!;
+      return tagIndices.contains(_placeholder(index)) ? '' : match[0]!;
     });
     // Removing a residue at the text's start or a doubled space it
     // leaves behind would otherwise trade a stray digit for stray

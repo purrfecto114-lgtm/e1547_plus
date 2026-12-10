@@ -281,6 +281,8 @@
   "actionRemove": "Удалить",
   "actionAdd": "Добавить",
   "actionSubtract": "Исключить",
+  "upvoted": "вы проголосовали за этот пост",
+  "favorited": "вы добавили этот пост в избранное",
   "selectionPost": "пост #{id}",
   "selectionPostsCount": "{count, plural, one{{count} пост} few{{count} поста} many{{count} постов} other{{count} поста}}",
   "noPosts": "Нет постов",

@@ -391,6 +391,8 @@
   "actionRemove": "Usuń",
   "actionAdd": "Dodaj",
   "actionSubtract": "Odejmij",
+  "upvoted": "zagłosowałeś(-aś) na ten post",
+  "favorited": "dodałeś(-aś) ten post do ulubionych",
   "selectionPost": "post #{id}",
   "@selectionPost": {
     "placeholders": {

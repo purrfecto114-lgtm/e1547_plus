@@ -879,6 +879,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionSubtract => 'Soustraire';
 
   @override
+  String get upvoted => 'vous avez voté pour cette publication';
+
+  @override
+  String get favorited => 'vous avez mis cette publication en favori';
+
+  @override
   String selectionPost(num id) {
     return 'post #$id';
   }

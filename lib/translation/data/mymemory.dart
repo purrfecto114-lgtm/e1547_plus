@@ -83,14 +83,29 @@ class MyMemoryTranslationService implements TranslationService {
       }
     }
     // MyMemory demands an explicit source language — the service has
-    // no autodetect — so an automatic one rides the page's own guess
-    // (the detector's, the english default behind no guess). A wrong
-    // guess costs one refused answer, not a silently wrong one: the
-    // service translates what it is told, so the guess names itself
-    // in the request instead of hiding behind a hardcoded language.
-    final source = request.sourceLanguage == 'auto'
-        ? 'en'
-        : mymemoryLanguage(request.sourceLanguage);
+    // no autodetect — so an automatic one rides the detector's verdict
+    // on the text itself, not a hardcoded default: a chinese text
+    // guessed as english rode sl=en and the service translated nothing
+    // worth reading, and a mixed-script text the detector refuses to
+    // name rode sl=en too, translated half and left half standing as
+    // if translated. Refusing out loud beats half a translation. A
+    // text too short to judge still rides the english the pages mostly
+    // are — a wrong guess there costs one refused answer, not a
+    // silently wrong one.
+    final String source;
+    if (request.sourceLanguage != 'auto') {
+      source = mymemoryLanguage(request.sourceLanguage);
+    } else if (text.length < minimumDetectionLength) {
+      source = 'en';
+    } else {
+      final detected = detectLanguage(text);
+      if (detected == null) {
+        throw const TranslationException(
+          'mymemory cannot name a source language for this text',
+        );
+      }
+      source = mymemoryLanguage(detected);
+    }
     final target = mymemoryLanguage(request.targetLanguage);
     final Response<Map<String, dynamic>> response;
     try {
@@ -195,16 +210,22 @@ String cleanMyMemoryTranslation(
   // bracketed text may be part of the translation itself.
   if (!targetLanguage.toLowerCase().startsWith('zh')) return translated;
   var result = translated;
+  // The label comes off a dictionary-shaped answer only: the label's
+  // dot must be followed by CJK text, or a chinese gloss over latin
+  // words (`n. weapons`) loses its own label — and a roman-numeral
+  // line reads the same shape as a part-of-speech tag.
   result = result.replaceFirst(
     RegExp(
-      r'^(?:n|v|adj|adv|pron|prep|conj|interj)\.\s*',
+      r'^(?:vt|vi|adj|adv|pron|prep|conj|interj|aux|art|num|modal|abbr|pl|n|v)'
+      r'\.\s*(?=[\u4e00-\u9fff\u3000-\u303f])',
       caseSensitive: false,
     ),
     '',
   );
+  // The pinyin guide rides square brackets or their fullwidth cousins.
   result = result.replaceFirst(
     RegExp(
-      r'\s*\[(?:[a-züv]+[1-5])(?:\s+[a-züv]+[1-5])*\]\s*$',
+      r'\s*(?:\[|【|［)(?:[a-züv]+[1-5])(?:\s+[a-züv]+[1-5])*(?:\]|】|］)\s*$',
       caseSensitive: false,
     ),
     '',
