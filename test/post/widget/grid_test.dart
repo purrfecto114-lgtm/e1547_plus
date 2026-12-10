@@ -113,4 +113,78 @@ void main() {
     final image = tester.widget<PostImageWidget>(find.byType(PostImageWidget));
     expect(image.size, PostImageSize.sample);
   });
+
+  displayTest('a favorited post wears a heart on its tile corner', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      PagingState<int, Post>(
+        pages: [
+          [samplePost(id: 7, isFavorited: true)],
+        ],
+        keys: const [1],
+        hasNextPage: false,
+      ),
+    );
+
+    final badges = find.byType(PostStatusBadges);
+    expect(badges, findsOneWidget);
+    expect(
+      find.descendant(of: badges, matching: find.byIcon(Icons.favorite)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: badges, matching: find.byIcon(Icons.check)),
+      findsNothing,
+    );
+  });
+
+  displayTest('an upvoted post wears an orange check on its tile corner', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      PagingState<int, Post>(
+        pages: [
+          [samplePost(id: 7).copyWith(vote: 1)],
+        ],
+        keys: const [1],
+        hasNextPage: false,
+      ),
+    );
+
+    final badges = find.byType(PostStatusBadges);
+    expect(badges, findsOneWidget);
+    expect(
+      find.descendant(of: badges, matching: find.byIcon(Icons.check)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: badges, matching: find.byIcon(Icons.favorite)),
+      findsNothing,
+    );
+  });
+
+  displayTest('an unmarked post wears nothing on its corner', (tester) async {
+    await show(
+      tester,
+      PagingState<int, Post>(
+        pages: [
+          [samplePost(id: 7)],
+        ],
+        keys: const [1],
+        hasNextPage: false,
+      ),
+    );
+
+    expect(find.byType(PostStatusBadges), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PostStatusBadges),
+        matching: find.byIcon(Icons.favorite),
+      ),
+      findsNothing,
+    );
+  });
 }

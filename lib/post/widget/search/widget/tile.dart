@@ -100,7 +100,17 @@ class PostImageTile extends StatelessWidget {
                 if (bottomBar != null) bottomBar!,
               ],
             ),
-            Positioned(top: 0, right: 0, child: PostImageTag(post: post)),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PostStatusBadges(post: post),
+                  PostImageTag(post: post),
+                ],
+              ),
+            ),
             if (onTap != null)
               Material(
                 type: MaterialType.transparency,
@@ -133,6 +143,43 @@ class PostImageTag extends StatelessWidget {
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// The reader's own marks on a post, worn on the tile's corner: an
+/// orange check for the upvote, a heart for the favorite.
+///
+/// The marks follow the post across every grid it lands in — the home
+/// mix, a search's results, an artist's previews — because a tile the
+/// reader has already marked is the one they want to spot again, and
+/// that is exactly where spotting it says something. A post without
+/// either mark wears nothing, so the grids of unmarked posts stay as
+/// quiet as they were.
+class PostStatusBadges extends StatelessWidget {
+  const PostStatusBadges({super.key, required this.post});
+
+  final PostSummary post;
+
+  @override
+  Widget build(BuildContext context) {
+    if (post.vote != 1 && !post.isFavorited) {
+      return const SizedBox.shrink();
+    }
+    return ColoredBox(
+      color: Colors.black12,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (post.vote == 1)
+              const Icon(Icons.check, color: Colors.deepOrange),
+            if (post.isFavorited)
+              const Icon(Icons.favorite, color: Colors.pinkAccent),
+          ],
+        ),
+      ),
+    );
   }
 }
 
