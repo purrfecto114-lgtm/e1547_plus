@@ -1124,5 +1124,34 @@
     },
     "input": "https://a.b.example.com/x/y/z",
     "label": "url with multiple path segments"
+  },
+  {
+    "label": "bare url stops before non-ascii text",
+    "input": "https://example.com/file的后续文字不在链接里",
+    "expected": {
+      "type": "document",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "link",
+              "linkType": "url",
+              "href": "https://example.com/file",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "https://example.com/file"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "content": "的后续文字不在链接里"
+            }
+          ]
+        }
+      ]
+    }
   }
 ]

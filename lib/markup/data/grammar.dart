@@ -1545,7 +1545,16 @@ class _UrlBodyParser extends Parser<String> {
   // Inlined as a range check so the hot scan loop avoids a Set hash.
   // e621ng/dtext does not exclude `[` here. `[/i` and similar fragments
   // stay in the URL body and the trailing `]` falls out via punct trim.
-  static bool _isStop(int c) => c == 0x20 || (c >= 0x09 && c <= 0x0d);
+  //
+  // Divergence from e621ng/dtext: the body also stops at the first
+  // non-ASCII character. The upstream ragel `^space+` swallows every
+  // non-whitespace rune, so a translated text that butts a url against
+  // cjk words without a space — engines regularly eat the space — drew
+  // the words into the link and the reader lost them under the href. A
+  // real url is ascii down to the punycode and percent-encoding, so
+  // the body ends where the non-ascii text begins instead.
+  static bool _isStop(int c) =>
+      c == 0x20 || (c >= 0x09 && c <= 0x0d) || c > 0x7e;
 
   // Trailing punctuation virtually never the last char of a real URL.
   // `"` is NOT trimmed: e621ng/dtext keeps a closing quote that lands at

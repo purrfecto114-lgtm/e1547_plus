@@ -75,11 +75,14 @@ String? detectLanguage(String text) {
   var arabic = false;
   var hebrew = false;
   var latin = false;
+  var devanagari = false;
   for (final rune in text.runes) {
     if (rune >= 0x3040 && rune <= 0x30ff) {
       kana = true;
     } else if (rune >= 0x4e00 && rune <= 0x9fff) {
       han = true;
+    } else if (rune >= 0x0900 && rune <= 0x097f) {
+      devanagari = true;
     } else if (rune >= 0x0400 && rune <= 0x04ff) {
       cyrillic = true;
     } else if (rune >= 0x0600 && rune <= 0x06ff) {
@@ -90,14 +93,25 @@ String? detectLanguage(String text) {
       latin = true;
     }
   }
-  // Kana settles japanese even when han dominates; han without kana is
-  // chinese; a latin text is english only when one of its words marks
-  // it as such; a text with no classified rune has no language.
+  // One language per script: kana takes han along (japanese writes
+  // both) and han takes latin along (a chinese text quotes english
+  // words), but no other pair of scripts settles under one language —
+  // an english text quoting a sanskrit line rode sl=en and the engine
+  // translated its english and left the sanskrit standing, because a
+  // single source language cannot name two scripts. Such a text reads
+  // as none of its scripts: the batch rides auto, and the engine
+  // resolves each part on its own.
   if (kana) return 'ja';
   if (han) return 'zh';
+  final mixing = [
+    for (final script in [cyrillic, arabic, hebrew, devanagari])
+      if (script) true,
+  ].length;
+  if (mixing > 1 || (mixing == 1 && latin)) return null;
   if (cyrillic) return 'ru';
   if (arabic) return 'ar';
   if (hebrew) return 'he';
+  if (devanagari) return 'hi';
   if (latin) {
     final words = text.toLowerCase().split(RegExp(r'[^a-z]+')).toSet();
     for (final marker in _englishMarkers) {

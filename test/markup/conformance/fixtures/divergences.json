@@ -168,5 +168,34 @@
     },
     "input": "body [/quote]",
     "label": "F. stray close tag at top level splits the surrounding paragraph"
+  },
+  {
+    "label": "O. bare URL stops at the first non-ascii character (e621ng/dtext swallows it into the href)",
+    "input": "https://example.com/file的后续文字不在链接里",
+    "expected": {
+      "type": "document",
+      "children": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "link",
+              "linkType": "url",
+              "href": "https://example.com/file",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "https://example.com/file"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "content": "的后续文字不在链接里"
+            }
+          ]
+        }
+      ]
+    }
   }
 ]
