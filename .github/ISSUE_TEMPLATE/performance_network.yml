@@ -1,0 +1,142 @@
+name: Performance / network report / 性能与网络问题
+description: Report slowdowns, memory pressure, loading failures, or network-specific behavior.
+title: "[Performance/Network] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读 [提交前必读 / READ THIS FIRST](https://github.com/purrfecto114-lgtm/e1547_plus/issues/30) 并搜索已有 Issue。
+        性能问题请尽量提供可比较的数据（耗时、内存、文件大小、发生频率）；网络问题请说明连接路径和涉及的站点。不要仅写“很慢”或“优化一下”。
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认 / Pre-submission checklist
+      options:
+        - label: 我已搜索现有 Issue，并确认这不是重复报告。
+          required: true
+        - label: 我会区分测量结果和主观感受，不会把猜测写成已确认原因。
+          required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类型 / Area
+      options:
+        - 启动或页面切换 / Startup or navigation
+        - 列表滚动、分页或加载 / Scrolling, pagination, or feed loading
+        - 图片缓存或显示 / Image cache or rendering
+        - 视频播放、预加载或播放器 / Video playback, prefetch, or player
+        - 下载任务 / Downloads
+        - 网络请求、Cloudflare 或连接失败 / Requests, Cloudflare, or connectivity
+        - 数据库、导入或导出 / Database, import, or export
+        - 内存占用、卡顿或闪退 / Memory, jank, or crash
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 具体表现 / What happens?
+      description: 指出具体页面、操作或媒体类型，以及问题何时出现。
+      placeholder: 例如：在连续浏览包含视频的图集时，打开第 N 个视频后明显卡顿……
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 尽量固定相同页面、搜索条件、媒体类型和操作顺序。
+      placeholder: |
+        1. 打开……
+        2. 使用……
+        3. 执行……
+        4. 观察……
+    validations:
+      required: true
+  - type: textarea
+    id: measurements
+    attributes:
+      label: 测量数据 / Measurements
+      description: 可填写启动时间、页面加载时间、内存峰值、视频分辨率/大小、下载速度或错误码；没有测量工具请填写“未测量”。
+      placeholder: |
+        操作耗时：
+        内存占用/峰值：
+        媒体大小或分辨率：
+        错误码/错误提示：
+        对照情况（如有）：
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台 / Platform
+      options:
+        - Android
+        - iOS
+        - Windows
+        - Linux
+        - 多个平台 / Multiple
+        - 其他 / Other
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: 应用版本 / App version
+      placeholder: 完整版本号或 rc/build 标识；未知请填写 Unknown
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备、RAM 与架构 / Device, RAM, and ABI
+      description: 尽量填写设备型号、可用/总 RAM、armv7/arm64 或 CPU 架构。
+      placeholder: 例如 2 GB RAM, armv7
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: 涉及的网站 / Site
+      options:
+        - e621
+        - e926
+        - 两者都有 / Both
+        - 不涉及网站请求 / Not applicable
+        - 其他 / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: 网络环境 / Network type
+      options:
+        - Wi-Fi
+        - 移动网络 / Cellular
+        - 有线网络 / Ethernet
+        - 多种环境均可复现 / Multiple networks
+        - 不涉及网络 / Not applicable
+        - 不确定 / Unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: 连接方式 / Connection route
+      options:
+        - 直连 / Direct
+        - 跟随系统代理 / System proxy
+        - 手动代理 / Manual proxy
+        - VPN
+        - 未知或不适用 / Unknown or not applicable
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与补充证据 / Logs and evidence
+      description: 可提供脱敏应用日志、系统内存信息或错误提示。不要公开 Cookie、Token、API Key、私有代理凭据或数据库文件。
+      placeholder: 粘贴已脱敏片段，或描述附件内容。
+    validations:
+      required: false
