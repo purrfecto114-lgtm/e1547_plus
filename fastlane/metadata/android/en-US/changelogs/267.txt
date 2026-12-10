@@ -1,0 +1,7 @@
+fixed:
+- a text that mixes two scripts is translated whole: an english text quoting a sanskrit line rode a single source language and the engine left the other script standing; the batch now rides auto and the engine resolves each part on its own
+- a bare url in a translation no longer swallows the words that butt against it into the link: the body now stops at the first non-ascii character, where a real url ends anyway
+- the mymemory engine no longer reads the dictionary entry for its answer: a chinese-target answer's part-of-speech label (n.武器) or numbered pinyin guide (音符 [yin1 fu2]) is stripped before it reaches the screen
+- a heading or list marker (h2., * ) in a translated text no longer loses its shape to the engine: the markers ride placeholders and come back intact
+added:
+- a tile wears the reader's own marks on its corner: an orange check for the upvote, a heart for the favorite
