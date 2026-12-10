@@ -1,0 +1,9 @@
+fixed:
+- the in-app updater finishes and hands off to the installer on android: the install call had never reached the host — the dart side spoke to one method channel while the kotlin side listened on another — and the completion waited for a close event some networks never deliver; the download now completes the moment its bytes arrive, a stalled transfer gives up after sixty quiet seconds, the bytes land under a temporary name and take the real one only after the digest passes, a size that disagrees with the release is refused outright, and the install button appears with the verification, not with the last chunk (issue #37 — the first version carrying the fix)
+- users on rc.5 and earlier cannot reach this release through the in-app updater on android — the defect lives in every earlier version; install the apk from this release page over the old app (same signing key, every setting kept), and the in-app updater works again from this release on
+- a text that mixes two scripts is refused out loud instead of half-translated: a chinese post quoting a russian line reads as unclassified, while kana+han and han+latin writing facts stay legal merges
+- the mymemory engine no longer guesses english for an automatic source it can name, and a text too short to judge keeps the honest english fallback
+- the translation cache no longer inherits a long post's own digits from a swallowed tag
+- a dictionary part-of-speech label only comes off a dictionary-shaped answer: the dot must be followed by CJK, and the fullwidth-bracket pinyin guide joins the square one
+- a quote or dash survives a translation round trip through the entity table's typographic set
+- the tile's corner mark wears a semantics label in the thirteen locales, a mask that holds its 3:1 contrast against a white thumbnail, and an icon a narrow tile never clips

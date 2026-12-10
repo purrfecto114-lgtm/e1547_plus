@@ -1,5 +1,47 @@
 # Changelog
 
+## [22.12.1-rc.6] - 2026-12-10
+
+### Fixed
+- the in-app updater finishes and hands off to the installer on
+  android: the install call had never reached the host — the dart
+  side spoke to one method channel while the kotlin side listened
+  on another, since the feature was born — and the completion
+  waited for a close event some networks never deliver; the
+  download now completes the moment its bytes arrive, an explicit
+  cancel token closes the connection even on success, a stalled
+  transfer gives up after sixty quiet seconds instead of ten
+  minutes, the bytes land under a temporary name and take the real
+  one only after the digest passes, a size that disagrees with the
+  release is refused outright, and the install button appears with
+  the verification, not with the last chunk (issue #37 — the first
+  version carrying the fix)
+- users on rc.5 and earlier cannot reach this release through the
+  in-app updater on android — the defect lives in every earlier
+  version; installing the apk from this release page over the old
+  app keeps every setting (same signing key), and once updated,
+  the in-app updater works again from this release on
+- a text that mixes two scripts is refused out loud instead of
+  half-translated: the script census runs before kana or han can
+  claim the text alone, so a chinese post quoting a russian line
+  reads as unclassified while kana+han and han+latin writing facts
+  stay legal merges
+- the mymemory engine no longer guesses english for an automatic
+  source it can name: the detector's verdict rides the request,
+  and a text too short to judge keeps the honest english fallback
+- the translation cache no longer inherits a long post's own
+  digits: the residue sweep only takes what a swallowed
+  square-bracket tag can leave, because every textile marker
+  consumed an index too
+- a dictionary part-of-speech label only comes off a
+  dictionary-shaped answer: the dot must be followed by CJK, and
+  the fullwidth-bracket pinyin guide joins the square one
+- the entity table carries the typographic set, so a quote or dash
+  survives a translation round trip
+- the tile's corner mark wears a semantics label in the thirteen
+  locales, a black45 mask that holds its 3:1 against a white
+  thumbnail, and a 20px icon so a narrow tile never clips it
+
 ## [22.12.1-rc.5] - 2026-12-10
 
 ### Fixed
@@ -3023,3 +3065,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0+262...22.12.1-rc.1+263
 
 [22.12.1-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.1+263...22.12.1-rc.2+264
+[22.12.1-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.2+264...22.12.1-rc.3+265
+[22.12.1-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.3+265...22.12.1-rc.4+266
+[22.12.1-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.4+266...22.12.1-rc.5+267
+[22.12.1-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.5+267...22.12.1-rc.6+268

@@ -1,6 +1,6 @@
 name: e1547
 description: A sophisticated e621 browser
-version: 22.12.1-rc.5+267
+version: 22.12.1-rc.6+268
 publish_to: none
 
 environment:
