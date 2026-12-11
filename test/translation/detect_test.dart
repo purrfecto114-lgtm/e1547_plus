@@ -35,6 +35,26 @@ void main() {
       expect(detectLanguage('the cat is on the table'), 'en');
     });
 
+    test('detects english slang from its function words', () {
+      // The markers must carry a comment the table's first ten words
+      // miss: "shoulda been a lion smh" is a plain english sentence
+      // to a reader, and a detector that cannot name it left
+      // MyMemory refusing the whole page (issue #41).
+      expect(detectLanguage('shoulda been a lion smh'), 'en');
+      expect(detectLanguage('yall gators gators smh'), isNull);
+    });
+
+    test('leaves other latin languages unclaimed', () {
+      // The added markers must stay english-only: a word a french,
+      // german, spanish or italian sentence uses as often as english
+      // does would claim the whole text for english and leave its
+      // reader a wrong-source translation.
+      expect(detectLanguage('le renard est dans la forêt'), isNull);
+      expect(detectLanguage('ich habe eine kleine katze hier'), isNull);
+      expect(detectLanguage('vamos a la playa todos los dias'), isNull);
+      expect(detectLanguage('questo è un gatto molto grande qui'), isNull);
+    });
+
     test('leaves a latin text without english words unclassified', () {
       expect(detectLanguage('le renard est dans la forêt'), isNull);
     });

@@ -51,7 +51,9 @@ const int minimumDetectionLength = 12;
 /// whole words can: a latin text without any of them is treated as an
 /// unknown language and offered a translation, because one needless
 /// request costs less than a page left in a language the reader does
-/// not read.
+/// not read. Every word here is english on its own in the other latin
+/// languages the app ships — the french "on" or the italian "i" would
+/// claim their own sentences for english, so they stay out.
 const Set<String> _englishMarkers = {
   'the',
   'and',
@@ -63,6 +65,34 @@ const Set<String> _englishMarkers = {
   'that',
   'with',
   'have',
+  'be',
+  'been',
+  'it',
+  'of',
+  'to',
+  'you',
+  'your',
+  'my',
+  'we',
+  'they',
+  'them',
+  'not',
+  'but',
+  'just',
+  'like',
+  'would',
+  'should',
+  'could',
+  'has',
+  'had',
+  'do',
+  'does',
+  'did',
+  'get',
+  'got',
+  'very',
+  'really',
+  'yeah',
 };
 
 /// A lowercase ISO 639-1 code for [text], or null when the text is too
@@ -124,6 +154,25 @@ String? detectLanguage(String text) {
     }
   }
   return null;
+}
+
+/// Whether [text] carries any script outside the latin family.
+///
+/// This is the detector's own answer to "could this be latin at all":
+/// a text without a non-latin script that the detector still refuses
+/// to name is latin slang, not a script mix, and an engine that needs
+/// an explicit source may fall back to english for it — the same
+/// guess a text too short to judge gets.
+bool hasNonLatinScript(String text) {
+  for (final rune in text.runes) {
+    if (rune >= 0x3040 && rune <= 0x30ff) return true;
+    if (rune >= 0x4e00 && rune <= 0x9fff) return true;
+    if (rune >= 0x0900 && rune <= 0x097f) return true;
+    if (rune >= 0x0400 && rune <= 0x04ff) return true;
+    if (rune >= 0x0600 && rune <= 0x06ff) return true;
+    if (rune >= 0x0590 && rune <= 0x05ff) return true;
+  }
+  return false;
 }
 
 /// Whether [text] is worth a request into [targetLanguage].

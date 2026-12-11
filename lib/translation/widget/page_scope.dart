@@ -12,7 +12,12 @@ import 'package:flutter/widgets.dart';
 /// the app-wide controller, so the reader flips one page without
 /// touching the rest of the app.
 class TranslationPageController extends ChangeNotifier {
-  TranslationPageController({required this.controller});
+  TranslationPageController({required this.controller}) {
+    // The global switch turning off retires this page's own
+    // translation verdicts — see [_onGlobalDisabled].
+    controller?.addListener(_onGlobalDisabled);
+    _globalEnabled = controller?.enabled ?? false;
+  }
 
   /// The app-wide controller, or null when none is mounted above.
   ///
@@ -22,6 +27,9 @@ class TranslationPageController extends ChangeNotifier {
 
   bool? _override;
   final Set<String> _texts = {};
+
+  /// Whether the global switch was on the last time it was heard.
+  bool _globalEnabled = false;
 
   /// The parts of the page whose translations are turned off.
   ///
@@ -99,15 +107,47 @@ class TranslationPageController extends ChangeNotifier {
     if (_override != null) return _override!;
     final controller = this.controller;
     if (controller == null) return false;
-    // Behind the global switch the page's own history speaks: a page
-    // that was translated on its own leaves its answers cached, and a
-    // reader returning to it finds them shown, so the button says so
-    // too. The switch off hides them — but the button still names the
-    // history it would turn back on.
-    if (!controller.enabled) {
-      return _texts.any((text) => controller.translated(text) != null);
+    // Behind no override the button answers the same question the
+    // page answers: what the page shows is what the global switch
+    // says, so the button says that too. Reading the page's own
+    // cached history here named a translation the reader could not
+    // see behind a global off, and the first tap spent itself on a
+    // forced original nothing showed (issue #41's double-tap switch).
+    return controller.enabled;
+  }
+
+  /// The global switch turning off retires this page's own translation.
+  ///
+  /// A page that turned itself on translates on its own — behind the
+  /// global switch, invisible to it — and a reader who flips the
+  /// global switch off names the whole app: a page stuck in its own
+  /// mode kept its translations on screen whatever the settings said
+  /// (issue #41: the comments stayed translated after the global
+  /// off). The page returns to following the global switch, and its
+  /// reader can turn it back on on its own later. A forced original
+  /// keeps its verdict — both the page and the switch say original,
+  /// and the parts the reader turned off on this page stay off with
+  /// it.
+  void _onGlobalDisabled() {
+    final controller = this.controller;
+    if (controller == null) return;
+    final enabled = controller.enabled;
+    if (!enabled && _globalEnabled) {
+      var changed = _enabledCategories.isNotEmpty;
+      _enabledCategories.clear();
+      if (_override == true) {
+        _override = null;
+        changed = true;
+      }
+      if (changed) notifyListeners();
     }
-    return true;
+    _globalEnabled = enabled;
+  }
+
+  @override
+  void dispose() {
+    controller?.removeListener(_onGlobalDisabled);
+    super.dispose();
   }
 
   /// The toggle button's action.

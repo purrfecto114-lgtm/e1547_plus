@@ -59,6 +59,12 @@ void main() {
     expect(page.showsTranslations, isFalse);
     await page.addTexts(['one first text']);
     await controller.translateAll(['one first text']);
+    // The translations stay held, but the button answers what the
+    // page shows, and behind a global off that is the original: a
+    // button that read the page's cache claimed a history the reader
+    // could not see (issue #41's double-tap switch).
+    expect(page.showsTranslations, isFalse);
+    controller.enable();
     expect(page.showsTranslations, isTrue);
   });
 
@@ -83,15 +89,27 @@ void main() {
     expect(page.categoryEnabled(TranslationCategory.label), isFalse);
   });
 
-  test('a forced original beats the global switch', () async {
+  test('a single toggle under a global off turns the page on', () async {
     await page.addTexts(['one first text']);
     await controller.translateAll(['one first text']);
-    expect(page.forcedOriginal, isFalse);
+    // The reader behind a global off taps the page's own switch once
+    // and the page translates on its own: the button used to read the
+    // page's cached history instead, answer "already on", and spend
+    // the first tap flipping to a forced original nothing showed
+    // (issue #41: the page stayed english after the reader turned it
+    // on).
+    await page.toggle();
+
+    expect(page.showsTranslations, isTrue);
+    expect(controller.enabled, isFalse);
+    expect(
+      controller.translated('one first text'),
+      'translated:one first text',
+    );
 
     await page.toggle();
 
     expect(page.forcedOriginal, isTrue);
-    expect(page.showsTranslations, isFalse);
     // The translations stay held, so a toggle back is instant.
     expect(controller.translated('one first text'), isNotNull);
   });
@@ -126,6 +144,56 @@ void main() {
       controller.translated('two second text'),
       'translated:two second text',
     );
+  });
+
+  test('a global off returns a self-translating page to the global', () async {
+    // A page the reader turned on translates on its own — but the
+    // global switch turning off names the whole app, and a page stuck
+    // in its own mode kept its translations on screen after the
+    // reader flipped the global switch off (issue #41: the comments
+    // stayed translated whatever the settings said).
+    controller.categoryEnabledByDefault = (category) =>
+        category != TranslationCategory.label;
+    controller.enable();
+    await page.addTexts(['one first text']);
+    await controller.translateAll(['one first text']);
+    await page.toggle();
+    await page.toggle();
+    // The page translates on its own now, over the global switch.
+    page.toggleCategory(TranslationCategory.label);
+    expect(page.showsTranslations, isTrue);
+    expect(page.categoryEnabled(TranslationCategory.label), isTrue);
+
+    controller.disable();
+
+    expect(page.showsTranslations, isFalse);
+    expect(page.categoryEnabled(TranslationCategory.description), isFalse);
+    // The part the page turned on over the settings follows the
+    // global off too — no part verdict may out-translate the
+    // reader's own global "off".
+    expect(page.categoryEnabled(TranslationCategory.label), isFalse);
+    expect(page.forcedOriginal, isFalse);
+    // The reset returns the page to a follower of the global switch,
+    // not to a wipe: nothing here stays forced, and a reader who
+    // turns the global switch back on finds the page translating
+    // under the settings' own defaults again.
+  });
+
+  test('a global off keeps a forced original page forced', () async {
+    // The reader turned this page off on its own; the global switch
+    // coming off behind it changes nothing — both verdicts say
+    // original.
+    await page.addTexts(['one first text']);
+    await page.toggle();
+    await page.toggle();
+    expect(page.forcedOriginal, isTrue);
+
+    controller.enable();
+    await controller.translateAll(['one first text']);
+    controller.disable();
+
+    expect(page.forcedOriginal, isTrue);
+    expect(page.showsTranslations, isFalse);
   });
 
   test('texts that arrive after a forced translation follow it', () async {

@@ -260,6 +260,42 @@ void main() {
       expect(adapter.lastQuery?['langpair'], startsWith('en|'));
     });
 
+    test('keeps the english fallback for pure latin slang', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio();
+      dio.httpClientAdapter = adapter;
+      final service = MyMemoryTranslationService(dio: dio);
+      // A long enough latin text without any english marker word used
+      // to throw and doom the whole page with it (issue #41: switching
+      // the engine to MyMemory surfaced the error at once). The english
+      // guess costs one refused answer on the rare wrong language, not
+      // a page of errors on plain english slang.
+      await service.translate(
+        const TranslationRequest(
+          texts: ['yall gators gators smh'],
+          targetLanguage: 'zh',
+        ),
+      );
+      expect(adapter.lastQuery?['langpair'], startsWith('en|'));
+    });
+
+    test('answers a source that matches the target as itself', () async {
+      final adapter = _RecordingAdapter();
+      final dio = Dio();
+      dio.httpClientAdapter = adapter;
+      final service = MyMemoryTranslationService(dio: dio);
+      // The english fallback meets an english reader: MyMemory refuses
+      // the en|en pair, and nothing needed translating anyway.
+      final result = await service.translate(
+        const TranslationRequest(
+          texts: ['yall gators gators smh'],
+          targetLanguage: 'en',
+        ),
+      );
+      expect(result.texts, ['yall gators gators smh']);
+      expect(adapter.lastQuery, isNull);
+    });
+
     test('names the daily quota when the service answers 429', () {
       final service = MyMemoryTranslationService(
         dio: _dio(null, statusCode: 429),

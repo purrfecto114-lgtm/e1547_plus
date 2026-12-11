@@ -86,12 +86,15 @@ class MyMemoryTranslationService implements TranslationService {
     // no autodetect — so an automatic one rides the detector's verdict
     // on the text itself, not a hardcoded default: a chinese text
     // guessed as english rode sl=en and the service translated nothing
-    // worth reading, and a mixed-script text the detector refuses to
-    // name rode sl=en too, translated half and left half standing as
-    // if translated. Refusing out loud beats half a translation. A
-    // text too short to judge still rides the english the pages mostly
-    // are — a wrong guess there costs one refused answer, not a
-    // silently wrong one.
+    // worth reading. A mixed-script text the detector refuses to name
+    // still reads as a refusal: one source language cannot name two
+    // scripts, and a half-translated page reads as broken. But a pure
+    // latin text without an english marker word is slang, not a mix —
+    // refusing it doomed plain english comments wholesale (issue #41:
+    // picking MyMemory errored the whole page at once) — so it rides
+    // the english the pages mostly are, the same guess a text too
+    // short to judge gets. A wrong guess there costs one refused
+    // answer, not a silently wrong one.
     final String source;
     if (request.sourceLanguage != 'auto') {
       source = mymemoryLanguage(request.sourceLanguage);
@@ -100,13 +103,23 @@ class MyMemoryTranslationService implements TranslationService {
     } else {
       final detected = detectLanguage(text);
       if (detected == null) {
-        throw const TranslationException(
-          'mymemory cannot name a source language for this text',
-        );
+        if (hasNonLatinScript(text)) {
+          throw const TranslationException(
+            'mymemory cannot name a source language for this text',
+          );
+        }
+        source = 'en';
+      } else {
+        source = mymemoryLanguage(detected);
       }
-      source = mymemoryLanguage(detected);
     }
     final target = mymemoryLanguage(request.targetLanguage);
+    if (source == target) {
+      // The english fallback meets an english reader: the service
+      // refuses the en|en pair, and nothing needed translating
+      // anyway.
+      return TranslationResult(texts: [text]);
+    }
     final Response<Map<String, dynamic>> response;
     try {
       response = await _dio.get<Map<String, dynamic>>(
