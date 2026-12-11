@@ -1,5 +1,33 @@
 # Changelog
 
+## [22.12.1-rc.7] - 2026-12-11
+
+### Added
+- the home page's filter drawer carries the page jump the search page
+  and the pools keep: the footer's own control hides behind the list's
+  infinite scrolling, and the home mix had no reachable jump at all
+- a tile whose artist is on the follow list wears an amber star beside
+  the file-type tag, one quiet read per tile and never a watch (issue
+  #26's grids' half); the about page's version number copies on a tap
+  (issue #38); and an install failure offers the retry of the install
+  itself before the re-download that throws the bytes away
+
+### Fixed
+- translation follows the reader through every change of mind:
+  turning the switch on, picking another engine, or switching the
+  app's language re-ran nothing — the pages re-registered texts they
+  had already registered, and only fresh texts ever moved, so a
+  reader was left holding originals until a page that had never
+  shown them was opened, or the app was killed; the switch, the
+  engine and the language each re-run what the pages still hold now
+  (issue #41)
+- a translated quote no longer bleeds its syntax: an engine that ate
+  a quote tag's placeholder left its partner stranded, and a bare
+  [/quote] rendered as literal text; the orphaned tags of every
+  paired family — quote, section, spoiler, code — are dropped with
+  their lost partner, and the content stays inline, translation and
+  all (issue #41)
+
 ## [22.12.1-rc.6] - 2026-12-10
 
 ### Fixed
@@ -3080,3 +3108,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.3+265...22.12.1-rc.4+266
 [22.12.1-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.4+266...22.12.1-rc.5+267
 [22.12.1-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.5+267...22.12.1-rc.6+268
+[22.12.1-rc.7]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.6+268...22.12.1-rc.7+269
