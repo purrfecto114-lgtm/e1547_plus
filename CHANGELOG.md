@@ -1,5 +1,20 @@
 # Changelog
 
+## [22.12.1-rc.9] - 2026-12-11
+
+### Fixed
+- the eye care reminder now counts down through short sessions: every
+  trip to the background used to restart its whole interval, so a day
+  of sessions shorter than twenty minutes never added up to a single
+  blink; the countdown now freezes while the app is away and
+  continues where it stopped (issue #45)
+- a pull-to-refresh no longer spins a second loading indicator at the
+  end of the list: a refresh keeps the old pages on screen and the
+  refresh header already reports the fetch, but the paging layer also
+  counted it as page loading, so the list's next-page spinner ran
+  below the old items during every refresh (issue #42's one spinner
+  above, one below)
+
 ## [22.12.1-rc.8] - 2026-12-11
 
 ### Fixed
@@ -3123,3 +3138,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.5+267...22.12.1-rc.6+268
 [22.12.1-rc.7]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.6+268...22.12.1-rc.7+269
 [22.12.1-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.7+269...22.12.1-rc.8+270
+[22.12.1-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.8+270...22.12.1-rc.9+271

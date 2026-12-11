@@ -1,0 +1,3 @@
+fixed:
+- the eye care reminder now counts down through short sessions instead of restarting after every background trip (issue #45)
+- a pull-to-refresh no longer spins a a second loading indicator at the end of the list while it refreshes (issue #42)
