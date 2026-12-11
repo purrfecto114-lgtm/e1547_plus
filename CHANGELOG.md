@@ -1,5 +1,18 @@
 # Changelog
 
+## [22.12.1-rc.8] - 2026-12-11
+
+### Fixed
+- the in-app updater installs its own verified download again: the
+  signature pre-check asked android for the downloaded apk's signer
+  with a flag most versions only honor for installed packages — the
+  archive came back with no signer at all, and the updater refused
+  the download it had just verified as a forgery, so a reader on
+  rc.6 or rc.7 could not update in-app at all (issue #41's report);
+  the check now asks with both flags and reads the legacy signer
+  array the old versions fill, and the certificates themselves never
+  changed — every release this far carries the same key
+
 ## [22.12.1-rc.7] - 2026-12-11
 
 ### Added
@@ -3109,3 +3122,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.4+266...22.12.1-rc.5+267
 [22.12.1-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.5+267...22.12.1-rc.6+268
 [22.12.1-rc.7]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.6+268...22.12.1-rc.7+269
+[22.12.1-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.7+269...22.12.1-rc.8+270
