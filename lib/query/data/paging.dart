@@ -15,8 +15,9 @@ extension QueryPagingState<T, Arg> on InfiniteQueryStatus<List<T>, Arg> {
       // Only a next-page fetch — or the very first one, with no pages
       // to show yet — keeps the paged list's own indicators.
       isLoading: switch (this) {
-        InfiniteQueryLoading l => l.isFetchingNextPage ||
-        (l.isInitialFetch && (data?.pages ?? []).isEmpty),
+        InfiniteQueryLoading l =>
+          l.isFetchingNextPage ||
+              (l.isInitialFetch && (data?.pages ?? []).isEmpty),
         _ => false,
       },
       hasNextPage: switch (this) {
