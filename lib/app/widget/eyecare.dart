@@ -9,7 +9,10 @@ import 'package:provider/provider.dart';
 ///
 /// A reminder, not a wall: the mask passes every touch through, holds
 /// for a blink's length, and always opens on its own. Time the app
-/// spends hidden does not count towards the next blink.
+/// spends hidden freezes the countdown instead of restarting it, so a
+/// day of sessions shorter than the full interval still adds up to a
+/// blink (issue #45: with a restart, the reminder never fired at all
+/// for exactly that kind of user).
 class EyeCareOverlay extends StatefulWidget {
   const EyeCareOverlay({super.key, required this.child, this.interval});
 
@@ -29,9 +32,27 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   Timer? _timer;
   bool _blinking = false;
 
+  // The countdown runs on a heartbeat instead of one long timer: a
+  // single timer cannot tell how much of it is left when the app goes
+  // into the background, and reading wall clocks back would put the
+  // bookkeeping outside the fake time widget tests drive. Each beat
+  // already served stays counted when the countdown freezes, so a day
+  // of sessions shorter than the interval still adds up to a blink —
+  // restarting the full interval on every resume (what this replaces)
+  // never blinked for that kind of user at all.
+  late Duration _remaining;
+  late final Duration _beat = _deriveBeat();
+
+  Duration _deriveBeat() {
+    final int total = (widget.interval ?? defaultInterval).inMicroseconds;
+    final Duration beat = Duration(microseconds: total ~/ 20);
+    return beat <= Duration.zero ? const Duration(microseconds: 1) : beat;
+  }
+
   @override
   void initState() {
     super.initState();
+    _remaining = widget.interval ?? defaultInterval;
     WidgetsBinding.instance.addObserver(this);
     _arm();
   }
@@ -44,9 +65,18 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   }
 
   @override
+  void didUpdateWidget(EyeCareOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.interval != oldWidget.interval) {
+      _remaining = widget.interval ?? defaultInterval;
+      _arm();
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Hidden time does not count towards the reminder: a blink only
-    // ever catches an active viewer.
+    // Hidden time does not count towards the reminder: the countdown
+    // freezes while the app is away and continues where it stopped.
     if (state == AppLifecycleState.resumed) {
       _arm();
     } else {
@@ -57,7 +87,16 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
 
   void _arm() {
     _timer?.cancel();
-    _timer = Timer(widget.interval ?? defaultInterval, _blink);
+    _timer = Timer.periodic(_beat, _tick);
+  }
+
+  void _tick(Timer timer) {
+    if (_remaining <= _beat) {
+      timer.cancel();
+      _blink();
+      return;
+    }
+    _remaining -= _beat;
   }
 
   void _blink() {
@@ -65,6 +104,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
     // The setting is read at fire time: a mid-session toggle needs no
     // rebuild here to take effect.
     if (!context.read<Settings>().eyeCare.value) {
+      _remaining = widget.interval ?? defaultInterval;
       _arm();
       return;
     }
@@ -72,6 +112,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   }
 
   void _onBlinkDone() {
+    _remaining = widget.interval ?? defaultInterval;
     setState(() => _blinking = false);
     _arm();
   }

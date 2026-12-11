@@ -91,15 +91,18 @@ void main() {
   ) async {
     await pumpOverlay(tester);
 
+    // Halfway through the interval, the app goes into the background.
+    await tester.pump(const Duration(milliseconds: 50));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(milliseconds: 150));
     expect(mask, findsNothing);
 
-    // Back in the foreground, the interval starts over.
+    // Back in the foreground, the countdown continues where it froze:
+    // the first half is already served, only the second half remains.
+    // A restart-on-resume would never blink for a day of sessions
+    // shorter than the full interval.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump(const Duration(milliseconds: 50));
-    expect(mask, findsNothing);
-    await tester.pump(const Duration(milliseconds: 100));
     expect(lids, findsNWidgets(2));
   });
 
