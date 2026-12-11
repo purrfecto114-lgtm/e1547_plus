@@ -252,7 +252,9 @@ class MarkupProtector {
         .allMatches(whitespaceTrimmed)
         .map((m) => m[0]!)
         .toList();
-    if (answerTags.length <= sourceTags.length) return whitespaceTrimmed;
+    if (answerTags.length <= sourceTags.length) {
+      return _balancePairs(whitespaceTrimmed);
+    }
     final budget = <String, int>{};
     for (final tag in sourceTags) {
       budget[tag] = (budget[tag] ?? 0) + 1;
@@ -265,7 +267,69 @@ class MarkupProtector {
         stripped = stripped.replaceFirst(tag, '');
       }
     }
-    return stripped;
+    return _balancePairs(stripped);
+  }
+
+  /// The tags the DText grammar parses as opening and closing pairs.
+  ///
+  /// A second copy of the grammar's pair vocabulary, the same price
+  /// the id link list pays: the translation layer stays ignorant of
+  /// the grammar's parser, and the tests keep the two in step.
+  static const List<String> _pairedTags = [
+    'quote',
+    'section',
+    'spoiler',
+    'code',
+  ];
+
+  /// Drops the tags an engine left without their partner.
+  ///
+  /// An engine that ate a placeholder's runes takes its tag with it,
+  /// and the partner comes back alone: a stray closing tag renders as
+  /// literal text — a reader saw a bare `[/quote]` where a quote had
+  /// been — and an unclosed opening tag swallows every block after it
+  /// into the block it opens. The lost tag is gone for good; the
+  /// survivor is dropped with it, and the content it held stays inline,
+  /// translation and all.
+  String _balancePairs(String text) {
+    var result = text;
+    for (final tag in _pairedTags) {
+      final opener = RegExp('\\[$tag(?:=[^\\]]*)?\\]', caseSensitive: false);
+      final closer = RegExp('\\[/$tag\\]', caseSensitive: false);
+      final matches = <(int, int, bool)>[];
+      for (final match in opener.allMatches(result)) {
+        matches.add((match.start, match.end, true));
+      }
+      for (final match in closer.allMatches(result)) {
+        matches.add((match.start, match.end, false));
+      }
+      matches.sort((a, b) => a.$1.compareTo(b.$1));
+      final openStack = <(int, int)>[];
+      final removals = <(int, int)>[];
+      for (final (start, end, isOpener) in matches) {
+        if (isOpener) {
+          openStack.add((start, end));
+        } else if (openStack.isNotEmpty) {
+          openStack.removeLast();
+        } else {
+          removals.add((start, end));
+        }
+      }
+      removals.addAll(openStack);
+      if (removals.isEmpty) continue;
+      // Spans never overlap within one family, so one left-to-right
+      // walk skips them all without moving the others' offsets.
+      removals.sort((a, b) => a.$1.compareTo(b.$1));
+      final buffer = StringBuffer();
+      var cursor = 0;
+      for (final (start, end) in removals) {
+        buffer.write(result.substring(cursor, start));
+        cursor = end;
+      }
+      buffer.write(result.substring(cursor));
+      result = buffer.toString();
+    }
+    return result;
   }
 
   /// The tags of [dtext], in order of appearance, opening and closing

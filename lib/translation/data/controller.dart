@@ -379,6 +379,19 @@ class TranslationController extends ChangeNotifier {
     }
   }
 
+  /// Re-runs the texts the pages already registered.
+  ///
+  /// A configuration change — the switch turning on, a new engine, a
+  /// new language — must reach the texts the screens already show. The
+  /// pages re-register them on their rebuild, but an already registered
+  /// text is not fresh, so the registration carries no run of its own:
+  /// without this, the readers held their originals until they opened
+  /// a page that had never registered them before (issue #41).
+  void _refetchRegistered() {
+    if (!_enabled || _texts.isEmpty) return;
+    unawaited(translateAll(_texts));
+  }
+
   /// Announces that the settings' part defaults changed.
   ///
   /// The lookup the holder installed is read on every build, so a
@@ -388,17 +401,19 @@ class TranslationController extends ChangeNotifier {
 
   /// Turns the translation on.
   ///
-  /// The flip itself sends nothing. The announcement rebuilds the
-  /// scopes, the widgets that now show translations register their
-  /// texts, and the coalescing window carries them out as one run —
-  /// exactly the texts the screens still hold, not everything the
-  /// session ever registered. A page that was already translated on
-  /// its own keeps its answers; the flip only adds what was missing.
+  /// The flip re-runs what the pages still hold: the announcement
+  /// rebuilds the scopes, the widgets that now show translations
+  /// re-register texts that are no longer fresh — so the controller
+  /// carries the registered texts out as one run of its own, and a
+  /// reader who turns the switch on sees the words move without
+  /// reopening anything. A page that was already translated on its
+  /// own keeps its answers; the flip only adds what was missing.
   void enable() {
     if (_enabled) return;
     _enabled = true;
     _error = null;
     notifyListeners();
+    _refetchRegistered();
   }
 
   /// Turns the global switch off.
@@ -422,34 +437,35 @@ class TranslationController extends ChangeNotifier {
 
   /// Follows an app language change.
   ///
-  /// The translations held belong to the old language, so they go.
+  /// The translations held belong to the old language, so they go — and
+  /// the new language's answers reach the pages that still show them
+  /// through the controller's own re-run, the same way a flip of the
+  /// switch works.
   void setTargetLanguage(String language) {
     if (language == targetLanguage) return;
     targetLanguage = language;
     _translations.clear();
     _retireRuns();
-    // The new language's answers go to the pages that still show
-    // them: the announcement rebuilds the scopes, the widgets
-    // register their texts, and the window carries one run out.
     notifyListeners();
+    _refetchRegistered();
   }
 
   /// Follows an engine change.
   ///
   /// The translations held belong to the old engine's cache key, so
-  /// they go. An engine equal to the current one changes nothing: the
-  /// settings fire this per keystroke, and typing in a field of the
-  /// engine already in use must not clear what the reader is looking
-  /// at.
+  /// they go, and the new engine's answers reach the pages that still
+  /// show them through the controller's own re-run — the reader who
+  /// picked the new engine sees its words without reopening anything.
+  /// An engine equal to the current one changes nothing: the settings
+  /// fire this per keystroke, and typing in a field of the engine
+  /// already in use must not clear what the reader is looking at.
   void setService(TranslationService newService) {
     if (sameTranslationEngine(newService, service)) return;
     service = newService;
     _translations.clear();
     _retireRuns();
-    // The new engine's answers go to the pages that still show them,
-    // through the widgets' own registration — the same way a language
-    // change and the global flip work.
     notifyListeners();
+    _refetchRegistered();
   }
 
   @override

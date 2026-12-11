@@ -98,8 +98,12 @@ void main() {
 
   test('a toggle back and forth keeps the translations', () async {
     await page.addTexts(['one first text']);
-    controller.enable();
+    // The seed lands before the switch turns on: the flip re-runs the
+    // registered texts fire-and-forget, and the re-run holds the text
+    // in flight, so a direct call after the flip would skip it and
+    // the await would settle before any answer.
     await controller.translateAll(['one first text']);
+    controller.enable();
     expect(controller.translated('one first text'), isNotNull);
     await page.toggle();
     await page.toggle();
