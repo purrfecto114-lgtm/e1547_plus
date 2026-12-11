@@ -664,7 +664,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updaterInstallAction => '설치';
 
   @override
-  String get updaterDownloadFailed => '다운로드에 실패했거나 확인할 수 없습니다:';
+  String get updaterInstallRetry => '설치 재시도';
 
   @override
   String get updaterDownloadDone => '다운로드가 확인되었습니다. 지금 설치할까요?';
@@ -755,10 +755,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이것은 현재 데이터베이스를 교체합니다. \n모든 데이터가 손실됩니다. 이는 취소할 수 없습니다!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      '내보낸 파일에는 로그인 정보나 API 키가 포함되지 않습니다.\n계정, 호스트, 기록, 팔로우 및 작업을 포함한 모든 다른 데이터가 포함됩니다.';
-
-  @override
   String get databaseImportNewerFile => '이 파일은 더 새 버전의 앱에서 생성되어 가져올 수 없습니다.';
 
   @override
@@ -791,15 +787,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get orderId => 'ID 순서';
-
-  @override
-  String get postStateDeleted => '삭제됨';
-
-  @override
-  String get postStateUnsupported => '지원되지 않음';
-
-  @override
-  String get postStateUnavailable => '사용 불가';
 
   @override
   String get menuShare => '공유';
@@ -865,6 +852,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get favorited => '이 게시물을 즐겨찾기했습니다';
 
   @override
+  String get tileFollowedArtist => '팔로우한 화가';
+
+  @override
   String selectionPost(num id) {
     return '게시물 #$id';
   }
@@ -914,17 +904,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String postListJumpPageRange(Object max) {
     return '1과 $max 사이의 페이지 번호를 입력하세요';
-  }
-
-  @override
-  String get postDeletedOverlay => '게시물이 삭제되었습니다';
-
-  @override
-  String get postUnavailableOverlay => '글을 사용할 수 없습니다';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '$ext 파일은 지원되지 않습니다';
   }
 
   @override
@@ -1273,12 +1252,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get replyOrder => '답글 순서';
 
   @override
-  String get noReplies => '답글 없음';
-
-  @override
-  String get failedToLoadReplies => '답글 불러오기 실패';
-
-  @override
   String replyTitle(num id) {
     return '답글 #$id';
   }
@@ -1397,12 +1370,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userNotFound => '사용자를 찾을 수 없음';
-
-  @override
-  String get userUploads => '업로드';
-
-  @override
-  String get userLoginRequiredReport => '신고하려면 로그인해야 합니다!';
 
   @override
   String get userComission => '커미션';
@@ -2812,16 +2779,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updaterDownloadConnecting => '연결 중…';
-
-  @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$total 중 $received ($percent) · $speed/s';
-  }
 
   @override
   String updaterDownloadCount(String received, String total, String percent) {

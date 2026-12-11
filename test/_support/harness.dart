@@ -4,6 +4,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:relative_time/relative_time.dart';
@@ -12,6 +13,14 @@ import 'package:relative_time/relative_time.dart';
 /// real networking so tests can reach a local server.
 Future<void> initializeTestApp() async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The keyboard dismisser listens to the platform's keyboard
+  // visibility stream; the test binding carries no plugin for it, and
+  // a listen that errors would fail every test that surfaces it.
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('flutter_keyboard_visibility'),
+        (call) async => call.method == 'listen' ? 1 : null,
+      );
   // The test binding's HttpOverrides fails every request, loopback included.
   HttpOverrides.global = null;
   PackageInfo.setMockInitialValues(
@@ -49,6 +58,15 @@ void displayTest(
   try {
     await body(tester);
   } finally {
+    // A test can leave an isolate round-trip in flight — a follow
+    // badge asking the database about its artist, a query the fake
+    // clock parked mid-flight. The zone is still alive here, so the
+    // real loop gets a moment to let those answers land before the
+    // tree unmounts; once the zone dies the answer has nowhere to run
+    // to, and a database closed later would wait on it forever.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 5));
   }

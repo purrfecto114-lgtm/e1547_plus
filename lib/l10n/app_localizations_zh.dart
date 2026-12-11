@@ -657,7 +657,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updaterInstallAction => '安装';
 
   @override
-  String get updaterDownloadFailed => '下载失败或未通过校验：';
+  String get updaterInstallRetry => '重试安装';
 
   @override
   String get updaterDownloadDone => '下载完成并已校验。现在安装？';
@@ -746,10 +746,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseImportWarning => '这将替换你当前的个人数据。\n所有数据都会丢失，且无法撤销！';
 
   @override
-  String get databaseExportSanitizedBody =>
-      '导出的文件不会包含你的登录信息和 API 密钥。\n其余内容（账户、站点、历史、关注和下载任务）都会包含。';
-
-  @override
   String get databaseImportNewerFile => '此文件由更新版本的应用创建，无法导入。';
 
   @override
@@ -782,15 +778,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get orderId => 'ID 顺序';
-
-  @override
-  String get postStateDeleted => '已删除';
-
-  @override
-  String get postStateUnsupported => '不支持的类型';
-
-  @override
-  String get postStateUnavailable => '不可用';
 
   @override
   String get menuShare => '分享';
@@ -856,6 +843,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get favorited => '你已收藏此帖子';
 
   @override
+  String get tileFollowedArtist => '已关注的画师';
+
+  @override
   String selectionPost(num id) {
     return '帖子 #$id';
   }
@@ -904,17 +894,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String postListJumpPageRange(Object max) {
     return '请输入 1 到 $max 之间的页码';
-  }
-
-  @override
-  String get postDeletedOverlay => '帖子已被删除';
-
-  @override
-  String get postUnavailableOverlay => '帖子不可用';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '不支持 $ext 文件';
   }
 
   @override
@@ -1262,12 +1241,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get replyOrder => '回复排序';
 
   @override
-  String get noReplies => '没有回复';
-
-  @override
-  String get failedToLoadReplies => '回复加载失败';
-
-  @override
   String replyTitle(num id) {
     return '回复 #$id';
   }
@@ -1386,12 +1359,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userNotFound => '找不到用户';
-
-  @override
-  String get userUploads => '上传';
-
-  @override
-  String get userLoginRequiredReport => '必须登录才能举报用户！';
 
   @override
   String get userComission => '约稿';
@@ -2780,16 +2747,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updaterDownloadConnecting => '连接中…';
 
   @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$received / $total（$percent）· $speed/s';
-  }
-
-  @override
   String updaterDownloadCount(String received, String total, String percent) {
     return '$received / $total（$percent）';
   }
@@ -3476,7 +3433,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get updaterInstallAction => '安裝';
 
   @override
-  String get updaterDownloadFailed => '下載失敗或未通過驗證：';
+  String get updaterInstallRetry => '重試安裝';
 
   @override
   String get updaterDownloadDone => '下載完成並已驗證。現在安裝？';
@@ -3565,10 +3522,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get databaseImportWarning => '這將取代你目前的個人資料。\n所有資料都會遺失，且無法復原！';
 
   @override
-  String get databaseExportSanitizedBody =>
-      '匯出的檔案不會包含你的登入資訊和 API 金鑰。\n其餘內容（帳號、網站、歷史、關注和下載任務）都會包含。';
-
-  @override
   String get databaseImportNewerFile => '此檔案由較新版本的應用程式建立，無法匯入。';
 
   @override
@@ -3601,15 +3554,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get orderId => 'ID 順序';
-
-  @override
-  String get postStateDeleted => '已刪除';
-
-  @override
-  String get postStateUnsupported => '不支援的類型';
-
-  @override
-  String get postStateUnavailable => '無法使用';
 
   @override
   String get menuShare => '分享';
@@ -3675,6 +3619,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get favorited => '你已收藏此帖子';
 
   @override
+  String get tileFollowedArtist => '已關注的畫師';
+
+  @override
   String selectionPost(num id) {
     return '貼文 #$id';
   }
@@ -3723,17 +3670,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String postListJumpPageRange(Object max) {
     return '請輸入 1 到 $max 之間的頁碼';
-  }
-
-  @override
-  String get postDeletedOverlay => '貼文已被刪除';
-
-  @override
-  String get postUnavailableOverlay => '貼文無法使用';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '不支援 $ext 檔案';
   }
 
   @override
@@ -4081,12 +4017,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get replyOrder => '回覆排序';
 
   @override
-  String get noReplies => '沒有回覆';
-
-  @override
-  String get failedToLoadReplies => '回覆載入失敗';
-
-  @override
   String replyTitle(num id) {
     return '回覆 #$id';
   }
@@ -4205,12 +4135,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userNotFound => '找不到使用者';
-
-  @override
-  String get userUploads => '上傳';
-
-  @override
-  String get userLoginRequiredReport => '必須登入才能檢舉使用者！';
 
   @override
   String get userComission => '委託';
@@ -5597,16 +5521,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updaterDownloadConnecting => '連線中…';
-
-  @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$received / $total（$percent）· $speed/s';
-  }
 
   @override
   String updaterDownloadCount(String received, String total, String percent) {

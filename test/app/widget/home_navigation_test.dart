@@ -83,4 +83,33 @@ void main() {
     expect(find.byType(FollowsSubscriptionsPage), findsOneWidget);
     expect(find.text('Subscriptions'), findsOneWidget);
   });
+
+  displayTest('the home filter drawer carries the page jump', (tester) async {
+    final controller = RouterDrawerController(destinations: rootDestintations);
+    await tester.runAsync(
+      () => tester.pumpWidget(
+        env.app(
+          const HomePage(),
+          providers: [
+            ChangeNotifierProvider<RouterDrawerController>.value(
+              value: controller,
+            ),
+          ],
+          onGenerateRoute: (settings) => MaterialPageRoute(
+            builder: (context) => controller.routes[settings.name]!(context),
+            settings: settings,
+          ),
+        ),
+      ),
+    );
+    await env.settle(tester);
+
+    // The filter drawer's copy of the jump control: the footer's own
+    // hides behind the list's infinite scrolling, and the home page
+    // went without any reachable jump until the drawer carried one.
+    await tester.tap(find.byIcon(Icons.tune));
+    await env.settle(tester, animating: true);
+
+    expect(find.text('Jump to page'), findsOneWidget);
+  });
 }

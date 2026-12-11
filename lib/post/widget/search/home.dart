@@ -53,6 +53,11 @@ class HomePage extends StatelessWidget {
                       title: Text(AppLocalizations.of(context).postsTitle),
                       children: [
                         const DrawerDenySwitch(),
+                        // The footer's own jump control hides behind the
+                        // list's infinite scrolling, so the drawer keeps a
+                        // copy of it within reach — the search page and the
+                        // pools carry the same one.
+                        DrawerPageJumper(state: state, query: query),
                         DrawerTagCounter(
                           posts: state.data?.pages.expand((p) => p).toList(),
                           error: state.error,

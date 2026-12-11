@@ -684,8 +684,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updaterInstallAction => 'Installieren';
 
   @override
-  String get updaterDownloadFailed =>
-      'Der Download ist fehlgeschlagen oder konnte nicht geprüft werden:';
+  String get updaterInstallRetry => 'Installation wiederholen';
 
   @override
   String get updaterDownloadDone => 'Download geprüft. Jetzt installieren?';
@@ -778,10 +777,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die aktuelle Datenbank wird ersetzt.\nAlle Daten gehen verloren und können nicht wiederhergestellt werden!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'Die exportierte Datei enthält keine Zugangsdaten und API-Schlüssel.\nAlle übrigen Daten wie Konten, Seiten, Verlauf, Abos und Aufgaben sind enthalten.';
-
-  @override
   String get databaseImportNewerFile =>
       'Diese Datei wurde mit einer neueren Version der App erstellt und kann nicht importiert werden.';
 
@@ -817,15 +812,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get orderId => 'nach ID';
-
-  @override
-  String get postStateDeleted => 'gelöscht';
-
-  @override
-  String get postStateUnsupported => 'nicht unterstützt';
-
-  @override
-  String get postStateUnavailable => 'nicht verfügbar';
 
   @override
   String get menuShare => 'Teilen';
@@ -891,6 +877,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get favorited => 'du hast diesen Beitrag favorisiert';
 
   @override
+  String get tileFollowedArtist => 'Verfolgter Künstler';
+
+  @override
   String selectionPost(num id) {
     return 'Beitrag #$id';
   }
@@ -943,17 +932,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String postListJumpPageRange(Object max) {
     return 'Seitennummer zwischen 1 und $max eingeben';
-  }
-
-  @override
-  String get postDeletedOverlay => 'Beitrag wurde gelöscht';
-
-  @override
-  String get postUnavailableOverlay => 'Beitrag nicht verfügbar';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '$ext-Dateien werden nicht unterstützt';
   }
 
   @override
@@ -1315,12 +1293,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get replyOrder => 'Antwort-Sortierung';
 
   @override
-  String get noReplies => 'Keine Antworten';
-
-  @override
-  String get failedToLoadReplies => 'Antworten konnten nicht geladen werden';
-
-  @override
   String replyTitle(num id) {
     return 'Antwort #$id';
   }
@@ -1443,13 +1415,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get userNotFound => 'Benutzer nicht gefunden';
-
-  @override
-  String get userUploads => 'Uploads';
-
-  @override
-  String get userLoginRequiredReport =>
-      'Zum Melden von Benutzern musst du angemeldet sein!';
 
   @override
   String get userComission => 'Commission';
@@ -2902,16 +2867,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updaterDownloadConnecting => 'Verbinde…';
-
-  @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$received von $total ($percent) · $speed/s';
-  }
 
   @override
   String updaterDownloadCount(String received, String total, String percent) {

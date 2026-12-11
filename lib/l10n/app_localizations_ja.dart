@@ -660,7 +660,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updaterInstallAction => 'インストール';
 
   @override
-  String get updaterDownloadFailed => 'ダウンロードに失敗したか、検証できませんでした：';
+  String get updaterInstallRetry => 'インストールを再試行';
 
   @override
   String get updaterDownloadDone => 'ダウンロードを検証しました。今すぐインストールしますか？';
@@ -751,10 +751,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在のデータベースが置き換えられます。\nすべてのデータが失われ、元に戻せません！';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'エクスポートされたファイルにログイン情報と API キーは含まれません。\nアカウント、サイト、履歴、フォロー、タスクなどのその他のデータは含まれます。';
-
-  @override
   String get databaseImportNewerFile =>
       'このファイルは新しいバージョンのアプリで作成されたため、インポートできません。';
 
@@ -789,15 +785,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get orderId => 'ID 順';
-
-  @override
-  String get postStateDeleted => '削除済み';
-
-  @override
-  String get postStateUnsupported => '未対応';
-
-  @override
-  String get postStateUnavailable => '利用不可';
 
   @override
   String get menuShare => '共有';
@@ -863,6 +850,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get favorited => 'この投稿をお気に入りに追加しました';
 
   @override
+  String get tileFollowedArtist => 'フォロー中の絵師';
+
+  @override
   String selectionPost(num id) {
     return '投稿 #$id';
   }
@@ -911,17 +901,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String postListJumpPageRange(Object max) {
     return '1～$max のページ番号を入力してください';
-  }
-
-  @override
-  String get postDeletedOverlay => '削除された投稿です';
-
-  @override
-  String get postUnavailableOverlay => '利用できない投稿です';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '$ext ファイルは未対応です';
   }
 
   @override
@@ -1269,12 +1248,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get replyOrder => '返信の並び順';
 
   @override
-  String get noReplies => '返信がありません';
-
-  @override
-  String get failedToLoadReplies => '返信を読み込めませんでした';
-
-  @override
   String replyTitle(num id) {
     return '返信 #$id';
   }
@@ -1393,12 +1366,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userNotFound => 'ユーザーが見つかりません';
-
-  @override
-  String get userUploads => 'アップロード';
-
-  @override
-  String get userLoginRequiredReport => 'ユーザーを通報するにはログインが必要です！';
 
   @override
   String get userComission => 'コミッション';
@@ -2795,16 +2762,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updaterDownloadConnecting => '接続中…';
-
-  @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$total 中 $received（$percent）· $speed/s';
-  }
 
   @override
   String updaterDownloadCount(String received, String total, String percent) {

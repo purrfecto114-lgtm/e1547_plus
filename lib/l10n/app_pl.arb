@@ -306,8 +306,10 @@
   "updaterNewerHeader": "Dostępna jest nowsza wersja: ",
   "updaterInstallAction": "Zainstaluj",
   "@updaterInstallAction": {},
-  "updaterDownloadFailed": "Pobieranie nie powiodło się lub nie zostało sprawdzone:",
-  "@updaterDownloadFailed": {},
+  "updaterInstallRetry": "Ponów instalację",
+  "@updaterInstallRetry": {
+    "description": "Label of the button that retries the install itself after an install failure, while the downloaded file is still on disk."
+  },
   "updaterDownloadDone": "Pobrano i sprawdzono. Zainstalować teraz?",
   "@updaterDownloadDone": {},
   "updaterDownloading": "Pobieranie nowej wersji…",
@@ -346,7 +348,6 @@
   "databaseExportSubtitle": "Zapisz kopię zapasową bazy danych",
   "databaseImportSubtitle": "Zastąp obecną bazę danych zaimportowaną",
   "databaseImportWarning": "To zastąpi Twoją obecną bazę danych. \nWszystkie dane zostaną utracone. Nie można tego cofnąć!",
-  "databaseExportSanitizedBody": "Wyeksportowany plik nie będzie zawierał Twoich logowań ani kluczy API.\nWszystko inne, w tym konta, hosty, historia, obserwacje i zadania, jest uwzględnione.",
   "databaseImportNewerFile": "Ten plik został utworzony przez nowszą wersję aplikacji i nie może zostać zaimportowany.",
   "databaseImportSanitized": "Dla bezpieczeństwa, zapisane logowania zostały usunięte z zaimportowanego pliku.",
   "databaseImportHostsWarning": "Ostrzeżenie: zaimportowany plik zawiera konta na innych stronach: {hosts}",
@@ -372,9 +373,6 @@
   "favoriteOrder": "Ulubiona kolejność",
   "orderAdded": "dodana kolejność",
   "orderId": "id kolejności",
-  "postStateDeleted": "usunięty",
-  "postStateUnsupported": "nieobsługiwany",
-  "postStateUnavailable": "niedostępny",
   "menuShare": "Udostępnij",
   "menuDownload": "Pobierz",
   "menuBrowse": "Przeglądaj",
@@ -396,6 +394,7 @@
   "actionSubtract": "Odejmij",
   "upvoted": "zagłosowałeś(-aś) na ten post",
   "favorited": "dodałeś(-aś) ten post do ulubionych",
+  "tileFollowedArtist": "Obserwowany artysta",
   "selectionPost": "post #{id}",
   "@selectionPost": {
     "placeholders": {
@@ -421,16 +420,6 @@
   "postListJumpToPage": "Przejdź do strony",
   "postListJumpPageLabel": "Numer strony",
   "postListJumpPageRange": "Wpisz numer strony między 1 a {max}",
-  "postDeletedOverlay": "Post został usunięty",
-  "postUnavailableOverlay": "Post jest niedostępny",
-  "unsupportedFileType": "Pliki typu {ext} nie są obsługiwane",
-  "@unsupportedFileType": {
-    "placeholders": {
-      "ext": {
-        "type": "String"
-      }
-    }
-  },
   "loginRequiredVote": "Musisz być zalogowany, aby głosować!",
   "loginRequiredFavorite": "Musisz być zalogowany, aby dodawać do ulubionych!",
   "loginRequiredEdit": "Musisz być zalogowany, aby edytować posty!",
@@ -841,14 +830,6 @@
   "@replyOrder": {
     "description": "Label of the reply sorting switch."
   },
-  "noReplies": "Brak odpowiedzi",
-  "@noReplies": {
-    "description": "Message shown when there are no replies."
-  },
-  "failedToLoadReplies": "Nie udało się załadować odpowiedzi",
-  "@failedToLoadReplies": {
-    "description": "Error shown when replies failed to load."
-  },
   "replyTitle": "Odpowiedź #{id}",
   "@replyTitle": {
     "description": "Title of the reply loading page.",
@@ -1016,14 +997,6 @@
   "userNotFound": "Użytkownik nie znaleziony",
   "@userNotFound": {
     "description": "Message shown when a user does not exist."
-  },
-  "userUploads": "Przesłania",
-  "@userUploads": {
-    "description": "Label of the uploads tab on the user page."
-  },
-  "userLoginRequiredReport": "Musisz być zalogowany, aby zgłosić użytkownika!",
-  "@userLoginRequiredReport": {
-    "description": "Error shown when reporting a user requires a login."
   },
   "userComission": "Zlecenie",
   "@userComission": {
@@ -2688,7 +2661,6 @@
   "updaterInstalling": "Uruchamianie instalatora…",
   "updaterDownloadRetry": "Ponów",
   "updaterDownloadConnecting": "Łączenie…",
-  "updaterDownloadProgress": "{received} z {total} ({percent}) · {speed}/s",
   "updaterDownloadCount": "{received} z {total} ({percent})",
   "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Rozmiar pobierania: {size}",

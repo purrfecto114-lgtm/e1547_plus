@@ -688,8 +688,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updaterInstallAction => 'Установить';
 
   @override
-  String get updaterDownloadFailed =>
-      'Загрузка не удалась или не прошла проверку:';
+  String get updaterInstallRetry => 'Повторить установку';
 
   @override
   String get updaterDownloadDone => 'Загрузка проверена. Установить сейчас?';
@@ -782,10 +781,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Текущая база данных будет заменена.\nВсе данные будут потеряны. Это действие нельзя отменить!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'В экспортируемом файле не будет ваших логинов и API-ключей.\nВсе остальные данные, включая аккаунты, сайты, историю, подписки и задачи, будут сохранены.';
-
-  @override
   String get databaseImportNewerFile =>
       'Этот файл создан более новой версией приложения и не может быть импортирован.';
 
@@ -821,15 +816,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get orderId => 'по порядку ID';
-
-  @override
-  String get postStateDeleted => 'удалён';
-
-  @override
-  String get postStateUnsupported => 'не поддерживается';
-
-  @override
-  String get postStateUnavailable => 'недоступен';
 
   @override
   String get menuShare => 'Поделиться';
@@ -895,6 +881,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get favorited => 'вы добавили этот пост в избранное';
 
   @override
+  String get tileFollowedArtist => 'Отслеживаемый художник';
+
+  @override
   String selectionPost(num id) {
     return 'пост #$id';
   }
@@ -950,17 +939,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String postListJumpPageRange(Object max) {
     return 'Введите номер страницы от 1 до $max';
-  }
-
-  @override
-  String get postDeletedOverlay => 'Пост удалён';
-
-  @override
-  String get postUnavailableOverlay => 'Пост недоступен';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return 'Файлы $ext не поддерживаются';
   }
 
   @override
@@ -1321,12 +1299,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get replyOrder => 'Порядок ответов';
 
   @override
-  String get noReplies => 'Нет ответов';
-
-  @override
-  String get failedToLoadReplies => 'Не удалось загрузить ответы';
-
-  @override
   String replyTitle(num id) {
     return 'Ответ #$id';
   }
@@ -1447,13 +1419,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get userNotFound => 'Пользователь не найден';
-
-  @override
-  String get userUploads => 'Загрузки';
-
-  @override
-  String get userLoginRequiredReport =>
-      'Чтобы жаловаться на пользователей, необходимо войти!';
 
   @override
   String get userComission => 'Коммишены';
@@ -2918,16 +2883,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updaterDownloadConnecting => 'Подключение…';
-
-  @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$received из $total ($percent) · $speed/s';
-  }
 
   @override
   String updaterDownloadCount(String received, String total, String percent) {

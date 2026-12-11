@@ -154,7 +154,15 @@ class AboutLogo extends StatelessWidget {
                 style: const TextStyle(fontSize: 22),
               ),
             ),
-            Text(appInfo.version, style: const TextStyle(fontSize: 16)),
+            // A tap copies the version: issue reports read better with
+            // the exact build at hand (issue #38).
+            GestureDetector(
+              onTap: () => Share.clipboard(context, appInfo.version),
+              child: Text(
+                appInfo.version,
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
           ],
         ),
       ),
@@ -626,6 +634,12 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
   String? _downloaded;
   bool _installing = false;
 
+  /// Whether the error on screen came from the install step, not the
+  /// download: the downloaded file survives an install failure, so
+  /// that state offers a retry of the install itself alongside the
+  /// plain re-download, whose first act is deleting the file.
+  bool _installFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -725,7 +739,10 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
   }
 
   Future<void> _install() async {
-    setState(() => _installing = true);
+    setState(() {
+      _installFailed = false;
+      _installing = true;
+    });
     try {
       await widget.installer.install(_downloaded!);
       // The platform flow took over: android shows its own package
@@ -746,6 +763,7 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
         final (message, detail) = _describeError(e);
         setState(() {
           _installing = false;
+          _installFailed = true;
           _error = message;
           _errorDetail = detail;
         });
@@ -849,11 +867,24 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
           onPressed: _installing ? null : () => popDialog(context),
           child: Text(l10n.actionCancel),
         ),
-        if (_error != null)
+        if (_error != null && !_installFailed)
           TextButton(
             onPressed: _installing ? null : _download,
             child: Text(l10n.updaterDownloadRetry),
           ),
+        // An install failure keeps the file: the install itself can be
+        // retried where it failed, and the re-download that throws the
+        // bytes away sits next to it as the second choice.
+        if (_error != null && _installFailed) ...[
+          TextButton(
+            onPressed: _installing ? null : _install,
+            child: Text(l10n.updaterInstallRetry),
+          ),
+          TextButton(
+            onPressed: _installing ? null : _download,
+            child: Text(l10n.updaterDownloadRetry),
+          ),
+        ],
         if (_downloaded != null && _error == null)
           TextButton(
             onPressed: _installing ? null : _install,

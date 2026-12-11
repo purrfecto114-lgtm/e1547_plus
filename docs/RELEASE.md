@@ -38,7 +38,7 @@ Prepare releases manually and dispatch the workflow with `version: none`:
    file header:
 
    ```
-   ## [21.3.0-rc.2+117] - 2026-10-17
+   ## [21.3.0-rc.2] - 2026-10-17
    ### Added
    - ...
    ```

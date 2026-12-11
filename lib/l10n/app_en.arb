@@ -340,8 +340,10 @@
   "updaterNewerHeader": "A newer version is available: ",
   "updaterInstallAction": "Install",
   "@updaterInstallAction": {},
-  "updaterDownloadFailed": "The download failed or could not be verified:",
-  "@updaterDownloadFailed": {},
+  "updaterInstallRetry": "Retry installation",
+  "@updaterInstallRetry": {
+    "description": "Label of the button that retries the install itself after an install failure, while the downloaded file is still on disk."
+  },
   "updaterDownloadDone": "Download verified. Install it now?",
   "@updaterDownloadDone": {},
   "updaterDownloading": "Downloading the new version…",
@@ -380,7 +382,6 @@
   "databaseExportSubtitle": "Save a backup copy of your database",
   "databaseImportSubtitle": "Replace current database with imported one",
   "databaseImportWarning": "This will replace your current database. \nAll data will be lost. This cannot be undone!",
-  "databaseExportSanitizedBody": "The exported file will not contain your logins or API keys.\nEverything else, including accounts, hosts, history, follows and tasks, is included.",
   "databaseImportNewerFile": "This file was created by a newer app version and cannot be imported.",
   "databaseImportSanitized": "For safety, saved logins were removed from the imported file.",
   "databaseImportHostsWarning": "Warning: the imported file contains accounts on other sites: {hosts}",
@@ -406,9 +407,6 @@
   "favoriteOrder": "Favorite order",
   "orderAdded": "added order",
   "orderId": "id order",
-  "postStateDeleted": "deleted",
-  "postStateUnsupported": "unsupported",
-  "postStateUnavailable": "unavailable",
   "menuShare": "Share",
   "menuDownload": "Download",
   "menuBrowse": "Browse",
@@ -436,6 +434,10 @@
   "@favorited": {
     "description": "The semantics label the tile badge carries for a post the reader favorited."
   },
+  "tileFollowedArtist": "Followed artist",
+  "@tileFollowedArtist": {
+    "description": "Semantics label of the star shown on post tiles whose artist is on the follow list."
+  },
   "selectionPost": "post #{id}",
   "@selectionPost": {
     "placeholders": {
@@ -461,16 +463,6 @@
   "postListJumpToPage": "Jump to page",
   "postListJumpPageLabel": "Page number",
   "postListJumpPageRange": "Enter a page number between 1 and {max}",
-  "postDeletedOverlay": "Post was deleted",
-  "postUnavailableOverlay": "Post is unavailable",
-  "unsupportedFileType": "{ext} files are not supported",
-  "@unsupportedFileType": {
-    "placeholders": {
-      "ext": {
-        "type": "String"
-      }
-    }
-  },
   "loginRequiredVote": "You must be logged in to vote!",
   "loginRequiredFavorite": "You must be logged in to favorite!",
   "loginRequiredEdit": "You must be logged in to edit posts!",
@@ -896,14 +888,6 @@
   "@replyOrder": {
     "description": "Label of the reply sorting switch."
   },
-  "noReplies": "No replies",
-  "@noReplies": {
-    "description": "Message shown when there are no replies."
-  },
-  "failedToLoadReplies": "Failed to load replies",
-  "@failedToLoadReplies": {
-    "description": "Error shown when replies failed to load."
-  },
   "replyTitle": "Reply #{id}",
   "@replyTitle": {
     "description": "Title of the reply loading page.",
@@ -1071,14 +1055,6 @@
   "userNotFound": "User not found",
   "@userNotFound": {
     "description": "Message shown when a user does not exist."
-  },
-  "userUploads": "Uploads",
-  "@userUploads": {
-    "description": "Label of the uploads tab on the user page."
-  },
-  "userLoginRequiredReport": "You must be logged in to report users!",
-  "@userLoginRequiredReport": {
-    "description": "Error shown when reporting a user requires a login."
   },
   "userComission": "Commission",
   "@userComission": {
@@ -2870,17 +2846,8 @@
   "@updaterDownloadRetry": {},
   "updaterDownloadConnecting": "Connecting…",
   "@updaterDownloadConnecting": {},
-  "updaterDownloadProgress": "{received} of {total} ({percent}) · {speed}/s",
   "updaterDownloadCount": "{received} of {total} ({percent})",
   "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
-  "@updaterDownloadProgress": {
-    "placeholders": {
-      "received": {"type": "String"},
-      "total": {"type": "String"},
-      "percent": {"type": "String"},
-      "speed": {"type": "String"}
-    }
-  },
   "updaterDownloadSize": "Download size: {size}",
   "@updaterDownloadSize": {"placeholders": {"size": {"type": "String"}}},
   "updaterInstallHandedOver": "The system installer has taken over \u2014 finish the update there.",

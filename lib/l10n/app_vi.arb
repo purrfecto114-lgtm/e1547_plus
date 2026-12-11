@@ -306,8 +306,10 @@
   "updaterNewerHeader": "Phiên bản mới hơn có sẵn: ",
   "updaterInstallAction": "Cài đặt",
   "@updaterInstallAction": {},
-  "updaterDownloadFailed": "Tải xuống thất bại hoặc không thể xác minh:",
-  "@updaterDownloadFailed": {},
+  "updaterInstallRetry": "Cài đặt lại",
+  "@updaterInstallRetry": {
+    "description": "Label of the button that retries the install itself after an install failure, while the downloaded file is still on disk."
+  },
   "updaterDownloadDone": "Đã tải xuống và xác minh. Cài đặt ngay?",
   "@updaterDownloadDone": {},
   "updaterDownloading": "Đang tải phiên bản mới…",
@@ -346,7 +348,6 @@
   "databaseExportSubtitle": "Lưu một bản sao lưu của cơ sở dữ liệu",
   "databaseImportSubtitle": "Thay thế cơ sở dữ liệu hiện tại bằng tệp đã nhập",
   "databaseImportWarning": "Điều này sẽ thay thế cơ sở dữ liệu hiện tại. \nTất cả dữ liệu sẽ mất. Không thể hoàn tác!",
-  "databaseExportSanitizedBody": "Tệp xuất sẽ không chứa thông tin đăng nhập hoặc khóa API của bạn.\nMọi thứ khác, bao gồm tài khoản, máy chủ, lịch sử, theo dõi và tác vụ, đều được bao gồm.",
   "databaseImportNewerFile": "Tệp này được tạo bởi phiên bản ứng dụng mới hơn và không thể nhập.",
   "databaseImportSanitized": "Để an toàn, thông tin đăng nhập đã được xóa khỏi tệp đã nhập.",
   "databaseImportHostsWarning": "Cảnh báo: tệp đã nhập chứa tài khoản trên các trang khác: {hosts}",
@@ -372,9 +373,6 @@
   "favoriteOrder": "Thứ tự yêu thích",
   "orderAdded": "đã thêm",
   "orderId": "id thứ tự",
-  "postStateDeleted": "đã xóa",
-  "postStateUnsupported": "không được hỗ trợ",
-  "postStateUnavailable": "không có sẵn",
   "menuShare": "Chia sẻ",
   "menuDownload": "Tải xuống",
   "menuBrowse": "Duyệt",
@@ -396,6 +394,7 @@
   "actionSubtract": "Trừ",
   "upvoted": "bạn đã bỏ phiếu cho bài đăng này",
   "favorited": "bạn đã đánh dấu bài đăng này yêu thích",
+  "tileFollowedArtist": "Họa sĩ đang theo dõi",
   "selectionPost": "bài #{id}",
   "@selectionPost": {
     "placeholders": {
@@ -421,16 +420,6 @@
   "postListJumpToPage": "Đến trang",
   "postListJumpPageLabel": "Số trang",
   "postListJumpPageRange": "Nhập số trang từ 1 đến {max}",
-  "postDeletedOverlay": "Bài đã bị xóa",
-  "postUnavailableOverlay": "Bài không có sẵn",
-  "unsupportedFileType": "Tệp {ext} không được hỗ trợ",
-  "@unsupportedFileType": {
-    "placeholders": {
-      "ext": {
-        "type": "String"
-      }
-    }
-  },
   "loginRequiredVote": "Bạn phải đăng nhập để bình chọn!",
   "loginRequiredFavorite": "Bạn phải đăng nhập để yêu thích!",
   "loginRequiredEdit": "Bạn phải đăng nhập để chỉnh sửa bài!",
@@ -841,14 +830,6 @@
   "@replyOrder": {
     "description": "Label of the reply sorting switch."
   },
-  "noReplies": "Không có trả lời",
-  "@noReplies": {
-    "description": "Message shown when there are no replies."
-  },
-  "failedToLoadReplies": "Tải trả lời thất bại",
-  "@failedToLoadReplies": {
-    "description": "Error shown when replies failed to load."
-  },
   "replyTitle": "Trả lời #{id}",
   "@replyTitle": {
     "description": "Title of the reply loading page.",
@@ -1016,14 +997,6 @@
   "userNotFound": "Không tìm thấy người dùng",
   "@userNotFound": {
     "description": "Message shown when a user does not exist."
-  },
-  "userUploads": "Đăng tải",
-  "@userUploads": {
-    "description": "Label of the uploads tab on the user page."
-  },
-  "userLoginRequiredReport": "Bạn phải đăng nhập để báo cáo người dùng!",
-  "@userLoginRequiredReport": {
-    "description": "Error shown when reporting a user requires a login."
   },
   "userComission": "Đặt hàng",
   "@userComission": {
@@ -2688,7 +2661,6 @@
   "updaterInstalling": "Đang khởi động trình cài đặt…",
   "updaterDownloadRetry": "Thử lại",
   "updaterDownloadConnecting": "Đang kết nối…",
-  "updaterDownloadProgress": "{received}/{total} ({percent}) · {speed}/s",
   "updaterDownloadCount": "{received} / {total} ({percent})",
   "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
   "updaterDownloadSize": "Dung lượng tải xuống: {size}",

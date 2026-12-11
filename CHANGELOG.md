@@ -93,6 +93,17 @@
 
 ## [22.12.1-rc.3] - 2026-12-09
 
+### Added
+- an eye care reminder blinks a dark mask over the app every twenty
+  minutes of foreground use — hidden time does not count, every touch
+  passes through, the lids ease open instead of cutting to black, and
+  a toggle in the appearance settings turns the whole thing off (on
+  by default, because the request asked for one that could be turned
+  off)
+- the blacklist page wears a robot button that adds the site's
+  canonical ai_generated and ai_assisted tags in one tap — the two
+  entries the word "ai" never matched on its own
+
 ### Fixed
 - the denylist hides its posts everywhere: the lists already dropped
   them, but the detail image area's block placeholder, the fallback

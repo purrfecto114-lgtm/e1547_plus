@@ -679,8 +679,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updaterInstallAction => 'Cài đặt';
 
   @override
-  String get updaterDownloadFailed =>
-      'Tải xuống thất bại hoặc không thể xác minh:';
+  String get updaterInstallRetry => 'Cài đặt lại';
 
   @override
   String get updaterDownloadDone => 'Đã tải xuống và xác minh. Cài đặt ngay?';
@@ -773,10 +772,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Điều này sẽ thay thế cơ sở dữ liệu hiện tại. \nTất cả dữ liệu sẽ mất. Không thể hoàn tác!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'Tệp xuất sẽ không chứa thông tin đăng nhập hoặc khóa API của bạn.\nMọi thứ khác, bao gồm tài khoản, máy chủ, lịch sử, theo dõi và tác vụ, đều được bao gồm.';
-
-  @override
   String get databaseImportNewerFile =>
       'Tệp này được tạo bởi phiên bản ứng dụng mới hơn và không thể nhập.';
 
@@ -812,15 +807,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get orderId => 'id thứ tự';
-
-  @override
-  String get postStateDeleted => 'đã xóa';
-
-  @override
-  String get postStateUnsupported => 'không được hỗ trợ';
-
-  @override
-  String get postStateUnavailable => 'không có sẵn';
 
   @override
   String get menuShare => 'Chia sẻ';
@@ -886,6 +872,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get favorited => 'bạn đã đánh dấu bài đăng này yêu thích';
 
   @override
+  String get tileFollowedArtist => 'Họa sĩ đang theo dõi';
+
+  @override
   String selectionPost(num id) {
     return 'bài #$id';
   }
@@ -936,17 +925,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String postListJumpPageRange(Object max) {
     return 'Nhập số trang từ 1 đến $max';
-  }
-
-  @override
-  String get postDeletedOverlay => 'Bài đã bị xóa';
-
-  @override
-  String get postUnavailableOverlay => 'Bài không có sẵn';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return 'Tệp $ext không được hỗ trợ';
   }
 
   @override
@@ -1300,12 +1278,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get replyOrder => 'Sắp xếp trả lời';
 
   @override
-  String get noReplies => 'Không có trả lời';
-
-  @override
-  String get failedToLoadReplies => 'Tải trả lời thất bại';
-
-  @override
   String replyTitle(num id) {
     return 'Trả lời #$id';
   }
@@ -1426,13 +1398,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get userNotFound => 'Không tìm thấy người dùng';
-
-  @override
-  String get userUploads => 'Đăng tải';
-
-  @override
-  String get userLoginRequiredReport =>
-      'Bạn phải đăng nhập để báo cáo người dùng!';
 
   @override
   String get userComission => 'Đặt hàng';
@@ -2864,16 +2829,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updaterDownloadConnecting => 'Đang kết nối…';
-
-  @override
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  ) {
-    return '$received/$total ($percent) · $speed/s';
-  }
 
   @override
   String updaterDownloadCount(String received, String total, String percent) {

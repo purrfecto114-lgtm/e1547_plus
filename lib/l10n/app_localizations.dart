@@ -1301,11 +1301,11 @@ abstract class AppLocalizations {
   /// **'Install'**
   String get updaterInstallAction;
 
-  /// No description provided for @updaterDownloadFailed.
+  /// Label of the button that retries the install itself after an install failure, while the downloaded file is still on disk.
   ///
   /// In en, this message translates to:
-  /// **'The download failed or could not be verified:'**
-  String get updaterDownloadFailed;
+  /// **'Retry installation'**
+  String get updaterInstallRetry;
 
   /// No description provided for @updaterDownloadDone.
   ///
@@ -1475,12 +1475,6 @@ abstract class AppLocalizations {
   /// **'This will replace your current database. \nAll data will be lost. This cannot be undone!'**
   String get databaseImportWarning;
 
-  /// No description provided for @databaseExportSanitizedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The exported file will not contain your logins or API keys.\nEverything else, including accounts, hosts, history, follows and tasks, is included.'**
-  String get databaseExportSanitizedBody;
-
   /// No description provided for @databaseImportNewerFile.
   ///
   /// In en, this message translates to:
@@ -1540,24 +1534,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'id order'**
   String get orderId;
-
-  /// No description provided for @postStateDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'deleted'**
-  String get postStateDeleted;
-
-  /// No description provided for @postStateUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'unsupported'**
-  String get postStateUnsupported;
-
-  /// No description provided for @postStateUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'unavailable'**
-  String get postStateUnavailable;
 
   /// No description provided for @menuShare.
   ///
@@ -1685,6 +1661,12 @@ abstract class AppLocalizations {
   /// **'you favorited this post'**
   String get favorited;
 
+  /// Semantics label of the star shown on post tiles whose artist is on the follow list.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed artist'**
+  String get tileFollowedArtist;
+
   /// No description provided for @selectionPost.
   ///
   /// In en, this message translates to:
@@ -1750,24 +1732,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a page number between 1 and {max}'**
   String postListJumpPageRange(Object max);
-
-  /// No description provided for @postDeletedOverlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Post was deleted'**
-  String get postDeletedOverlay;
-
-  /// No description provided for @postUnavailableOverlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Post is unavailable'**
-  String get postUnavailableOverlay;
-
-  /// No description provided for @unsupportedFileType.
-  ///
-  /// In en, this message translates to:
-  /// **'{ext} files are not supported'**
-  String unsupportedFileType(String ext);
 
   /// No description provided for @loginRequiredVote.
   ///
@@ -2411,18 +2375,6 @@ abstract class AppLocalizations {
   /// **'Reply order'**
   String get replyOrder;
 
-  /// Message shown when there are no replies.
-  ///
-  /// In en, this message translates to:
-  /// **'No replies'**
-  String get noReplies;
-
-  /// Error shown when replies failed to load.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load replies'**
-  String get failedToLoadReplies;
-
   /// Title of the reply loading page.
   ///
   /// In en, this message translates to:
@@ -2638,18 +2590,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User not found'**
   String get userNotFound;
-
-  /// Label of the uploads tab on the user page.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploads'**
-  String get userUploads;
-
-  /// Error shown when reporting a user requires a login.
-  ///
-  /// In en, this message translates to:
-  /// **'You must be logged in to report users!'**
-  String get userLoginRequiredReport;
 
   /// Header of the commission info section on the user page.
   ///
@@ -5026,17 +4966,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connecting…'**
   String get updaterDownloadConnecting;
-
-  /// No description provided for @updaterDownloadProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{received} of {total} ({percent}) · {speed}/s'**
-  String updaterDownloadProgress(
-    String received,
-    String total,
-    String percent,
-    String speed,
-  );
 
   /// No description provided for @updaterDownloadCount.
   ///

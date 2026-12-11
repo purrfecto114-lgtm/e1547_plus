@@ -9,6 +9,7 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
 
 class PostImageTile extends StatelessWidget {
@@ -107,6 +108,7 @@ class PostImageTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   PostStatusBadges(post: post),
+                  PostFollowBadge(post: post),
                   PostImageTag(post: post),
                 ],
               ),
@@ -197,6 +199,69 @@ class PostStatusBadges extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A star on tiles whose artist is on the follow list — the grid's
+/// half of spotting a followed artist's work at a glance; the detail
+/// page's artist row carries the same star beside the name.
+///
+/// Reads the current account's follows once per instance, one query
+/// per artist, and never watches: a live watch per tile held the
+/// shared database hostage at close, which the detail page's star
+/// already learned the hard way. Absent follows render nothing, so
+/// unauthenticated readers and unknown artists see the unchanged row.
+class PostFollowBadge extends StatefulWidget {
+  const PostFollowBadge({super.key, required this.post});
+
+  final Post post;
+
+  @override
+  State<PostFollowBadge> createState() => _PostFollowBadgeState();
+}
+
+class _PostFollowBadgeState extends State<PostFollowBadge> {
+  late final Future<bool> _followed;
+
+  @override
+  void initState() {
+    super.initState();
+    final Client? client = context.read<Client?>();
+    final List<String> artists = filterArtists(
+      widget.post.tags['artist'] ?? const [],
+    );
+    _followed = (client == null || artists.isEmpty)
+        ? Future.value(false)
+        : _anyFollowed(client, artists);
+  }
+
+  Future<bool> _anyFollowed(Client client, List<String> artists) async {
+    for (final String artist in artists) {
+      if (await client.follows.getByTags(tags: artist) != null) return true;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _followed,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return ColoredBox(
+          color: Colors.black45,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Icon(
+              Icons.star,
+              color: Colors.amber,
+              size: 20,
+              semanticLabel: AppLocalizations.of(context).tileFollowedArtist,
+            ),
+          ),
+        );
+      },
     );
   }
 }
