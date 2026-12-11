@@ -262,11 +262,15 @@ class AppInfoClient {
       if (!beta && Version.prioritize(e.version, current) < 1) {
         return false;
       }
-      // A release whose binaries are unknown (the Atom fallback carries
-      // no asset list) cannot be confirmed to ship this platform's
-      // package; claiming it anyway points the user at a release page
-      // that may have nothing to install.
-      if (binary != null && e.binaries?.contains(binary) != true) {
+      // A release whose binaries are known must ship this platform's
+      // package. One whose asset list is unknown (the Atom fallback
+      // carries none) is kept instead of dropped: dropping it made the
+      // tile claim "up to date" while a newer version existed — the
+      // download button already falls back to the release page when
+      // it cannot find a matching asset.
+      if (binary != null &&
+          e.binaries != null &&
+          !e.binaries!.contains(binary)) {
         return false;
       }
       if (fromStore &&

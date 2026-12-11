@@ -214,9 +214,10 @@ void main() {
     });
 
     test('releases without the platform binary are hidden', () {
-      // A null binaries list (the Atom fallback) is as unconfirmable as
-      // a wrong one: only releases that list the platform's binary are
-      // offered.
+      // A release that lists its binaries but not this platform's is
+      // hidden; one whose list is unknown (the Atom fallback) is not —
+      // dropping it let the tile report "up to date" while a newer
+      // version existed.
       List<AppVersion> input = [
         version('21.3.1+122', binaries: ['exe']),
         version('21.3.2+123', binaries: ['apk']),
@@ -228,6 +229,22 @@ void main() {
         now: now,
       );
       expect(result.map((e) => e.version.toString()), ['21.3.2+123']);
+    });
+
+    test('a release with unknown binaries is still offered', () {
+      // The Atom fallback carries no asset list; it must not report
+      // "up to date" for a version it cannot inspect.
+      List<AppVersion> input = [
+        version('21.3.1+122'),
+        version('21.3.0+121', binaries: ['apk']),
+      ];
+      List<AppVersion> result = AppInfoClient.filterNewVersions(
+        input,
+        current: Version.parse('21.3.0+121'),
+        binary: 'apk',
+        now: now,
+      );
+      expect(result.map((e) => e.version.toString()), ['21.3.1+122']);
     });
 
     test('store installs only see releases older than 7 days', () {

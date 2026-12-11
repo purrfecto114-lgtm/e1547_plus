@@ -61,7 +61,7 @@ class PostFullscreenState extends State<PostFullscreen> {
                         tag: widget.post.link,
                         content: FittedContent(
                           fit: BoxFit.contain,
-                          aspectRatio: widget.post.width / widget.post.height,
+                          aspectRatio: widget.post.aspectRatio,
                         ),
                         child: player != null
                             ? VideoGestures(
@@ -119,7 +119,10 @@ class _PostFullscreenImageState extends State<_PostFullscreenImage> {
   @override
   Widget build(BuildContext context) {
     final Post post = widget.post;
-    final Size content = Size(post.width.toDouble(), post.height.toDouble());
+    // The zoom math only cares about proportions, so the pixel sizes are
+    // normalized away — a post without dimensions would feed it a zero
+    // or NaN ratio, and a 10×1000 strip an unbounded one.
+    final Size content = Size(post.aspectRatio, 1);
     return Stack(
       fit: StackFit.expand,
       children: [

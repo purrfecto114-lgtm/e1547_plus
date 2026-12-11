@@ -95,12 +95,17 @@ class FollowSync {
 
   List<String> _previousTags = [];
 
-  void _assertNoDuplicates(List<String> tags) {
-    bool tagsAreDifferent = !const DeepCollectionEquality().equals(
-      _previousTags,
-      tags,
-    );
-    assert(tagsAreDifferent, 'Sync tried refreshing same follows twice!');
+  void _checkNoDuplicates(List<String> tags) {
+    // A full page that no follow can claim leaves every follow in the
+    // batch without a new progress marker, so the next pass collects
+    // the same tags again — and would repeat the same request forever.
+    // This check ran as an assert before, which release builds strip,
+    // so in the wild the loop just spun. Thrown as a dedicated signal,
+    // the sync run ends instead; the next regular sync retries the
+    // batch.
+    if (const DeepCollectionEquality().equals(_previousTags, tags)) {
+      throw _SyncStalled();
+    }
     _previousTags = tags;
   }
 
@@ -168,6 +173,12 @@ class FollowSync {
 
         break;
       }
+    } on _SyncStalled {
+      // Not a failure: the batch left had nothing to claim, so no
+      // follow moved and the next regular sync picks it up again.
+      logger.warn(
+        'Sync stalled on a pass that updated no follow for {user} on {host}',
+      );
     } on Object catch (error, stacktrace) {
       _remaining.addError(error, stacktrace);
     } finally {
@@ -178,7 +189,7 @@ class FollowSync {
   Future<List<Follow>> _refreshSingles(List<Follow> singles) async {
     List<Follow> follows = singles.take(40).toList();
     List<String> tags = follows.map((e) => e.tags).toList();
-    _assertNoDuplicates(tags);
+    _checkNoDuplicates(tags);
 
     int limit = follows.length * refreshAmount;
     List<Post> allPosts = await rateLimit(
@@ -248,7 +259,7 @@ class FollowSync {
 
   Future<Follow> _refreshMultiples(List<Follow> multiples) async {
     Follow follow = multiples.first;
-    _assertNoDuplicates([follow.tags]);
+    _checkNoDuplicates([follow.tags]);
 
     List<Post> posts = await rateLimit(
       postsClient.page(query: {'tags': follow.tags}, limit: refreshAmount),
@@ -277,3 +288,8 @@ class FollowSync {
     return follow;
   }
 }
+
+/// Signals that a sync pass would have refreshed the same batch of
+/// follows it just refreshed: nothing in it made progress, so the run
+/// ends rather than repeat the same requests forever.
+class _SyncStalled implements Exception {}

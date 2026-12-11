@@ -218,7 +218,7 @@ class PostDetailImageDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     if (post is Ghost) {
       return AspectRatio(
-        aspectRatio: post.width / post.height,
+        aspectRatio: post.aspectRatio,
         child: const Bone(
           width: double.infinity,
           height: double.infinity,
@@ -236,7 +236,7 @@ class PostDetailImageDisplay extends StatelessWidget {
             tag: post.link,
             content: FittedContent(
               fit: BoxFit.contain,
-              aspectRatio: post.width / post.height,
+              aspectRatio: post.aspectRatio,
             ),
             child: ImageCacheSizeProvider(
               size: context.watch<ImageCacheSize?>()?.size,

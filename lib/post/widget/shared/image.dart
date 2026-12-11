@@ -62,9 +62,7 @@ class PostImageWidget extends StatelessWidget {
         builder: (context) {
           // A post with no dimensions at all (every tier absent) keeps a
           // square placeholder instead of a NaN ratio.
-          double aspectRatio = post.width > 0 && post.height > 0
-              ? post.width / post.height
-              : 1;
+          double aspectRatio = post.aspectRatio;
 
           switch (size) {
             case PostImageSize.preview:

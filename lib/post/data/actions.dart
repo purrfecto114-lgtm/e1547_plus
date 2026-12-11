@@ -178,6 +178,10 @@ extension PostDenying on PostSummary {
 
 enum PostType { image, video, unsupported }
 
+extension PostShaping on PostSummary {
+  double get aspectRatio => width > 0 && height > 0 ? width / height : 1;
+}
+
 extension PostTyping on PostSummary {
   PostType get type {
     switch (ext) {

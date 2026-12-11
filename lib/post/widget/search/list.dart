@@ -229,7 +229,13 @@ class PostGridSliver extends StatelessWidget {
         fetchNextPage: fetchNextPage,
         builderDelegate: buildBuilderDelegate(
           (context, item, index) => AspectRatio(
-            aspectRatio: 1 / (item.height / item.width),
+            // The masonry tile keeps its true proportions, but a post
+            // with extreme ones (a 10×1000 strip is a 16,000 pixel
+            // column card at 160 pixels wide) or missing ones (0×0 is
+            // a NaN ratio that kills the whole grid) gets clamped;
+            // wider than the square grid's 0.5-2.0 band, because
+            // staggered heights are the point of this layout.
+            aspectRatio: item.aspectRatio.clamp(0.25, 4.0),
             child: itemBuilder(context, item, index),
           ),
         ),

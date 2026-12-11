@@ -12,6 +12,8 @@ import 'package:e1547/traits/traits.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../_support/fixtures.dart';
+
 import '../../_support/posts.dart';
 
 void main() {
@@ -250,6 +252,48 @@ void main() {
         );
       },
     );
+
+    test('a stalled pass does not repeat the same request forever', () async {
+      // A full page that no follow can claim leaves the batch
+      // without progress; the sync used to collect the same follows
+      // again and request the same page forever (an assert caught
+      // it in debug builds only).
+      const tags = 'tag_none';
+      await repository.add(const FollowRequest(tags: tags), identity.id);
+
+      final recorded = loadFixtureList('posts.json');
+      var postRequests = 0;
+      server.postsClient.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.uri.path == '/posts.json') {
+              postRequests++;
+              return handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: [
+                    for (int id = 0; id < 5; id++)
+                      {...recorded[id % recorded.length], 'id': 90001 + id},
+                  ],
+                  statusCode: 200,
+                ),
+              );
+            }
+            return handler.resolve(
+              Response(
+                requestOptions: options,
+                data: <Object>[],
+                statusCode: 200,
+              ),
+            );
+          },
+        ),
+      );
+
+      await server.sync().timeout(const Duration(seconds: 5));
+
+      expect(postRequests, 1);
+    });
 
     test('a canceled sync discards the late response before writing', () async {
       const tags = 'park trees';
