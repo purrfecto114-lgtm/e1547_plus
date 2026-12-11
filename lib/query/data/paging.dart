@@ -7,7 +7,18 @@ extension QueryPagingState<T, Arg> on InfiniteQueryStatus<List<T>, Arg> {
       pages: data?.pages,
       keys: data?.args,
       error: error,
-      isLoading: isLoading,
+      // A refetch is not a page turn: the old pages stay on screen and
+      // the refresh header already reports the fetch. Passing
+      // every loading status through made the paged list append its
+      // next-page spinner to the end of the old items during every
+      // pull-to-refresh (issue #42's one spinner above, one below).
+      // Only a next-page fetch — or the very first one, with no pages
+      // to show yet — keeps the paged list's own indicators.
+      isLoading: switch (this) {
+        InfiniteQueryLoading l => l.isFetchingNextPage ||
+        (l.isInitialFetch && (data?.pages ?? []).isEmpty),
+        _ => false,
+      },
       hasNextPage: switch (this) {
         InfiniteQuerySuccess e => e.hasNextPage,
         _ => true,
