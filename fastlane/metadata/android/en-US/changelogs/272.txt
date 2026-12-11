@@ -1,0 +1,4 @@
+fixed:
+- a pull-to-refresh no longer spins a second loading indicator at the end of the list while it refreshes (issue #42)
+- the MyMemory engine no longer errors whole pages over plain english slang, and its translate switch turns pages on in one tap and follows the global switch off (issue #41)
+- the in-app updater's install button reaches the system installer again (issue #37)

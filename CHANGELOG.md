@@ -1,5 +1,47 @@
 # Changelog
 
+## [22.12.1-rc.10] - 2026-12-11
+
+### Fixed
+- a pull-to-refresh no longer spins the end-of-list loader during the
+  refresh: the paged list's status never read the loading flag rc.9
+  changed — it derives from the pages, the error and the has-next-page
+  verdict alone, and a refetching state carries no verdict of its own,
+  so the paging default turned every refresh into "the listing
+  continues" and the list appended its next-page spinner — and fired
+  the request behind it — below the old items (issue #42's second
+  spinner, which outlived the rc.9 fix); a plain refetch reads as the
+  end of the listing now, and the fresh success names the next page
+  again when it lands
+- the MyMemory engine stops refusing plain english slang: the source
+  detector's marker words carried ten common ones only, and a comment
+  like "shoulda been a lion smh" hit none of them, so the one engine
+  that needs an explicit source language threw its refusal at the
+  whole page the moment it was picked (issue #41: "mymemory cannot
+  name a source language for this text", which came back after every
+  restart too, until the comment was cached no more than the engine
+  that errored on it); the markers carry the common function words
+  now, and a pure latin text without any of them rides the same
+  english fallback a text too short to judge always had — a
+  mixed-script text is still refused out loud, and a source that
+  meets its own target answers as itself instead of asking
+- the translate switch answers what the page shows: behind a global
+  off the page's own button claimed the translations its cache still
+  held, so the first tap spent itself on a forced original nothing
+  showed and turning a page on took two taps; and a page that had
+  once turned itself on kept translating on its own after the global
+  switch went off, its comments staying translated whatever the
+  settings said, until the global switch turning off now returns such
+  a page to following it (issue #41)
+- the in-app updater's install button reaches the system installer
+  again: the android handoff rode the biometrics channel since rc.8
+  while the dart side kept speaking to the install channel, so a
+  verified download met no handler and answered "the host does not
+  install apks"; the installer discovery also stopped asking
+  resolveActivity — package visibility hides installers from it on
+  Android 11+ — and tries the intent instead, the way rc.7 already
+  did
+
 ## [22.12.1-rc.9] - 2026-12-11
 
 ### Fixed
@@ -3139,3 +3181,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.7]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.6+268...22.12.1-rc.7+269
 [22.12.1-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.7+269...22.12.1-rc.8+270
 [22.12.1-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.8+270...22.12.1-rc.9+271
+[22.12.1-rc.10]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.9+271...22.12.1-rc.10+272
