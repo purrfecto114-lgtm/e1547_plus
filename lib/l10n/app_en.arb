@@ -152,6 +152,18 @@
   "@settingsEyeCareSubtitle": {
     "description": "Description of the eye care reminder setting."
   },
+  "settingsRotateVideos": "Rotate videos to their shape",
+  "@settingsRotateVideos": {
+    "description": "Title of the setting that rotates the screen to a fullscreen video's aspect ratio."
+  },
+  "settingsRotateVideosOnHint": "A landscape video turns the screen sideways while it plays fullscreen",
+  "@settingsRotateVideosOnHint": {
+    "description": "Subtitle while the rotation setting is on."
+  },
+  "settingsRotateVideosOffHint": "Videos play at whatever the device is held at",
+  "@settingsRotateVideosOffHint": {
+    "description": "Subtitle while the rotation setting is off."
+  },
   "postInfoShown": "info on post tiles",
   "postInfoHidden": "image tiles only",
   "settingsDownloadLocation": "Download location",

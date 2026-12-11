@@ -282,6 +282,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pisca uma máscara escura a cada 20 minutos';
 
   @override
+  String get settingsRotateVideos => 'Girar vídeos conforme o formato';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Um vídeo horizontal vira a tela na reprodução em tela cheia';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Os vídeos reproduzem na orientação do aparelho';
+
+  @override
   String get postInfoShown => 'informações nos mosaicos';
 
   @override

@@ -129,6 +129,7 @@ class TestEnvironment {
     Locale? locale,
     List<Locale>? supportedLocales,
     List<SingleChildWidget> providers = const [],
+    RouteFactory? onGenerateRoute,
   }) => MultiProvider(
     providers: [
       Provider<Client>.value(value: client),
@@ -149,6 +150,7 @@ class TestEnvironment {
       localizationsDelegates: testLocalizations,
       builder: (context, child) => ThemedSkeletons(child: child!),
       home: home,
+      onGenerateRoute: onGenerateRoute,
     ),
   );
 

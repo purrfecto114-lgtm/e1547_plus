@@ -196,6 +196,20 @@ class SettingsAppearanceSection extends StatelessWidget {
             onChanged: (value) => settings.eyeCare.value = value,
           ),
         ),
+        ValueListenableBuilder<bool>(
+          valueListenable: settings.rotateVideosToAspect,
+          builder: (context, value, child) => SwitchListTile(
+            title: Text(l10n.settingsRotateVideos),
+            subtitle: Text(
+              value
+                  ? l10n.settingsRotateVideosOnHint
+                  : l10n.settingsRotateVideosOffHint,
+            ),
+            secondary: const Icon(Icons.screen_rotation),
+            value: value,
+            onChanged: (value) => settings.rotateVideosToAspect.value = value,
+          ),
+        ),
         ValueListenableBuilder<Handedness>(
           valueListenable: settings.handedness,
           builder: (context, value, child) => ValueListenableBuilder<bool>(

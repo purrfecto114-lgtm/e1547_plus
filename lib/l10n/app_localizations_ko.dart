@@ -278,6 +278,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsEyeCareSubtitle => '20분마다 어두운 마스크를 깜빡입니다';
 
   @override
+  String get settingsRotateVideos => '동영상을 화면 비율에 맞게 회전';
+
+  @override
+  String get settingsRotateVideosOnHint => '가로형 동영상은 전체 화면 재생 시 화면을 가로로 돌립니다';
+
+  @override
+  String get settingsRotateVideosOffHint => '동영상은 기기 방향에 따라 재생됩니다';
+
+  @override
   String get postInfoShown => '타일에 정보 표시';
 
   @override

@@ -289,6 +289,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsEyeCareSubtitle => 'Раз в 20 минут мигает тёмной маской';
 
   @override
+  String get settingsRotateVideos => 'Поворачивать видео по их формату';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Горизонтальное видео поворачивает экран при полноэкранном воспроизведении';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Видео воспроизводится в ориентации устройства';
+
+  @override
   String get postInfoShown => 'информация на плитках';
 
   @override

@@ -61,7 +61,9 @@ final List<RouterDrawerDestination> rootDestintations = [
   NamedRouterDrawerDestination(
     path: '/subscriptions',
     name: 'Subscriptions',
-    icon: const Icon(Icons.person_add),
+    // The dot stays lit while any follow has unseen posts — the same
+    // verdict the drawer button on the home page carries.
+    icon: const FollowUnseenDot(child: Icon(Icons.person_add)),
     builder: (context) => const FollowsSubscriptionsPage(),
     unique: true,
     group: _drawerFollowsGroup,

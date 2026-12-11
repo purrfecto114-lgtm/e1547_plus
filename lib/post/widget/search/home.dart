@@ -1,4 +1,5 @@
 import 'package:e1547/client/client.dart';
+import 'package:e1547/follow/follow.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
@@ -39,6 +40,7 @@ class HomePage extends StatelessWidget {
                       child: DefaultAppBar(
                         title: AppIcon(),
                         centerTitle: true,
+                        leading: FollowUnseenDrawerButton(),
                         actions: [
                           PostsPageFilterButton(),
                           PostsContextDrawerButton(),

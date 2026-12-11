@@ -274,6 +274,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEyeCareSubtitle => '每 20 分钟眨一次暗色遮罩';
 
   @override
+  String get settingsRotateVideos => '视频按画幅旋转屏幕';
+
+  @override
+  String get settingsRotateVideosOnHint => '横版视频全屏播放时自动转为横屏';
+
+  @override
+  String get settingsRotateVideosOffHint => '视频按设备当前方向播放';
+
+  @override
   String get postInfoShown => '在缩略图上显示信息';
 
   @override
@@ -3083,6 +3092,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsEyeCareSubtitle => '每 20 分鐘眨一次暗色遮罩';
+
+  @override
+  String get settingsRotateVideos => '影片按畫幅旋轉螢幕';
+
+  @override
+  String get settingsRotateVideosOnHint => '橫版影片全螢幕播放時自動轉為橫向';
+
+  @override
+  String get settingsRotateVideosOffHint => '影片按裝置目前方向播放';
 
   @override
   String get postInfoShown => '在縮圖上顯示資訊';

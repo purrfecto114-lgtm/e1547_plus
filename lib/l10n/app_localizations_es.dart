@@ -282,6 +282,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Parpadea con una máscara oscura cada 20 minutos';
 
   @override
+  String get settingsRotateVideos => 'Girar videos según su formato';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Un video horizontal voltea la pantalla al reproducirse a pantalla completa';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Los videos se reproducen en la orientación del dispositivo';
+
+  @override
   String get postInfoShown => 'información en los mosaicos';
 
   @override

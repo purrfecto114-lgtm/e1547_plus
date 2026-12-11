@@ -289,6 +289,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsEyeCareSubtitle => 'Mruga ciemną maską co 20 minut';
 
   @override
+  String get settingsRotateVideos => 'Obracaj wideo według ich formatu';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Poziomy film obraca ekran przy odtwarzaniu pełnoekranowym';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Filmy odtwarzają się w orientacji urządzenia';
+
+  @override
   String get postInfoShown => 'informacje na kafelkach';
 
   @override

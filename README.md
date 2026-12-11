@@ -23,6 +23,7 @@ On top of upstream, this fork ships:
 
 - a stability batch for Android 7 and low memory devices — sized image caches, a video player pool capped by device memory, guarded cache database access and memory-adaptive defaults
 - a security batch — database exports stripped of saved logins and optionally AES-256-GCM protected (with a password prompt on import), hardened imports, a locked-down cookie webview, database files excluded from OS backups, request timeouts, a salted PBKDF2 app pin with a persisted backoff against guessing, and a biometric lock that works on Android 7's fingerprint API
+- a recommended enhancement batch — the simplified Chinese offline tag dictionary (~4,000 entries, with custom dictionary import), on-demand translation of posts and comments (beta, with an OpenAI-compatible endpoint of your own), a 20-minute eye care blink, one-tap AI content blocking from the blacklist page, follow update dots on the home page and drawer, fullscreen videos turning the screen to their own aspect ratio, and like/favorite badges on the home grid and artist pages
 
 The fork's changes were offered back upstream as pull requests ([#190](https://github.com/clynamic/e1547/pull/190)–[#193](https://github.com/clynamic/e1547/pull/193)); they stayed unmerged there, and this fork ships them in its own release line instead.
 
@@ -126,5 +127,7 @@ Bugs and feature requests for this fork belong in its [issue tracker](https://gi
 ## Credit
 
 Based on [e1547](https://github.com/clynamic/e1547) by [clragon](https://github.com/clragon), originally written by [Perlatus](https://github.com/perlatus), with performance optimisations by [Miyoyo](https://github.com/miyoyo) and extensive bug hunting by aza0 — see the upstream credits for the full picture. The Chinese offline tag descriptions incorporate the community dictionary of the [e621 标签汉化&中文搜索](https://sleazyfork.org/en/scripts/554343) userscript by jcjyids (GPL-3.0-or-later).
+
+Feature directions and bug reports came from this repository's issues — thanks to [icemaner](https://github.com/icemaner) for the steady feedback, and to [kirinouwu](https://github.com/kirinouwu) for the iOS 14 suggestion.
 
 This fork is maintained for Android 7 and low memory stability.

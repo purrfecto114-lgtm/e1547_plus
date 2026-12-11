@@ -223,6 +223,10 @@ class Settings extends NotifiedSettings {
     key: 'eyeCare',
     initialValue: true,
   );
+  late final ValueNotifier<bool> rotateVideosToAspect = createSetting<bool>(
+    key: 'rotateVideosToAspect',
+    initialValue: true,
+  );
   late final ValueNotifier<bool> upvoteFavs = createSetting<bool>(
     key: 'upvoteFavs',
     initialValue: false,

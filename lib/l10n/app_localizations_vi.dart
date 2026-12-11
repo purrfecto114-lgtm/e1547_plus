@@ -281,6 +281,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsEyeCareSubtitle => 'Chớp một lớp mặt nạ tối mỗi 20 phút';
 
   @override
+  String get settingsRotateVideos => 'Xoay video theo tỉ lệ của chúng';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Video nằm ngang sẽ xoay màn hình khi phát toàn màn hình';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Video phát theo hướng hiện tại của thiết bị';
+
+  @override
   String get postInfoShown => 'hiển thị thông tin';
 
   @override

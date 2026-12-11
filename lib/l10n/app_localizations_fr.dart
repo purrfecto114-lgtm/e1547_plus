@@ -282,6 +282,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Fait clignoter un masque sombre toutes les 20 minutes';
 
   @override
+  String get settingsRotateVideos => 'Pivoter les vidéos selon leur format';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Une vidéo horizontale fait pivoter l’écran en lecture plein écran';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Les vidéos suivent l’orientation de l’appareil';
+
+  @override
   String get postInfoShown => 'infos sur les tuiles';
 
   @override

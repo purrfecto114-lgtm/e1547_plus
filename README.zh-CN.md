@@ -23,6 +23,7 @@
 
 - 面向 Android 7 与低内存设备的稳定性批次 —— 限制解码尺寸的图片缓存、按设备内存分级的视频播放器池、带异常防护的缓存数据库访问，以及按内存自适应的默认值
 - 安全批次 —— 导出数据库不含凭据并可选 AES-256-GCM 加密（导入时要求密码），导入校验加固、Cookie WebView 锁定本站、数据库文件排除在系统备份之外、请求超时、加盐 PBKDF2 应用锁与防暴力回退，以及兼容 Android 7 指纹 API 的生物识别锁
+- 增强功能批次（推荐体验）—— 简体中文离线标签词典（约 4000 条，可导入自定义词典），帖子与评论的按需翻译（Beta，支持自有 OpenAI 兼容端点），20 分钟护眼眨眼提醒，黑名单页一键屏蔽 AI 生成内容，首页与抽屉的关注更新红点，横版视频全屏播放自动转为横屏，以及首页与画师页的点赞收藏角标
 
 分支的改动曾以 Pull Request 的形式回馈上游（[#190](https://github.com/clynamic/e1547/pull/190)–[#193](https://github.com/clynamic/e1547/pull/193)），未在上游合并；这些改动由本分支自己的发布线提供。
 
@@ -126,5 +127,7 @@ APK、IPA、Windows 与 Linux 安装包可在 [releases](https://github.com/purr
 ## 致谢
 
 基于 [clragon](https://github.com/clragon) 的 [e1547](https://github.com/clynamic/e1547)，最初由 [Perlatus](https://github.com/perlatus) 编写、[Miyoyo](https://github.com/miyoyo) 进行性能优化、aza0 深度测试——完整致谢见上游 credits。中文离线标签说明融合了 [e621 标签汉化&中文搜索](https://sleazyfork.org/en/scripts/554343) 用户脚本（jcjyids，GPL-3.0-or-later）的社区词典。
+
+功能方向与问题报告来自本仓库的 issue —— 感谢 [icemaner](https://github.com/icemaner) 的持续反馈，以及 [kirinouwu](https://github.com/kirinouwu) 的 iOS 14 建议。
 
 本分支为 Android 7 与低内存稳定性而维护。

@@ -1,4 +1,5 @@
 export 'appbar.dart';
+export 'badge.dart';
 export 'bookmark.dart';
 export 'connector.dart';
 export 'drawer.dart';

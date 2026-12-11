@@ -283,6 +283,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Blendet alle 20 Minuten eine dunkle Maske ein';
 
   @override
+  String get settingsRotateVideos => 'Videos nach ihrem Format drehen';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Ein Querformat-Video dreht den Bildschirm quer, während es fullscreen läuft';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Videos laufen in der Richtung, in der das Gerät gehalten wird';
+
+  @override
   String get postInfoShown => 'Infos auf Kacheln';
 
   @override

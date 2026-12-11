@@ -274,6 +274,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsEyeCareSubtitle => '20分ごとに暗いマスクを1回まばたきします';
 
   @override
+  String get settingsRotateVideos => '動画を画面比に合わせて回転';
+
+  @override
+  String get settingsRotateVideosOnHint => '横長の動画は全画面再生時に画面を横向きにします';
+
+  @override
+  String get settingsRotateVideosOffHint => '動画は端末の向きに従って再生されます';
+
+  @override
   String get postInfoShown => 'タイルに情報を表示';
 
   @override

@@ -282,6 +282,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Fa lampeggiare una maschera scura ogni 20 minuti';
 
   @override
+  String get settingsRotateVideos => 'Ruota i video secondo il loro formato';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Un video orizzontale gira lo schermo durante la riproduzione a schermo intero';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'I video seguono l’orientamento del dispositivo';
+
+  @override
   String get postInfoShown => 'info sulle tile dei post';
 
   @override

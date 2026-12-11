@@ -279,6 +279,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsEyeCareSubtitle => 'Blinks a dark mask every 20 minutes';
 
   @override
+  String get settingsRotateVideos => 'Rotate videos to their shape';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'A landscape video turns the screen sideways while it plays fullscreen';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Videos play at whatever the device is held at';
+
+  @override
   String get postInfoShown => 'info on post tiles';
 
   @override

@@ -1,6 +1,8 @@
 import 'package:e1547/post/post.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class PostFullscreen extends StatefulWidget {
   const PostFullscreen({super.key, required this.post});
@@ -15,13 +17,52 @@ class PostFullscreenState extends State<PostFullscreen> {
   String? _videoQuality;
 
   @override
+  void initState() {
+    super.initState();
+    _applyVideoRotation();
+  }
+
+  @override
   void didUpdateWidget(covariant PostFullscreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Gallery pages recycle this state for other posts; a quality choice
     // of a previous post must not leak into theirs.
     if (oldWidget.post.id != widget.post.id) {
       _videoQuality = null;
+      _applyVideoRotation();
     }
+  }
+
+  /// Turns the screen to a fullscreen video's own shape: a landscape
+  /// video goes sideways, a portrait one stays upright. Images and the
+  /// setting's off state leave the platform default untouched, and
+  /// leaving the fullscreen always returns it.
+  void _applyVideoRotation() {
+    if (widget.post.type != PostType.video) return;
+    if (!context.read<Settings>().rotateVideosToAspect.value) return;
+    SystemChrome.setPreferredOrientations(
+      rotationsForVideo(widget.post.aspectRatio),
+    );
+  }
+
+  /// The orientations a fullscreen video of [aspectRatio] locks the
+  /// screen to: wider than square goes sideways, anything else — the
+  /// square video and the missing-dimensions fallback alike — stays
+  /// upright.
+  @visibleForTesting
+  static List<DeviceOrientation> rotationsForVideo(double aspectRatio) {
+    return aspectRatio > 1
+        ? const [
+            DeviceOrientation.landscapeLeft,
+            DeviceOrientation.landscapeRight,
+          ]
+        : const [DeviceOrientation.portraitUp];
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    super.dispose();
   }
 
   /// Overrides which video url plays in this fullscreen.

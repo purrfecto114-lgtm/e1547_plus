@@ -581,6 +581,24 @@ abstract class AppLocalizations {
   /// **'Blinks a dark mask every 20 minutes'**
   String get settingsEyeCareSubtitle;
 
+  /// Title of the setting that rotates the screen to a fullscreen video's aspect ratio.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate videos to their shape'**
+  String get settingsRotateVideos;
+
+  /// Subtitle while the rotation setting is on.
+  ///
+  /// In en, this message translates to:
+  /// **'A landscape video turns the screen sideways while it plays fullscreen'**
+  String get settingsRotateVideosOnHint;
+
+  /// Subtitle while the rotation setting is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos play at whatever the device is held at'**
+  String get settingsRotateVideosOffHint;
+
   /// No description provided for @postInfoShown.
   ///
   /// In en, this message translates to:
