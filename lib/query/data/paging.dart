@@ -7,13 +7,13 @@ extension QueryPagingState<T, Arg> on InfiniteQueryStatus<List<T>, Arg> {
       pages: data?.pages,
       keys: data?.args,
       error: error,
-      // A refetch is not a page turn: the old pages stay on screen and
-      // the refresh header already reports the fetch. Passing
-      // every loading status through made the paged list append its
-      // next-page spinner to the end of the old items during every
-      // pull-to-refresh (issue #42's one spinner above, one below).
-      // Only a next-page fetch — or the very first one, with no pages
-      // to show yet — keeps the paged list's own indicators.
+      // The list's status — and with it every indicator it shows —
+      // derives from pages, error and hasNextPage alone; the paged
+      // list never reads isLoading. The flag stays truthful anyway,
+      // for whoever reads it next: a next-page fetch is paging
+      // loading, and so is the very first one, with no pages to show
+      // yet. A plain refetch is neither: the old pages stay on screen
+      // and the refresh header already reports it.
       isLoading: switch (this) {
         InfiniteQueryLoading l =>
           l.isFetchingNextPage ||
@@ -22,6 +22,18 @@ extension QueryPagingState<T, Arg> on InfiniteQueryStatus<List<T>, Arg> {
       },
       hasNextPage: switch (this) {
         InfiniteQuerySuccess e => e.hasNextPage,
+        // A plain refetch keeps the old pages on screen and must not
+        // read as "the listing continues": the refetching state
+        // carries no success verdict of its own, and defaulting it to
+        // true left the paged list appending its next-page spinner
+        // below the old items — and firing the next-page request
+        // behind it — on every pull-to-refresh (issue #42's second
+        // spinner, which outlived the rc.9 isLoading fix above). The
+        // fresh success names the truth again when it lands.
+        InfiniteQueryLoading l when l.isRefetching && !l.isFetchingNextPage =>
+          false,
+        // An error keeps offering the next page: the items stay and
+        // the list asks for its retry.
         _ => true,
       },
     );
