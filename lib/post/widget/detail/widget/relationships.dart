@@ -95,6 +95,17 @@ class _ChildrenSection extends StatelessWidget {
                 when filter?.filter(post) ?? true)
               post,
         ];
+        // The children the cache has not judged yet. The bulk query
+        // answers for them; until it does, a pending family holds a
+        // blank card for each, and a family whose bulk query failed
+        // lets every one of them carry its own error state and retry.
+        final Set<int> visibleIds = visible.map((e) => e.id).toSet();
+        final List<int> entries = [
+          for (final int id in children)
+            if (visibleIds.contains(id) ||
+                client.posts.postCache.get(id) == null)
+              id,
+        ];
         if (state.data != null) {
           // The bulk query answered: every child is either resolved or
           // gone from the site, and the strip shows what survived. A
@@ -112,48 +123,28 @@ class _ChildrenSection extends StatelessWidget {
             ],
           );
         }
-        // The family is still resolving: the children the cache
-        // already judged render their tiles right away — a denied one
-        // is gone on the spot — and every child without a verdict yet
-        // holds a blank card until the bulk query names it.
-        final Set<int> visibleIds = visible.map((e) => e.id).toSet();
-        final List<int> entries = [
-          for (final int id in children)
-            if (client.posts.postCache.get(id) == null ||
-                visibleIds.contains(id))
-              id,
-        ];
+        // A family still resolving — or one whose bulk query cannot
+        // reach the site — renders what it already knows: the children
+        // the cache judged allowed, plus a card for each child still
+        // without a verdict. A child the cache already judged denied
+        // is gone on the spot, in every branch, so even a failed bulk
+        // query cannot bring the blank band back.
+        if (entries.isEmpty) return const SizedBox.shrink();
         final Set<int> unresolved = {
           for (final int id in entries)
             if (client.posts.postCache.get(id) == null) id,
         };
-        if (state.isError) {
-          // A bulk query that cannot reach the site falls back to the
-          // per-tile strip, where every child carries its own error
-          // state and its own retry.
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RelationHeader(
-                title: AppLocalizations.of(context).detailChildren,
-                count: children.length,
-              ),
-              _ChildrenStrip(parentId: parentId, ids: children),
-              const Divider(),
-            ],
-          );
-        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             RelationHeader(
               title: AppLocalizations.of(context).detailChildren,
-              count: children.length,
+              count: entries.length,
             ),
             _ChildrenStrip(
               parentId: parentId,
               ids: entries,
-              resolving: unresolved,
+              resolving: state.isError ? const {} : unresolved,
             ),
             const Divider(),
           ],

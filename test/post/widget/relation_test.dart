@@ -260,6 +260,48 @@ void main() {
       expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
     });
 
+    displayTest(
+      'keeps a fully denied cached family hidden when the site is down',
+      (tester) async {
+        env.traits.value = env.traits.value.copyWith(
+          denylist: const ['bad_tag'],
+        );
+        env.fake.failing = true;
+        env.client.posts.postCache.set(
+          samplePost(
+            id: 21,
+            tags: const {
+              'general': ['bad_tag'],
+            },
+            file: 'http://example.invalid/21.jpg',
+            preview: 'http://example.invalid/21.jpg',
+          ),
+        );
+
+        await show(
+          tester,
+          RelationshipDisplay(
+            post: samplePost(
+              id: 10,
+              relationships: const Relationships(
+                parentId: null,
+                hasChildren: true,
+                hasActiveChildren: true,
+                children: [21],
+              ),
+            ),
+          ),
+          filter: PostFilter(env.client),
+        );
+
+        // The bulk query failing cannot bring the blank band back: the
+        // cache already judged the family, and its verdict stands.
+        expect(find.text('Children'), findsNothing);
+        expect(find.byType(PostRelationPreview), findsNothing);
+        expect(find.byType(Divider), findsNothing);
+      },
+    );
+
     displayTest('resolves a cold family through the site', (tester) async {
       final Map<String, Object?> recorded = env.fake.state.posts.first;
       env.fake.state.posts.addAll([
