@@ -1,5 +1,39 @@
 # Changelog
 
+## [22.12.1-rc.12] - 2026-12-12
+
+### Fixed
+- the fullscreen rotation asks the video for its own shape: the post's
+  metadata served as the only verdict, and it names the dimensions the
+  file was stored under — a clip recorded sideways is stored wide and
+  plays upright, so the screen locked the wrong way round for exactly
+  the videos that need the turn, which read as rotation firing at
+  random; the player's own display dimensions now re-lock the
+  orientation and reshape the surface the moment it reports them, and
+  the metadata serves only until it does
+- the pagers keep their own drags out of the system gesture zones: a
+  PageView claimed horizontal drags across its whole width, screen
+  edges included — exactly where Android's gesture navigation keeps
+  its back swipes — and the system stole such a drag mid-flight once
+  it recognized its own gesture, so a page turn started at an edge
+  moved, snapped back and left instead, paging near an edge reading
+  as random; a drag that starts inside the system gesture insets now
+  moves nothing of its own, the edges belong to the system and paging
+  starts inboard, the same split the dismiss drag already had
+- the fullscreen gallery stops rebuilding itself on every page turn:
+  the video pool announced every lease release to every watcher, and
+  each of the gallery's pages watches it for its own player, so every
+  turn rebuilt every fullscreen frame — appbar, video bar and all —
+  behind the swipe the reader was still watching; a release now wakes
+  only the pages a refused player owes a retry to, and an eviction
+  announces itself to the page that lost its player
+
+### Added
+- videos play at a chosen speed: the player bar carries a speed
+  control next to the mute toggle that cycles half-speed to double,
+  and the choice lands in the settings, so the next video opens at
+  the same speed and the ones already playing follow it at once
+
 ## [22.12.1-rc.11] - 2026-12-12
 
 ### Fixed
@@ -3200,3 +3234,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.8+270...22.12.1-rc.9+271
 [22.12.1-rc.10]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.9+271...22.12.1-rc.10+272
 [22.12.1-rc.11]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.10+272...22.12.1-rc.11+273
+[22.12.1-rc.12]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.11+273...22.12.1-rc.12+274

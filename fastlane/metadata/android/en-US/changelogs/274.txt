@@ -1,0 +1,6 @@
+fixed:
+- the fullscreen rotation now asks the video itself for its shape: clips recorded sideways stop locking the screen the wrong way round
+- swiping to page posts no longer fights the system gesture zones: drags started on the edges belong to the system again
+- the fullscreen gallery stops rebuilding every page on every page turn, keeping playback smooth while swiping
+added:
+- playback speed control in the player bar (issue #48)
