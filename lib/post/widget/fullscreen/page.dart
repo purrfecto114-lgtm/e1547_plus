@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -16,6 +18,14 @@ class PostFullscreen extends StatefulWidget {
 class PostFullscreenState extends State<PostFullscreen> {
   String? _videoQuality;
 
+  // The video's own display aspect, as the player reports it. The
+  // post's metadata serves until the player knows the video's shape —
+  // and its shape is not always what the metadata filed: a clip
+  // recorded sideways is stored wide and plays upright.
+  double? _videoAspect;
+  VideoPlayer? _aspectPlayer;
+  StreamSubscription<double?>? _aspectSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -29,19 +39,47 @@ class PostFullscreenState extends State<PostFullscreen> {
     // of a previous post must not leak into theirs.
     if (oldWidget.post.id != widget.post.id) {
       _videoQuality = null;
+      _forgetVideoAspect();
       _applyVideoRotation();
     }
+  }
+
+  /// Follows the player of this page's video, as its shape arrives.
+  ///
+  /// The subscription re-arms whenever a different player takes the
+  /// page — a quality switch replaces the player under the same post —
+  /// and re-locks the rotation with the answer the player already
+  /// holds, so the shape a player knew before this page asked still
+  /// turns the screen the right way round at once.
+  void _trackVideoAspect(VideoPlayer player) {
+    if (_aspectPlayer == player) return;
+    _aspectPlayer = player;
+    _aspectSubscription?.cancel();
+    _aspectSubscription = player.displayAspectStream.listen((aspect) {
+      if (aspect == null) return;
+      _applyVideoRotation(aspect);
+      if (aspect != _videoAspect) setState(() => _videoAspect = aspect);
+    });
+    _videoAspect = player.displayAspect;
+    if (_videoAspect != null) _applyVideoRotation(_videoAspect);
+  }
+
+  void _forgetVideoAspect() {
+    _aspectSubscription?.cancel();
+    _aspectSubscription = null;
+    _aspectPlayer = null;
+    _videoAspect = null;
   }
 
   /// Turns the screen to a fullscreen video's own shape: a landscape
   /// video goes sideways, a portrait one stays upright. Images and the
   /// setting's off state leave the platform default untouched, and
   /// leaving the fullscreen always returns it.
-  void _applyVideoRotation() {
+  void _applyVideoRotation([double? aspect]) {
     if (widget.post.type != PostType.video) return;
     if (!context.read<Settings>().rotateVideosToAspect.value) return;
     SystemChrome.setPreferredOrientations(
-      rotationsForVideo(widget.post.aspectRatio),
+      rotationsForVideo(aspect ?? widget.post.aspectRatio),
     );
   }
 
@@ -61,6 +99,7 @@ class PostFullscreenState extends State<PostFullscreen> {
 
   @override
   void dispose() {
+    _forgetVideoAspect();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
@@ -97,12 +136,17 @@ class PostFullscreenState extends State<PostFullscreen> {
                       context,
                       autoLoad: true,
                     );
+                    if (player != null) _trackVideoAspect(player);
                     return Center(
                       child: ContentHero(
                         tag: widget.post.link,
+                        // The player's own shape answers once it knows
+                        // the video — a clip recorded sideways is
+                        // upright here before anything else learns it,
+                        // and the post's metadata serves until then.
                         content: FittedContent(
                           fit: BoxFit.contain,
-                          aspectRatio: widget.post.aspectRatio,
+                          aspectRatio: _videoAspect ?? widget.post.aspectRatio,
                         ),
                         child: player != null
                             ? VideoGestures(

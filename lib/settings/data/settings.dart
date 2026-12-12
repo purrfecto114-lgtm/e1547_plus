@@ -249,6 +249,12 @@ class Settings extends NotifiedSettings {
     key: 'muteVideos',
     initialValue: true,
   );
+
+  /// The playback speed videos open and keep playing at.
+  late final ValueNotifier<double> videoPlaybackSpeed = createSetting<double>(
+    key: 'videoPlaybackSpeed',
+    initialValue: 1,
+  );
   late final ValueNotifier<VideoResolution> videoResolution = createEnumSetting(
     key: 'videoResolution',
     initialValue: _defaultVideoResolution(),

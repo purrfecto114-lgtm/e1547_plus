@@ -40,6 +40,17 @@ class VideoWakelock {
   }
 }
 
+/// The aspect the reported [params] display at, or null before the
+/// player knows the video's shape.
+double? displayAspectOf(VideoParams params) {
+  final int? width = params.dw ?? params.w;
+  final int? height = params.dh ?? params.h;
+  if (width == null || height == null || width <= 0 || height <= 0) {
+    return null;
+  }
+  return width / height;
+}
+
 class VideoPlayer extends Player {
   VideoPlayer({super.platformPlayer}) {
     // mpv's network stack ignores the android system proxy; behind one,
@@ -85,6 +96,19 @@ class VideoPlayer extends Player {
   Stream<bool> get initialized => _initialized.stream;
 
   bool get isInitialized => _initialized.value;
+
+  /// The aspect a video actually displays at, as the player reports it.
+  ///
+  /// The display dimensions carry any rotation the file was recorded
+  /// with, so a clip stored sideways still answers its upright shape
+  /// here — the post's own metadata cannot, which is why the fullscreen
+  /// rotation and the video surface both ask the player once it has
+  /// these.
+  double? get displayAspect => displayAspectOf(state.videoParams);
+
+  /// Emits [displayAspect] as the player reports it.
+  Stream<double?> get displayAspectStream =>
+      stream.videoParams.map(displayAspectOf).distinct();
 
   bool _rendered = false;
   bool _hasParams = false;
@@ -169,14 +193,17 @@ class VideoService extends ChangeNotifier {
     bool muteVideos = false,
     VideoPlayer Function()? createPlayer,
     ValueListenable<bool>? muteSetting,
+    ValueListenable<double>? rateSetting,
     Map<String, String> Function()? headers,
     int? maxLoaded,
   }) : _muteVideos = muteVideos,
        _createPlayer = createPlayer ?? VideoPlayer.new,
        _muteSetting = muteSetting,
+       _rateSetting = rateSetting,
        _headers = headers,
        maxLoaded = maxLoaded ?? _defaultMaxLoaded {
     _muteSetting?.addListener(_onMuteSettingChanged);
+    _rateSetting?.addListener(_onRateSettingChanged);
   }
 
   static void ensureInitialized() => MediaKit.ensureInitialized();
@@ -241,11 +268,44 @@ class VideoService extends ChangeNotifier {
 
   final ValueListenable<bool>? _muteSetting;
 
+  final ValueListenable<double>? _rateSetting;
+
   /// Resolves the headers video requests are sent with, e.g. the app's
   /// user agent. Evaluated per load, so identity switches apply.
   final Map<String, String> Function()? _headers;
 
   bool _muteVideos;
+
+  /// The urls a getVideo call could not answer because the pool was
+  /// full of leased players. Only their widgets wait for the notify
+  /// a release owes them — nobody else's page changes with a lease.
+  final Set<String> _refused = {};
+
+  bool _disposed = false;
+
+  /// Announces a change the callers still building must not hear.
+  ///
+  /// The notify leaves with the next microtask, which can outlive the
+  /// service itself; a listener gone with it is owed nothing.
+  void _deferredNotify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  /// The playback speed videos play at, as the settings hold it.
+  ///
+  /// Every player the pool hands out takes this speed, and a change
+  /// reaches the ones already playing — the same hand-off the mute
+  /// toggle rides.
+  double get videoRate => _rateSetting?.value ?? 1;
+
+  void _onRateSettingChanged() {
+    final double rate = videoRate;
+    for (final VideoPlayer player in _videos.values) {
+      unawaited(player.setRate(rate));
+    }
+    notifyListeners();
+  }
 
   void _onMuteSettingChanged() {
     if (_muteSetting case ValueListenable<bool> setting) {
@@ -289,9 +349,9 @@ class VideoService extends ChangeNotifier {
       } else if (player.media != null && (seekTo != null || resume)) {
         // Returning to an already loaded video, e.g. when switching video
         // quality back, restores the requested position and playback state.
-        // VideoService notifies on every lease release, which re-runs route
-        // dependencies with the player's own position; those pass through
-        // without seeking or replaying here.
+        // A video service that notifies — a refusal answered, an eviction —
+        // re-runs route dependencies with the player's own position;
+        // those pass through without seeking or replaying here.
         if (seekTo case Duration position) {
           if (position != player.state.position) {
             unawaited(player.seek(position));
@@ -301,6 +361,12 @@ class VideoService extends ChangeNotifier {
           unawaited(player.play());
         }
       }
+      // A pooled player keeps the speed of its last video; the
+      // setting speaks for every one of them.
+      if (player.state.rate != videoRate) {
+        unawaited(player.setRate(videoRate));
+      }
+      _refused.remove(key);
       return _videos[key] = player;
     }
     while (_videos.length >= maxLoaded) {
@@ -328,6 +394,7 @@ class VideoService extends ChangeNotifier {
         'video': key,
         'max': maxLoaded,
       });
+      _refused.add(key);
       return null;
     }
     player = _idle.isNotEmpty ? _idle.removeAt(0) : _createPlayer();
@@ -350,6 +417,9 @@ class VideoService extends ChangeNotifier {
       player.defer = key;
       _logger.debug('Deferred {video}', {'video': key});
     }
+    if (player.state.rate != videoRate) {
+      unawaited(player.setRate(videoRate));
+    }
     return player;
   }
 
@@ -361,9 +431,14 @@ class VideoService extends ChangeNotifier {
     player._leases--;
     // Lets widgets that were refused a player in getVideo retry once
     // this build is over, now that this player can be evicted for them.
+    // They are the only ones waiting: a lease change alone changes no
+    // page, and notifying every watcher on every one of them rebuilt
+    // each fullscreen frame of the gallery on every page turn.
+    if (_refused.isEmpty) return;
+    _refused.clear();
     // Deferred: notifyListeners here could mark a widget that is
     // currently building as needing rebuild, which asserts.
-    scheduleMicrotask(notifyListeners);
+    scheduleMicrotask(_deferredNotify);
   }
 
   void unloadVideo(String key) {
@@ -372,11 +447,17 @@ class VideoService extends ChangeNotifier {
     _idle.add(player);
     player.unload();
     _logger.debug('Unloaded {video}', {'video': key});
+    // A page that watched this key still holds the player it lost;
+    // the next notify re-runs its getVideo. Deferred for the same
+    // build-phase reason as release.
+    scheduleMicrotask(_deferredNotify);
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _muteSetting?.removeListener(_onMuteSettingChanged);
+    _rateSetting?.removeListener(_onRateSettingChanged);
     super.dispose();
   }
 }
@@ -388,6 +469,7 @@ class VideoServiceProvider
         create: (context, settings) => VideoService(
           muteVideos: settings.muteVideos.value,
           muteSetting: settings.muteVideos,
+          rateSetting: settings.videoPlaybackSpeed,
           headers: () => {
             HttpHeaders.userAgentHeader: AppInfo.instance.userAgent,
           },
@@ -429,6 +511,44 @@ class VideoServiceVolumeControl extends StatelessWidget {
             muted ? Icons.volume_off : Icons.volume_up,
             size: 24,
             color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cycles the playback speed of the videos the pool plays.
+///
+/// The choice lands in the settings, so the next video opens at the
+/// same speed and the players already playing pick it up at once —
+/// the same hand-off the mute toggle rides. The label names the
+/// current speed itself; a number needs no translation.
+class VideoServiceSpeedControl extends StatelessWidget {
+  const VideoServiceSpeedControl({super.key});
+
+  static const List<double> speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+  @override
+  Widget build(BuildContext context) {
+    VideoService service = context.watch<VideoService>();
+    double rate = service.videoRate;
+    int index = speeds.indexOf(rate);
+    return InkWell(
+      onTap: () {
+        int next = index < 0 || index == speeds.length - 1 ? 0 : index + 1;
+        context.read<Settings>().videoPlaybackSpeed.value = speeds[next];
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Text(
+          rate == rate.roundToDouble()
+              ? '${rate.toInt()}×'
+              : '${rate.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '')}×',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

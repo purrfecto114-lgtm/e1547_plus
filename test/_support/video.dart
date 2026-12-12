@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:e1547/shared/shared.dart';
+import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 
 class FakePlatformPlayer extends PlatformPlayer {
@@ -33,6 +34,35 @@ class FakePlatformPlayer extends PlatformPlayer {
   void setBuffer(Duration value) {
     state = state.copyWith(buffer: value);
     bufferController.add(value);
+  }
+
+  /// Playback speeds passed to [setRate], in call order.
+  final List<double> rates = [];
+
+  @override
+  Future<void> setRate(double rate) async {
+    rates.add(rate);
+    state = state.copyWith(rate: rate);
+    rateController.add(rate);
+  }
+
+  /// Simulates the native player reporting the video's own shape.
+  ///
+  /// The display dimensions are what a rotated file plays at.
+  void setVideoParams({
+    int? width,
+    int? height,
+    int? displayWidth,
+    int? displayHeight,
+  }) {
+    final VideoParams params = VideoParams(
+      w: width,
+      h: height,
+      dw: displayWidth,
+      dh: displayHeight,
+    );
+    state = state.copyWith(videoParams: params);
+    videoParamsController.add(params);
   }
 
   /// Simulates the native player toggling its buffering flag.
@@ -76,7 +106,11 @@ class FakePlatformPlayer extends PlatformPlayer {
   Future<void> setVolume(double volume) async {}
 }
 
-VideoService fakeVideoService({int? maxLoaded}) => VideoService(
+VideoService fakeVideoService({
+  int? maxLoaded,
+  ValueListenable<double>? rateSetting,
+}) => VideoService(
   maxLoaded: maxLoaded,
+  rateSetting: rateSetting,
   createPlayer: () => VideoPlayer(platformPlayer: FakePlatformPlayer()),
 );

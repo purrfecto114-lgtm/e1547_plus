@@ -85,31 +85,33 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                   }
                   return false;
                 },
-                child: PagedPageView<Object, Post>(
-                  pageController: pageController,
-                  state: state.paging,
-                  fetchNextPage: query.getNextPage,
-                  onPageChanged: (index) {
-                    final items = state.paging.items;
-                    if (items != null && index < items.length) {
-                      postId = items[index].id;
-                    }
-                    preloadPostImages(
-                      context: context,
-                      index: index,
-                      posts: items ?? [],
-                      size: PostImageSize.file,
-                    );
-                    preloadNeighborVideos(
-                      context: context,
-                      index: index,
-                      posts: items ?? [],
-                    );
-                  },
-                  builderDelegate: defaultPagedChildBuilderDelegate(
-                    onRetry: query.getNextPage,
-                    itemBuilder: (context, item, index) =>
-                        PostFullscreen(post: item),
+                child: SystemGestureScroll(
+                  child: PagedPageView<Object, Post>(
+                    pageController: pageController,
+                    state: state.paging,
+                    fetchNextPage: query.getNextPage,
+                    onPageChanged: (index) {
+                      final items = state.paging.items;
+                      if (items != null && index < items.length) {
+                        postId = items[index].id;
+                      }
+                      preloadPostImages(
+                        context: context,
+                        index: index,
+                        posts: items ?? [],
+                        size: PostImageSize.file,
+                      );
+                      preloadNeighborVideos(
+                        context: context,
+                        index: index,
+                        posts: items ?? [],
+                      );
+                    },
+                    builderDelegate: defaultPagedChildBuilderDelegate(
+                      onRetry: query.getNextPage,
+                      itemBuilder: (context, item, index) =>
+                          PostFullscreen(post: item),
+                    ),
                   ),
                 ),
               ),

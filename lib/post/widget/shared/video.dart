@@ -263,6 +263,9 @@ class _VideoBarState extends State<VideoBar> {
                 ),
               ),
               const SizedBox(width: 4),
+              const VideoServiceVolumeControl(),
+              const VideoServiceSpeedControl(),
+              const SizedBox(width: 4),
               ..._trailing(context),
             ],
           ),
@@ -294,6 +297,7 @@ class _VideoBarState extends State<VideoBar> {
               ),
               const Spacer(),
               const VideoServiceVolumeControl(),
+              const VideoServiceSpeedControl(),
               ..._trailing(context),
             ],
           ),
@@ -854,12 +858,20 @@ class PostVideoWidget extends StatelessWidget {
       builder: (context, snapshot) {
         bool initialized = snapshot.data ?? player.isInitialized;
         if (!initialized) return placeholder();
-        return AspectRatio(
-          aspectRatio: post.aspectRatio,
-          child: Video(
-            controller: player.controller,
-            fill: Colors.transparent,
-            controls: null,
+        // The player's own shape answers once it knows the video — a
+        // clip recorded sideways is upright here, and the post's
+        // metadata serves until then.
+        return SubStream<double?>(
+          create: () => player.displayAspectStream,
+          keys: [player],
+          builder: (context, snapshot) => AspectRatio(
+            aspectRatio:
+                snapshot.data ?? player.displayAspect ?? post.aspectRatio,
+            child: Video(
+              controller: player.controller,
+              fill: Colors.transparent,
+              controls: null,
+            ),
           ),
         );
       },

@@ -90,43 +90,45 @@ class _PostDetailGalleryState extends State<PostDetailGallery>
           create: () => PageController(initialPage: index),
           builder: (context, pageController) => GalleryButtons(
             controller: pageController,
-            child: PagedPageView(
-              pageController: pageController,
-              state: state.paging,
-              fetchNextPage: query.getNextPage,
-              builderDelegate: defaultPagedChildBuilderDelegate<Post>(
-                onRetry: query.getNextPage,
-                pageBuilder: (context, child) => Scaffold(
-                  appBar: const TransparentAppBar(child: DefaultAppBar()),
-                  body: child,
-                ),
-                onEmpty: Text(AppLocalizations.of(context).noPosts),
-                onError: Text(AppLocalizations.of(context).failedToLoadPosts),
-                itemBuilder: (context, item, index) => SubScrollController(
-                  builder: (context, scrollController) =>
-                      PrimaryScrollController(
-                        controller: scrollController,
-                        child: PostDetail(
-                          post: item,
-                          onTapImage: () =>
-                              _pushFullscreen(context, item, pageController),
+            child: SystemGestureScroll(
+              child: PagedPageView(
+                pageController: pageController,
+                state: state.paging,
+                fetchNextPage: query.getNextPage,
+                builderDelegate: defaultPagedChildBuilderDelegate<Post>(
+                  onRetry: query.getNextPage,
+                  pageBuilder: (context, child) => Scaffold(
+                    appBar: const TransparentAppBar(child: DefaultAppBar()),
+                    body: child,
+                  ),
+                  onEmpty: Text(AppLocalizations.of(context).noPosts),
+                  onError: Text(AppLocalizations.of(context).failedToLoadPosts),
+                  itemBuilder: (context, item, index) => SubScrollController(
+                    builder: (context, scrollController) =>
+                        PrimaryScrollController(
+                          controller: scrollController,
+                          child: PostDetail(
+                            post: item,
+                            onTapImage: () =>
+                                _pushFullscreen(context, item, pageController),
+                          ),
                         ),
-                      ),
+                  ),
                 ),
+                onPageChanged: (index) {
+                  final items = state.paging.items;
+                  if (items != null && index < items.length) {
+                    postId = items[index].id;
+                  }
+                  widget.onPageChanged?.call(index);
+                  preloadPostImages(
+                    context: context,
+                    index: index,
+                    posts: items ?? [],
+                    size: PostImageSize.sample,
+                  );
+                },
               ),
-              onPageChanged: (index) {
-                final items = state.paging.items;
-                if (items != null && index < items.length) {
-                  postId = items[index].id;
-                }
-                widget.onPageChanged?.call(index);
-                preloadPostImages(
-                  context: context,
-                  index: index,
-                  posts: items ?? [],
-                  size: PostImageSize.sample,
-                );
-              },
             ),
           ),
         );
