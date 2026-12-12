@@ -287,7 +287,9 @@ class FakeE621 {
     final query = request.url.queryParameters;
     var posts = state.posts;
     final tags = query['tags'] ?? '';
-    final ids = RegExp(r'^id:([\d,]+)$').firstMatch(tags);
+    // The client's byIds batch search rides `status:any` to include
+    // hidden posts, the way the real api accepts it.
+    final ids = RegExp(r'^id:([\d,]+)(?: status:any)?$').firstMatch(tags);
     if (ids != null) {
       final wanted = ids.group(1)!.split(',').map(int.parse).toSet();
       posts = posts.where((e) => wanted.contains(e['id'])).toList();

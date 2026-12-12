@@ -282,9 +282,24 @@ void main() {
     final filter = PostFilter(client);
     addTearDown(filter.dispose);
 
-    await pushDetail(tester, filter, post: samplePost(id: 1042));
+    // The children strip no longer offers a denied child to tap, but
+    // the same gallery route still opens from other relations: an
+    // opener that lands straight on the denied child exercises the
+    // fallback.
+    await pushDetail(
+      tester,
+      filter,
+      post: samplePost(id: 1042),
+      opener: (context) => TextButton(
+        onPressed: () => pushPostGallery(
+          context,
+          params: const PostParams(tags: 'parent:1042 order:id'),
+          initialPostId: 1049,
+        ),
+        child: const Text('open'),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
-    await openFirstRelation(tester);
     // The denied child never joins the gallery's list, so the fallback
     // loading page renders its empty scaffold: no detail, no notice.
     expect(find.byType(PostDetail), findsNothing);
