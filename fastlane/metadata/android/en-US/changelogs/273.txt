@@ -1,0 +1,2 @@
+fixed:
+- the children strip no longer leaves a blank band behind denylisted or deleted child posts: the section judges the whole family, its count names what is on screen, and a fully hidden family leaves nothing behind (issue #51)

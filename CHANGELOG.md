@@ -1,5 +1,22 @@
 # Changelog
 
+## [22.12.1-rc.11] - 2026-12-12
+
+### Fixed
+- the children strip judges its family as a section: a child the
+  denylist or the site itself removed used to collapse its own tile
+  while the header, the strip and the divider stayed behind, so a post
+  whose every child was hidden kept a blank band on the page and its
+  count kept naming children nobody could see (issue #51); the
+  section now resolves the family in one bulk query and shows only
+  the children that pass the filter — the count names what is on
+  screen, a family with nothing left to show leaves nothing behind,
+  and a denied parent's row is gone the same way — while a family
+  still resolving renders the children the cache already judged right
+  away, holds a blank card only for each verdict still out, and a
+  bulk query that cannot reach the site keeps those verdicts instead
+  of bringing the blank band back
+
 ## [22.12.1-rc.10] - 2026-12-11
 
 ### Fixed
@@ -3182,3 +3199,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.7+269...22.12.1-rc.8+270
 [22.12.1-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.8+270...22.12.1-rc.9+271
 [22.12.1-rc.10]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.9+271...22.12.1-rc.10+272
+[22.12.1-rc.11]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.10+272...22.12.1-rc.11+273
