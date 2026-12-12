@@ -263,7 +263,6 @@ class _VideoBarState extends State<VideoBar> {
                 ),
               ),
               const SizedBox(width: 4),
-              const VideoServiceVolumeControl(),
               const VideoServiceSpeedControl(),
               const SizedBox(width: 4),
               ..._trailing(context),

@@ -43,8 +43,16 @@ class VideoWakelock {
 /// The aspect the reported [params] display at, or null before the
 /// player knows the video's shape.
 double? displayAspectOf(VideoParams params) {
-  final int? width = params.dw ?? params.w;
-  final int? height = params.dh ?? params.h;
+  int? width = params.dw ?? params.w;
+  int? height = params.dh ?? params.h;
+  // The dimensions arrive as the file is stored, not as it plays: a
+  // clip recorded sideways is stored wide and the rotation flag
+  // names the turn, so the storage shape flips with it.
+  if (params.rotate == 90 || params.rotate == 270) {
+    final int? swap = width;
+    width = height;
+    height = swap;
+  }
   if (width == null || height == null || width <= 0 || height <= 0) {
     return null;
   }
@@ -103,8 +111,11 @@ class VideoPlayer extends Player {
   /// with, so a clip stored sideways still answers its upright shape
   /// here — the post's own metadata cannot, which is why the fullscreen
   /// rotation and the video surface both ask the player once it has
-  /// these.
-  double? get displayAspect => displayAspectOf(state.videoParams);
+  /// these. A recycled player holds the shape of the video before the
+  /// one now loading, so the answer stays empty until the new one
+  /// arrives.
+  double? get displayAspect =>
+      _hasParams ? displayAspectOf(state.videoParams) : null;
 
   /// Emits [displayAspect] as the player reports it.
   Stream<double?> get displayAspectStream =>

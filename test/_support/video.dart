@@ -54,12 +54,14 @@ class FakePlatformPlayer extends PlatformPlayer {
     int? height,
     int? displayWidth,
     int? displayHeight,
+    int? rotate,
   }) {
     final VideoParams params = VideoParams(
       w: width,
       h: height,
       dw: displayWidth,
       dh: displayHeight,
+      rotate: rotate,
     );
     state = state.copyWith(videoParams: params);
     videoParamsController.add(params);

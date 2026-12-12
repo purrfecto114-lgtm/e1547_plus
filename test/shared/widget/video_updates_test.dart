@@ -13,8 +13,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('displayAspect', () {
+    test('a clip recorded sideways answers its upright shape', () {
+      // The dimensions arrive as the file is stored — wide — and the
+      // rotation flag names the turn the player gives it.
+      expect(
+        displayAspectOf(
+          const VideoParams(w: 1920, h: 1080, dw: 1920, dh: 1080, rotate: 90),
+        ),
+        1080 / 1920,
+      );
+      expect(
+        displayAspectOf(const VideoParams(w: 1920, h: 1080, rotate: 270)),
+        1080 / 1920,
+      );
+    });
+
     test('the display dimensions answer over the stored ones', () {
-      // A clip recorded sideways is stored wide and plays upright.
       expect(
         displayAspectOf(
           const VideoParams(w: 1920, h: 1080, dw: 1080, dh: 1920),
@@ -61,6 +75,26 @@ void main() {
       // distinct: the null the params never held does not arrive
       expect(aspects, everyElement(isNotNull));
       expect(aspects.last, 1080 / 1920);
+    });
+
+    testWidgets('a recycled player serves no stale shape', (tester) async {
+      final platform = FakePlatformPlayer();
+      final player = VideoPlayer(platformPlayer: platform);
+      addTearDown(() => player.dispose());
+
+      platform.setVideoParams(width: 1920, height: 1080);
+      await tester.pump();
+      expect(player.displayAspect, 16 / 9);
+
+      // The pool hands this player to another video: its params still
+      // name the old one until the new one reports, and the answer
+      // stays empty rather than turning the screen the wrong way.
+      await player.load('next-url');
+      expect(player.displayAspect, isNull);
+
+      platform.setVideoParams(width: 1920, height: 1080, rotate: 90);
+      await tester.pump();
+      expect(player.displayAspect, 1080 / 1920);
     });
   });
 

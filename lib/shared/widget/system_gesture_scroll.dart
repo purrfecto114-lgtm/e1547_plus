@@ -25,6 +25,11 @@ class SystemGestureScroll extends StatefulWidget {
 class _SystemGestureScrollState extends State<SystemGestureScroll> {
   final ValueNotifier<bool> _inGestureZone = ValueNotifier<bool>(false);
 
+  // The pointers of the interaction in flight. The verdict belongs to
+  // the finger that started it: a second finger landing elsewhere
+  // must not flip it mid-drag, and it holds until the last one lifts.
+  final Set<int> _pointers = {};
+
   late ScrollBehavior? _behavior;
 
   @override
@@ -48,13 +53,22 @@ class _SystemGestureScrollState extends State<SystemGestureScroll> {
   Widget build(BuildContext context) {
     return Listener(
       onPointerDown: (event) {
-        final Rect free = MediaQuery.systemGestureInsetsOf(
-          context,
-        ).deflateRect(Offset.zero & MediaQuery.sizeOf(context));
-        _inGestureZone.value = !free.contains(event.position);
+        if (_pointers.isEmpty) {
+          final Rect free = MediaQuery.systemGestureInsetsOf(
+            context,
+          ).deflateRect(Offset.zero & MediaQuery.sizeOf(context));
+          _inGestureZone.value = !free.contains(event.position);
+        }
+        _pointers.add(event.pointer);
       },
-      onPointerUp: (_) => _inGestureZone.value = false,
-      onPointerCancel: (_) => _inGestureZone.value = false,
+      onPointerUp: (event) {
+        _pointers.remove(event.pointer);
+        if (_pointers.isEmpty) _inGestureZone.value = false;
+      },
+      onPointerCancel: (event) {
+        _pointers.remove(event.pointer);
+        if (_pointers.isEmpty) _inGestureZone.value = false;
+      },
       child: ScrollConfiguration(behavior: _behavior!, child: widget.child),
     );
   }
