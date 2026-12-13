@@ -55,6 +55,20 @@ class TranslationController extends ChangeNotifier {
   /// configuration that never asked for it.
   int _epoch = 0;
 
+  /// How many times an engine or language change wiped the held
+  /// translations.
+  ///
+  /// A page that translates on its own keeps its texts to itself —
+  /// the controller's own refetch cannot reach them — so it needs to
+  /// know when the answers it is showing were invalidated: the
+  /// counter names the wipes, and the page re-runs its own texts on
+  /// the next one (issue #52: an engine switch left a self-
+  /// translated page on its originals with its switch still on).
+  int _invalidations = 0;
+
+  /// The latest invalidation the pages can see.
+  int get invalidations => _invalidations;
+
   /// The tokens of the runs in flight, by their epoch.
   ///
   /// A retired run stops walking its batches on its own, but the
@@ -340,8 +354,11 @@ class TranslationController extends ChangeNotifier {
           // batches is cheap — the scopes rebuild, the texts that
           // already hold an answer show it — and a run that retired
           // mid-batch stays silent: its answers belong to a screen
-          // nobody is looking at.
-          if (epoch == _epoch && !retired) {
+          // nobody is looking at. A controller going away stays
+          // silent too: its answers land in the cache for whoever
+          // asks again, and a notify from a disposed controller
+          // asserts.
+          if (epoch == _epoch && !retired && !_disposed) {
             notifyListeners();
           }
         }
@@ -446,6 +463,7 @@ class TranslationController extends ChangeNotifier {
     targetLanguage = language;
     _translations.clear();
     _retireRuns();
+    _invalidations++;
     notifyListeners();
     _refetchRegistered();
   }
@@ -464,6 +482,7 @@ class TranslationController extends ChangeNotifier {
     service = newService;
     _translations.clear();
     _retireRuns();
+    _invalidations++;
     notifyListeners();
     _refetchRegistered();
   }

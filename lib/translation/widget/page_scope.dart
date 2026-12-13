@@ -14,9 +14,19 @@ import 'package:flutter/widgets.dart';
 class TranslationPageController extends ChangeNotifier {
   TranslationPageController({required this.controller}) {
     // The global switch turning off retires this page's own
-    // translation verdicts — see [_onGlobalDisabled].
-    controller?.addListener(_onGlobalDisabled);
+    // translation verdicts — see [_onGlobalDisabled] — and an engine
+    // or language change wipes the answers this page holds on its
+    // own — see [_onInvalidated].
+    controller?.addListener(_onController);
     _globalEnabled = controller?.enabled ?? false;
+    _invalidations = controller?.invalidations ?? 0;
+  }
+
+  /// The controller announced something: its switch and its
+  /// invalidations each get their own answer.
+  void _onController() {
+    _onGlobalDisabled();
+    _onInvalidated();
   }
 
   /// The app-wide controller, or null when none is mounted above.
@@ -30,6 +40,9 @@ class TranslationPageController extends ChangeNotifier {
 
   /// Whether the global switch was on the last time it was heard.
   bool _globalEnabled = false;
+
+  /// The invalidations the page has already answered.
+  int _invalidations = 0;
 
   /// The parts of the page whose translations are turned off.
   ///
@@ -144,9 +157,27 @@ class TranslationPageController extends ChangeNotifier {
     _globalEnabled = enabled;
   }
 
+  /// An engine or language change wiped the answers this page holds.
+  ///
+  /// The controller's own refetch only serves the texts registered
+  /// with it, and a page that translates on its own keeps its texts
+  /// to itself — so the wipe left its page on the originals with its
+  /// own switch still on, a state nothing but a page re-toggle would
+  /// recover (issue #52). The page runs its own texts through the
+  /// new configuration the moment it learns its answers are gone.
+  void _onInvalidated() {
+    final controller = this.controller;
+    if (controller == null) return;
+    if (controller.invalidations == _invalidations) return;
+    _invalidations = controller.invalidations;
+    if (_override == true && !controller.enabled && _texts.isNotEmpty) {
+      unawaited(controller.translateAll(_texts));
+    }
+  }
+
   @override
   void dispose() {
-    controller?.removeListener(_onGlobalDisabled);
+    controller?.removeListener(_onController);
     super.dispose();
   }
 

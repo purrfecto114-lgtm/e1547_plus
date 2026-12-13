@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
@@ -75,17 +77,57 @@ class _ParentSection extends StatelessWidget {
 /// names what is on screen, and a family with nothing left to show
 /// leaves nothing behind. A family that already sits in the post
 /// cache skips the placeholders without waiting on the network.
-class _ChildrenSection extends StatelessWidget {
+///
+/// The section also listens to the per-post queries its unresolved
+/// children run themselves: a family whose bulk query failed falls
+/// back to those queries, and a child that resolves under a verdict
+/// the strip already shows must be counted the moment it lands —
+/// waiting for an unrelated rebuild kept the header naming a child
+/// the strip had already dropped (issue #53).
+class _ChildrenSection extends StatefulWidget {
   const _ChildrenSection({required this.parentId, required this.children});
 
   final int parentId;
   final List<int> children;
 
   @override
+  State<_ChildrenSection> createState() => _ChildrenSectionState();
+}
+
+class _ChildrenSectionState extends State<_ChildrenSection> {
+  // The children's own queries, held so the subscriptions can come
+  // off without looking anything up on a tree that is being torn
+  // down.
+  final Map<int, StreamSubscription<QueryStatus<Post>>> _subscriptions = {};
+
+  @override
+  void dispose() {
+    for (final subscription in _subscriptions.values) {
+      subscription.cancel();
+    }
+    _subscriptions.clear();
+    super.dispose();
+  }
+
+  /// Wakes the section when one of its children's own queries answers.
+  ///
+  /// The tiles' queries exist whatever the section does — the fallback
+  /// branch renders them — so listening adds no request of its own.
+  void _listenTo(Client client, List<int> ids) {
+    for (final int id in ids) {
+      if (_subscriptions.containsKey(id)) continue;
+      _subscriptions[id] = client.posts.useGet(id: id).stream.listen((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final Client client = context.watch<Client>();
     final FilterController<Post>? filter = context
         .watch<FilterController<Post>?>();
+    final List<int> children = widget.children;
     return QueryBuilder(
       query: client.posts.useByIds(ids: children),
       builder: (context, state) {
@@ -106,6 +148,15 @@ class _ChildrenSection extends StatelessWidget {
                 client.posts.postCache.get(id) == null)
               id,
         ];
+        // The fallback branch's tiles answer one query each; their
+        // answers must reach this section's count, not only the
+        // tiles' own rendering.
+        if (state.data == null) {
+          _listenTo(client, [
+            for (final int id in entries)
+              if (client.posts.postCache.get(id) == null) id,
+          ]);
+        }
         if (state.data != null) {
           // The bulk query answered: every child is either resolved or
           // gone from the site, and the strip shows what survived. A
@@ -118,7 +169,10 @@ class _ChildrenSection extends StatelessWidget {
                 title: AppLocalizations.of(context).detailChildren,
                 count: visible.length,
               ),
-              _ChildrenStrip(parentId: parentId, ids: visible.map((e) => e.id)),
+              _ChildrenStrip(
+                parentId: widget.parentId,
+                ids: visible.map((e) => e.id),
+              ),
               const Divider(),
             ],
           );
@@ -142,7 +196,7 @@ class _ChildrenSection extends StatelessWidget {
               count: entries.length,
             ),
             _ChildrenStrip(
-              parentId: parentId,
+              parentId: widget.parentId,
               ids: entries,
               resolving: state.isError ? const {} : unresolved,
             ),

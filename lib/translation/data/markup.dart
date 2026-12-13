@@ -282,15 +282,22 @@ class MarkupProtector {
     'code',
   ];
 
-  /// Drops the tags an engine left without their partner.
+  /// Drops the tags an engine left without their partner — except a
+  /// quote, which gets its partner re-synthesized instead.
   ///
   /// An engine that ate a placeholder's runes takes its tag with it,
   /// and the partner comes back alone: a stray closing tag renders as
   /// literal text — a reader saw a bare `[/quote]` where a quote had
   /// been — and an unclosed opening tag swallows every block after it
-  /// into the block it opens. The lost tag is gone for good; the
-  /// survivor is dropped with it, and the content it held stays inline,
-  /// translation and all.
+  /// into the block it opens. The lost tag is gone for good, and for
+  /// most tags the survivor is dropped with it, the content it held
+  /// staying inline. A quote's content is different: a reply quoted
+  /// someone, and a reader who cannot tell the quote from the reply
+  /// reads the comment wrong — so the quote gets its missing partner
+  /// back at the paragraph boundary nearest the orphan, and the
+  /// content in between is a quote block again (issue #41: the
+  /// swallowed quote header left the quoted words indistinguishable
+  /// from the reply's own).
   String _balancePairs(String text) {
     var result = text;
     for (final tag in _pairedTags) {
@@ -306,24 +313,56 @@ class MarkupProtector {
       matches.sort((a, b) => a.$1.compareTo(b.$1));
       final openStack = <(int, int)>[];
       final removals = <(int, int)>[];
+      final insertions = <(int, String)>[];
       for (final (start, end, isOpener) in matches) {
         if (isOpener) {
           openStack.add((start, end));
         } else if (openStack.isNotEmpty) {
           openStack.removeLast();
+        } else if (tag == 'quote') {
+          // The opener is gone; the content it opened still ends at
+          // this closer. The quote re-opens at the start of the
+          // paragraph the closer ends in — the nearest boundary a
+          // quote plausibly began at.
+          final lineStart = result.lastIndexOf('\n', start);
+          final paragraphStart = result.lastIndexOf('\n\n', start);
+          final insertAt = paragraphStart >= 0
+              ? paragraphStart + 2
+              : (lineStart >= 0 ? lineStart + 1 : 0);
+          insertions.add((insertAt, '[quote]'));
         } else {
           removals.add((start, end));
         }
       }
-      removals.addAll(openStack);
-      if (removals.isEmpty) continue;
-      // Spans never overlap within one family, so one left-to-right
-      // walk skips them all without moving the others' offsets.
-      removals.sort((a, b) => a.$1.compareTo(b.$1));
+      for (final (start, end) in openStack) {
+        if (tag == 'quote') {
+          // The closer is gone; the content it closed starts at this
+          // opener. The quote closes at the end of the paragraph the
+          // opener begins in.
+          final nextBreak = result.indexOf('\n\n', end);
+          final nextLine = result.indexOf('\n', end);
+          final closeAt = nextBreak >= 0
+              ? nextBreak
+              : (nextLine >= 0 ? nextLine : result.length);
+          insertions.add((closeAt, '[/quote]'));
+        } else {
+          removals.add((start, end));
+        }
+      }
+      if (removals.isEmpty && insertions.isEmpty) continue;
+      // Spans never overlap within one family; insertions sit at
+      // boundaries, never inside a removed span, so one left-to-right
+      // walk applies them all without moving the others' offsets.
+      final edits = <(int, int, String)>[
+        for (final (start, end) in removals) (start, end, ''),
+        for (final (at, text) in insertions) (at, at, text),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
       final buffer = StringBuffer();
       var cursor = 0;
-      for (final (start, end) in removals) {
+      for (final (start, end, replacement) in edits) {
+        if (start < cursor) continue;
         buffer.write(result.substring(cursor, start));
+        buffer.write(replacement);
         cursor = end;
       }
       buffer.write(result.substring(cursor));
