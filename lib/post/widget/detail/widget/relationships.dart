@@ -148,10 +148,12 @@ class _ChildrenSectionState extends State<_ChildrenSection> {
                 client.posts.postCache.get(id) == null)
               id,
         ];
-        // The fallback branch's tiles answer one query each; their
+        // The failed fallback's tiles answer one query each; their
         // answers must reach this section's count, not only the
-        // tiles' own rendering.
-        if (state.data == null) {
+        // tiles' own rendering. A family still resolving renders
+        // query-less placeholders — subscribing there would be the
+        // first to fire the per-post requests nothing else would run.
+        if (state.isError && state.data == null) {
           _listenTo(client, [
             for (final int id in entries)
               if (client.posts.postCache.get(id) == null) id,

@@ -319,32 +319,23 @@ class MarkupProtector {
           openStack.add((start, end));
         } else if (openStack.isNotEmpty) {
           openStack.removeLast();
-        } else if (tag == 'quote') {
+        } else if (tag == 'quote' && !_insideCodeBlock(result, start)) {
           // The opener is gone; the content it opened still ends at
           // this closer. The quote re-opens at the start of the
           // paragraph the closer ends in — the nearest boundary a
           // quote plausibly began at.
-          final lineStart = result.lastIndexOf('\n', start);
-          final paragraphStart = result.lastIndexOf('\n\n', start);
-          final insertAt = paragraphStart >= 0
-              ? paragraphStart + 2
-              : (lineStart >= 0 ? lineStart + 1 : 0);
+          final insertAt = _paragraphStartBefore(result, start);
           insertions.add((insertAt, '[quote]'));
         } else {
           removals.add((start, end));
         }
       }
       for (final (start, end) in openStack) {
-        if (tag == 'quote') {
+        if (tag == 'quote' && !_insideCodeBlock(result, start)) {
           // The closer is gone; the content it closed starts at this
           // opener. The quote closes at the end of the paragraph the
           // opener begins in.
-          final nextBreak = result.indexOf('\n\n', end);
-          final nextLine = result.indexOf('\n', end);
-          final closeAt = nextBreak >= 0
-              ? nextBreak
-              : (nextLine >= 0 ? nextLine : result.length);
-          insertions.add((closeAt, '[/quote]'));
+          insertions.add((_paragraphEndAfter(result, end), '[/quote]'));
         } else {
           removals.add((start, end));
         }
@@ -375,4 +366,61 @@ class MarkupProtector {
   /// alike.
   List<String> extractTags(String dtext) =>
       _tag.allMatches(dtext).map((match) => match[0]!).toList();
+
+  static final RegExp _paragraphBreak = RegExp(r'\r?\n\r?\n');
+  static final RegExp _lineBreak = RegExp(r'\r?\n');
+  static final RegExp _codeOpener = RegExp(
+    r'\[code(?:=[^\]]*)?\]',
+    caseSensitive: false,
+  );
+  static final RegExp _codeCloser = RegExp(r'\[/code\]', caseSensitive: false);
+
+  /// Where the paragraph containing [end] begins.
+  ///
+  /// The bodies e621 carries end their lines with a carriage return,
+  /// so both break shapes count.
+  int _paragraphStartBefore(String text, int end) {
+    final breaks = _paragraphBreak
+        .allMatches(text)
+        .where((m) => m.end <= end)
+        .toList();
+    if (breaks.isNotEmpty) return breaks.last.end;
+    final lines = _lineBreak
+        .allMatches(text)
+        .where((m) => m.end <= end)
+        .toList();
+    if (lines.isNotEmpty) return lines.last.end;
+    return 0;
+  }
+
+  /// Where the paragraph beginning at [start] ends.
+  int _paragraphEndAfter(String text, int start) {
+    final paragraph = _paragraphBreak.firstMatch(text.substring(start));
+    if (paragraph != null) return start + paragraph.start;
+    final line = _lineBreak.firstMatch(text.substring(start));
+    if (line != null) return start + line.start;
+    return text.length;
+  }
+
+  /// Whether [position] sits inside an unclosed code block.
+  ///
+  /// A quote tag an engine left orphaned inside verbatim content must
+  /// drop, not re-synthesize: its partner would land outside the code
+  /// block and misquote everything after it.
+  bool _insideCodeBlock(String text, int position) {
+    var depth = 0;
+    final matches = <(int, int, bool)>[];
+    for (final m in _codeOpener.allMatches(text)) {
+      matches.add((m.start, m.end, true));
+    }
+    for (final m in _codeCloser.allMatches(text)) {
+      matches.add((m.start, m.end, false));
+    }
+    matches.sort((a, b) => a.$1.compareTo(b.$1));
+    for (final (start, _, isOpener) in matches) {
+      if (start >= position) break;
+      depth += isOpener ? 1 : (depth > 0 ? -1 : 0);
+    }
+    return depth > 0;
+  }
 }

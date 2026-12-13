@@ -170,7 +170,9 @@ class TranslationPageController extends ChangeNotifier {
     if (controller == null) return;
     if (controller.invalidations == _invalidations) return;
     _invalidations = controller.invalidations;
-    if (_override == true && !controller.enabled && _texts.isNotEmpty) {
+    final bool selfTranslating =
+        _override == true || _enabledCategories.isNotEmpty;
+    if (selfTranslating && !controller.enabled && _texts.isNotEmpty) {
       unawaited(controller.translateAll(_texts));
     }
   }
