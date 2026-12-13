@@ -1,5 +1,43 @@
 # Changelog
 
+## [22.12.1-rc.13] - 2026-12-13
+
+### Fixed
+- an engine or language switch no longer strands a page that
+  translates on its own: the wipe cleared the page's answers, and
+  nothing re-ran them — the controller's own refetch only serves the
+  texts registered with it, and a page behind the global switch-off
+  keeps its texts to itself — so the page sat on its originals with
+  its own switch still on, a state nothing but a page re-toggle
+  would recover (issue #52). The controller now names its wipes, and
+  a page that translates on its own re-runs its texts through the
+  new engine the moment it learns its answers are gone
+- the children strip's count now answers the per-post answers that
+  its own fallback runs: a family whose bulk query failed falls back
+  to one query per child, and a child that resolved under a verdict
+  the strip already showed was counted only at the next unrelated
+  rebuild — the count named a child the strip had already dropped
+  until something else happened to pass by (issue #53)
+- a translation run no longer announces its answers from beyond the
+  grave: a controller torn down mid-run kept walking its batches,
+  and the announcement between them asserted on the disposed
+  controller's listeners; its answers land in the cache for whoever
+  asks again, in silence
+
+### Added
+- a quote a translation engine swallowed the structure of comes
+  back as a quote: the engine eats the opening tag's placeholder,
+  the balancing used to drop the closing tag with it, and the quoted
+  words read as the reply's own — the quote now re-opens at the
+  paragraph its content ends in, so the reply's reader can tell the
+  quoted words from the reply's own again (issue #41)
+- the translation flows the reader reported carry real-route
+  regression tests now: the comments route wired the way the app
+  wires it, its answers seeded without a network, and the four
+  switches that govern it — the global one, the page's own one, the
+  comment category one, and the engine one — each proven to move
+  the comments the reader is looking at
+
 ## [22.12.1-rc.12] - 2026-12-12
 
 ### Fixed
@@ -3235,3 +3273,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.10]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.9+271...22.12.1-rc.10+272
 [22.12.1-rc.11]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.10+272...22.12.1-rc.11+273
 [22.12.1-rc.12]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.11+273...22.12.1-rc.12+274
+[22.12.1-rc.13]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.12+274...22.12.1-rc.13+275

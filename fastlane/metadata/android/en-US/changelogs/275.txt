@@ -1,0 +1,7 @@
+fixed:
+- switching translation engines no longer leaves a self-translated page stuck on its originals with its switch still on (issue #52)
+- the children strip count now answers per-post answers that arrive after a failed bulk query (issue #53)
+- a translation run torn down mid-page no longer trips an internal error
+added:
+- a quote whose tags an engine swallowed comes back as a quote block again (issue #41)
+- the translation switches now carry real-route regression tests
