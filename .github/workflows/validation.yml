@@ -59,6 +59,15 @@ jobs:
           flutter gen-l10n
           git diff --exit-code lib/l10n
 
+      - name: verify release metadata
+        # The Play Store rejects a changelog above 500 characters, and
+        # upload_to_play_store runs after every build job has finished —
+        # a too-long file costs the whole dispatch. The CHANGELOG
+        # heading, its link reference and the fastlane changelog must
+        # all agree with the pubspec version: cider describe throws on
+        # a missing ref, the same late way.
+        run: python3 tool/check_release_metadata.py
+
       - name: verify formatting
         run: dart format --output=none --set-exit-if-changed .
 

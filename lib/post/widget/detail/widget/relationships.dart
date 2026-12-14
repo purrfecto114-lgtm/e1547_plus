@@ -163,6 +163,14 @@ class _ChildrenSectionState extends State<_ChildrenSection> {
           // The bulk query answered: every child is either resolved or
           // gone from the site, and the strip shows what survived. A
           // family with nothing left to show leaves nothing behind.
+          //
+          // The visible children's per-id queries are watched here too:
+          // a verdict that flips after the bulk answer — a child route
+          // wrote fresher data into the cache, a denylist edit re-judged
+          // it — collapses that child's tile below, and the header's
+          // count must follow it. The tiles subscribe to the same
+          // queries already, so this adds a listener, not a request.
+          _listenTo(client, visibleIds.toList());
           if (visible.isEmpty) return const SizedBox.shrink();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -175,6 +175,69 @@ bool hasNonLatinScript(String text) {
   return false;
 }
 
+/// Han characters that exist in exactly one of the two chinese
+/// scripts.
+///
+/// Han text detects as `zh` under both scripts — the detector works on
+/// script ranges, and the two scripts share their range — so the
+/// script a text actually carries needs its own answer. Any hit here
+/// names that script; no hit leaves the verdict unknown, and the text
+/// translates anyway: a conversion that changes nothing costs one
+/// request, a page left in the other script costs the reader
+/// everything (issue #57's sibling: the shipped zh_Hant audience never
+/// saw a translation at all).
+const Set<String> _simplifiedOnlyHan = {
+  '门',
+  '们',
+  '万',
+  '发',
+  '龙',
+  '车',
+  '东',
+  '见',
+  '设',
+  '义',
+  '简',
+  '译',
+  '边',
+  '论',
+  '进',
+  '远',
+  '运',
+  '连',
+};
+const Set<String> _traditionalOnlyHan = {
+  '門',
+  '們',
+  '萬',
+  '發',
+  '龍',
+  '車',
+  '東',
+  '見',
+  '設',
+  '義',
+  '簡',
+  '譯',
+  '邊',
+  '論',
+  '進',
+  '遠',
+  '運',
+  '連',
+};
+
+/// `'s'` or `'t'` when the text carries a script-exclusive han
+/// character, else null.
+String? _hanScript(String text) {
+  for (final rune in text.runes) {
+    final char = String.fromCharCode(rune);
+    if (_simplifiedOnlyHan.contains(char)) return 's';
+    if (_traditionalOnlyHan.contains(char)) return 't';
+  }
+  return null;
+}
+
 /// Whether [text] is worth a request into [targetLanguage].
 ///
 /// The detected *language* is compared with the target's base language,
@@ -184,7 +247,22 @@ bool hasNonLatinScript(String text) {
 bool needsTranslation(String text, {required String targetLanguage}) {
   final detected = detectLanguage(text);
   if (detected == null) return true;
-  return detected != baseLanguageOf(targetLanguage);
+  final base = baseLanguageOf(targetLanguage);
+  if (detected != base) return true;
+  // Both chinese targets carry the same detected language — the
+  // scripts decide, and the engines perform the conversion (zh-CN,
+  // zh-TW). A text whose script already matches the target stays; an
+  // undecidable text translates anyway.
+  if (base == 'zh') {
+    // No script-exclusive character: the text is assumed to already
+    // carry the target's script — the common reading is a reader
+    // meeting text of their own script, and a conversion that changes
+    // nothing spends the engine for it.
+    final script = _hanScript(text);
+    if (script == null) return false;
+    return script != (targetLanguage == 'zh_Hant' ? 't' : 's');
+  }
+  return false;
 }
 
 /// The source language a batch of texts rides an engine with.

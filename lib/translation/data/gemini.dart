@@ -90,7 +90,13 @@ class GeminiTranslationService implements TranslationService {
         },
       );
     } on DioException catch (error) {
-      throw TranslationException('gemini request failed: ${error.message}');
+      throw TranslationException(
+        'gemini request failed: ${error.message}',
+        // The free tier's spent allowance answers 429
+        // (RESOURCE_EXHAUSTED): the run stops instead of feeding the
+        // limit window with retries it will refuse.
+        exhaustsQuota: error.response?.statusCode == 429,
+      );
     }
     final text = parseGeminiResponse(response.data);
     return TranslationResult(

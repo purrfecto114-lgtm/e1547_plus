@@ -1,5 +1,50 @@
 # Changelog
 
+## [22.12.1-rc.14] - 2026-12-14
+
+### Fixed
+- an empty answer no longer shows as a blank and no longer rides into
+  the cache: an engine that answers nothing gets the source text back
+  (issue #57), a blank row an older version left behind is asked again
+  on the first page that shows the text, and nothing an engine cannot
+  translate is stored as a hole for the tag chips to swallow (issue
+  #54)
+- han text translates between the two chinese scripts: a simplified
+  post reaches a traditional reader and the mirror — the shipped
+  zh_Hant audience never saw a translation at all
+- a failed batch of one no longer retries itself; the controller's own
+  disposal retires the runs it holds; an allowance the engine spent
+  answers once (deepl 456, azure 403, the llm 429s) instead of feeding
+  the wall with refusals; the fallback retry rides transport failures
+  only
+- the page's own run defers off the build phase and the late texts it
+  translates join the controller's registry — an engine or language
+  wipe refetches them instead of stranding them on their originals;
+  the failure notice only speaks where translations are showing
+- [spoilers] and [section,expanded] pair up again; a tag an engine
+  orphaned inside a code block stays the source's literal word; the
+  spacing sweep rides the residue's own removal only; [color] and
+  [sup]/[sub] nest through the depth cap; a truncated emoji costs one
+  replacement character, not the post
+- an invalidation landing mid-fetch still refetches; a success's own
+  data decides whether another page exists; the connector reads both
+  error families; the explicit id search asks for hidden posts; a
+  denylist edit re-filters the open comment list; the children strip
+  follows the verdicts that flip after the bulk answer
+- a recycled player claims initialized only once its new video's first
+  frame has rendered, and a post change in the gallery re-leases the
+  new post's player at once — the watched video can no longer be
+  stopped under the reader by a background prefetch
+- the task's snackbar closes itself instead of whatever is current; an
+  empty task renders an indeterminate bar; refresh controllers die
+  with their lists; F5 refreshes the list on top only; a mouse wheel
+  cannot finish a swipe-to-dismiss; an empty drawer builds;
+  credentials carrying a plus parse again; follow progress stays
+  within 0..1
+- the release watch disables itself on the give-up paths, the asset
+  count is derived from its own list, and the release metadata trio is
+  gated at PR time
+
 ## [22.12.1-rc.13] - 2026-12-13
 
 ### Fixed
@@ -3274,3 +3319,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.11]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.10+272...22.12.1-rc.11+273
 [22.12.1-rc.12]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.11+273...22.12.1-rc.12+274
 [22.12.1-rc.13]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.12+274...22.12.1-rc.13+275
+[22.12.1-rc.14]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.13+275...22.12.1-rc.14+276

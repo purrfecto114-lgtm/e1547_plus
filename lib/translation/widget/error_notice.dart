@@ -18,6 +18,16 @@ class TranslationErrorNotice extends StatelessWidget {
     final controller = TranslationScope.watch(context);
     final error = controller?.error;
     if (error == null) return const SizedBox.shrink();
+    // The controller is the app-wide one, and its error outlives the
+    // switch state that produced it: a page that turned its own
+    // translation off — or a reader behind a global off — shows no
+    // translation that could have failed, and the notice would sit
+    // under every post naming a run nothing on the screen asked for.
+    // It only speaks where translations are actually showing.
+    final showing =
+        TranslationPageScope.read(context)?.showsTranslations ??
+        (controller?.enabled ?? false);
+    if (!showing) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(

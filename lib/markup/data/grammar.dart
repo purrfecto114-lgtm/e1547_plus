@@ -62,7 +62,17 @@ class DTextGrammar {
     _activeCloses.clear();
     _singleNewlineDepth = 0;
     _blockDepth = 0;
-    final sanitised = _hasUnencodableScalar(input) ? '' : input;
+    // One truncated emoji from a bad client paste used to blank the
+    // whole document — the empty fallback traded one broken character
+    // for every word on the page. The scalar the parser cannot carry
+    // is replaced, and the reader keeps the rest of the post.
+    final sanitised = _hasUnencodableScalar(input)
+        ? String.fromCharCodes(
+            input.runes.map(
+              (rune) => (rune >= 0xD800 && rune <= 0xDFFF) ? 0xFFFD : rune,
+            ),
+          )
+        : input;
     final result = _document.parse(sanitised);
     if (result is Success<DTextDocument>) {
       return _capThumbIdType(result.value);
@@ -1087,7 +1097,10 @@ class DTextGrammar {
         _supSubDepth++;
         return dropped;
       }),
-      _inlineContainerBody(inline, close),
+      // The sup/sub depth only degrades the wrapper — the body still
+      // recursed once per tag. The inline cap fails the match at the
+      // depth, degrading the tag to text like every other container.
+      _withInlineDepth(_inlineContainerBody(inline, close)),
       close.optional(),
     ).toSequenceParser().map((parts) {
       _supSubDepth--;
@@ -1104,7 +1117,11 @@ class DTextGrammar {
       string('[color=', ignoreCase: true),
       pattern('^]\n').plusString(),
       char(']'),
-      _inlineContainerBody(inline, close),
+      // The depth cap is what keeps a hostile body of ten thousand
+      // [color=red]s from walking the parser past the isolate stack —
+      // the same cap the [b] family rides; without it this body was
+      // the one uncapped recursive inline container left.
+      _withInlineDepth(_inlineContainerBody(inline, close)),
       close.optional(),
     ).toSequenceParser().map(
       (parts) => DTextColor(color: parts.$2, children: parts.$4),

@@ -84,7 +84,12 @@ class GlmTranslationService implements TranslationService {
         },
       );
     } on DioException catch (error) {
-      throw TranslationException('glm request failed: ${error.message}');
+      throw TranslationException(
+        'glm request failed: ${error.message}',
+        // The allowance's refusal answers 429 and dooms the run's
+        // remaining requests the same way gemini's does.
+        exhaustsQuota: error.response?.statusCode == 429,
+      );
     }
     final data = response.data;
     final choices = data?['choices'];

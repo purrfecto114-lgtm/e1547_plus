@@ -88,6 +88,11 @@ class MicrosoftTranslationService implements TranslationService {
       final suffix = details.isEmpty ? error.message : details;
       throw TranslationException(
         'microsoft request failed$statusText: $suffix',
+        // A 403 names a terminal refusal — the allowance is spent or
+        // the credentials are wrong, and every request behind it
+        // answers the same. A 429 is throttling and answers the next
+        // second, so it stays retryable.
+        exhaustsQuota: status == 403,
       );
     }
     final answers = parseMicrosoftResponse(response.data, request.texts.length);

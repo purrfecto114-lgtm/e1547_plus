@@ -388,7 +388,13 @@ class _ZoomableState extends State<Zoomable> with TickerProviderStateMixin {
             focalPointDelta: -delta,
           ),
         );
-        _onEnd(ScaleEndDetails());
+        // A pointer-signal interaction is no finger lift: the zero
+        // pointer count made _onEnd answer the spare-dismiss callback
+        // with a zero-velocity end — a mouse wheel could complete the
+        // swipe-to-dismiss a finger had begun. The sentinel finger
+        // keeps the verdict in the cancel branch, where a dismiss that
+        // never engaged cancels harmlessly.
+        _onEnd(ScaleEndDetails(pointerCount: 1));
         return;
       case PointerScrollEvent(:final Offset scrollDelta):
         if (scrollDelta.dy == 0) return;
@@ -407,7 +413,9 @@ class _ZoomableState extends State<Zoomable> with TickerProviderStateMixin {
         scale: change,
       ),
     );
-    _onEnd(ScaleEndDetails());
+    // The same sentinel the trackpad branch rides: no finger, no
+    // spare end.
+    _onEnd(ScaleEndDetails(pointerCount: 1));
   }
 
   @override

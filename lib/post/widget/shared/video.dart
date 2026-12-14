@@ -778,6 +778,16 @@ class PostVideoRouteState extends State<PostVideoRoute> {
       } else if (!VideoService.hasActivePlayer) {
         unawaited(VideoWakelock.disable());
       }
+      // The release only frees the old player — nothing schedules the
+      // fetch of the new post's one: release's notify reaches the
+      // refused keys only, and didChangeDependencies does not re-run
+      // for a widget update. The state sat here unleased until an
+      // unrelated notify — evictable by any background prefetch, so
+      // the video the reader was watching could be stopped under them.
+      // The dependencies body is the acquisition; run it directly
+      // (_carriedPosition was reset above, so the new post opens from
+      // its own start).
+      didChangeDependencies();
     }
   }
 

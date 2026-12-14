@@ -59,8 +59,11 @@ class _QueryOnceConnectorState<S, R> extends State<QueryOnceConnector<S, R>> {
     // are real. An error state still carries the previous pages — the
     // cache keeps them — and firing on it would, on an offline start,
     // mark follows seen for data the network never confirmed, which
-    // reads as phantom new posts after every restart.
-    if (state is QueryError) return;
+    // reads as phantom new posts after every restart. Both query
+    // families carry such a state and the sealed types share no base —
+    // an InfiniteQueryError slipping past this guard fired the request
+    // on cached pages for five of the six connectors.
+    if (state is QueryError || state is InfiniteQueryError) return;
     final request = widget.getRequest(context, state);
     if (request == null) return;
     _sent = true;

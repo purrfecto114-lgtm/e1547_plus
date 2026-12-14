@@ -211,7 +211,13 @@ class TranslationController extends ChangeNotifier {
       final remaining = <String>[];
       for (final text in pending) {
         final cached = await repository.get(service.cacheKey, target, text);
-        if (cached != null) {
+        // A blank answer is no answer: an engine that once answered
+        // nothing (issue #57) left rows the screen renders as holes.
+        // Reading one is the same as never having asked — the text
+        // rides out to the engine again, and the next put overwrites
+        // the row. Every reader still carrying such rows heals their
+        // cache on the first page that shows the text again.
+        if (cached != null && cached.trim().isNotEmpty) {
           if (epoch == _epoch) {
             _translations[text] = cached;
           }
@@ -261,6 +267,12 @@ class TranslationController extends ChangeNotifier {
           final restored = protectors[source]!.restore(
             collected[source]!.join(),
           );
+          // A blank answer is not a translation: nothing here renders,
+          // and the row it would leave turns the text into a hole for
+          // every reader to come (issue #57). The text keeps its
+          // original on the screen, nothing is stored, and the next
+          // reader's run asks the engine again.
+          if (restored.trim().isEmpty) return;
           await repository.put(service.cacheKey, target, source, restored);
           if (epoch == _epoch) {
             _translations[source] = restored;
@@ -322,27 +334,32 @@ class TranslationController extends ChangeNotifier {
             // its own recovers the batch's texts: a single-text request
             // cannot lose its place in a count, and the ones the
             // engine still refuses stay in the original language with
-            // the failure that names them.
-            for (var i = 0; i < batch.texts.length; i++) {
-              if (retired || epoch != _epoch) break;
-              try {
-                final single = await service.translate(
-                  TranslationRequest(
-                    texts: [batch.texts[i]],
-                    targetLanguage: target,
-                    sourceLanguage: batchSource,
-                  ),
-                  cancelToken: cancelToken,
-                );
-                if (single.texts.length != 1) {
-                  throw const TranslationException(
-                    'the engine sent a different number of answers',
+            // the failure that names them. A failed batch of one has
+            // lost nothing a repeat could recover — the retry below is
+            // for counts, and a count of one sent out twice only pays
+            // the engine twice for the same refusal.
+            if (batch.texts.length > 1) {
+              for (var i = 0; i < batch.texts.length; i++) {
+                if (retired || epoch != _epoch) break;
+                try {
+                  final single = await service.translate(
+                    TranslationRequest(
+                      texts: [batch.texts[i]],
+                      targetLanguage: target,
+                      sourceLanguage: batchSource,
+                    ),
+                    cancelToken: cancelToken,
                   );
-                }
-                await landSegment(segmentOwners[offset + i], single.texts[0]);
-              } on TranslationException catch (error) {
-                if (epoch == _epoch) {
-                  _error = error.message;
+                  if (single.texts.length != 1) {
+                    throw const TranslationException(
+                      'the engine sent a different number of answers',
+                    );
+                  }
+                  await landSegment(segmentOwners[offset + i], single.texts[0]);
+                } on TranslationException catch (error) {
+                  if (epoch == _epoch) {
+                    _error = error.message;
+                  }
                 }
               }
             }
@@ -491,9 +508,12 @@ class TranslationController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _pendingRegistration.clear();
-    // The runs in flight hold engine requests open; a controller going
-    // away must stop them, not leave them to time out on their own.
-    _cancelRunTokens();
+    // The runs in flight are retired before their requests are cut: a
+    // run left walking after a dispose would re-ask every remaining
+    // batch on the cancelled token and write its error onto a dead
+    // controller. service.dart names the controller's own disposal a
+    // retirement cause; this is what makes it one.
+    _retireRuns();
     super.dispose();
   }
 

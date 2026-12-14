@@ -61,11 +61,15 @@ class GoogleTranslationService implements TranslationService {
         cancelToken: cancelToken,
       );
       return result;
-    } on TranslationException {
+    } on TranslationException catch (error) {
       // A rate-limited or unreachable primary endpoint gets one retry
-      // on the fallback, which rides its own quota; a shape error the
-      // primary already answered correctly would fail there too, and
-      // the first exception is the more honest one to rethrow.
+      // on the fallback, which rides its own quota. A shape error the
+      // primary already answered would fail there too, and the first
+      // exception is the more honest one to rethrow — so a transport
+      // failure is the only one that retries (the marker below names
+      // it), and a cancelled run retries nothing.
+      if (error is! _GoogleTransportException) rethrow;
+      if (cancelToken?.isCancelled ?? false) rethrow;
       return _translate(request, fallback: true, cancelToken: cancelToken);
     }
   }
@@ -100,7 +104,12 @@ class GoogleTranslationService implements TranslationService {
         data: {'q': request.texts},
       );
     } on DioException catch (error) {
-      throw TranslationException('google request failed: ${error.message}');
+      // The fallback retry rides on this marker: a transport failure is
+      // the endpoint's own (rate limit, unreachable), while a shape
+      // error below means the primary answered and the answer is bad.
+      throw _GoogleTransportException(
+        'google request failed: ${error.message}',
+      );
     }
     final data = response.data;
     if (data == null) {
@@ -108,14 +117,14 @@ class GoogleTranslationService implements TranslationService {
     }
     final answers = <String>[];
     if (data.length == request.texts.length) {
-      for (final entry in data) {
+      for (var i = 0; i < data.length; i++) {
         final parsed = fallback
-            ? _parseFallbackAnswer(entry)
-            : parseGoogleResponse(entry);
+            ? _parseFallbackAnswer(data[i])
+            : parseGoogleResponse(data[i]);
         if (parsed == null) {
           throw const TranslationException('google sent no translation');
         }
-        answers.add(parsed);
+        answers.add(_answer(parsed, request.texts[i]));
       }
     } else if (request.texts.length == 1) {
       final parsed = fallback
@@ -124,7 +133,7 @@ class GoogleTranslationService implements TranslationService {
       if (parsed == null) {
         throw const TranslationException('google sent no translation');
       }
-      answers.add(parsed);
+      answers.add(_answer(parsed, request.texts.first));
     } else {
       throw TranslationException(
         'google sent ${data.length} answers '
@@ -134,6 +143,25 @@ class GoogleTranslationService implements TranslationService {
     return TranslationResult(texts: answers);
   }
 }
+
+/// A transport-level failure (rate limit, unreachable endpoint) — the
+/// only kind of failure the fallback endpoint is allowed to answer.
+class _GoogleTransportException extends TranslationException {
+  const _GoogleTransportException(super.message);
+}
+
+/// The answer a slot carries: the translation, or the source itself
+/// when the engine answered nothing.
+///
+/// The endpoints answer an empty string for inputs they cannot
+/// translate — a run of emoji, a lone symbol — and an empty answer
+/// that rode into the cache left the text a blank on the screen and a
+/// hole in every page that showed it afterwards (issue #57). An empty
+/// answer is not a translation: the source echoes back, so the screen
+/// keeps the original and the cache holds a row that says exactly
+/// that.
+String _answer(String parsed, String original) =>
+    parsed.trim().isEmpty ? original : parsed;
 
 /// Maps an app language code onto the engine's own.
 ///
@@ -161,7 +189,8 @@ String? parseGoogleResponse(dynamic json) {
     if (segment is! List || segment.isEmpty) {
       throw const TranslationException('unexpected translation segment');
     }
-    buffer.write('${segment[0]}');
+    final piece = segment[0];
+    if (piece != null) buffer.write(piece);
   }
   return buffer.toString();
 }

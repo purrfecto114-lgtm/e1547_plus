@@ -231,7 +231,10 @@ class MarkupProtector {
     });
     // Removing a residue at the text's start or a doubled space it
     // leaves behind would otherwise trade a stray digit for stray
-    // whitespace.
+    // whitespace. The sweep is whole-text on purpose: adjacent
+    // placeholders share one source space and each reapplication
+    // answers it, so a round trip answers doubles the source never
+    // had — the id-link round trip pins the collapse.
     final whitespaceTrimmed = residueCleaned
         .replaceAll(RegExp(r' {2,}'), ' ')
         .trimLeft();
@@ -282,6 +285,27 @@ class MarkupProtector {
     'code',
   ];
 
+  /// The openers and closers whose spelling the generic `\[$tag\]`
+  /// shape misses.
+  ///
+  /// The grammar accepts a plural `[spoilers]` open and close (and
+  /// renders a stray `[/spoilers]` as literal text, so the plural is a
+  /// real spelling), and a `[section,expanded]` open. A pair pass that
+  /// reads only the bare spelling leaves the odd one unbalanced: an
+  /// eaten partner's survivor then swallows every block after it or
+  /// shows as a bare literal tag — exactly what this pass exists to
+  /// prevent.
+  static final Map<String, RegExp> _openerOverrides = {
+    'spoiler': RegExp(r'\[spoilers?(?:=[^\]]*)?\]', caseSensitive: false),
+    'section': RegExp(
+      r'\[section(?:=[^\]]*|,expanded(?:=[^\]]*)?)?\]',
+      caseSensitive: false,
+    ),
+  };
+  static final Map<String, RegExp> _closerOverrides = {
+    'spoiler': RegExp(r'\[/spoilers?\]', caseSensitive: false),
+  };
+
   /// Drops the tags an engine left without their partner — except a
   /// quote, which gets its partner re-synthesized instead.
   ///
@@ -301,8 +325,11 @@ class MarkupProtector {
   String _balancePairs(String text) {
     var result = text;
     for (final tag in _pairedTags) {
-      final opener = RegExp('\\[$tag(?:=[^\\]]*)?\\]', caseSensitive: false);
-      final closer = RegExp('\\[/$tag\\]', caseSensitive: false);
+      final opener =
+          _openerOverrides[tag] ??
+          RegExp('\\[$tag(?:=[^\\]]*)?\\]', caseSensitive: false);
+      final closer =
+          _closerOverrides[tag] ?? RegExp('\\[/$tag\\]', caseSensitive: false);
       final matches = <(int, int, bool)>[];
       for (final match in opener.allMatches(result)) {
         matches.add((match.start, match.end, true));
@@ -326,9 +353,14 @@ class MarkupProtector {
           // quote plausibly began at.
           final insertAt = _paragraphStartBefore(result, start);
           insertions.add((insertAt, '[quote]'));
-        } else {
+        } else if (!_insideCodeBlock(result, start)) {
           removals.add((start, end));
         }
+        // An orphan inside a code block stays: the block's content is
+        // verbatim, and the source may well have written the tag as
+        // content — deleting it rewrites the text the reader asked to
+        // see (a tutorial's `syntax: [quote] opens a quote` lost its
+        // word for it). The grammar renders the literal harmlessly.
       }
       for (final (start, end) in openStack) {
         if (tag == 'quote' && !_insideCodeBlock(result, start)) {
@@ -336,7 +368,7 @@ class MarkupProtector {
           // opener. The quote closes at the end of the paragraph the
           // opener begins in.
           insertions.add((_paragraphEndAfter(result, end), '[/quote]'));
-        } else {
+        } else if (!_insideCodeBlock(result, start)) {
           removals.add((start, end));
         }
       }

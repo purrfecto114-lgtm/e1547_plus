@@ -58,8 +58,15 @@ class FollowSync {
   Object? get error => _error;
   Object? _error;
 
-  Stream<double> get progress =>
-      _remaining.stream.map((e) => _total == null ? 0 : e / _total!);
+  Stream<double> get progress => _remaining.stream.map((e) {
+    // An empty first batch sets the total to zero — 0/0 answered
+    // NaN — and a later, larger batch pushed the remaining count
+    // past it, answering a value outside 0..1. Both readings are
+    // clamped to the range the progress listeners render.
+    final total = _total;
+    if (total == null || total <= 0) return 0.0;
+    return (e / total).clamp(0.0, 1.0);
+  });
 
   late final StreamController<int> _remaining = BehaviorSubject()
     ..stream.listen(

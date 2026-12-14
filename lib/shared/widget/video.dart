@@ -161,6 +161,7 @@ class VideoPlayer extends Player {
     defer = null;
     _failed = false;
     _hasParams = false;
+    _rendered = false;
     _update();
     // The headers of the last load are reused when a deferred player is
     // started through [play], which has no headers of its own.
@@ -168,6 +169,19 @@ class VideoPlayer extends Player {
     await open(
       Media(media, start: position, httpHeaders: _headers),
       play: play,
+    );
+    // The constructor's first-frame answer named the video this pooled
+    // player played before: without a re-arm per open, `initialized`
+    // flipped true the moment the new media's params arrived — the
+    // sample image dropped for a transparent surface and the play
+    // arrow replaced the hexagon for the whole pre-first-frame window.
+    unawaited(
+      controller.waitUntilFirstFrameRendered
+          .then((_) {
+            _rendered = true;
+            _update();
+          })
+          .catchError((_) {}),
     );
   }
 

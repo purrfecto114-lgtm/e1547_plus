@@ -72,7 +72,7 @@ extension PostQuerying on PostClient {
         key: [...queryKey, 'page_of_ids', ids.join(',')],
         getNextArg: (state) => state == null || state.args.isEmpty ? 1 : null,
         config: pagedObjectIdConfig(),
-        queryFn: (_) => byIds(ids: ids).then(postCache.savePage),
+        queryFn: (_) => byIds(ids: ids, hidden: true).then(postCache.savePage),
       );
 
   InfiniteQuery<List<int>, Object> usePage({required QueryMap? query}) {

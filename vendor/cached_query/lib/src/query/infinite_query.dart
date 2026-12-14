@@ -404,7 +404,13 @@ final class InfiniteQuery<T, Arg>
         switch (data) {
           case Some<InfiniteQueryData<T, Arg>>(:final value):
             _onSuccess?.call(value);
-            final nextPage = hasNextPage();
+            // The flags read the fresh data, not the state the subject
+            // still holds: this Success's own value decides whether
+            // another page exists — a verdict computed from the
+            // previous state ran one cycle behind, and every list that
+            // reached its end fired one extra empty page turn before
+            // settling.
+            final nextPage = _getNextArg(value) != null;
             _setState(
               InfiniteQueryStatus.success(
                 hasReachedMax: !nextPage,

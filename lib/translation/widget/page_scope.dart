@@ -222,8 +222,31 @@ class TranslationPageController extends ChangeNotifier {
     // coalescing window, once through the page's own run — and the
     // page's reader already decided this page pays its own requests.
     if (_override == true && !controller.enabled) {
-      await controller.translateAll(fresh);
-      return;
+      // The text also joins the controller's own registry: the global
+      // switch is off, so the registration sends nothing — but it puts
+      // the text where a later engine or language change refetches it.
+      // Late texts that answered through this page's own run used to
+      // strand on their originals after a wipe: the refetch reached
+      // only registered texts, and a page re-toggle runs nothing while
+      // the global switch is on.
+      unawaited(controller.addTexts(fresh));
+      // The registration rides a widget's build: a synchronous run
+      // notifies the scope while the building widget's element is
+      // mid-build — an ancestor of the current target, which flutter
+      // rejects. The controller defers its own registrations for the
+      // same reason; the page's run defers with it, and the returned
+      // future still completes when the answers are in.
+      final done = Completer<void>();
+      scheduleMicrotask(() async {
+        try {
+          await controller.translateAll(fresh);
+        } catch (error, stackTrace) {
+          done.completeError(error, stackTrace);
+          return;
+        }
+        done.complete();
+      });
+      return done.future;
     }
     unawaited(controller.addTexts(fresh));
   }
