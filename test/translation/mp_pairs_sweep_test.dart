@@ -53,6 +53,5 @@ void main() {
       expect(restored, contains('[quote]'));
       expect(restored, contains('and tail'));
     });
-
   });
 }
