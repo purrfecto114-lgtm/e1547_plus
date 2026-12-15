@@ -273,4 +273,79 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('an engine switch re-runs a self-translated page (issue #52)', (
+    tester,
+  ) async {
+    // The page translates on its own while the global switch stays
+    // off, and the reader switches the engine from the settings.
+    await page.addTexts(['one first text']);
+    await tester.pumpWidget(wrap(const DText('one first text')));
+    await page.toggle();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('translated:one first text', findRichText: true),
+      findsOneWidget,
+    );
+
+    controller.setService(_OtherFakeService());
+    await tester.pumpAndSettle();
+
+    // The wipe reached this page's answers, and its own switch still
+    // reads on — so the new engine's words must arrive on their own:
+    // the reader should not have to tap the switch a second time.
+    expect(page.showsTranslations, isTrue);
+    expect(
+      find.text('other:one first text', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.text('translated:one first text', findRichText: true),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a language change re-runs a self-translated page', (
+    tester,
+  ) async {
+    await page.addTexts(['one first text']);
+    await tester.pumpWidget(wrap(const DText('one first text')));
+    await page.toggle();
+    await tester.pumpAndSettle();
+    expect(
+      find.text('translated:one first text', findRichText: true),
+      findsOneWidget,
+    );
+
+    controller.setTargetLanguage('ja');
+    await tester.pumpAndSettle();
+
+    expect(page.showsTranslations, isTrue);
+    expect(
+      find.text('translated:one first text', findRichText: true),
+      findsOneWidget,
+    );
+  });
+}
+
+class _OtherFakeService implements TranslationService {
+  @override
+  String get id => 'other';
+
+  @override
+  String get cacheKey => id;
+
+  @override
+  int get maxTextsPerRequest => 20;
+
+  @override
+  int get maxCharactersPerRequest => 4000;
+
+  @override
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async => TranslationResult(
+    texts: [for (final text in request.texts) 'other:$text'],
+  );
 }
