@@ -178,6 +178,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsBlacklist => '黑名单';
 
   @override
+  String get blacklistEnable => '启用黑名单';
+
+  @override
+  String get blacklistEnableHint => '关闭后，帖子不再按黑名单隐藏';
+
+  @override
+  String get updaterPendingTitle => '已下载的更新尚未安装';
+
+  @override
+  String get updaterPendingAction => '继续安装';
+
+  @override
+  String get translationQuotaExhausted => '翻译引擎的每日配额已用尽。配额会自动重置，或改用其他引擎。';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2959,6 +2974,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsBlacklist => '黑名單';
+
+  @override
+  String get blacklistEnable => '啟用黑名單';
+
+  @override
+  String get blacklistEnableHint => '關閉後，貼文不再按黑名單隱藏';
+
+  @override
+  String get updaterPendingTitle => '已下載的更新尚未安裝';
+
+  @override
+  String get updaterPendingAction => '繼續安裝';
+
+  @override
+  String get translationQuotaExhausted => '翻譯引擎的每日配額已用盡。配額會自動重置，或改用其他引擎。';
 
   @override
   String tagsBlocked(num count) {

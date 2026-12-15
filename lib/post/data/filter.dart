@@ -1,6 +1,7 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -8,12 +9,25 @@ part 'filter.freezed.dart';
 
 class PostFilter extends FilterController<Post>
     implements ValueNotifier<PostFilterValue> {
-  PostFilter(this.client, [PostFilterValue? value])
+  PostFilter(this.client, {this.settings, PostFilterValue? value})
     : _value = value ?? const PostFilterValue() {
     client.traits.addListener(_updateDenyList);
+    settings?.denylistEnabled.addListener(_updateDenyList);
   }
 
   final Client client;
+
+  /// The app settings, when the creator has them: the denylist's
+  /// master switch rides here. Without them the list enforces itself,
+  /// the way it always has — a filter built by code that cannot see
+  /// the switch never claimed to honor it.
+  final Settings? settings;
+
+  /// The list the filter judges by: the traits' entries while the
+  /// master switch is on, nothing while it is off.
+  List<String> get denylist => settings?.denylistEnabled.value ?? true
+      ? client.traits.value.denylist
+      : const [];
 
   PostFilterValue _value;
 
@@ -147,7 +161,7 @@ class PostFilter extends FilterController<Post>
 
     if (cached == null ||
         (!identical(cached.post, post) && cached.hash != post.hashCode)) {
-      final deniers = post.getDeniers(client.traits.value.denylist).toList();
+      final deniers = post.getDeniers(denylist).toList();
       _filterCache[post.id] = (
         post: post,
         hash: post.hashCode,
@@ -203,12 +217,13 @@ class PostFilter extends FilterController<Post>
   @override
   void dispose() {
     client.traits.removeListener(_updateDenyList);
+    settings?.denylistEnabled.removeListener(_updateDenyList);
     super.dispose();
   }
 }
 
 class FavoritePostFilter extends PostFilter {
-  FavoritePostFilter(super.client, [super.value]);
+  FavoritePostFilter(super.client, {super.settings, super.value});
 
   @override
   bool allows(PostSummary post) {

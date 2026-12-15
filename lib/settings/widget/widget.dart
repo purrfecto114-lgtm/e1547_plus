@@ -10,3 +10,4 @@ export 'settings.dart';
 export 'text.dart';
 export 'translation_import.dart';
 export 'translation_section.dart';
+export 'update_resume.dart';

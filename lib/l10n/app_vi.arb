@@ -92,6 +92,12 @@
   "sectionStorage": "Bộ nhớ",
   "sectionDevelopment": "Phát triển",
   "settingsBlacklist": "Danh sách chặn",
+  "blacklistEnable": "Bật danh sách chặn",
+  "blacklistEnableHint": "Khi tắt, danh sách chặn không ẩn bài nào",
+  "updaterPendingTitle": "Bản cập nhật đã tải xuống chưa được cài đặt",
+  "updaterPendingAction": "Cài đặt",
+  "translationQuotaExhausted": "Hạn mức hàng ngày của công cụ dịch đã hết. Nó sẽ tự đặt lại, hoặc chuyển sang công cụ khác.",
+
   "tagsBlocked": "{count, plural, =1{1 tag bị chặn} other{{count} tag bị chặn}}",
   "@tagsBlocked": {
     "placeholders": {

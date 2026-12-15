@@ -181,6 +181,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsBlacklist => 'Liste noire';
 
   @override
+  String get blacklistEnable => 'Activer la liste noire';
+
+  @override
+  String get blacklistEnableHint =>
+      'Désactivée, la liste noire ne masque plus rien';
+
+  @override
+  String get updaterPendingTitle =>
+      'La mise à jour téléchargée n\'a pas encore été installée';
+
+  @override
+  String get updaterPendingAction => 'Installer';
+
+  @override
+  String get translationQuotaExhausted =>
+      'Le quota quotidien du moteur de traduction est épuisé. Il se rétablit de lui-même, ou choisissez un autre moteur.';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

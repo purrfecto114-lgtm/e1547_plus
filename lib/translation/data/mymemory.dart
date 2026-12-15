@@ -151,11 +151,29 @@ class MyMemoryTranslationService implements TranslationService {
       );
     }
     final data = response.data;
+    // The service states its failures twice: as the HTTP status the
+    // transport sees, and as a status code plus warning inside a body
+    // that can travel under HTTP 200. Reading only the transport's
+    // verdict once rendered the warning itself as the translation.
+    final responseStatus = data?['responseStatus'];
+    if (responseStatus == 429 ||
+        (responseStatus is String && int.tryParse(responseStatus) == 429)) {
+      throw const TranslationException(
+        'mymemory daily quota exhausted (429)',
+        exhaustsQuota: true,
+      );
+    }
     final translated = data?['responseData'] is Map
         ? (data!['responseData'] as Map)['translatedText']
         : null;
     if (translated is! String || translated.isEmpty) {
       throw const TranslationException('mymemory sent no translation');
+    }
+    if (translated.startsWith('MYMEMORY WARNING')) {
+      throw const TranslationException(
+        'mymemory daily quota exhausted (429)',
+        exhaustsQuota: true,
+      );
     }
     // The service states its refusals in the answer's status, and
     // some of them also ride the translated text as a banner — the

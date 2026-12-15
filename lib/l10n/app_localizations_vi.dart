@@ -181,6 +181,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsBlacklist => 'Danh sách chặn';
 
   @override
+  String get blacklistEnable => 'Bật danh sách chặn';
+
+  @override
+  String get blacklistEnableHint => 'Khi tắt, danh sách chặn không ẩn bài nào';
+
+  @override
+  String get updaterPendingTitle =>
+      'Bản cập nhật đã tải xuống chưa được cài đặt';
+
+  @override
+  String get updaterPendingAction => 'Cài đặt';
+
+  @override
+  String get translationQuotaExhausted =>
+      'Hạn mức hàng ngày của công cụ dịch đã hết. Nó sẽ tự đặt lại, hoặc chuyển sang công cụ khác.';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

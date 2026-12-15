@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Keeps a horizontal pager's own drags out of the system gesture
 /// zones.
@@ -14,13 +15,45 @@ import 'package:flutter/material.dart';
 /// the system, paging starts inboard — the same split the dismiss
 /// drag already gets.
 class SystemGestureScroll extends StatefulWidget {
-  const SystemGestureScroll({super.key, required this.child});
+  const SystemGestureScroll({super.key, required this.child, this.claimEdges});
 
   final Widget child;
+
+  /// Whether the band of the screen edges is claimed back from the
+  /// system's gestures while this scrollable is mounted — the
+  /// galleries, whose page turns want the reach a back gesture takes
+  /// from them. Off, nothing is claimed and the verdict concedes the
+  /// edges as before.
+  final bool? claimEdges;
+
+  bool get _claims => claimEdges ?? false;
 
   @override
   State<SystemGestureScroll> createState() => _SystemGestureScrollState();
 }
+
+/// The vertical band the app claims from the system's edge gestures,
+/// in global logical coordinates, or null when the device carries no
+/// horizontal gesture insets.
+///
+/// Android caps what an app may exclude per edge (200dp on current
+/// releases); the band takes that cap, centered on the screen so it
+/// covers the reach a page turn actually starts from. The geometry is
+/// shared by the claim that reports it and the verdict that admits it,
+/// so the two can never disagree about whose drag it is.
+Rect? gestureExclusionBand(BuildContext context) {
+  final insets = MediaQuery.systemGestureInsetsOf(context);
+  if (insets.left <= 0 && insets.right <= 0) return null;
+  final size = MediaQuery.sizeOf(context);
+  final band = 200.0 < size.height ? 200.0 : size.height;
+  final top = (size.height - band) / 2;
+  return Rect.fromLTRB(0, top, size.width, top + band);
+}
+
+/// The channel that carries the exclusion rects to the host view.
+/// Off android — desktop, iOS, tests — nothing answers and the call
+/// is a no-op.
+const MethodChannel _gestureChannel = MethodChannel('e1547/gesture');
 
 class _SystemGestureScrollState extends State<SystemGestureScroll> {
   final ValueNotifier<bool> _inGestureZone = ValueNotifier<bool>(false);
@@ -41,12 +74,59 @@ class _SystemGestureScrollState extends State<SystemGestureScroll> {
         inGestureZone: _inGestureZone,
       ).applyTo(behavior.getScrollPhysics(context)),
     );
+    if (widget._claims) _claim();
   }
 
   @override
   void dispose() {
+    // The claim is global to the host view: leaving without clearing
+    // it would keep the edges app-owned on screens that never asked.
+    if (widget._claims) _send(const []);
     _inGestureZone.dispose();
     super.dispose();
+  }
+
+  void _claim() {
+    final Rect? band = gestureExclusionBand(context);
+    if (band == null) {
+      // A button-nav device carries no gesture insets: nothing to
+      // claim, and the empty list clears any stale one.
+      _send(const []);
+      return;
+    }
+    final view = View.of(context);
+    final double scale = view.devicePixelRatio;
+    final double width = view.physicalSize.width;
+    final insets = MediaQuery.systemGestureInsetsOf(context);
+    final int top = (band.top * scale).round();
+    final int bottom = (band.bottom * scale).round();
+    _send([
+      if (insets.left > 0)
+        {
+          'left': 0,
+          'top': top,
+          'right': (insets.left * scale).round(),
+          'bottom': bottom,
+        },
+      if (insets.right > 0)
+        {
+          'left': (width - insets.right * scale).round(),
+          'top': top,
+          'right': width.round(),
+          'bottom': bottom,
+        },
+    ]);
+  }
+
+  void _send(List<Map<String, int>> rects) {
+    if (kIsWeb) return;
+    _gestureChannel
+        .invokeMethod('setGestureExclusionRects', {'rects': rects})
+        .catchError((_) {
+          // A host without the handler (desktop, iOS, older android) keeps
+          // its gestures whole; the claim is best-effort by design.
+          return null;
+        });
   }
 
   @override
@@ -57,7 +137,15 @@ class _SystemGestureScrollState extends State<SystemGestureScroll> {
           final Rect free = MediaQuery.systemGestureInsetsOf(
             context,
           ).deflateRect(Offset.zero & MediaQuery.sizeOf(context));
-          _inGestureZone.value = !free.contains(event.position);
+          // The band the app claimed back from the system is app
+          // territory again: a drag that starts in it pages, edge or
+          // not.
+          final Rect? band = widget._claims
+              ? gestureExclusionBand(context)
+              : null;
+          _inGestureZone.value =
+              !free.contains(event.position) &&
+              !(band?.contains(event.position) ?? false);
         }
         _pointers.add(event.pointer);
       },

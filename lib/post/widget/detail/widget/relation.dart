@@ -4,6 +4,7 @@ import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
@@ -201,7 +202,8 @@ class PostThumbnail extends StatelessWidget {
     if (context.read<FilterController<Post>?>() != null) return thumbnail;
     final Client client = context.watch<Client>();
     return FilterControllerProvider<PostFilter, Post>(
-      create: (_) => PostFilter(client),
+      create: (context) =>
+          PostFilter(client, settings: context.read<Settings>()),
       keys: (_) => [client],
       child: thumbnail,
     );

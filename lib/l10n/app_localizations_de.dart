@@ -182,6 +182,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsBlacklist => 'Sperrliste';
 
   @override
+  String get blacklistEnable => 'Sperrliste aktivieren';
+
+  @override
+  String get blacklistEnableHint =>
+      'Ist sie aus, versteckt die Sperrliste nichts mehr';
+
+  @override
+  String get updaterPendingTitle =>
+      'Das heruntergeladene Update wurde noch nicht installiert';
+
+  @override
+  String get updaterPendingAction => 'Installieren';
+
+  @override
+  String get translationQuotaExhausted =>
+      'Das Tageskontingent der Übersetzungs-Engine ist aufgebraucht. Es füllt sich von selbst, oder wechsle zu einer anderen Engine.';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -5,6 +5,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
 import 'package:e1547/traits/traits.dart';
@@ -29,7 +30,8 @@ class UserPage extends StatelessWidget {
     return UserHistoryConnector(
       user: user,
       child: FilterControllerProvider<PostFilter, Post>(
-        create: (_) => PostFilter(client),
+        create: (context) =>
+            PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: Scaffold(
           drawer: const RouterDrawer(),

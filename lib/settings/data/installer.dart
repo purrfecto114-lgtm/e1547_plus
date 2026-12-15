@@ -1,10 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
-
 import 'package:cryptography/cryptography.dart';
 import 'package:dio/dio.dart';
 import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:flutter/foundation.dart';
 
 /// Downloads and installs a release asset, in-app.
 ///
@@ -155,12 +156,87 @@ class UpdateInstaller {
     }
   }
 
+  /// Reuses a verified download the update flow left behind.
+  ///
+  /// The system installer can be dismissed before it finishes; the
+  /// file survives that, and re-downloading it is the expensive part
+  /// the user already paid. When the file on disk is the download's
+  /// own output — exact size and digest — the flow installs straight
+  /// from it.
+  Future<String?> reuseExisting(AppAsset asset) async {
+    final expectedDigest = asset.digest;
+    if (expectedDigest == null || expectedDigest.isEmpty) return null;
+    if (asset.size <= 0) return null;
+    try {
+      final file = File(await _platform.downloadTarget(asset.name));
+      if (!file.existsSync()) return null;
+      if (file.lengthSync() != asset.size) return null;
+      final sink = Sha256().newHashSink();
+      await for (final chunk in file.openRead()) {
+        sink.add(chunk);
+      }
+      sink.close();
+      final digest = await sink.hash();
+      final hex = digest.bytes
+          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+          .join();
+      if (hex != expectedDigest.toLowerCase()) return null;
+      return file.path;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
   /// Hands a verified download to the platform install flow.
   ///
   /// Android opens the system installer through a FileProvider uri;
   /// desktops open the file itself; the call is always user-initiated
   /// (a button press), never a background callback.
   Future<void> install(String path) => _platform.install(path);
+}
+
+/// The verified update download waiting for its install to complete.
+///
+/// The system installer is a separate surface the user can dismiss
+/// before the install finishes — by a stray back press, by a reboot.
+/// The record survives both, so the app can notice a half-done
+/// install and offer it again without touching the network.
+@immutable
+class PendingInstall {
+  const PendingInstall({required this.path, required this.build});
+
+  /// Where the verified file sits on disk.
+  final String path;
+
+  /// The build that downloaded the file. A running build at or past
+  /// this number has already installed it.
+  final int build;
+
+  /// Decodes the stored record; null when it is absent, unreadable or
+  /// incomplete.
+  static PendingInstall? decode(String? record) {
+    if (record == null || record.isEmpty) return null;
+    Object? decoded;
+    try {
+      decoded = jsonDecode(record);
+    } on FormatException {
+      return null;
+    }
+    if (decoded is! Map<String, dynamic>) return null;
+    final path = decoded['path'];
+    final build = decoded['build'];
+    if (path is! String || path.isEmpty || build is! int) return null;
+    return PendingInstall(path: path, build: build);
+  }
+
+  String encode() => jsonEncode({'path': path, 'build': build});
+
+  @override
+  bool operator ==(Object other) =>
+      other is PendingInstall && other.path == path && other.build == build;
+
+  @override
+  int get hashCode => Object.hash(path, build);
 }
 
 /// A failure in the update download or its verification.

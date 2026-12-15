@@ -16,8 +16,16 @@ class TranslationErrorNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final controller = TranslationScope.watch(context);
-    final error = controller?.error;
-    if (error == null) return const SizedBox.shrink();
+    final Object? failure = controller?.errorException;
+    if (failure == null) return const SizedBox.shrink();
+    // The quota refusal is the one failure a reader can act on —
+    // another engine skips the cap entirely — so it speaks the
+    // reader's language instead of the engine's English words.
+    final String message = switch (failure) {
+      TranslationException(exhaustsQuota: true) =>
+        l10n.translationQuotaExhausted,
+      _ => failure.toString(),
+    };
     // The controller is the app-wide one, and its error outlives the
     // switch state that produced it: a page that turned its own
     // translation off — or a reader behind a global off — shows no
@@ -42,9 +50,9 @@ class TranslationErrorNotice extends StatelessWidget {
           ),
           Expanded(
             child: Tooltip(
-              message: error,
+              message: message,
               child: Text(
-                '${l10n.translationFailed}: $error',
+                '${l10n.translationFailed}: $message',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(

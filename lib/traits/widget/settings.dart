@@ -1,5 +1,6 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
@@ -101,6 +102,31 @@ class _DenyListPageState extends State<DenyListPage> {
                       )
                     : Column(
                         children: [
+                          ValueListenableBuilder<bool>(
+                            valueListenable: context
+                                .watch<Settings>()
+                                .denylistEnabled,
+                            builder: (context, enabled, child) =>
+                                SwitchListTile(
+                                  title: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).blacklistEnable,
+                                  ),
+                                  subtitle: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    ).blacklistEnableHint,
+                                  ),
+                                  value: enabled,
+                                  onChanged: (value) =>
+                                      context
+                                              .read<Settings>()
+                                              .denylistEnabled
+                                              .value =
+                                          value,
+                                ),
+                          ),
                           Padding(
                             padding: insets.add(
                               const EdgeInsets.fromLTRB(16, 8, 16, 8),

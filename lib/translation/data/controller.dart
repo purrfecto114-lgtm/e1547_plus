@@ -38,7 +38,7 @@ class TranslationController extends ChangeNotifier {
 
   bool _enabled = false;
   final Map<int, int> _runsByEpoch = {};
-  String? _error;
+  Object? _error;
 
   /// Whether the texts of a category translate while the global
   /// switch is on.
@@ -120,7 +120,12 @@ class TranslationController extends ChangeNotifier {
       TranslationCategory.values.where(categoryEnabledByDefault);
 
   /// The message of the last failure, or null.
-  String? get error => _error;
+  String? get error => _error?.toString();
+
+  /// The failure itself, not just its words: the quota refusal rides a
+  /// flag the notice reads to speak the reader's language, and a
+  /// string alone would leave the flag behind.
+  Object? get errorException => _error;
 
   /// The texts the pages registered.
   List<String> get texts => _texts.toList();
@@ -310,7 +315,7 @@ class TranslationController extends ChangeNotifier {
             }
           } on TranslationException catch (error) {
             if (epoch == _epoch) {
-              _error = error.message;
+              _error = error;
             } else {
               // The configuration changed under this run: the texts
               // it still holds belong to a screen nobody is looking
@@ -358,7 +363,7 @@ class TranslationController extends ChangeNotifier {
                   await landSegment(segmentOwners[offset + i], single.texts[0]);
                 } on TranslationException catch (error) {
                   if (epoch == _epoch) {
-                    _error = error.message;
+                    _error = error;
                   }
                 }
               }

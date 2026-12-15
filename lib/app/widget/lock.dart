@@ -12,8 +12,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:local_auth/local_auth.dart';
 
+/// Closes the floating surfaces the lock finds open.
+///
+/// A lock interruption ends whatever prompt was mid-interaction: the
+/// dialogs and sheets left open behind the lock read as stale once it
+/// lifts, and a toast racing the backgrounding outlives the
+/// interaction it belonged to, showing over pages that never asked
+/// for it. The pages the user navigated to stay; only the routes
+/// floating above them close.
+void dismissTransientPrompts(
+  GlobalKey<NavigatorState>? navigatorKey,
+  BuildContext context,
+) {
+  navigatorKey?.currentState?.popUntil((route) => route is! PopupRoute);
+  ScaffoldMessenger.of(context).clearSnackBars();
+}
+
 class LockScreen extends StatefulWidget {
-  const LockScreen({super.key, required this.child});
+  const LockScreen({super.key, this.navigatorKey, required this.child});
+
+  /// The root navigator, for the floating routes the lock dismisses.
+  final GlobalKey<NavigatorState>? navigatorKey;
 
   final Widget child;
 
@@ -68,6 +87,7 @@ class _LockScreenState extends State<LockScreen> {
     // plays keeps playing underneath, and an armed lock must also end
     // the sound it left running.
     VideoService.pauseAll();
+    dismissTransientPrompts(widget.navigatorKey, context);
     appLocked.value = true;
     setState(() => locked = true);
   }

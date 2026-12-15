@@ -53,6 +53,12 @@
   "sectionStorage": "Хранилище",
   "sectionDevelopment": "Разработка",
   "settingsBlacklist": "Чёрный список",
+  "blacklistEnable": "Включить чёрный список",
+  "blacklistEnableHint": "Когда выключено, чёрный список не скрывает ничего",
+  "updaterPendingTitle": "Загруженное обновление ещё не установлено",
+  "updaterPendingAction": "Установить",
+  "translationQuotaExhausted": "Дневная квота движка перевода исчерпана. Она восстановится сама, или выберите другой движок.",
+
   "tagsBlocked": "{count, plural, one{заблокирован {count} тег} few{заблокировано {count} тега} many{заблокировано {count} тегов} other{заблокировано {count} тега}}",
   "settingsFollows": "Подписки",
   "searchesFollowed": "{count, plural, one{{count} подписка на поиск} few{{count} подписки на поиск} many{{count} подписок на поиск} other{{count} подписки на поиск}}",

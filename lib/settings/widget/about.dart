@@ -700,6 +700,14 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
     var windowStart = DateTime.now();
     var windowReceived = 0;
     try {
+      // The install may have died half-done last time and left the
+      // verified file on disk. When its bytes still prove themselves,
+      // the expensive part — the download — is already paid for.
+      final reused = await widget.installer.reuseExisting(widget.asset);
+      if (reused != null) {
+        if (mounted) setState(() => _downloaded = reused);
+        return;
+      }
       final path = await widget.installer.download(widget.asset, (
         received,
         total,
@@ -744,6 +752,14 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
       _installing = true;
     });
     try {
+      // The install handoff is where an update can die half-done: the
+      // system installer is its own surface the user can dismiss. The
+      // record is what lets the app notice, remind and offer the
+      // install again without touching the network.
+      context.read<Settings>().pendingInstall.value = PendingInstall(
+        path: _downloaded!,
+        build: int.parse(AppInfo.instance.buildNumber),
+      ).encode();
       await widget.installer.install(_downloaded!);
       // The platform flow took over: android shows its own package
       // installer, the desktop its own handler. The dialog says so

@@ -91,6 +91,7 @@ class _PostDetailGalleryState extends State<PostDetailGallery>
           builder: (context, pageController) => GalleryButtons(
             controller: pageController,
             child: SystemGestureScroll(
+              claimEdges: true,
               child: PagedPageView(
                 pageController: pageController,
                 state: state.paging,

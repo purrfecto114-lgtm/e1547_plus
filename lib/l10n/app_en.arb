@@ -100,6 +100,12 @@
   "sectionStorage": "Storage",
   "sectionDevelopment": "Development",
   "settingsBlacklist": "Blacklist",
+  "blacklistEnable": "Enable blacklist",
+  "blacklistEnableHint": "When off, nothing is hidden by the blacklist",
+  "updaterPendingTitle": "The downloaded update was not installed yet",
+  "updaterPendingAction": "Install",
+  "translationQuotaExhausted": "The translation engine's daily allowance is used up. Another engine skips the cap entirely; the allowance resets on its own.",
+
   "tagsBlocked": "{count, plural, =1{1 tag blocked} other{{count} tags blocked}}",
   "@tagsBlocked": {
     "placeholders": {

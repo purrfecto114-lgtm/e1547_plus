@@ -92,6 +92,12 @@
   "sectionStorage": "Archiviazione",
   "sectionDevelopment": "Sviluppo",
   "settingsBlacklist": "Lista nera",
+  "blacklistEnable": "Attiva la lista nera",
+  "blacklistEnableHint": "Disattivata, la lista nera non nasconde nulla",
+  "updaterPendingTitle": "L'aggiornamento scaricato non è ancora stato installato",
+  "updaterPendingAction": "Installa",
+  "translationQuotaExhausted": "La quota giornaliera del motore di traduzione è esaurita. Si ripristina da sola, oppure passa a un altro motore.",
+
   "tagsBlocked": "{count, plural, one{1 tag bloccato} other{{count} tag bloccati}}",
   "@tagsBlocked": {
     "placeholders": {

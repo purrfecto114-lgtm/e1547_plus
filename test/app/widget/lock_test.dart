@@ -68,6 +68,50 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
+  testWidgets('the lock closes the dialogs and toasts it finds open', (
+    tester,
+  ) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [Provider<Settings>.value(value: settings)],
+        child: MaterialApp(
+          navigatorKey: navigatorKey,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('stale toast')),
+                    );
+                    showDialog(
+                      context: context,
+                      builder: (context) =>
+                          const AlertDialog(title: Text('stale dialog')),
+                    );
+                  },
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('stale dialog'), findsOneWidget);
+    expect(find.text('stale toast'), findsOneWidget);
+
+    dismissTransientPrompts(navigatorKey, tester.element(find.text('open')));
+    await tester.pumpAndSettle();
+    expect(find.text('stale dialog'), findsNothing);
+    expect(find.text('stale toast'), findsNothing);
+  });
+
   testWidgets('consecutive failures feed the persisted backoff', (
     tester,
   ) async {

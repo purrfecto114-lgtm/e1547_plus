@@ -2,6 +2,7 @@ import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
@@ -25,7 +26,10 @@ class FavPage extends StatelessWidget {
               ),
             )
           : FilterControllerProvider<PostFilter, Post>(
-              create: (_) => FavoritePostFilter(client),
+              create: (context) => FavoritePostFilter(
+                client,
+                settings: context.read<Settings>(),
+              ),
               keys: (_) => [client],
               child: ChangeNotifierProvider(
                 create: (_) => PostParamsController(

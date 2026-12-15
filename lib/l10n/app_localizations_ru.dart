@@ -183,6 +183,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsBlacklist => 'Чёрный список';
 
   @override
+  String get blacklistEnable => 'Включить чёрный список';
+
+  @override
+  String get blacklistEnableHint =>
+      'Когда выключено, чёрный список не скрывает ничего';
+
+  @override
+  String get updaterPendingTitle => 'Загруженное обновление ещё не установлено';
+
+  @override
+  String get updaterPendingAction => 'Установить';
+
+  @override
+  String get translationQuotaExhausted =>
+      'Дневная квота движка перевода исчерпана. Она восстановится сама, или выберите другой движок.';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

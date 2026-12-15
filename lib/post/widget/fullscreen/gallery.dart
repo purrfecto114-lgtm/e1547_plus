@@ -86,6 +86,7 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                   return false;
                 },
                 child: SystemGestureScroll(
+                  claimEdges: true,
                   child: PagedPageView<Object, Post>(
                     pageController: pageController,
                     state: state.paging,

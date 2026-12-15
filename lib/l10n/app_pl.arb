@@ -92,6 +92,12 @@
   "sectionStorage": "Pamięć",
   "sectionDevelopment": "Rozwój",
   "settingsBlacklist": "Czarna lista",
+  "blacklistEnable": "Włącz czarną listę",
+  "blacklistEnableHint": "Gdy jest wyłączona, czarna lista nic nie ukrywa",
+  "updaterPendingTitle": "Pobrana aktualizacja nie została jeszcze zainstalowana",
+  "updaterPendingAction": "Zainstaluj",
+  "translationQuotaExhausted": "Dzienny limit silnika tłumaczeń jest wyczerpany. Zresetuje się sam, albo wybierz innego silnika.",
+
   "tagsBlocked": "{count, plural, one{1 tag zablokowany} few{{count} tagi zablokowane} many{{count} tagów zablokowanych} other{{count} tagów zablokowanych}}",
   "@tagsBlocked": {
     "placeholders": {

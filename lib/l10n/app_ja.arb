@@ -53,6 +53,12 @@
   "sectionStorage": "ストレージ",
   "sectionDevelopment": "開発",
   "settingsBlacklist": "ブラックリスト",
+  "blacklistEnable": "ブラックリストを有効にする",
+  "blacklistEnableHint": "オフにすると、投稿はブラックリストで非表示になりません",
+  "updaterPendingTitle": "ダウンロードした更新がまだインストールされていません",
+  "updaterPendingAction": "続けてインストール",
+  "translationQuotaExhausted": "翻訳エンジンの一日あたりの上限を使い切りました。上限は自動でリセットされます。別のエンジンへの切り替えもできます。",
+
   "tagsBlocked": "{count, plural, other{{count} 件のタグをブロック中}}",
   "settingsFollows": "フォロー",
   "searchesFollowed": "{count, plural, other{{count} 件の検索をフォロー中}}",

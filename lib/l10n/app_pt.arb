@@ -53,6 +53,12 @@
   "sectionStorage": "Armazenamento",
   "sectionDevelopment": "Desenvolvimento",
   "settingsBlacklist": "Lista negra",
+  "blacklistEnable": "Ativar a lista negra",
+  "blacklistEnableHint": "Desligada, a lista negra não oculta nada",
+  "updaterPendingTitle": "A atualização baixada ainda não foi instalada",
+  "updaterPendingAction": "Instalar",
+  "translationQuotaExhausted": "A cota diária do motor de tradução esgotou. Ela se renova sozinha, ou mude para outro motor.",
+
   "tagsBlocked": "{count, plural, =1{1 tag bloqueada} other{{count} tags bloqueadas}}",
   "settingsFollows": "Inscrições",
   "searchesFollowed": "{count, plural, =1{1 pesquisa seguida} other{{count} pesquisas seguidas}}",

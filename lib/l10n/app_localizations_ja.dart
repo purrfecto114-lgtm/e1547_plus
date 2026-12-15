@@ -178,6 +178,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsBlacklist => 'ブラックリスト';
 
   @override
+  String get blacklistEnable => 'ブラックリストを有効にする';
+
+  @override
+  String get blacklistEnableHint => 'オフにすると、投稿はブラックリストで非表示になりません';
+
+  @override
+  String get updaterPendingTitle => 'ダウンロードした更新がまだインストールされていません';
+
+  @override
+  String get updaterPendingAction => '続けてインストール';
+
+  @override
+  String get translationQuotaExhausted =>
+      '翻訳エンジンの一日あたりの上限を使い切りました。上限は自動でリセットされます。別のエンジンへの切り替えもできます。';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

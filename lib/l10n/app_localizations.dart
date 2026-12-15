@@ -431,6 +431,36 @@ abstract class AppLocalizations {
   /// **'Blacklist'**
   String get settingsBlacklist;
 
+  /// No description provided for @blacklistEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable blacklist'**
+  String get blacklistEnable;
+
+  /// No description provided for @blacklistEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, nothing is hidden by the blacklist'**
+  String get blacklistEnableHint;
+
+  /// No description provided for @updaterPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded update was not installed yet'**
+  String get updaterPendingTitle;
+
+  /// No description provided for @updaterPendingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updaterPendingAction;
+
+  /// No description provided for @translationQuotaExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation engine\'s daily allowance is used up. Another engine skips the cap entirely; the allowance resets on its own.'**
+  String get translationQuotaExhausted;
+
   /// No description provided for @tagsBlocked.
   ///
   /// In en, this message translates to:

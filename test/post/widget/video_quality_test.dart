@@ -161,6 +161,39 @@ void main() {
     expect(find.text('960x540 · mp4'), findsNothing);
   });
 
+  testWidgets('the video settings icon opens the same panel', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    settings = Settings(await SharedPreferences.getInstance());
+    service = fakeVideoService(rateSetting: settings.videoPlaybackSpeed);
+    addTearDown(service.dispose);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<VideoService>.value(value: service),
+          Provider<Settings>.value(value: settings),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Center(child: VideoSettingsButton(post: post)),
+          ),
+        ),
+      ),
+    );
+    // The icon the bar always carried: the gear, not the speed label.
+    expect(find.byIcon(Icons.video_settings), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.video_settings));
+    await tester.pumpAndSettle();
+    expect(find.text('Playback speed & quality'), findsOneWidget);
+    // no fullscreen scope above: the panel names the speeds alone
+    expect(find.text('Video quality'), findsNothing);
+    await tester.tap(find.text('1.5×'));
+    await tester.pumpAndSettle();
+    expect(settings.videoPlaybackSpeed.value, 1.5);
+    expect(find.text('Playback speed & quality'), findsNothing);
+  });
+
   testWidgets(
     'the bar button carries the speed as its label and opens the panel',
     (tester) async {

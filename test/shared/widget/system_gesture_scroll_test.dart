@@ -46,4 +46,45 @@ void main() {
       -30,
     );
   });
+
+  testWidgets('the band covers the reach a page turn starts from', (tester) async {
+    Rect? band;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(360, 800),
+          systemGestureInsets: EdgeInsets.only(left: 24, right: 24),
+        ),
+        child: Builder(
+          builder: (context) {
+            band = gestureExclusionBand(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(band, isNotNull);
+    expect(band!.height, 200);
+    expect(band!.center.dy, closeTo(400, 0.01));
+    // The band spans the whole width: the verdict asks it about the
+    // drag's vertical reach, whatever x it starts at.
+    expect(band!.left, 0);
+    expect(band!.right, 360);
+  });
+
+  testWidgets('a button-nav device claims nothing', (tester) async {
+    Rect? band;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(360, 800)),
+        child: Builder(
+          builder: (context) {
+            band = gestureExclusionBand(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    expect(band, isNull);
+  });
 }

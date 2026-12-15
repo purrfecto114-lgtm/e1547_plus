@@ -92,6 +92,12 @@
   "sectionStorage": "저장 공간",
   "sectionDevelopment": "개발",
   "settingsBlacklist": "블랙리스트",
+  "blacklistEnable": "블랙리스트 사용",
+  "blacklistEnableHint": "끄면 게시물이 블랙리스트로 숨겨지지 않습니다",
+  "updaterPendingTitle": "다운로드한 업데이트가 아직 설치되지 않았습니다",
+  "updaterPendingAction": "계속 설치",
+  "translationQuotaExhausted": "번역 엔진의 일일 한도를 모두 사용했습니다. 한도는 자동으로 초기화되며, 다른 엔진으로 전환할 수도 있습니다.",
+
   "tagsBlocked": "{count, plural, =1{1개 태그 차단됨} other{{count}개 태그 차단됨}}",
   "@tagsBlocked": {
     "placeholders": {

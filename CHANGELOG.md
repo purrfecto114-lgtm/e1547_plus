@@ -1,5 +1,37 @@
 # Changelog
 
+## [22.12.3] - 2026-12-15
+
+### Changed
+- the video bar carries two entries to one playback panel: the speed
+  label stays beside the mute toggle and the video settings icon
+  returns to the trailing group, both opening the combined
+  speed-and-quality panel (a follow-up to issues #48 and #49)
+
+### Added
+- the denylist answers to a master switch on its page: off, the list
+  stays editable data but nothing reads it — no post is hidden, no tag
+  is marked
+- a half-finished update install is noticed: the verified file is
+  reused when its size and digest still prove themselves, a pending
+  record reminds on startup and on every return to the foreground, and
+  the reminder re-opens the install without any network
+- the galleries claim a band of the screen edges back from the system's
+  back gesture (the 200dp cap android grants, centered on the screen),
+  so a page turn starts at the edge too; the vertical split stays
+  untouched
+
+### Fixed
+- a prompt racing the app lock (the vote toast whose action pushes a
+  page while the app backgrounds, a dialog open across the
+  interruption) outlived the unlock; locking now dismisses the
+  floating routes and the toasts
+- the vote toast and every other snackbar wear the app's own surfaces
+  instead of Material's inverse white
+- a MyMemory answer that carries its quota refusal in the body of an
+  HTTP 200 no longer renders the warning as the translation, and the
+  quota refusal speaks the reader's language (issue #52's report)
+
 ## [22.12.2] - 2026-12-15
 
 ### Added
@@ -3357,3 +3389,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.14]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.13+275...22.12.1-rc.14+276
 [22.12.1-rc.15]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.14+276...22.12.1-rc.15+277
 [22.12.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.15+277...22.12.2+278
+[22.12.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.2+278...22.12.3+279

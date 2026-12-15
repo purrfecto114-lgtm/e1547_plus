@@ -337,10 +337,12 @@ class _VideoBarState extends State<VideoBar> {
     );
   }
 
-  // The playback panel — speed beside quality — sits one tap away on
-  // the speed button; the bar itself keeps the fullscreen exit alone.
+  // The playback panel opens from two entries: the speed label on the
+  // bar and the video settings icon here, one panel for both — and the
+  // fullscreen exit stays the last control of the bar.
   List<Widget> _trailing(BuildContext context) {
     return [
+      VideoSettingsButton(post: widget.post),
       InkWell(
         onTap: () => popDialog(context),
         child: Padding(
@@ -365,10 +367,39 @@ String videoSpeedLabel(double rate) => rate == rate.roundToDouble()
     ? '${rate.toInt()}×'
     : '${rate.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '')}×';
 
-/// Opens the playback panel: the speed the pool plays at and, inside a
-/// fullscreen scope that offers qualities, the video quality beside it
-/// (issues #48 and #49 — one panel, two sections; the speed button
-/// carries the current speed as its label).
+/// Builds the playback panel for the scope [post] plays in: the speed
+/// the pool plays at and, inside a fullscreen scope that offers
+/// qualities, the video quality beside it (issues #48 and #49 — one
+/// panel, two sections).
+///
+/// Both bar entries — the speed label and the video settings icon —
+/// open this same panel; the watches belong to the caller's build, so
+/// the values the panel opens with are the ones on screen.
+VideoPlaybackDialog buildVideoPlaybackDialog(BuildContext context, Post? post) {
+  // The quality section rides the fullscreen scope that owns the
+  // override; outside one the panel names the speeds alone.
+  PostFullscreenState? fullscreen = post == null
+      ? null
+      : context.findAncestorStateOfType<PostFullscreenState>();
+  // The quality scope only exists inside a fullscreen scope; watching
+  // it outside one reads nothing, and the old button shrank there.
+  PostVideoQuality? quality = fullscreen != null
+      ? context.watch<PostVideoQuality?>()
+      : null;
+  Settings settings = context.read<Settings>();
+  return VideoPlaybackDialog(
+    post: post,
+    quality: fullscreen != null && post!.hasVideoQualities
+        ? quality?.url ?? post.videoUrl(settings.videoResolution.value)
+        : null,
+    onQualitySelected: fullscreen != null && post!.hasVideoQualities
+        ? fullscreen.setVideoQuality
+        : null,
+  );
+}
+
+/// The speed label on the bar: carries the current speed as its text
+/// and opens the playback panel.
 class VideoPlaybackButton extends StatelessWidget {
   const VideoPlaybackButton({super.key, this.post});
 
@@ -378,35 +409,11 @@ class VideoPlaybackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     VideoService service = context.watch<VideoService>();
     double rate = service.videoRate;
-    // The quality section rides the fullscreen scope that owns the
-    // override; outside one the panel names the speeds alone.
-    PostFullscreenState? fullscreen = post == null
-        ? null
-        : context.findAncestorStateOfType<PostFullscreenState>();
-    // The quality scope only exists inside a fullscreen scope; watching
-    // it outside one reads nothing, and the old button shrank there.
-    PostVideoQuality? quality = fullscreen != null
-        ? context.watch<PostVideoQuality?>()
-        : null;
+    VideoPlaybackDialog dialog = buildVideoPlaybackDialog(context, post);
     return Tooltip(
       message: AppLocalizations.of(context).videoPlayback,
       child: InkWell(
-        onTap: () {
-          Settings settings = context.read<Settings>();
-          showDialog(
-            context: context,
-            builder: (context) => VideoPlaybackDialog(
-              post: post,
-              quality: fullscreen != null && post!.hasVideoQualities
-                  ? quality?.url ??
-                        post!.videoUrl(settings.videoResolution.value)
-                  : null,
-              onQualitySelected: fullscreen != null && post!.hasVideoQualities
-                  ? fullscreen.setVideoQuality
-                  : null,
-            ),
-          );
-        },
+        onTap: () => showDialog(context: context, builder: (context) => dialog),
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: Text(
@@ -416,6 +423,34 @@ class VideoPlaybackButton extends StatelessWidget {
               fontSize: 15,
               fontWeight: FontWeight.w500,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The video settings icon on the trailing end of the bar: opens the
+/// same playback panel the speed label opens, and reads as the quality
+/// entry point the bar always carried.
+class VideoSettingsButton extends StatelessWidget {
+  const VideoSettingsButton({super.key, this.post});
+
+  final Post? post;
+
+  @override
+  Widget build(BuildContext context) {
+    VideoPlaybackDialog dialog = buildVideoPlaybackDialog(context, post);
+    return Tooltip(
+      message: AppLocalizations.of(context).videoPlayback,
+      child: InkWell(
+        onTap: () => showDialog(context: context, builder: (context) => dialog),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(
+            Icons.video_settings,
+            size: 24,
+            color: Theme.of(context).iconTheme.color,
           ),
         ),
       ),

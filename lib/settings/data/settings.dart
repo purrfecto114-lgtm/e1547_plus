@@ -206,6 +206,17 @@ class Settings extends NotifiedSettings {
     initialValue: false,
   );
 
+  /// Whether the denylist enforces itself at all.
+  ///
+  /// The master switch the denylist page carries: off, the entries stay
+  /// editable data, but nothing reads them — no post is hidden, no tag
+  /// is marked. On by default: a list the user curates works by
+  /// default, and the switch exists to silence it, not to guard it.
+  late final ValueNotifier<bool> denylistEnabled = createSetting<bool>(
+    key: 'denylistEnabled',
+    initialValue: true,
+  );
+
   /// Whether the user declined the notification permission.
   ///
   /// A declined request is remembered across restarts, so a cold start
@@ -380,6 +391,13 @@ class Settings extends NotifiedSettings {
   late final ValueNotifier<bool> translationCategoryLabel = createSetting<bool>(
     key: 'translationCategoryLabel',
     initialValue: true,
+  );
+
+  /// The verified update download waiting for its install to finish,
+  /// encoded as a [PendingInstall] record, or null.
+  late final ValueNotifier<String?> pendingInstall = createSetting<String?>(
+    key: 'pendingInstall',
+    initialValue: null,
   );
 
   /// The address MyMemory's daily quota is lifted under, or null.

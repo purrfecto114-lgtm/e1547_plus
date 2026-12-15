@@ -263,6 +263,107 @@ void main() {
     });
   });
 
+  group('UpdateInstaller.reuseExisting', () {
+    late Directory dir;
+    late String targetPath;
+    late FakeInstallPlatform platform;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('e1547_reuse');
+      targetPath =
+          '${dir.path}${Platform.pathSeparator}updates'
+          '${Platform.pathSeparator}update.apk';
+      platform = FakeInstallPlatform(targetPath: targetPath);
+    });
+
+    tearDown(() async {
+      if (dir.existsSync()) await dir.delete(recursive: true);
+    });
+
+    UpdateInstaller plainInstaller() {
+      final dio = Dio();
+      addTearDown(dio.close);
+      return UpdateInstaller(dio: dio, platform: platform);
+    }
+
+    test('a file that proves its digest answers its path', () async {
+      final body = 'update bytes here'.codeUnits;
+      final installer = plainInstaller();
+      final file = File(targetPath);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(body);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      expect(await installer.reuseExisting(asset), targetPath);
+    });
+
+    test('a file whose bytes drifted is refused', () async {
+      final body = 'update bytes here'.codeUnits;
+      final installer = plainInstaller();
+      final file = File(targetPath);
+      await file.parent.create(recursive: true);
+      // The same size as the asset: only the digest can tell it apart.
+      await file.writeAsBytes('drifted bytes here'.codeUnits);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      expect(await installer.reuseExisting(asset), isNull);
+    });
+
+    test('a file of the wrong size is refused', () async {
+      final body = 'update bytes here'.codeUnits;
+      final installer = plainInstaller();
+      final file = File(targetPath);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes('short'.codeUnits);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      expect(await installer.reuseExisting(asset), isNull);
+    });
+
+    test('no file at all is no reuse', () async {
+      final body = 'update bytes here'.codeUnits;
+      final installer = plainInstaller();
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      expect(await installer.reuseExisting(asset), isNull);
+    });
+  });
+
+  group('PendingInstall', () {
+    test('a record round-trips', () {
+      const record = PendingInstall(path: '/tmp/update.apk', build: 279);
+      expect(PendingInstall.decode(record.encode()), record);
+    });
+
+    test('garbage answers null', () {
+      expect(PendingInstall.decode(null), isNull);
+      expect(PendingInstall.decode(''), isNull);
+      expect(PendingInstall.decode('not json'), isNull);
+      expect(PendingInstall.decode('"just a string"'), isNull);
+      expect(
+        PendingInstall.decode('{"path": "", "build": 279}'),
+        isNull,
+      );
+      expect(PendingInstall.decode('{"path": "/x", "build": "279"}'), isNull);
+    });
+  });
+
   group('InstallPlatform.pickAsset', () {
     test('android falls back to the universal apk', () {
       final platform = AndroidInstallPlatform();

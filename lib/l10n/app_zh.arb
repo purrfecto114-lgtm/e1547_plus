@@ -53,6 +53,12 @@
   "sectionStorage": "存储",
   "sectionDevelopment": "开发",
   "settingsBlacklist": "黑名单",
+  "blacklistEnable": "启用黑名单",
+  "blacklistEnableHint": "关闭后，帖子不再按黑名单隐藏",
+  "updaterPendingTitle": "已下载的更新尚未安装",
+  "updaterPendingAction": "继续安装",
+  "translationQuotaExhausted": "翻译引擎的每日配额已用尽。配额会自动重置，或改用其他引擎。",
+
   "tagsBlocked": "{count, plural, other{已屏蔽 {count} 个标签}}",
   "settingsFollows": "关注",
   "searchesFollowed": "{count, plural, other{已关注 {count} 个搜索}}",

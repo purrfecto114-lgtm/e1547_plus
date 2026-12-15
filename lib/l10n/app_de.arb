@@ -53,6 +53,12 @@
   "sectionStorage": "Speicher",
   "sectionDevelopment": "Entwicklung",
   "settingsBlacklist": "Sperrliste",
+  "blacklistEnable": "Sperrliste aktivieren",
+  "blacklistEnableHint": "Ist sie aus, versteckt die Sperrliste nichts mehr",
+  "updaterPendingTitle": "Das heruntergeladene Update wurde noch nicht installiert",
+  "updaterPendingAction": "Installieren",
+  "translationQuotaExhausted": "Das Tageskontingent der Übersetzungs-Engine ist aufgebraucht. Es füllt sich von selbst, oder wechsle zu einer anderen Engine.",
+
   "tagsBlocked": "{count, plural, =1{1 Tag blockiert} other{{count} Tags blockiert}}",
   "settingsFollows": "Abos",
   "searchesFollowed": "{count, plural, =1{1 Suche abonniert} other{{count} Suchen abonniert}}",

@@ -53,6 +53,12 @@
   "sectionStorage": "Stockage",
   "sectionDevelopment": "Développement",
   "settingsBlacklist": "Liste noire",
+  "blacklistEnable": "Activer la liste noire",
+  "blacklistEnableHint": "Désactivée, la liste noire ne masque plus rien",
+  "updaterPendingTitle": "La mise à jour téléchargée n'a pas encore été installée",
+  "updaterPendingAction": "Installer",
+  "translationQuotaExhausted": "Le quota quotidien du moteur de traduction est épuisé. Il se rétablit de lui-même, ou choisissez un autre moteur.",
+
   "tagsBlocked": "{count, plural, =1{1 tag bloqué} other{{count} tags bloqués}}",
   "settingsFollows": "Abonnements",
   "searchesFollowed": "{count, plural, =1{1 recherche suivie} other{{count} recherches suivies}}",

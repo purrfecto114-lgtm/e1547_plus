@@ -179,6 +179,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsBlacklist => '블랙리스트';
 
   @override
+  String get blacklistEnable => '블랙리스트 사용';
+
+  @override
+  String get blacklistEnableHint => '끄면 게시물이 블랙리스트로 숨겨지지 않습니다';
+
+  @override
+  String get updaterPendingTitle => '다운로드한 업데이트가 아직 설치되지 않았습니다';
+
+  @override
+  String get updaterPendingAction => '계속 설치';
+
+  @override
+  String get translationQuotaExhausted =>
+      '번역 엔진의 일일 한도를 모두 사용했습니다. 한도는 자동으로 초기화되며, 다른 엔진으로 전환할 수도 있습니다.';
+
+  @override
   String tagsBlocked(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

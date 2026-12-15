@@ -1,0 +1,88 @@
+import 'dart:io';
+
+import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/settings/settings.dart';
+import 'package:e1547/shared/shared.dart';
+import 'package:flutter/material.dart';
+
+/// Notices a verified update whose install never finished.
+///
+/// The system installer is its own surface: a stray back press or a
+/// reboot dismisses it mid-install, and the app cannot see which of
+/// the two happened. The pending record survives both; on startup and
+/// on every return to the foreground the record speaks — a build that
+/// already runs the update clears it, a missing file clears it, and a
+/// file that is still there offers the install again, no download
+/// asked.
+class UpdateResumeNotice extends StatefulWidget {
+  const UpdateResumeNotice({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<UpdateResumeNotice> createState() => _UpdateResumeNoticeState();
+}
+
+class _UpdateResumeNoticeState extends State<UpdateResumeNotice> {
+  AppLifecycleListener? _lifecycle;
+  UpdateInstaller? _installer;
+
+  @override
+  void initState() {
+    super.initState();
+    // The reminder reads the messenger, which needs a mounted frame:
+    // the startup check rides the first frame, the resume one rides
+    // the lifecycle as it always did.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    _lifecycle = AppLifecycleListener(onShow: _check);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    _installer?.dispose();
+    super.dispose();
+  }
+
+  void _check() {
+    final Settings settings = context.read<Settings>();
+    final PendingInstall? pending = PendingInstall.decode(
+      settings.pendingInstall.value,
+    );
+    if (pending == null) return;
+    // The update that already runs clears its own record: the build
+    // number moved past the one that downloaded the file.
+    if (int.parse(AppInfo.instance.buildNumber) >= pending.build) {
+      settings.pendingInstall.value = null;
+      return;
+    }
+    if (!File(pending.path).existsSync()) {
+      // The file is gone — the record has nothing left to offer.
+      settings.pendingInstall.value = null;
+      return;
+    }
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final installer = _installer ??= UpdateInstaller();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.updaterPendingTitle),
+        duration: const Duration(seconds: 10),
+        action: SnackBarAction(
+          label: l10n.updaterPendingAction,
+          onPressed: () async {
+            try {
+              await installer.install(pending.path);
+            } on Object {
+              // The platform refused; the record stays, so the next
+              // reminder offers the install again.
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

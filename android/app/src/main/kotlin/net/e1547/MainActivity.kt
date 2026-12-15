@@ -44,6 +44,42 @@ class MainActivity : FlutterFragmentActivity() {
                 installApk(path, result)
             }
 
+        // The galleries claim a band of the screen edges back from the
+        // system's back gesture: android caps what an app may exclude
+        // per edge and silently ignores anything beyond it, so the
+        // answer is information — a host that refuses the claim keeps
+        // its gestures whole, and the dart side's own verdict concedes
+        // the edges either way.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "e1547/gesture",
+        )
+            .setMethodCallHandler { call, result ->
+                if (call.method != "setGestureExclusionRects") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                val rects = (call.argument<List<*>>("rects") ?: emptyList())
+                    .mapNotNull { entry ->
+                        val map = entry as? Map<*, *> ?: return@mapNotNull null
+                        val left = (map["left"] as? Number)?.toInt()
+                            ?: return@mapNotNull null
+                        val top = (map["top"] as? Number)?.toInt()
+                            ?: return@mapNotNull null
+                        val right = (map["right"] as? Number)?.toInt()
+                            ?: return@mapNotNull null
+                        val bottom = (map["bottom"] as? Number)?.toInt()
+                            ?: return@mapNotNull null
+                        android.graphics.Rect(left, top, right, bottom)
+                    }
+                window.decorView.systemGestureExclusionRects = rects
+                result.success(true)
+            }
+
         // local_auth probes biometrics through androidx.biometric, which
         // collapses several legacy failure modes into "no biometrics" and
         // can report an empty device on old android releases even when the
