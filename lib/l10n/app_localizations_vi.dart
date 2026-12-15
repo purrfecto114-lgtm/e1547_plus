@@ -503,7 +503,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get videoSpeed => 'Tốc độ phát';
 
   @override
-  String get videoPlayback => 'Tốc độ và chất lượng phát';
+  String get videoPlayback => 'Tốc độ phát và chất lượng video';
 
   @override
   String get settingsSecureDisplay => 'Màn hình an toàn';

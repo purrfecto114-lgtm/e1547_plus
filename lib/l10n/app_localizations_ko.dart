@@ -486,7 +486,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '동영상을 열면 그 옆의 동영상도 완전히 다운로드합니다. 종량제 연결에서는 많은 데이터를 사용할 수 있습니다.';
 
   @override
-  String get videoQuality => '동영상 품질';
+  String get videoQuality => '동영상 화질';
 
   @override
   String get videoSpeed => '재생 속도';
