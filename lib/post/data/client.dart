@@ -16,6 +16,9 @@ class PostClient {
     required this.tags,
     required this.traits,
     required this.identity,
+    this.recommendationSeeds,
+    this.recommendationsEnabled,
+    this.denylistEnabled,
   });
 
   final Dio dio;
@@ -23,6 +26,14 @@ class PostClient {
   final TagClient tags;
   final ValueNotifier<Traits> traits;
   final Identity identity;
+  final Future<List<RecommendationSeed>> Function()? recommendationSeeds;
+
+  /// Whether the personalized feed answers the settings' own switch.
+  final bool Function()? recommendationsEnabled;
+
+  /// Whether the denylist enforces itself on the recommended page —
+  /// the same master switch the post and comment lists hold.
+  final bool Function()? denylistEnabled;
 
   Future<Post> get({required int id, CancelToken? cancelToken}) async {
     final response = await dio.get(

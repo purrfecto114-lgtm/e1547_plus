@@ -22,6 +22,23 @@ Widget aboutIcon(FaIconData icon, {bool compact = false}) => SizedBox(
   child: Center(child: FaIcon(icon, size: compact ? 20 : 22)),
 );
 
+/// Re-runs the about page's own queries and reports their outcomes:
+/// a null return tells the header nothing, so an offline refresh
+/// completed as if it had succeeded. The queries' own outcomes are the
+/// refresh's outcome.
+Future<bool> _revalidateAll({
+  Query<List<AppVersion>>? versions,
+  Query<List<Donor>>? bundledDonors,
+  Query<List<Donor>>? donors,
+}) async {
+  final results = await Future.wait([
+    ?versions?.revalidate(),
+    ?bundledDonors?.revalidate(),
+    ?donors?.revalidate(),
+  ]);
+  return results.every((success) => success);
+}
+
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
@@ -39,16 +56,18 @@ class AboutPage extends StatelessWidget {
       body: LimitedWidthLayout.builder(
         builder: (context) => PullToRefresh(
           onRefresh: () async {
-            final results = await Future.wait([
-              ?versions?.revalidate(),
-              ?bundledDonors?.revalidate(),
-              ?donors?.revalidate(),
-            ]);
-            // The verdict must leave this callback: a null return tells
-            // the header nothing, so an offline refresh completed as if
-            // it had succeeded. The queries' own outcomes are the
-            // refresh's outcome.
-            return results.every((success) => success);
+            // The pull is an explicit ask: the debug guard's silent
+            // skip must not read as a completed check.
+            explicitVersionCheck.value = true;
+            try {
+              return await _revalidateAll(
+                versions: versions,
+                bundledDonors: bundledDonors,
+                donors: donors,
+              );
+            } finally {
+              explicitVersionCheck.value = false;
+            }
           },
           child: ListView(
             padding: LimitedWidthLayout.of(context).padding,
@@ -321,11 +340,25 @@ class _AboutVersionState extends State<AboutVersion> {
         // failure — jumping straight to the browser hides whether the
         // next attempt would have worked.
         message = AppLocalizations.of(context).updaterCheckFailed;
-        onTap = widget.newVersions?.revalidate;
+        onTap = () async {
+          explicitVersionCheck.value = true;
+          try {
+            await widget.newVersions?.revalidate();
+          } finally {
+            explicitVersionCheck.value = false;
+          }
+        };
         icon = aboutIcon(FontAwesomeIcons.circleExclamation);
       } else if (data.isEmpty) {
         message = AppLocalizations.of(context).updaterNewest;
-        onTap = widget.newVersions?.revalidate;
+        onTap = () async {
+          explicitVersionCheck.value = true;
+          try {
+            await widget.newVersions?.revalidate();
+          } finally {
+            explicitVersionCheck.value = false;
+          }
+        };
         icon = aboutIcon(FontAwesomeIcons.clockRotateLeft);
       } else {
         message = AppLocalizations.of(

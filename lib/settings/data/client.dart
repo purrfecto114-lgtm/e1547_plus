@@ -58,8 +58,15 @@ class AppInfoClient {
   ///
   /// Does nothing in debug mode, unless [beta] is set, which lets
   /// developers exercise the updater from debug builds.
-  Future<List<AppVersion>> getVersions({bool beta = false}) async {
-    if (kDebugMode && !beta) {
+  Future<List<AppVersion>> getVersions({
+    bool beta = false,
+    bool force = false,
+  }) async {
+    // The passive entry check stays quiet in debug builds: the local
+    // version never matches releases, and development needs no prompts.
+    // An explicit re-check — the pull, the tile tap — asked for its
+    // verdict, so it goes out regardless.
+    if (kDebugMode && !beta && !force) {
       return []; // Do not check for updates in debug mode
     }
     return fetchVersions();
@@ -204,8 +211,11 @@ class AppInfoClient {
   /// versions newer than 7 days will be ignored.
   ///
   /// This is because we give the store a chance to automatically update the app.
-  Future<List<AppVersion>> getNewVersions({bool beta = false}) async {
-    List<AppVersion> versions = await getVersions(beta: beta);
+  Future<List<AppVersion>> getNewVersions({
+    bool beta = false,
+    bool force = false,
+  }) async {
+    List<AppVersion> versions = await getVersions(beta: beta, force: force);
     AppVersion current = AppVersion(
       version: Version.parse('${info.version}+${info.buildNumber}'),
     );

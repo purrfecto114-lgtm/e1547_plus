@@ -1,4 +1,5 @@
 export 'actions.dart';
+export 'chapters.dart';
 export 'client.dart';
 export 'json.dart';
 export 'params.dart';

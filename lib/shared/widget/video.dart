@@ -219,12 +219,16 @@ class VideoService extends ChangeNotifier {
     VideoPlayer Function()? createPlayer,
     ValueListenable<bool>? muteSetting,
     ValueListenable<double>? rateSetting,
+    ValueListenable<bool>? resumeSetting,
+    VideoProgressStore? progressStore,
     Map<String, String> Function()? headers,
     int? maxLoaded,
   }) : _muteVideos = muteVideos,
        _createPlayer = createPlayer ?? VideoPlayer.new,
        _muteSetting = muteSetting,
        _rateSetting = rateSetting,
+       _resumeSetting = resumeSetting,
+       _progressStore = progressStore,
        _headers = headers,
        maxLoaded = maxLoaded ?? _defaultMaxLoaded {
     _muteSetting?.addListener(_onMuteSettingChanged);
@@ -294,6 +298,26 @@ class VideoService extends ChangeNotifier {
   final ValueListenable<bool>? _muteSetting;
 
   final ValueListenable<double>? _rateSetting;
+
+  final ValueListenable<bool>? _resumeSetting;
+
+  final VideoProgressStore? _progressStore;
+
+  /// Returns the saved resume position for [postId] when resume is enabled.
+  Duration? savedPositionFor(int postId) {
+    if (!(_resumeSetting?.value ?? true)) return null;
+    return _progressStore?.get(postId);
+  }
+
+  /// Persists the playback position for [postId] (or clears it when finished).
+  Future<void> saveProgress(
+    int postId, {
+    required Duration position,
+    required Duration duration,
+  }) async {
+    if (!(_resumeSetting?.value ?? true)) return;
+    await _progressStore?.save(postId, position: position, duration: duration);
+  }
 
   /// Resolves the headers video requests are sent with, e.g. the app's
   /// user agent. Evaluated per load, so identity switches apply.
@@ -495,6 +519,8 @@ class VideoServiceProvider
           muteVideos: settings.muteVideos.value,
           muteSetting: settings.muteVideos,
           rateSetting: settings.videoPlaybackSpeed,
+          resumeSetting: settings.resumeVideoPlayback,
+          progressStore: VideoProgressStore(settings.preferences),
           headers: () => {
             HttpHeaders.userAgentHeader: AppInfo.instance.userAgent,
           },

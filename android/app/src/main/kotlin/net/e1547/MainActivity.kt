@@ -213,6 +213,70 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "e1547/player")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getBrightness" -> {
+                        val lp = window.attributes
+                        val current = lp.screenBrightness
+                        if (current >= 0f) {
+                            result.success(current.toDouble())
+                        } else {
+                            val sys = try {
+                                android.provider.Settings.System.getInt(
+                                    contentResolver,
+                                    android.provider.Settings.System.SCREEN_BRIGHTNESS,
+                                ) / 255.0
+                            } catch (e: Exception) {
+                                0.5
+                            }
+                            result.success(sys.coerceIn(0.0, 1.0))
+                        }
+                    }
+                    "setBrightness" -> {
+                        val value = (call.argument<Number>("value"))?.toFloat()
+                        if (value == null) {
+                            result.error("invalid_arguments", "value is required", null)
+                            return@setMethodCallHandler
+                        }
+                        val lp = window.attributes
+                        lp.screenBrightness = if (value < 0f) -1f else value.coerceIn(0.01f, 1.0f)
+                        window.attributes = lp
+                        result.success(true)
+                    }
+                    "getVolume" -> {
+                        val audio = getSystemService(android.content.Context.AUDIO_SERVICE)
+                            as? android.media.AudioManager
+                        if (audio == null) {
+                            result.success(1.0)
+                            return@setMethodCallHandler
+                        }
+                        val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+                        val cur = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+                        result.success(if (max > 0) cur.toDouble() / max.toDouble() else 1.0)
+                    }
+                    "setVolume" -> {
+                        val value = (call.argument<Number>("value"))?.toDouble()
+                        if (value == null) {
+                            result.error("invalid_arguments", "value is required", null)
+                            return@setMethodCallHandler
+                        }
+                        val audio = getSystemService(android.content.Context.AUDIO_SERVICE)
+                            as? android.media.AudioManager
+                        if (audio != null) {
+                            val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+                            val target = (value.coerceIn(0.0, 1.0) * max).toInt()
+                            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, target, 0)
+                        }
+                        // A false tells the Dart side to fall back to the
+                        // player's own volume, the way a missing audio
+                        // service must.
+                        result.success(audio != null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     // The in-app updater's verified download becomes an install here.

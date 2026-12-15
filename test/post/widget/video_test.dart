@@ -279,9 +279,12 @@ void main() {
       await tester.drag(find.byType(Slider), const Offset(100, 0));
       await tester.pump();
 
-      expect(platform.seeks, hasLength(1));
+      // The scrub preview captures frames by seeking the player ahead
+      // of the change-end seek, so the drag routes a handful of seeks —
+      // the last one is the slider's own.
+      expect(platform.seeks, isNotEmpty);
       expect(
-        platform.seeks.single,
+        platform.seeks.last,
         allOf(greaterThanOrEqualTo(step), lessThanOrEqualTo(duration)),
       );
       expect(tester.takeException(), isNull);
@@ -528,6 +531,92 @@ void main() {
 
       expect(find.byType(HexagonalLoadingIndicator), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+  });
+
+  group('VideoGestures', () {
+    testWidgets('center double tap toggles play and pause', (tester) async {
+      final platform = FakePlatformPlayer()
+        ..setDuration(duration)
+        ..open(Media('https://example.com/center.webm'));
+      final player = VideoPlayer(platformPlayer: platform);
+      await tester.pumpWidget(
+        wrap(
+          SizedBox.expand(
+            child: VideoGestures(
+              player: player,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      final Offset center = tester.getCenter(find.byType(VideoGestures));
+      await tester.tapAt(center);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(center);
+      await tester.pump();
+      expect(player.state.playing, isFalse);
+
+      await tester.tapAt(center);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(center);
+      await tester.pump();
+      expect(player.state.playing, isTrue);
+
+      // The double-tap recognizer holds a countdown timer past the last
+      // tap; the test ends only when it has run out.
+      await tester.pump(const Duration(milliseconds: 350));
+    });
+
+    testWidgets('long press temporarily boosts playback speed to 2x', (
+      tester,
+    ) async {
+      final platform = FakePlatformPlayer()
+        ..setDuration(duration)
+        ..open(Media('https://example.com/boost.webm'));
+      final player = VideoPlayer(platformPlayer: platform);
+      await tester.pumpWidget(
+        wrap(
+          SizedBox.expand(
+            child: VideoGestures(
+              player: player,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.byType(VideoGestures)),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(platform.rates.last, 2.0);
+      expect(find.text('2×'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump();
+      expect(platform.rates.last, 1.0);
+    });
+  });
+
+  group('VideoBar', () {
+    testWidgets('shows seekbar preview while scrubbing', (tester) async {
+      final platform = FakePlatformPlayer()
+        ..setDuration(duration)
+        ..setPosition(const Duration(seconds: 10));
+      final player = VideoPlayer(platformPlayer: platform);
+      await tester.pumpWidget(wrap(VideoBar(player: player)));
+
+      final Slider slider = tester.widget(find.byType(Slider));
+      slider.onChangeStart?.call(10000);
+      slider.onChanged?.call(30000);
+      await tester.pump();
+
+      expect(find.text('00:30'), findsWidgets);
+
+      slider.onChangeEnd?.call(30000);
+      await tester.pump();
+      expect(platform.seeks.last, const Duration(seconds: 30));
     });
   });
 }

@@ -33,4 +33,27 @@ extension PoolQuerying on PoolClient {
         queryFn: (key) =>
             page(page: key, query: query).then(poolCache.savePage),
       );
+
+  Query<({Pool? previous, Pool? next})> useAdjacentChapters({
+    required Pool pool,
+  }) => Query<({Pool? previous, Pool? next})>(
+    cache: queryCache,
+    key: [...queryKey, 'chapters', pool.id],
+    queryFn: () async {
+      final PoolChapterInfo? info = parsePoolChapter(pool.name);
+      if (info == null) return (previous: null, next: null);
+      final List<Pool> candidates = await page(
+        limit: 40,
+        query: {
+          'search[name_matches]': '${info.searchPrefix}*',
+          // Name order keeps a long series together inside the page
+          // window; a >40-chapter series cannot lose its real
+          // neighbours to the pool list's default ordering.
+          'search[order]': 'name',
+        },
+      );
+      poolCache.savePage(candidates);
+      return findAdjacentChapters(pool, candidates);
+    },
+  );
 }

@@ -1,5 +1,38 @@
 # Changelog
 
+## [22.13.0-rc.1] - 2026-12-15
+
+### Added
+- videos remember where they stopped: a playback resumes from its saved
+  position, the seek bar previews the frame it scrubs toward, and the
+  finished ones stop counting (issue #46)
+- the player takes gestures: the horizontal drag seeks, the left edge
+  drags brightness, the right one volume, the center double-taps play,
+  and a long press boosts the speed while it holds (issue #47)
+- pool series grow a chapter bar: the previous and the next chapter of
+  the same series sit at the bottom of the page (issue #50)
+- a personalized feed rides on order:recommended — the likes, follows,
+  favorites and history rank the page by their tags, entirely on
+  device, falling back to rank while the profile is still cold
+  (Discussion #34)
+
+### Fixed
+- the upright video bar balances: the timestamps flank the slider and
+  the controls take their own centered row
+- an explicit update re-check — the about page's pull and its version
+  tile tap — reaches the network in debug builds, where the passive
+  entry check stays silent
+- the fullscreen page re-sent its orientation lock on every rebuild,
+  which wedged the orientation after a device rotation; a lock now
+  goes out once, after the frame, and only a page that turned the
+  screen hands it back
+- the recommended page answers the denylist master switch and the
+  settings' personalized-recommendations switch, a seek drag measures
+  from where it started instead of a moving playhead, the leaving
+  fullscreen hands the window brightness back, and the route's
+  progress subscriptions die with the route instead of filing the next
+  video's positions under the old id
+
 ## [22.12.3] - 2026-12-15
 
 ### Changed

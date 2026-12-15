@@ -77,6 +77,10 @@ class PoolPage extends StatelessWidget {
                         ),
                       ],
                     ),
+                    bottomNavigationBar: PoolChapterBar(
+                      pool: pool,
+                      orderByOldest: orderByOldest,
+                    ),
                     body: LimitedWidthLayout(
                       child: TileLayout(
                         child: PostList(state: state, query: query),
@@ -141,6 +145,70 @@ class PoolReaderSwitch extends StatelessWidget {
       onChanged: (value) {
         display.value = value ? PostDisplayType.comic : PostDisplayType.grid;
         Scaffold.of(context).closeEndDrawer();
+      },
+    );
+  }
+}
+
+class PoolChapterBar extends StatelessWidget {
+  const PoolChapterBar({super.key, required this.pool, this.orderByOldest});
+
+  final Pool pool;
+  final bool? orderByOldest;
+
+  @override
+  Widget build(BuildContext context) {
+    if (parsePoolChapter(pool.name) == null) return const SizedBox.shrink();
+    final Client client = context.watch<Client>();
+    return QueryBuilder<QueryStatus<({Pool? previous, Pool? next})>>(
+      query: client.pools.useAdjacentChapters(pool: pool),
+      builder: (context, state) {
+        final data = state.data;
+        if (data == null || (data.previous == null && data.next == null)) {
+          return const SizedBox.shrink();
+        }
+        void openChapter(Pool target) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) =>
+                  PoolPage(pool: target, orderByOldest: orderByOldest),
+            ),
+          );
+        }
+
+        return SafeArea(
+          top: false,
+          child: Material(
+            elevation: 2,
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                children: [
+                  if (data.previous case final Pool prev)
+                    TextButton.icon(
+                      onPressed: () => openChapter(prev),
+                      icon: const Icon(Icons.chevron_left),
+                      label: Text(
+                        tagToName(prev.name),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  const Spacer(),
+                  if (data.next case final Pool next)
+                    FilledButton.tonalIcon(
+                      onPressed: () => openChapter(next),
+                      icon: Text(
+                        tagToName(next.name),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      label: const Icon(Icons.chevron_right),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
       },
     );
   }

@@ -13,7 +13,12 @@ import 'package:notified_preferences/notified_preferences.dart';
 const String onboardingSeenKey = 'onboardingSeen';
 
 class Settings extends NotifiedSettings {
-  Settings(super.preferences);
+  Settings(this.preferences) : super(preferences);
+
+  /// The raw preference store the settings read and write. Components
+  /// that persist their own blobs beside the settings — the video
+  /// playback progress — ride on the same store.
+  final SharedPreferences preferences;
 
   static Future<Settings> getInstance() async {
     final prefs = await SharedPreferences.getInstance();
@@ -238,6 +243,15 @@ class Settings extends NotifiedSettings {
     key: 'rotateVideosToAspect',
     initialValue: true,
   );
+  late final ValueNotifier<bool> resumeVideoPlayback = createSetting<bool>(
+    key: 'resumeVideoPlayback',
+    initialValue: true,
+  );
+  late final ValueNotifier<bool> personalizedRecommendations =
+      createSetting<bool>(
+        key: 'personalizedRecommendations',
+        initialValue: true,
+      );
   late final ValueNotifier<bool> upvoteFavs = createSetting<bool>(
     key: 'upvoteFavs',
     initialValue: false,
