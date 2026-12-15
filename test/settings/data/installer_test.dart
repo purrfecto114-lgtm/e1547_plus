@@ -345,6 +345,81 @@ void main() {
     });
   });
 
+  group('UpdateInstaller.verifiesRecord', () {
+    late Directory dir;
+    late String targetPath;
+    late FakeInstallPlatform platform;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('e1547_verify');
+      targetPath =
+          '${dir.path}${Platform.pathSeparator}updates'
+          '${Platform.pathSeparator}update.apk';
+      platform = FakeInstallPlatform(targetPath: targetPath);
+    });
+
+    tearDown(() async {
+      if (dir.existsSync()) await dir.delete(recursive: true);
+    });
+
+    UpdateInstaller plainInstaller() {
+      final dio = Dio();
+      addTearDown(dio.close);
+      return UpdateInstaller(dio: dio, platform: platform);
+    }
+
+    test('the file the record named still passes its proof', () async {
+      final body = 'update bytes here'.codeUnits;
+      final file = File(targetPath);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(body);
+      final installer = plainInstaller();
+      expect(
+        await installer.verifiesRecord(
+          PendingInstall(
+            path: targetPath,
+            build: 279,
+            digest: await _sha256Of(body),
+            size: body.length,
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a file that drifted since fails its proof', () async {
+      final body = 'update bytes here'.codeUnits;
+      final file = File(targetPath);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes('drifted bytes here'.codeUnits);
+      final installer = plainInstaller();
+      expect(
+        await installer.verifiesRecord(
+          PendingInstall(
+            path: targetPath,
+            build: 279,
+            digest: await _sha256Of(body),
+            size: body.length,
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a record without a proof only checks existence', () async {
+      final file = File(targetPath);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes('whatever'.codeUnits);
+      final installer = plainInstaller();
+      expect(
+        await installer.verifiesRecord(
+          PendingInstall(path: targetPath, build: 279),
+        ),
+        isTrue,
+      );
+    });
+  });
+
   group('PendingInstall', () {
     test('a record round-trips', () {
       const record = PendingInstall(path: '/tmp/update.apk', build: 279);
@@ -356,10 +431,7 @@ void main() {
       expect(PendingInstall.decode(''), isNull);
       expect(PendingInstall.decode('not json'), isNull);
       expect(PendingInstall.decode('"just a string"'), isNull);
-      expect(
-        PendingInstall.decode('{"path": "", "build": 279}'),
-        isNull,
-      );
+      expect(PendingInstall.decode('{"path": "", "build": 279}'), isNull);
       expect(PendingInstall.decode('{"path": "/x", "build": "279"}'), isNull);
     });
   });

@@ -236,6 +236,16 @@ jobs:
           export FLUTTER_VERSION=$(./.github/workflows/get_flutter_version.sh)
           echo "FLUTTER_VERSION=$FLUTTER_VERSION" >> $GITHUB_ENV
 
+      - name: ensure unzip
+        # The runner image's bash lost unzip on 2026-12-15; the flutter
+        # setup's own extraction depends on it. Installing it ourselves
+        # keeps the job independent of the image's toolbox.
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then
+            choco install unzip -y --no-progress
+          fi
+
       - name: setup flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:

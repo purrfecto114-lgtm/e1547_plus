@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -44,7 +42,7 @@ class _UpdateResumeNoticeState extends State<UpdateResumeNotice> {
     super.dispose();
   }
 
-  void _check() {
+  Future<void> _check() async {
     final Settings settings = context.read<Settings>();
     final PendingInstall? pending = PendingInstall.decode(
       settings.pendingInstall.value,
@@ -56,14 +54,17 @@ class _UpdateResumeNoticeState extends State<UpdateResumeNotice> {
       settings.pendingInstall.value = null;
       return;
     }
-    if (!File(pending.path).existsSync()) {
-      // The file is gone — the record has nothing left to offer.
+    // The record names bytes the file must still prove — the same
+    // proof a fresh download carries. A file that drifted since
+    // (edited, swapped, truncated) clears the record instead of
+    // installing, and a gone file is only the plainest way to drift.
+    final installer = _installer ??= UpdateInstaller();
+    if (!await installer.verifiesRecord(pending)) {
       settings.pendingInstall.value = null;
       return;
     }
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    final installer = _installer ??= UpdateInstaller();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l10n.updaterPendingTitle),

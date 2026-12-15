@@ -4,10 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/settings/data/client.dart';
 import 'package:e1547/settings/data/installer.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/settings/widget/about.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:notified_preferences/notified_preferences.dart';
+import 'package:provider/provider.dart';
 import 'package:relative_time/relative_time.dart';
 
 import '../_support/harness.dart';
@@ -19,6 +22,14 @@ import '../_support/harness.dart';
 /// carries them.
 void main() {
   setUpAll(() => initializeTestApp());
+
+  // The install step records the pending install through the settings
+  // the page reads; the dialogs need the provider under them.
+  late Settings settings;
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    settings = Settings(await SharedPreferences.getInstance());
+  });
 
   Future<void> pumpDialog(
     WidgetTester tester,
@@ -86,25 +97,28 @@ void main() {
     final installer = _ControlledInstaller();
     const path = '/updates/e1547-arm64.apk';
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => UpdateFlowDialog(
-                  installer: installer,
-                  asset: const AppAsset(
-                    name: 'e1547-arm64.apk',
-                    url: 'https://example.invalid/e1547-arm64.apk',
-                    size: 1000,
+      MultiProvider(
+        providers: [Provider<Settings>.value(value: settings)],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => UpdateFlowDialog(
+                    installer: installer,
+                    asset: const AppAsset(
+                      name: 'e1547-arm64.apk',
+                      url: 'https://example.invalid/e1547-arm64.apk',
+                      size: 1000,
+                    ),
                   ),
                 ),
+                child: const Text('Open updater'),
               ),
-              child: const Text('Open updater'),
             ),
           ),
         ),

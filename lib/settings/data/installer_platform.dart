@@ -131,9 +131,12 @@ class DesktopInstallPlatform extends InstallPlatform {
 
   @override
   Future<String> downloadTarget(String name) async {
+    // The name arrives from the release data; a defensive basename
+    // keeps even a crafted name inside the updates directory.
+    final safe = name.split(RegExp(r'[\\/]')).last;
     final dir = await getApplicationSupportDirectory();
     return '${dir.path}${Platform.pathSeparator}updates'
-        '${Platform.pathSeparator}$name';
+        '${Platform.pathSeparator}$safe';
   }
 
   @override

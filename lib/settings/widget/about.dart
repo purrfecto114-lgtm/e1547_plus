@@ -759,6 +759,8 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
       context.read<Settings>().pendingInstall.value = PendingInstall(
         path: _downloaded!,
         build: int.parse(AppInfo.instance.buildNumber),
+        digest: widget.asset.digest,
+        size: widget.asset.size,
       ).encode();
       await widget.installer.install(_downloaded!);
       // The platform flow took over: android shows its own package

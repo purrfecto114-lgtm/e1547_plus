@@ -187,6 +187,44 @@ class UpdateInstaller {
     }
   }
 
+  /// Whether the file a pending record names still is the download it
+  /// claims to be.
+  ///
+  /// The record was written when the file proved itself; the disk may
+  /// have moved since. A record with a digest re-runs the proof a
+  /// fresh download carries — exact size, then sha256 — so a file that
+  /// drifted since (edited, swapped, truncated) never reaches the
+  /// install flow again. A record without one answers the plain
+  /// existence check the resume flow always did.
+  Future<bool> verifiesRecord(PendingInstall record) async {
+    try {
+      final file = File(record.path);
+      if (!file.existsSync()) return false;
+      if (record.size case final size?) {
+        if (file.lengthSync() != size) return false;
+      }
+      if (record.digest case final digest?) {
+        final sink = Sha256().newHashSink();
+        await for (final chunk in file.openRead()) {
+          sink.add(chunk);
+        }
+        sink.close();
+        final hash = await sink.hash();
+        final hex = hash.bytes
+            .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+            .join();
+        if (hex != digest.toLowerCase()) return false;
+      }
+      return true;
+    } on Object {
+      // A probe that cannot answer answers nothing: whatever kept the
+      // target location from being read — a vanished storage volume, a
+      // platform plugin a test never mocked — the flow downloads again
+      // instead of failing.
+      return false;
+    }
+  }
+
   /// Hands a verified download to the platform install flow.
   ///
   /// Android opens the system installer through a FileProvider uri;
@@ -203,7 +241,12 @@ class UpdateInstaller {
 /// install and offer it again without touching the network.
 @immutable
 class PendingInstall {
-  const PendingInstall({required this.path, required this.build});
+  const PendingInstall({
+    required this.path,
+    required this.build,
+    this.digest,
+    this.size,
+  });
 
   /// Where the verified file sits on disk.
   final String path;
@@ -211,6 +254,14 @@ class PendingInstall {
   /// The build that downloaded the file. A running build at or past
   /// this number has already installed it.
   final int build;
+
+  /// The digest the file must still prove before a resume installs it,
+  /// when the record carries one.
+  final String? digest;
+
+  /// The recorded size of the verified download, when the record
+  /// carries one.
+  final int? size;
 
   /// Decodes the stored record; null when it is absent, unreadable or
   /// incomplete.
@@ -225,18 +276,34 @@ class PendingInstall {
     if (decoded is! Map<String, dynamic>) return null;
     final path = decoded['path'];
     final build = decoded['build'];
+    final digest = decoded['digest'];
+    final size = decoded['size'];
     if (path is! String || path.isEmpty || build is! int) return null;
-    return PendingInstall(path: path, build: build);
+    return PendingInstall(
+      path: path,
+      build: build,
+      digest: digest is String && digest.isNotEmpty ? digest : null,
+      size: size is int ? size : null,
+    );
   }
 
-  String encode() => jsonEncode({'path': path, 'build': build});
+  String encode() => jsonEncode({
+    'path': path,
+    'build': build,
+    if (digest != null) 'digest': digest,
+    if (size != null) 'size': size,
+  });
 
   @override
   bool operator ==(Object other) =>
-      other is PendingInstall && other.path == path && other.build == build;
+      other is PendingInstall &&
+      other.path == path &&
+      other.build == build &&
+      other.digest == digest &&
+      other.size == size;
 
   @override
-  int get hashCode => Object.hash(path, build);
+  int get hashCode => Object.hash(path, build, digest, size);
 }
 
 /// A failure in the update download or its verification.

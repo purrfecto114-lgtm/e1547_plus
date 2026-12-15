@@ -63,7 +63,8 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(false)
                     return@setMethodCallHandler
                 }
-                val rects = (call.argument<List<*>>("rects") ?: emptyList())
+                val raw = (call.arguments as? Map<*, *>)?.get("rects")
+                val rects = ((raw as? List<*>) ?: emptyList<Nothing>())
                     .mapNotNull { entry ->
                         val map = entry as? Map<*, *> ?: return@mapNotNull null
                         val left = (map["left"] as? Number)?.toInt()

@@ -31,6 +31,11 @@ class _AppLinkHandlerState extends State<AppLinkHandler> {
   /// hot links push onto it.
   Future<void> _dispatch(Uri? url, {bool coldStart = false}) async {
     if (url == null) return;
+    // The lock covers the app; a link arriving under it must open
+    // nothing behind it, and the browser must not open above it. The
+    // link is dropped, not queued: whatever sent it can send it again
+    // once the owner unlocks.
+    if (appLocked.value) return;
     // Reserving before any await collapses duplicate deliveries of one
     // link into a single handling. The reservation is only committed
     // once the link was actually opened; a dispatch that fails rolls

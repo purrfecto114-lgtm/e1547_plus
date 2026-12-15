@@ -32,6 +32,17 @@
   HTTP 200 no longer renders the warning as the translation, and the
   quota refusal speaks the reader's language (issue #52's report)
 
+### Security
+- the favorite-history label no longer builds a regex from a
+  server-provided username unescaped
+- links and notification taps arriving while the app lock covers the
+  screen open nothing behind it and switch no accounts
+- a resumed update install re-proves the recorded file's size and
+  digest before offering the install, and the desktop download path
+  keeps even a crafted asset name inside its directory
+- the android gradle wrapper leaves the CVE-affected 8.14 range
+  (GHSA-586q-8676-p43g, GHSA-3cfg-jpcr-gfp3)
+
 ## [22.12.2] - 2026-12-15
 
 ### Added

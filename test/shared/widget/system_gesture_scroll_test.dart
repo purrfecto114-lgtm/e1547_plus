@@ -47,7 +47,9 @@ void main() {
     );
   });
 
-  testWidgets('the band covers the reach a page turn starts from', (tester) async {
+  testWidgets('the band covers the reach a page turn starts from', (
+    tester,
+  ) async {
     Rect? band;
     await tester.pumpWidget(
       MediaQuery(

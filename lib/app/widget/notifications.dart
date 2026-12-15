@@ -238,6 +238,11 @@ class _NotificationHandlerState extends State<NotificationHandler>
     if (!context.mounted) return;
     String? payload = response.payload;
     if (payload == null) return;
+    // A notification tap under the lock switches no accounts and opens
+    // no pages behind it; the tap reads as the silence of the covered
+    // screen instead. The notification stays, so it can be tapped
+    // again once the owner unlocks.
+    if (appLocked.value) return;
     // Resolved up front, contexts must not cross async gaps.
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
