@@ -13,7 +13,7 @@ import 'package:sqlite3/sqlite3.dart';
 ///
 /// Files from newer versions are rejected by the import. Keep in sync with
 /// AppDatabase.schemaVersion; test/app/data/initialize_test.dart guards it.
-const int supportedSchemaVersion = 11;
+const int supportedSchemaVersion = 12;
 
 /// How an import candidate's schema version classifies.
 enum ImportSchemaGate { ok, tooNew, empty }

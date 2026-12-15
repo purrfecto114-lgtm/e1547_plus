@@ -1,5 +1,19 @@
 # Changelog
 
+## [22.12.1-rc.15] - 2026-12-14
+
+### Fixed
+- the placeholder scheme survives the engine's own mangling (issue
+  #59): the closing rune answers as the opening one, duplicate
+  placeholders answer collapsed into one, a pair answers displaced
+  from the content it held, and digit debris rides along. The restore
+  drops the empty frame a displaced pair leaves instead of rendering
+  the text outside it, keeps the opener the source placed when a tag
+  answers twice, sweeps the debris hugging a stray rune, and the
+  database forgets the rows the older restores wrote degenerate
+  (schema 12) — every cached description and comment heals on the
+  first page that shows it
+
 ## [22.12.1-rc.14] - 2026-12-14
 
 ### Fixed
@@ -3320,3 +3334,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.12]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.11+273...22.12.1-rc.12+274
 [22.12.1-rc.13]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.12+274...22.12.1-rc.13+275
 [22.12.1-rc.14]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.13+275...22.12.1-rc.14+276
+[22.12.1-rc.15]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.14+276...22.12.1-rc.15+277

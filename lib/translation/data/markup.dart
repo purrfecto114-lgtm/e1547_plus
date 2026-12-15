@@ -90,7 +90,13 @@ class MarkupProtector {
   /// Whatever an engine may leave of a placeholder after the restore
   /// took its toll: an opening rune with or without its index, or a
   /// lone closing rune.
-  static final RegExp _strayRunes = RegExp('\uE000\\s*\\d*|\uE001');
+  // The closing rune never survives the pipeline: the answers carry
+  // the opening rune in its place (issue #59 probes), and a stray
+  // index digit can hug the rune on either side — both are placeholder
+  // debris, never the translation's own text.
+  static final RegExp _strayRunes = RegExp(
+    '\uE000\\s*\\d*|\\d*\\s*\uE000|\uE001',
+  );
 
   /// The index digits an engine leaves when it ate both runes of a
   /// placeholder: a digit run at the start of the text, or one that
@@ -267,7 +273,15 @@ class MarkupProtector {
       if ((budget[tag] ?? 0) > 0) {
         budget[tag] = budget[tag]! - 1;
       } else {
-        stripped = stripped.replaceFirst(tag, '');
+        // The excess occurrence is the engine's duplicate: a closer
+        // that came back as its opener's index (issue #59 probes)
+        // answers the same tag twice, and dropping the LAST keeps the
+        // opener the source placed — the balance pass below then
+        // re-synthesizes the real closer around the content instead
+        // of stranding a pair where the source had none.
+        final last = stripped.lastIndexOf(tag);
+        stripped =
+            stripped.substring(0, last) + stripped.substring(last + tag.length);
       }
     }
     return _balancePairs(stripped);
@@ -306,6 +320,23 @@ class MarkupProtector {
     'spoiler': RegExp(r'\[/spoilers?\]', caseSensitive: false),
   };
 
+  /// Removes container pairs whose opener and closer sit adjacent.
+  static String _dropEmptyContainers(String text) {
+    var result = text;
+    for (final tag in _pairedTags) {
+      final opener =
+          _openerOverrides[tag] ??
+          RegExp('\\[$tag(?:=[^\\]]*)?\\]', caseSensitive: false);
+      final closer =
+          _closerOverrides[tag] ?? RegExp('\\[/$tag\\]', caseSensitive: false);
+      result = result.replaceAllMapped(
+        RegExp('${opener.pattern}\\s*${closer.pattern}', caseSensitive: false),
+        (match) => '',
+      );
+    }
+    return result;
+  }
+
   /// Drops the tags an engine left without their partner — except a
   /// quote, which gets its partner re-synthesized instead.
   ///
@@ -323,7 +354,15 @@ class MarkupProtector {
   /// swallowed quote header left the quoted words indistinguishable
   /// from the reply's own).
   String _balancePairs(String text) {
-    var result = text;
+    // A container whose opener and closer came back adjacent carries
+    // nothing: the engine moved the whole pair away from the content
+    // it held (issue #59 — a description's quote pair answered at the
+    // tail left the translated text outside an empty frame). The bare
+    // frame renders as an empty box; dropping it keeps the translated
+    // text alone on the screen — sane, if unstyled. A pair an author
+    // wrote empty by hand rendered the same empty frame, so nothing
+    // of theirs is lost.
+    var result = _dropEmptyContainers(text);
     for (final tag in _pairedTags) {
       final opener =
           _openerOverrides[tag] ??
@@ -391,7 +430,12 @@ class MarkupProtector {
       buffer.write(result.substring(cursor));
       result = buffer.toString();
     }
-    return result;
+    // The balancing itself can pair a survivor with a synthesized
+    // partner around no content at all — an opener the source placed
+    // at a paragraph's end answers a closer right beside it. The drop
+    // runs once more at the exit, so no empty frame the pass itself
+    // assembled reaches the screen.
+    return _dropEmptyContainers(result);
   }
 
   /// The tags of [dtext], in order of appearance, opening and closing
