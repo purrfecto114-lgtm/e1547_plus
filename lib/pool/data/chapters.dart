@@ -21,7 +21,7 @@ class PoolChapterInfo {
 final List<RegExp> _chapterPatterns = [
   // e.g. series_chapter_2, series_ch._2, series_part_03, series_ep2, series_vol_1
   RegExp(
-    r'^(.*?)[_\s\-\.:]*\b(?:chapter|chap|ch\.?|part|pt\.?|episode|ep\.?|vol\.?)[_\s\-\.:]*(\d+)(?:[_\s\-\.:]*.*)?$',
+    r'^(.*?)[_\s\-\.:]*(?:chapter|chap|ch\.?|part|pt\.?|episode|ep\.?|vol\.?)[_\s\-\.:]*(\d+)(?:[_\s\-\.:]*.*)?$',
     caseSensitive: false,
   ),
   // e.g. series_第2章 / series_第02话 / series_第3回
