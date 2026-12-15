@@ -52,15 +52,21 @@ void main() {
   });
 
   late VideoService videos;
+  late Settings settings;
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    settings = Settings(await SharedPreferences.getInstance());
     videos = VideoService();
   });
 
   tearDown(() => videos.dispose());
 
   Widget wrap(Widget child) => MultiProvider(
-    providers: [ChangeNotifierProvider<VideoService>.value(value: videos)],
+    providers: [
+      ChangeNotifierProvider<VideoService>.value(value: videos),
+      Provider<Settings>.value(value: settings),
+    ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

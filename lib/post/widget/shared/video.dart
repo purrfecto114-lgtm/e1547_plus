@@ -128,7 +128,7 @@ class VideoBar extends StatefulWidget {
 
   /// The post whose video is playing, when known.
   ///
-  /// It enables the quality switcher on the bar.
+  /// It enables the quality section of the playback panel.
   final Post? post;
 
   @override
@@ -263,7 +263,7 @@ class _VideoBarState extends State<VideoBar> {
                 ),
               ),
               const SizedBox(width: 4),
-              const VideoServiceSpeedControl(),
+              VideoPlaybackButton(post: widget.post),
               const SizedBox(width: 4),
               ..._trailing(context),
             ],
@@ -296,7 +296,7 @@ class _VideoBarState extends State<VideoBar> {
               ),
               const Spacer(),
               const VideoServiceVolumeControl(),
-              const VideoServiceSpeedControl(),
+              VideoPlaybackButton(post: widget.post),
               ..._trailing(context),
             ],
           ),
@@ -337,15 +337,10 @@ class _VideoBarState extends State<VideoBar> {
     );
   }
 
-  // The quality picker sits at the end of the bar, next to the
-  // fullscreen button, where players conventionally keep their quality
-  // and view controls.
+  // The playback panel — speed beside quality — sits one tap away on
+  // the speed button; the bar itself keeps the fullscreen exit alone.
   List<Widget> _trailing(BuildContext context) {
     return [
-      if (widget.post case Post post when post.hasVideoQualities) ...[
-        VideoQualityButton(post: post),
-        const SizedBox(width: 4),
-      ],
       InkWell(
         onTap: () => popDialog(context),
         child: Padding(
@@ -363,45 +358,64 @@ class _VideoBarState extends State<VideoBar> {
 
 const Duration videoSeekStep = Duration(seconds: 10);
 
-/// Opens the fullscreen video quality picker.
+/// Formats a playback speed as its panel label: `1×`, `1.5×`.
 ///
-/// Hidden outside of a [PostFullscreen], which owns the quality override.
-class VideoQualityButton extends StatelessWidget {
-  const VideoQualityButton({super.key, required this.post});
+/// A number needs no translation.
+String videoSpeedLabel(double rate) => rate == rate.roundToDouble()
+    ? '${rate.toInt()}×'
+    : '${rate.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '')}×';
 
-  final Post post;
+/// Opens the playback panel: the speed the pool plays at and, inside a
+/// fullscreen scope that offers qualities, the video quality beside it
+/// (issues #48 and #49 — one panel, two sections; the speed button
+/// carries the current speed as its label).
+class VideoPlaybackButton extends StatelessWidget {
+  const VideoPlaybackButton({super.key, this.post});
+
+  final Post? post;
 
   @override
   Widget build(BuildContext context) {
-    PostFullscreenState? fullscreen = context
-        .findAncestorStateOfType<PostFullscreenState>();
-    if (fullscreen == null) return const SizedBox.shrink();
-
-    PostVideoQuality? quality = context.watch<PostVideoQuality?>();
-    Settings settings = context.watch<Settings>();
-    String current =
-        quality?.url ?? post.videoUrl(settings.videoResolution.value);
-
-    // The button is an icon, matching the fullscreen button beside it and
-    // avoiding the layout squeeze of a quality label; the qualities are
-    // listed by the dialog it opens.
+    VideoService service = context.watch<VideoService>();
+    double rate = service.videoRate;
+    // The quality section rides the fullscreen scope that owns the
+    // override; outside one the panel names the speeds alone.
+    PostFullscreenState? fullscreen = post == null
+        ? null
+        : context.findAncestorStateOfType<PostFullscreenState>();
+    // The quality scope only exists inside a fullscreen scope; watching
+    // it outside one reads nothing, and the old button shrank there.
+    PostVideoQuality? quality = fullscreen != null
+        ? context.watch<PostVideoQuality?>()
+        : null;
     return Tooltip(
-      message: AppLocalizations.of(context).videoQuality,
+      message: AppLocalizations.of(context).videoPlayback,
       child: InkWell(
-        onTap: () => showDialog(
-          context: context,
-          builder: (context) => VideoQualityDialog(
-            post: post,
-            current: current,
-            onSelected: fullscreen.setVideoQuality,
-          ),
-        ),
+        onTap: () {
+          Settings settings = context.read<Settings>();
+          showDialog(
+            context: context,
+            builder: (context) => VideoPlaybackDialog(
+              post: post,
+              quality: fullscreen != null && post!.hasVideoQualities
+                  ? quality?.url ??
+                        post!.videoUrl(settings.videoResolution.value)
+                  : null,
+              onQualitySelected: fullscreen != null && post!.hasVideoQualities
+                  ? fullscreen.setVideoQuality
+                  : null,
+            ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: Icon(
-            Icons.video_settings,
-            size: 24,
-            color: Theme.of(context).iconTheme.color,
+          child: Text(
+            videoSpeedLabel(rate),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ),
@@ -409,27 +423,66 @@ class VideoQualityButton extends StatelessWidget {
   }
 }
 
-/// Lists the video qualities of a post and reports the picked url.
-class VideoQualityDialog extends StatelessWidget {
-  const VideoQualityDialog({
+/// Lists the playback speeds and — when a fullscreen scope offers
+/// qualities — the video qualities of the post, in one panel.
+class VideoPlaybackDialog extends StatelessWidget {
+  const VideoPlaybackDialog({
     super.key,
-    required this.post,
-    required this.current,
-    required this.onSelected,
+    this.post,
+    this.quality,
+    this.onQualitySelected,
   });
 
-  final Post post;
+  /// The speeds the panel names, slowest to fastest.
+  static const List<double> speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-  /// The url the quality picker marks as active.
-  final String current;
+  final Post? post;
+
+  /// The url the quality section marks as active; null hides the
+  /// section.
+  final String? quality;
 
   /// Receives the picked url.
-  final ValueChanged<String> onSelected;
+  final ValueChanged<String>? onQualitySelected;
+
+  Widget header(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
 
   @override
   Widget build(BuildContext context) {
-    // Variant keys are expected as "WIDTHxHEIGHT", but the format comes
-    // from the server; unparsable keys sort last instead of crashing.
+    VideoService service = context.watch<VideoService>();
+    double rate = service.videoRate;
+    Settings settings = context.read<Settings>();
+
+    Widget speedEntry(double speed) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+      title: Text(videoSpeedLabel(speed)),
+      trailing: rate == speed ? const Icon(Icons.check) : null,
+      onTap: () {
+        settings.videoPlaybackSpeed.value = speed;
+        popDialog(context);
+      },
+    );
+
+    return SimpleDialog(
+      title: Text(AppLocalizations.of(context).videoPlayback),
+      children: [
+        header(context, AppLocalizations.of(context).videoSpeed),
+        for (final double speed in speeds) speedEntry(speed),
+        if (quality != null && post != null) ...[
+          header(context, AppLocalizations.of(context).videoQuality),
+          ..._qualityEntries(context),
+        ],
+      ],
+    );
+  }
+
+  // Variant keys are expected as "WIDTHxHEIGHT", but the format comes
+  // from the server; unparsable keys sort last instead of crashing.
+  List<Widget> _qualityEntries(BuildContext context) {
+    Post post = this.post!;
     int pixels(String key) => key
         .split('x')
         .map((e) => int.tryParse(e) ?? 0)
@@ -443,23 +496,23 @@ class VideoQualityDialog extends StatelessWidget {
           ..sort((a, b) => pixels(a.key).compareTo(pixels(b.key)));
 
     Widget entry({required String title, required String url}) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
       title: Text(title),
-      trailing: current == url ? const Icon(Icons.check) : null,
+      trailing: quality == url ? const Icon(Icons.check) : null,
       onTap: () {
         // Picking the current entry just closes the dialog.
-        if (popDialog(context) && url != current) onSelected(url);
+        if (popDialog(context) && url != quality) {
+          onQualitySelected?.call(url);
+        }
       },
     );
 
-    return SimpleDialog(
-      title: Text(AppLocalizations.of(context).videoQuality),
-      children: [
-        for (final MapEntry(:key, :value) in variants)
-          entry(title: videoVariantLabel(key, value), url: value),
-        if (post.file case String file)
-          entry(title: AppLocalizations.of(context).videoResSource, url: file),
-      ],
-    );
+    return [
+      for (final MapEntry(:key, :value) in variants)
+        entry(title: videoVariantLabel(key, value), url: value),
+      if (post.file case String file)
+        entry(title: AppLocalizations.of(context).videoResSource, url: file),
+    ];
   }
 }
 

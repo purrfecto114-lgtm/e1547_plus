@@ -485,6 +485,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoQuality => '動画の画質';
 
   @override
+  String get videoSpeed => '再生速度';
+
+  @override
+  String get videoPlayback => '再生速度と画質';
+
+  @override
   String get settingsSecureDisplay => '画面の保護';
 
   @override

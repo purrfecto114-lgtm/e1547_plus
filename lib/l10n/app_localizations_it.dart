@@ -504,6 +504,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get videoQuality => 'Qualità video';
 
   @override
+  String get videoSpeed => 'Velocità di riproduzione';
+
+  @override
+  String get videoPlayback => 'Velocità e qualità di riproduzione';
+
+  @override
   String get settingsSecureDisplay => 'Display sicuro';
 
   @override

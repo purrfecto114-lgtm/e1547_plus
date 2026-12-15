@@ -164,6 +164,8 @@
   "autoLoadVideosDialogTitle": "Предзагружать соседние видео?",
   "autoLoadVideosDialogBody": "Открытие видео также полностью скачивает соседние. На лимитных соединениях это может расходовать много трафика.",
   "videoQuality": "Качество видео",
+  "videoSpeed": "Скорость воспроизведения",
+  "videoPlayback": "Скорость и качество воспроизведения",
   "settingsSecureDisplay": "Защита экрана",
   "secureDisplayOn": "экран защищён",
   "secureDisplayOff": "экран виден",

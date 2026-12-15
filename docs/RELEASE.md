@@ -46,7 +46,7 @@ Prepare releases manually and dispatch the workflow with `version: none`:
    and **append a link reference to the bottom of the file**:
 
    ```
-   [21.3.0-rc.2+117]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/21.3.0-rc.1+116...21.3.0-rc.2+117
+   [21.3.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/21.3.0-rc.1+116...21.3.0-rc.2+117
    ```
 
    The link reference is not optional decoration. The release pipeline reads

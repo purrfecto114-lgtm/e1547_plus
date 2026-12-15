@@ -543,44 +543,6 @@ class VideoServiceVolumeControl extends StatelessWidget {
   }
 }
 
-/// Cycles the playback speed of the videos the pool plays.
-///
-/// The choice lands in the settings, so the next video opens at the
-/// same speed and the players already playing pick it up at once —
-/// the same hand-off the mute toggle rides. The label names the
-/// current speed itself; a number needs no translation.
-class VideoServiceSpeedControl extends StatelessWidget {
-  const VideoServiceSpeedControl({super.key});
-
-  static const List<double> speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
-
-  @override
-  Widget build(BuildContext context) {
-    VideoService service = context.watch<VideoService>();
-    double rate = service.videoRate;
-    int index = speeds.indexOf(rate);
-    return InkWell(
-      onTap: () {
-        int next = index < 0 || index == speeds.length - 1 ? 0 : index + 1;
-        context.read<Settings>().videoPlaybackSpeed.value = speeds[next];
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Text(
-          rate == rate.roundToDouble()
-              ? '${rate.toInt()}×'
-              : '${rate.toStringAsFixed(2).replaceFirst(RegExp(r'0$'), '')}×',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The default quality tier of streamed videos.
 ///
 /// A tier is a pixel target, not a hard requirement: e621 re-encodes

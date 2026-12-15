@@ -489,6 +489,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoQuality => '동영상 품질';
 
   @override
+  String get videoSpeed => '재생 속도';
+
+  @override
+  String get videoPlayback => '재생 속도 및 화질';
+
+  @override
   String get settingsSecureDisplay => '보안 디스플레이';
 
   @override

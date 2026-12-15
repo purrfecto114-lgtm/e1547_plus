@@ -224,6 +224,8 @@
   "autoLoadVideosDialogTitle": "Tải trước video lân cận?",
   "autoLoadVideosDialogBody": "Mở một video cũng tải toàn bộ các video lân cận. Điều này có thể tốn nhiều dữ liệu trên kết nối có giới hạn.",
   "videoQuality": "Chất lượng video",
+  "videoSpeed": "Tốc độ phát",
+  "videoPlayback": "Tốc độ phát và chất lượng video",
   "settingsSecureDisplay": "Màn hình an toàn",
   "secureDisplayOn": "màn hình được bảo vệ",
   "secureDisplayOff": "màn hình hiển thị",

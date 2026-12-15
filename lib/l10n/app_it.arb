@@ -224,6 +224,8 @@
   "autoLoadVideosDialogTitle": "Precaricare i video vicini?",
   "autoLoadVideosDialogBody": "Aprire un video scarica per intero anche i video vicini. Può consumare molti dati su connessioni a consumo.",
   "videoQuality": "Qualità video",
+  "videoSpeed": "Velocità di riproduzione",
+  "videoPlayback": "Velocità e qualità di riproduzione",
   "settingsSecureDisplay": "Display sicuro",
   "secureDisplayOn": "schermo protetto",
   "secureDisplayOff": "schermo visibile",

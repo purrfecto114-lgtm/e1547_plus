@@ -507,6 +507,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoQuality => 'Качество видео';
 
   @override
+  String get videoSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get videoPlayback => 'Скорость и качество воспроизведения';
+
+  @override
   String get settingsSecureDisplay => 'Защита экрана';
 
   @override

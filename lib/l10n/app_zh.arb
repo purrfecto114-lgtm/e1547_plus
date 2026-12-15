@@ -164,6 +164,8 @@
   "autoLoadVideosDialogTitle": "预加载相邻视频？",
   "autoLoadVideosDialogBody": "打开视频会同时完整下载其相邻的视频。在按流量计费的网络上可能消耗较多数据。",
   "videoQuality": "视频画质",
+  "videoSpeed": "播放速度",
+  "videoPlayback": "播放速度与画质",
   "settingsSecureDisplay": "屏幕内容保护",
   "secureDisplayOn": "隐藏屏幕内容",
   "secureDisplayOff": "不隐藏屏幕内容",

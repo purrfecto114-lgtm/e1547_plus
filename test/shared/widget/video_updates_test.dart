@@ -1,9 +1,7 @@
-import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:notified_preferences/notified_preferences.dart';
 
 import '../../_support/video.dart';
 
@@ -176,33 +174,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(platformOf(player).rates, [2]);
       expect(player.state.rate, 2);
-    });
-
-    testWidgets('the speed control cycles the speeds it names', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final settings = Settings(await SharedPreferences.getInstance());
-      final service = fakeVideoService(
-        rateSetting: settings.videoPlaybackSpeed,
-      );
-      addTearDown(service.dispose);
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider<VideoService>.value(value: service),
-            Provider<Settings>.value(value: settings),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(body: Center(child: VideoServiceSpeedControl())),
-          ),
-        ),
-      );
-
-      expect(find.text('1×'), findsOneWidget);
-      await tester.tap(find.byType(VideoServiceSpeedControl));
-      await tester.pump();
-      // 1 is not the last named speed; the cycle steps to the next one
-      expect(find.text('1.25×'), findsOneWidget);
-      expect(settings.videoPlaybackSpeed.value, 1.25);
     });
   });
 }

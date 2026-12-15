@@ -164,6 +164,8 @@
   "autoLoadVideosDialogTitle": "Benachbarte Videos vorladen?",
   "autoLoadVideosDialogBody": "Beim Öffnen eines Videos werden auch die benachbarten vollständig geladen. Das kann bei getakteten Verbindungen viel Datenverbrauch bedeuten.",
   "videoQuality": "Videoqualität",
+  "videoSpeed": "Wiedergabegeschwindigkeit",
+  "videoPlayback": "Wiedergabegeschwindigkeit und Qualität",
   "settingsSecureDisplay": "Displayschutz",
   "secureDisplayOn": "Bildschirm geschützt",
   "secureDisplayOff": "Bildschirm sichtbar",

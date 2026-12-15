@@ -483,6 +483,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoQuality => '视频画质';
 
   @override
+  String get videoSpeed => '播放速度';
+
+  @override
+  String get videoPlayback => '播放速度与画质';
+
+  @override
   String get settingsSecureDisplay => '屏幕内容保护';
 
   @override
@@ -3257,6 +3263,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoQuality => '影片畫質';
+
+  @override
+  String get videoSpeed => '播放速度';
+
+  @override
+  String get videoPlayback => '播放速度與畫質';
 
   @override
   String get settingsSecureDisplay => '螢幕內容保護';

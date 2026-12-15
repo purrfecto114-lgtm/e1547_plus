@@ -164,6 +164,8 @@
   "autoLoadVideosDialogTitle": "¿Precargar los vídeos vecinos?",
   "autoLoadVideosDialogBody": "Al abrir un vídeo también se descargan por completo los vecinos. Esto puede consumir muchos datos en conexiones limitadas.",
   "videoQuality": "Calidad de vídeo",
+  "videoSpeed": "Velocidad de reproducción",
+  "videoPlayback": "Velocidad y calidad de reproducción",
   "settingsSecureDisplay": "Protección de pantalla",
   "secureDisplayOn": "pantalla protegida",
   "secureDisplayOff": "pantalla visible",

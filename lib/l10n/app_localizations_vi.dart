@@ -500,6 +500,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get videoQuality => 'Chất lượng video';
 
   @override
+  String get videoSpeed => 'Tốc độ phát';
+
+  @override
+  String get videoPlayback => 'Tốc độ và chất lượng phát';
+
+  @override
   String get settingsSecureDisplay => 'Màn hình an toàn';
 
   @override

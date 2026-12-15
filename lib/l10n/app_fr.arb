@@ -164,6 +164,8 @@
   "autoLoadVideosDialogTitle": "Précharger les vidéos voisines ?",
   "autoLoadVideosDialogBody": "Ouvrir une vidéo télécharge aussi intégralement les vidéos voisines. Cela peut consommer beaucoup de données sur les connexions limitées.",
   "videoQuality": "Qualité vidéo",
+  "videoSpeed": "Vitesse de lecture",
+  "videoPlayback": "Vitesse et qualité de lecture",
   "settingsSecureDisplay": "Affichage sécurisé",
   "secureDisplayOn": "écran protégé",
   "secureDisplayOff": "écran visible",

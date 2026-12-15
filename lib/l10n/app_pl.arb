@@ -224,6 +224,8 @@
   "autoLoadVideosDialogTitle": "Wczytywać sąsiednie filmy?",
   "autoLoadVideosDialogBody": "Otwarcie filmu pobiera też w całości sąsiednie. To może zużywać dużo danych na połączeniach limitowanych.",
   "videoQuality": "Jakość wideo",
+  "videoSpeed": "Prędkość odtwarzania",
+  "videoPlayback": "Prędkość i jakość odtwarzania",
   "settingsSecureDisplay": "Bezpieczny ekran",
   "secureDisplayOn": "ekran chroniony",
   "secureDisplayOff": "ekran widoczny",

@@ -247,6 +247,8 @@
   "autoLoadVideosDialogTitle": "Preload neighbouring videos?",
   "autoLoadVideosDialogBody": "Opening a video also downloads the videos next to it in full. This can consume a lot of data on metered connections.",
   "videoQuality": "Video quality",
+  "videoSpeed": "Playback speed",
+  "videoPlayback": "Playback speed & quality",
   "settingsSecureDisplay": "Secure display",
   "secureDisplayOn": "screen protected",
   "secureDisplayOff": "screen visible",

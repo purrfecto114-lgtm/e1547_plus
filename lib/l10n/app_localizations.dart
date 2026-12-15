@@ -983,6 +983,18 @@ abstract class AppLocalizations {
   /// **'Video quality'**
   String get videoQuality;
 
+  /// No description provided for @videoSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get videoSpeed;
+
+  /// No description provided for @videoPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed & quality'**
+  String get videoPlayback;
+
   /// No description provided for @settingsSecureDisplay.
   ///
   /// In en, this message translates to:
