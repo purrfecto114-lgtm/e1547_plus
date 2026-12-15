@@ -3,6 +3,7 @@ import 'package:e1547/follow/follow.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,8 @@ class FollowsTimelinePage extends StatelessWidget {
     final timelineTags = client.follows.useTimelineTags();
     return RouterDrawerEntry<FollowsTimelinePage>(
       child: FilterControllerProvider(
-        create: (_) => PostFilter(client),
+        create: (context) =>
+            PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: QueryBuilder(
           query: timelineTags,

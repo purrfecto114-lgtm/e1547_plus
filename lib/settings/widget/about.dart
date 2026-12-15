@@ -778,6 +778,10 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
       }
     } on Object catch (e) {
       if (mounted) {
+        // The platform refused the file: a record left behind would
+        // re-offer the same refusal on every resume. The dialog's own
+        // error state offers its retry, which re-proves the download.
+        context.read<Settings>().pendingInstall.value = null;
         final (message, detail) = _describeError(e);
         setState(() {
           _installing = false;

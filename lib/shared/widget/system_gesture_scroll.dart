@@ -56,7 +56,20 @@ Rect? gestureExclusionBand(BuildContext context) {
 const MethodChannel _gestureChannel = MethodChannel('e1547/gesture');
 
 class _SystemGestureScrollState extends State<SystemGestureScroll> {
+  /// The claimants that hold the band, newest last. The claim is
+  /// global to the host view, yet more than one page can want it at
+  /// once — the detail gallery keeps its claim alive under the
+  /// fullscreen gallery that covers it — so a claimant leaving must
+  /// not clear what another still needs.
+  static final List<_SystemGestureScrollState> _claimants = [];
+
   final ValueNotifier<bool> _inGestureZone = ValueNotifier<bool>(false);
+
+  /// The rects this claimant last sent — its own band, as claimed. A
+  /// handover resends them verbatim: the survivor's element can be
+  /// deactivated mid-teardown when another claimant's dispose runs,
+  /// and an ancestor lookup from a foreign dispose is unsafe.
+  List<Map<String, int>> _sentRects = const [];
 
   // The pointers of the interaction in flight. The verdict belongs to
   // the finger that started it: a second finger landing elsewhere
@@ -79,14 +92,31 @@ class _SystemGestureScrollState extends State<SystemGestureScroll> {
 
   @override
   void dispose() {
-    // The claim is global to the host view: leaving without clearing
-    // it would keep the edges app-owned on screens that never asked.
-    if (widget._claims) _send(const []);
+    // The claim is global to the host view: the last claimant leaving
+    // clears it, but one leaving over another claimant hands the band
+    // to the survivor instead — a popped fullscreen gallery must not
+    // unclaim the edges of the detail gallery beneath it.
+    if (widget._claims) {
+      _claimants.remove(this);
+      if (_claimants.isEmpty) {
+        _send(const []);
+      } else {
+        // The survivor's own band, resent verbatim: looking up its
+        // context from here is unsafe during teardown.
+        final survivor = _claimants.last;
+        if (survivor._sentRects.isEmpty) {
+          _send(const []);
+        } else {
+          survivor._send(survivor._sentRects);
+        }
+      }
+    }
     _inGestureZone.dispose();
     super.dispose();
   }
 
   void _claim() {
+    if (!_claimants.contains(this)) _claimants.add(this);
     final Rect? band = gestureExclusionBand(context);
     if (band == null) {
       // A button-nav device carries no gesture insets: nothing to
@@ -100,7 +130,7 @@ class _SystemGestureScrollState extends State<SystemGestureScroll> {
     final insets = MediaQuery.systemGestureInsetsOf(context);
     final int top = (band.top * scale).round();
     final int bottom = (band.bottom * scale).round();
-    _send([
+    _sentRects = [
       if (insets.left > 0)
         {
           'left': 0,
@@ -115,7 +145,8 @@ class _SystemGestureScrollState extends State<SystemGestureScroll> {
           'right': width.round(),
           'bottom': bottom,
         },
-    ]);
+    ];
+    _send(_sentRects);
   }
 
   void _send(List<Map<String, int>> rects) {

@@ -3,6 +3,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
@@ -24,7 +25,8 @@ class _PoolsPageState extends State<PoolsPage> with RouterDrawerEntryWidget {
     return ChangeNotifierProvider(
       create: (_) => PoolParamsController(widget.search),
       child: FilterControllerProvider<PostFilter, Post>(
-        create: (_) => PostFilter(client),
+        create: (context) =>
+            PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: PoolsHistoryConnector(
           child: PoolPageQueryBuilder(

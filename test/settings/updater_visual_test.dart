@@ -2,10 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:e1547/l10n/app_localizations.dart';
-import 'package:e1547/settings/data/client.dart';
-import 'package:e1547/settings/data/installer.dart';
 import 'package:e1547/settings/settings.dart';
-import 'package:e1547/settings/widget/about.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

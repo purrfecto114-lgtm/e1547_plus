@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'package:cryptography/cryptography.dart';
 import 'package:dio/dio.dart';
 import 'package:e1547/logs/logs.dart';
@@ -171,16 +172,11 @@ class UpdateInstaller {
       final file = File(await _platform.downloadTarget(asset.name));
       if (!file.existsSync()) return null;
       if (file.lengthSync() != asset.size) return null;
-      final sink = Sha256().newHashSink();
-      await for (final chunk in file.openRead()) {
-        sink.add(chunk);
+      if (!await Isolate.run(
+        () => _fileMatchesDigest(file.path, expectedDigest),
+      )) {
+        return null;
       }
-      sink.close();
-      final digest = await sink.hash();
-      final hex = digest.bytes
-          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-          .join();
-      if (hex != expectedDigest.toLowerCase()) return null;
       return file.path;
     } on FileSystemException {
       return null;
@@ -196,6 +192,12 @@ class UpdateInstaller {
   /// drifted since (edited, swapped, truncated) never reaches the
   /// install flow again. A record without one answers the plain
   /// existence check the resume flow always did.
+  /// The files this session already proved, by path and digest,
+  /// mapped to the mtime the proof covered. A resume re-checks on
+  /// every return to the foreground; an unchanged file must not pay
+  /// for the same megabytes twice.
+  static final Map<String, DateTime> _provenFiles = {};
+
   Future<bool> verifiesRecord(PendingInstall record) async {
     try {
       final file = File(record.path);
@@ -204,16 +206,13 @@ class UpdateInstaller {
         if (file.lengthSync() != size) return false;
       }
       if (record.digest case final digest?) {
-        final sink = Sha256().newHashSink();
-        await for (final chunk in file.openRead()) {
-          sink.add(chunk);
+        final stat = file.statSync();
+        final key = '${record.path}::$digest';
+        if (_provenFiles[key] == stat.modified) return true;
+        if (!await Isolate.run(() => _fileMatchesDigest(record.path, digest))) {
+          return false;
         }
-        sink.close();
-        final hash = await sink.hash();
-        final hex = hash.bytes
-            .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-            .join();
-        if (hex != digest.toLowerCase()) return false;
+        _provenFiles[key] = stat.modified;
       }
       return true;
     } on Object {
@@ -239,6 +238,22 @@ class UpdateInstaller {
 /// before the install finishes — by a stray back press, by a reboot.
 /// The record survives both, so the app can notice a half-done
 /// install and offer it again without touching the network.
+/// Hashes [path] and compares it to [digest], on an isolate of its
+/// own: a hundred-megabyte apk hashed on the main isolate would
+/// freeze whatever flow asked for the proof.
+Future<bool> _fileMatchesDigest(String path, String digest) async {
+  final sink = Sha256().newHashSink();
+  await for (final chunk in File(path).openRead()) {
+    sink.add(chunk);
+  }
+  sink.close();
+  final hash = await sink.hash();
+  final hex = hash.bytes
+      .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+      .join();
+  return hex == digest.toLowerCase();
+}
+
 @immutable
 class PendingInstall {
   const PendingInstall({

@@ -18,7 +18,8 @@ class HomePage extends StatelessWidget {
     final client = context.watch<Client>();
     return RouterDrawerEntry<HomePage>(
       child: FilterControllerProvider(
-        create: (_) => PostFilter(client),
+        create: (context) =>
+            PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: ChangeNotifierProvider(
           create: (_) => PostParamsController(

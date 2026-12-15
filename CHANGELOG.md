@@ -10,8 +10,8 @@
 
 ### Added
 - the denylist answers to a master switch on its page: off, the list
-  stays editable data but nothing reads it — no post is hidden, no tag
-  is marked
+  stays editable data but nothing reads it — no post is hidden on any
+  feed, subscription, pool or comment list, and no tag is marked
 - a half-finished update install is noticed: the verified file is
   reused when its size and digest still prove themselves, a pending
   record reminds on startup and on every return to the foreground, and

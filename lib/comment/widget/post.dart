@@ -2,6 +2,7 @@ import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +33,8 @@ class PostCommentsPage extends StatelessWidget {
       // A comments page is one big pile of DTexts; hosting a single
       // link preview provider keeps them from creating one each.
       child: FilterControllerProvider(
-        create: (_) => CommentFilter(client),
+        create: (context) =>
+            CommentFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: ChangeNotifierProvider(
           create: (_) => CommentParamsController(

@@ -1,5 +1,6 @@
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The pager's drags keep out of the system gesture zones: a drag
@@ -72,6 +73,51 @@ void main() {
     // drag's vertical reach, whatever x it starts at.
     expect(band!.left, 0);
     expect(band!.right, 360);
+  });
+
+  testWidgets('a popped claimant hands the band to the one beneath it', (
+    tester,
+  ) async {
+    final List<List<dynamic>> calls = [];
+    const MethodChannel channel = MethodChannel('e1547/gesture');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'setGestureExclusionRects') {
+        calls.add(call.arguments['rects'] as List<dynamic>);
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+
+    MediaQuery tree({required bool innerClaim}) => MediaQuery(
+      data: const MediaQueryData(
+        size: Size(360, 800),
+        systemGestureInsets: EdgeInsets.only(left: 24, right: 24),
+      ),
+      child: SystemGestureScroll(
+        claimEdges: true,
+        child: innerClaim
+            ? const SystemGestureScroll(
+                claimEdges: true,
+                child: SizedBox.shrink(),
+              )
+            : const SizedBox.shrink(),
+      ),
+    );
+    await tester.pumpWidget(tree(innerClaim: true));
+    expect(calls, isNotEmpty);
+    expect(calls.last, isNotEmpty);
+
+    // The inner claimant leaves — a popped fullscreen gallery — while
+    // the one beneath it stays: the band must be re-sent, not cleared.
+    await tester.pumpWidget(tree(innerClaim: false));
+    expect(calls.last, isNotEmpty);
   });
 
   testWidgets('a button-nav device claims nothing', (tester) async {
