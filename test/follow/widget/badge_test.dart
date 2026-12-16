@@ -28,19 +28,33 @@ void main() {
   /// Pumps the [FollowUnseenDot] with the real clock running, so the
   /// database query behind it can finish; the test binding's fake clock
   /// would leave the query's isolate round trip pending forever.
-  Future<void> showDot(WidgetTester tester) => tester.runAsync(() async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [Provider<Client>.value(value: env.client)],
-        child: const MaterialApp(
-          home: Scaffold(
-            body: Center(child: FollowUnseenDot(child: Icon(Icons.person_add))),
+  Future<void> showDot(WidgetTester tester, {Color? color}) =>
+      tester.runAsync(() async {
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [Provider<Client>.value(value: env.client)],
+            child: MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: FollowUnseenDot(
+                    color: color,
+                    child: const Icon(Icons.person_add),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+
+  /// The dot's fill, so the color assertions read what the reader sees.
+  Color? badgeColor(WidgetTester tester) {
+    final Container badge = tester.widget<Container>(
+      find.byKey(const Key('FollowUnseenDot/Badge')),
     );
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-  });
+    return (badge.decoration! as BoxDecoration).color;
+  }
 
   displayTest('wears the dot while a follow counts unseen posts', (
     tester,
@@ -68,6 +82,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.byKey(const Key('FollowUnseenDot/Badge')), findsNothing);
+  });
+
+  displayTest('the unseen dot is yellow, not the update red', (tester) async {
+    await tester.runAsync(() async {
+      final follows = env.client.follows.repository;
+      await follows.add(const FollowRequest(tags: 'canine'), env.identity.id);
+      final follow = (await follows.getByTags('canine', env.identity.id))!;
+      await follows.replace(follow.copyWith(unseen: (follow.unseen ?? 0) + 3));
+    });
+
+    await showDot(tester);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // The subscriptions' news keeps its own color: a red dot would read
+    // as the update the about entry wears instead.
+    expect(badgeColor(tester), Colors.amber);
+  });
+
+  displayTest('the update red outranks the unseen yellow', (tester) async {
+    await tester.runAsync(() async {
+      final follows = env.client.follows.repository;
+      await follows.add(const FollowRequest(tags: 'canine'), env.identity.id);
+      final follow = (await follows.getByTags('canine', env.identity.id))!;
+      await follows.replace(follow.copyWith(unseen: (follow.unseen ?? 0) + 3));
+    });
+
+    // The drawer button passes the update's red when both news are
+    // live: with both dotted, the button names the rarer one.
+    await showDot(tester, color: Colors.red);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(badgeColor(tester), Colors.red);
   });
 
   displayTest('the drawer button opens the drawer', (tester) async {
