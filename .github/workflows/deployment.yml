@@ -365,7 +365,10 @@ jobs:
 
   release:
     needs: [validate, android-build, ios-build, windows-build, linux-build]
-    if: ${{ github.ref == 'refs/heads/master' }}
+    # Stable patches cut from a release/* branch publish from there
+    # too: the branch's own checkout names the tag's commit, and the
+    # manual assembly the 22.12.4 branch needed stays a one-off.
+    if: ${{ github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
