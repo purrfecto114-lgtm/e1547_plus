@@ -222,13 +222,18 @@ class SettingsAppearanceSection extends StatelessWidget {
             ),
           ),
         ),
-        ListTile(
-          leading: const Icon(Icons.swap_horiz),
-          title: Text(l10n.settingsTranslation),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => const TranslationSection()),
+        // iOS 14 runs without the translation feature: no entry, no
+        // section, nothing to configure.
+        if (PlatformCapabilities.hasTranslation)
+          ListTile(
+            leading: const Icon(Icons.swap_horiz),
+            title: Text(l10n.settingsTranslation),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const TranslationSection(),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }

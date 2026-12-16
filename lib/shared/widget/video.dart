@@ -125,6 +125,10 @@ class VideoPlayer extends Player {
   bool _hasParams = false;
   bool _failed = false;
 
+  /// Whether the transport gave up on the current media: the load
+  /// errored and no frame will arrive until a retry opens it again.
+  bool get failed => _failed;
+
   String? _media;
   String? get media => _media;
 

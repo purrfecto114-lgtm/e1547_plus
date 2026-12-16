@@ -121,15 +121,28 @@ class App extends StatelessWidget {
                                                       // override a mirror
                                                       // above it.
                                                       child: LayoutMirrorScope(
+                                                        // iOS 14 runs
+                                                        // without the
+                                                        // translation
+                                                        // feature: the
+                                                        // holder stays
+                                                        // unmounted, so
+                                                        // every scope reads
+                                                        // null and the
+                                                        // widgets behind it
+                                                        // show the original.
                                                         child:
-                                                            TranslationHolder(
-                                                              // Above the
-                                                              // navigator, so
-                                                              // every route
-                                                              // reads the same
-                                                              // controller.
-                                                              child: child!,
-                                                            ),
+                                                            PlatformCapabilities
+                                                                .hasTranslation
+                                                            ? TranslationHolder(
+                                                                // Above the
+                                                                // navigator, so
+                                                                // every route
+                                                                // reads the same
+                                                                // controller.
+                                                                child: child!,
+                                                              )
+                                                            : child!,
                                                       ),
                                                     ),
                                                   ),

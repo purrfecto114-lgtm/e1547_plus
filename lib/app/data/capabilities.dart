@@ -44,6 +44,39 @@ abstract final class PlatformCapabilities {
   /// builds play videos too; CI ships libmpv for them.
   static bool get hasVideos => true;
 
+  /// Whether this platform supports the translation feature.
+  ///
+  /// The engines' transports and the overlay's text plumbing prove
+  /// unreliable on iOS 14, and the feature reads worse than no
+  /// feature there, so iOS 14 declares itself without translation:
+  /// the holder never mounts, the settings lose their entry and the
+  /// post pages lose their toggle. Every reader of the translation
+  /// scopes already handles their absence — the scopes are nullable
+  /// and the widgets that consult them shrink away on a null read.
+  static bool get hasTranslation {
+    if (Platform.isIOS) {
+      return translationForVersion(Platform.operatingSystemVersion);
+    }
+    return true;
+  }
+
+  /// Decides translation support from an operating system version
+  /// string, so the probe stays testable.
+  ///
+  /// The same defensive reading as [backgroundWorkerForVersion]:
+  /// [Platform.operatingSystemVersion] is a human readable string
+  /// whose layout is not contractual, the probe runs during startup
+  /// where a throw would keep the app from launching at all, and
+  /// unparseable input counts as a modern iOS — Flutter itself no
+  /// longer runs on the versions worth guarding against.
+  @visibleForTesting
+  static bool translationForVersion(String version) {
+    final match = RegExp(r'\d+').firstMatch(version);
+    if (match == null) return true;
+    final int? major = int.tryParse(match.group(0)!);
+    return major == null || major >= 15;
+  }
+
   /// Whether this platform supports secure display.
   /// This means that the platform supports hiding the app from the app switcher.
   static bool get hasSecureDisplay =>

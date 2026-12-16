@@ -50,6 +50,11 @@ class VideoButton extends StatelessWidget {
             // loads nothing: it stays a play button until it is pressed.
             bool showPlayButton = !loading || player.isDeferred;
 
+            // A failed load answers through the surface's own error UI:
+            // an arrow over an empty video read as broken content, and
+            // pressing it did nothing.
+            if (player.failed) return const SizedBox.shrink();
+
             return ScaffoldFrameChild(
               shown: shown,
               child: Material(
@@ -550,7 +555,9 @@ class _VideoBarState extends State<VideoBar> {
       InkWell(
         onTap: () => popDialog(context),
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          // A 4dp pad left a 32dp target: the bar's smallest button sat
+          // beside two larger neighbours and read as the hard one to hit.
+          padding: const EdgeInsets.all(12),
           child: Icon(
             Icons.fullscreen_exit,
             size: 24,
@@ -1514,6 +1521,34 @@ class PostVideoWidget extends StatelessWidget {
       builder: (context, snapshot) {
         bool initialized = snapshot.data ?? player.isInitialized;
         if (!initialized) return placeholder();
+        // A failed load answers with a retry instead of a dead surface:
+        // the play arrow over an empty video read as broken content,
+        // and pressing it did nothing.
+        if (player.failed) {
+          final media = player.media;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              PostImageWidget(
+                post: post,
+                size: PostImageSize.sample,
+                fit: BoxFit.cover,
+                showProgress: false,
+                withLowRes: false,
+                lowResCacheSize: context.watch<ImageCacheSize?>()?.size,
+              ),
+              IconMessage(
+                icon: const Icon(Icons.error_outline),
+                title: Text(AppLocalizations.of(context).failedToLoad),
+                action: TextButton.icon(
+                  onPressed: media == null ? null : () => player.load(media),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(AppLocalizations.of(context).actionRetry),
+                ),
+              ),
+            ],
+          );
+        }
         // The player's own shape answers once it knows the video — a
         // clip recorded sideways is upright here, and the post's
         // metadata serves until then.

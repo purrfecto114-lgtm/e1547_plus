@@ -174,7 +174,18 @@ class CommentVotes extends StatelessWidget {
                     }
                     return !isLiked;
                   }
-                : null,
+                : (isLiked) async {
+                    // An anonymous reader's tap is not silence: the vote
+                    // needs an account, and the reader learns so with a
+                    // way to pick one instead of a button that does
+                    // nothing.
+                    guardWithLogin(
+                      context: context,
+                      callback: () {},
+                      error: l10n.loginRequiredVote,
+                    );
+                    return isLiked;
+                  },
             onDownvote: enabled
                 ? (isLiked) async {
                     final state = await mutate((
@@ -192,7 +203,14 @@ class CommentVotes extends StatelessWidget {
                     }
                     return !isLiked;
                   }
-                : null,
+                : (isLiked) async {
+                    guardWithLogin(
+                      context: context,
+                      callback: () {},
+                      error: l10n.loginRequiredVote,
+                    );
+                    return isLiked;
+                  },
           ),
         );
       },
