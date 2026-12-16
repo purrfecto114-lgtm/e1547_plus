@@ -64,6 +64,35 @@ class PoolActions extends StatelessWidget {
             onTap: () async =>
                 Share.text(context, context.read<Client>().withHost(pool.link)),
           ),
+          ValueListenableBuilder(
+            valueListenable: context.watch<Client>().traits,
+            builder: (context, traits, child) {
+              final token = 'pool:${pool.id}';
+              final blocked = traits.denylist.any(
+                (e) => e.trim().toLowerCase() == token,
+              );
+              return ActionButton(
+                icon: Icon(blocked ? Icons.check_circle_outline : Icons.block),
+                label: Text(
+                  blocked
+                      ? AppLocalizations.of(context).actionUnblock
+                      : AppLocalizations.of(context).actionBlock,
+                ),
+                onTap: () async {
+                  final client = context.read<Client>();
+                  final current = client.traits.value;
+                  final nextDenylist = blocked
+                      ? current.denylist
+                            .where((e) => e.trim().toLowerCase() != token)
+                            .toList()
+                      : [...current.denylist, token];
+                  await client.accounts.push(
+                    traits: current.copyWith(denylist: nextDenylist),
+                  );
+                },
+              );
+            },
+          ),
           TagListActions(tag: 'pool:${pool.id}'),
         ],
       ),

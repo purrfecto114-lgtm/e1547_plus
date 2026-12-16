@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
@@ -195,6 +196,22 @@ class SettingsAppearanceSection extends StatelessWidget {
             value: value,
             onChanged: (value) => settings.eyeCare.value = value,
           ),
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: settings.eyeCare,
+          builder: (context, eyeCareOn, child) {
+            if (!eyeCareOn) return const SizedBox.shrink();
+            return ValueListenableBuilder<bool>(
+              valueListenable: settings.eyeCareCountdown,
+              builder: (context, value, child) => SwitchListTile(
+                title: Text(l10n.settingsEyeCareCountdown),
+                subtitle: Text(l10n.settingsEyeCareCountdownSubtitle),
+                secondary: const Icon(Icons.timer_outlined),
+                value: value,
+                onChanged: (v) => settings.eyeCareCountdown.value = v,
+              ),
+            );
+          },
         ),
         ValueListenableBuilder<bool>(
           valueListenable: settings.rotateVideosToAspect,

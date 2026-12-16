@@ -1,5 +1,6 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
@@ -41,6 +42,15 @@ class _DenyListPageState extends State<DenyListPage> {
                 appBar: DefaultAppBar(
                   title: Text(AppLocalizations.of(context).settingsBlacklist),
                   actions: [
+                    IconButton(
+                      icon: const Icon(Icons.person_off),
+                      tooltip: AppLocalizations.of(context).artistTagBlockTitle,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => const ArtistTagBlockPage(),
+                        ),
+                      ),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.smart_toy),
                       tooltip: AppLocalizations.of(context).denylistPresetAi,
@@ -363,4 +373,142 @@ class _DenyListPageState extends State<DenyListPage> {
       ),
     ),
   );
+}
+
+class ArtistTagBlockPage extends StatefulWidget {
+  const ArtistTagBlockPage({super.key});
+
+  @override
+  State<ArtistTagBlockPage> createState() => _ArtistTagBlockPageState();
+}
+
+class _ArtistTagBlockPageState extends State<ArtistTagBlockPage> {
+  final TextEditingController _tagController = TextEditingController();
+
+  @override
+  void dispose() {
+    _tagController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<Settings>();
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: DefaultAppBar(title: Text(l10n.artistTagBlockTitle)),
+      body: LimitedWidthLayout(
+        child: ListView(
+          padding: defaultActionListPadding,
+          children: [
+            ValueListenableBuilder<bool>(
+              valueListenable: settings.artistTagBlockEnabled,
+              builder: (context, enabled, child) => SwitchListTile(
+                title: Text(l10n.artistTagBlockEnableTitle),
+                subtitle: Text(l10n.artistTagBlockEnableSubtitle),
+                value: enabled,
+                onChanged: (v) => settings.artistTagBlockEnabled.value = v,
+              ),
+            ),
+            const Divider(),
+            ListTile(
+              title: Text(l10n.artistTagBlockTriggersTitle),
+              subtitle: Text(l10n.artistTagBlockTriggersSubtitle),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _tagController,
+                      decoration: InputDecoration(
+                        labelText: l10n.artistTagBlockAddLabel,
+                        hintText: l10n.artistTagBlockAddHint,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      onSubmitted: (_) => _addTrigger(settings),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () => _addTrigger(settings),
+                    child: Text(l10n.actionAdd),
+                  ),
+                ],
+              ),
+            ),
+            ValueListenableBuilder<List<String>>(
+              valueListenable: settings.artistTagBlockTriggers,
+              builder: (context, triggers, child) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final tag in triggers)
+                      InputChip(
+                        label: Text(tag),
+                        onDeleted: () {
+                          settings.artistTagBlockTriggers.value = triggers
+                              .where((e) => e != tag)
+                              .toList();
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const Divider(),
+            ValueListenableBuilder<List<String>>(
+              valueListenable: settings.artistTagBlockedArtists,
+              builder: (context, artists, child) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ListTile(
+                    title: Text(
+                      l10n.artistTagBlockArtistsHeader(artists.length),
+                    ),
+                    trailing: artists.isEmpty
+                        ? null
+                        : TextButton(
+                            onPressed: () =>
+                                settings.artistTagBlockedArtists.value =
+                                    const [],
+                            child: Text(l10n.actionClear),
+                          ),
+                  ),
+                  for (final artist in artists)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.person_off_outlined),
+                      title: Text(artist),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          settings.artistTagBlockedArtists.value = artists
+                              .where((e) => e != artist)
+                              .toList();
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _addTrigger(Settings settings) {
+    final tag = _tagController.text.trim().toLowerCase();
+    if (tag.isEmpty) return;
+    final current = settings.artistTagBlockTriggers.value;
+    if (!current.contains(tag)) {
+      settings.artistTagBlockTriggers.value = [...current, tag];
+    }
+    _tagController.clear();
+  }
 }

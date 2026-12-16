@@ -3,6 +3,7 @@ import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/flag/flag.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
@@ -44,6 +45,7 @@ List<PopupMenuItem<VoidCallback>> postMenuPostActions(
 Future<void> _showPostDenylistDialog(BuildContext context, Post post) async {
   final client = context.read<Client>();
   final l10n = AppLocalizations.of(context);
+  final postEntry = 'id:${post.id}';
   final tags = post.allTags.toSet().toList()..sort();
   final blocked = client.traits.value.denylist
       .map((tag) => tag.toLowerCase())
@@ -57,35 +59,51 @@ Future<void> _showPostDenylistDialog(BuildContext context, Post post) async {
         title: Text(l10n.actionBlock),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 360),
-          child: tags.isEmpty
-              ? const SizedBox.shrink()
-              : SingleChildScrollView(
-                  // A shrink-wrapping viewport cannot report intrinsic
-                  // dimensions inside the dialog's width measurement.
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final tag in tags)
-                        CheckboxListTile(
-                          dense: true,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(tag, softWrap: true),
-                          value:
-                              blocked.contains(tag.toLowerCase()) ||
-                              selected.contains(tag),
-                          onChanged: blocked.contains(tag.toLowerCase())
-                              ? null
-                              : (value) => setState(() {
-                                  if (value ?? false) {
-                                    selected.add(tag);
-                                  } else {
-                                    selected.remove(tag);
-                                  }
-                                }),
-                        ),
-                    ],
-                  ),
+          child: SingleChildScrollView(
+            // A shrink-wrapping viewport cannot report intrinsic
+            // dimensions inside the dialog's width measurement.
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CheckboxListTile(
+                  dense: true,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(l10n.blockSinglePost(postEntry), softWrap: true),
+                  value:
+                      blocked.contains(postEntry) ||
+                      selected.contains(postEntry),
+                  onChanged: blocked.contains(postEntry)
+                      ? null
+                      : (value) => setState(() {
+                          if (value ?? false) {
+                            selected.add(postEntry);
+                          } else {
+                            selected.remove(postEntry);
+                          }
+                        }),
                 ),
+                if (tags.isNotEmpty) const Divider(),
+                for (final tag in tags)
+                  CheckboxListTile(
+                    dense: true,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(tag, softWrap: true),
+                    value:
+                        blocked.contains(tag.toLowerCase()) ||
+                        selected.contains(tag),
+                    onChanged: blocked.contains(tag.toLowerCase())
+                        ? null
+                        : (value) => setState(() {
+                            if (value ?? false) {
+                              selected.add(tag);
+                            } else {
+                              selected.remove(tag);
+                            }
+                          }),
+                  ),
+              ],
+            ),
+          ),
         ),
         actions: [
           TextButton(

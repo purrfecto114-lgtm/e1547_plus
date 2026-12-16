@@ -1,4 +1,6 @@
+import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
@@ -58,6 +60,11 @@ class _PostSelectionAppBarState extends State<PostSelectionAppBar> {
             ),
       actionBuilder: (context, data) {
         return [
+          IconButton(
+            icon: const Icon(Icons.block),
+            tooltip: AppLocalizations.of(context).actionBlock,
+            onPressed: _queueing ? null : _block,
+          ),
           IconButton(
             icon: const Icon(Icons.download),
             tooltip: AppLocalizations.of(context).menuDownload,
@@ -196,5 +203,87 @@ class _PostSelectionAppBarState extends State<PostSelectionAppBar> {
         ),
       ),
     );
+  }
+
+  /// Adds the selected posts to the denylist as `id:` entries.
+  ///
+  /// The selection survives a failed push untouched, so the user can
+  /// retry the very same batch — the same contract the download and
+  /// favorite actions keep.
+  Future<void> _block() async {
+    if (!mounted) return;
+    final SelectionLayoutData<Post>? data = SelectionLayout.maybeOf<Post>(
+      context,
+    );
+    if (data == null || data.selections.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final client = context.read<Client>();
+    final messenger = ScaffoldMessenger.of(context);
+    final selectedPosts = data.selections.toList();
+    final count = selectedPosts.length;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.actionBlock),
+        content: Text(l10n.blockSelectedPostsConfirm(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.actionBlock),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final current = client.traits.value;
+    final existing = current.denylist.map((e) => e.toLowerCase()).toSet();
+    final additions = [
+      for (final post in selectedPosts)
+        if (!existing.contains('id:${post.id}')) 'id:${post.id}',
+    ];
+    if (additions.isEmpty) return;
+    setState(() => _queueing = true);
+    try {
+      await client.accounts.push(
+        traits: current.copyWith(denylist: [...current.denylist, ...additions]),
+      );
+      // The push landed: the batch leaves the grid, and the snackbar's
+      // undo is the only way back.
+      data.clear();
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          duration: shortSnackBarDuration,
+          content: Text(l10n.blockedPostsCount(additions.length)),
+          action: SnackBarAction(
+            label: l10n.actionUndo,
+            onPressed: () async {
+              final latest = client.traits.value;
+              final removeSet = additions.map((e) => e.toLowerCase()).toSet();
+              await client.accounts.push(
+                traits: latest.copyWith(
+                  denylist: latest.denylist
+                      .where((e) => !removeSet.contains(e.toLowerCase()))
+                      .toList(),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+    } on Object catch (e, s) {
+      // A failed push keeps the selection so the batch can be retried.
+      logger.error('Failed to enqueue blocklist entries', null, e, s);
+      if (!mounted) return;
+      _showQueueFailure(messenger, l10n.blockSelectedPostsFailed, _block);
+    } finally {
+      if (mounted) setState(() => _queueing = false);
+    }
   }
 }

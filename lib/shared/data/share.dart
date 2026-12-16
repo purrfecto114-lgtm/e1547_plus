@@ -92,6 +92,7 @@ abstract final class Share {
   }) async {
     ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     final AppLocalizations localizations = AppLocalizations.of(context);
+    lastAppCopiedText = text;
     await Clipboard.setData(ClipboardData(text: text));
     messenger.showSnackBar(
       SnackBar(
@@ -101,3 +102,6 @@ abstract final class Share {
     );
   }
 }
+
+/// Tracks the latest text copied by [Share.clipboard] to avoid self-prompting.
+String? lastAppCopiedText;

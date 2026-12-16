@@ -1,4 +1,6 @@
 export 'actions.dart';
+export 'artist_tag_block.dart';
+export 'cleanup.dart';
 export 'client.dart';
 export 'download.dart';
 export 'editing.dart';

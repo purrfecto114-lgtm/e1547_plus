@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:e1547/settings/settings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 
 /// Periodically blinks a dark mask over the whole app to remind the user
@@ -31,6 +33,9 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
 
   Timer? _timer;
   bool _blinking = false;
+  final GlobalKey _countdownKey = GlobalKey();
+  Offset? _countdownOffset;
+  bool _draggingCountdown = false;
 
   // The countdown runs on a heartbeat instead of one long timer: a
   // single timer cannot tell how much of it is left when the app goes
@@ -41,6 +46,10 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   // restarting the full interval on every resume (what this replaces)
   // never blinked for that kind of user at all.
   late Duration _remaining;
+  late final ValueNotifier<Duration> _remainingNotifier = ValueNotifier(
+    widget.interval ?? defaultInterval,
+  );
+  Timer? _displayTimer;
   late final Duration _beat = _deriveBeat();
 
   Duration _deriveBeat() {
@@ -53,6 +62,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   void initState() {
     super.initState();
     _remaining = widget.interval ?? defaultInterval;
+    _remainingNotifier.value = _remaining;
     WidgetsBinding.instance.addObserver(this);
     _arm();
   }
@@ -61,6 +71,8 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _displayTimer?.cancel();
+    _remainingNotifier.dispose();
     super.dispose();
   }
 
@@ -69,6 +81,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
     super.didUpdateWidget(oldWidget);
     if (widget.interval != oldWidget.interval) {
       _remaining = widget.interval ?? defaultInterval;
+      _remainingNotifier.value = _remaining;
       _arm();
     }
   }
@@ -81,22 +94,35 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
       _arm();
     } else {
       _timer?.cancel();
+      _displayTimer?.cancel();
       if (_blinking) setState(() => _blinking = false);
     }
   }
 
   void _arm() {
     _timer?.cancel();
+    _displayTimer?.cancel();
+    _remainingNotifier.value = _remaining;
     _timer = Timer.periodic(_beat, _tick);
+    _displayTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _blinking) return;
+      final current = _remainingNotifier.value - const Duration(seconds: 1);
+      if (current >= Duration.zero) {
+        _remainingNotifier.value = current;
+      }
+    });
   }
 
   void _tick(Timer timer) {
     if (_remaining <= _beat) {
       timer.cancel();
+      _displayTimer?.cancel();
+      _remainingNotifier.value = Duration.zero;
       _blink();
       return;
     }
     _remaining -= _beat;
+    _remainingNotifier.value = _remaining;
   }
 
   void _blink() {
@@ -119,10 +145,159 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.read<Settings>();
     return Stack(
-      fit: StackFit.passthrough,
+      // The overlay must cover the whole surface even when its child
+      // shrink-wraps (a bare text in a test): the lids and the countdown
+      // pill anchor to the screen, not to the child.
+      fit: StackFit.expand,
       children: [
         widget.child,
+        if (!_blinking)
+          ValueListenableBuilder<bool>(
+            valueListenable: settings.eyeCare,
+            builder: (context, eyeCareOn, child) {
+              if (!eyeCareOn) return const SizedBox.shrink();
+              return ValueListenableBuilder<bool>(
+                valueListenable: settings.eyeCareCountdown,
+                builder: (context, showCountdown, child) {
+                  if (!showCountdown) return const SizedBox.shrink();
+                  final media = MediaQuery.of(context);
+                  final pill = GestureDetector(
+                    onPanStart: (_) {
+                      final box =
+                          _countdownKey.currentContext?.findRenderObject()
+                              as RenderBox?;
+                      // The builders above return the Positioned child, so this context's
+                      // own render object is the pill; the Stack one ancestor up
+                      // is the surface the drag is clamped against.
+                      final stackBox = context
+                          .findAncestorRenderObjectOfType<RenderStack>();
+                      if (box != null && stackBox != null) {
+                        final topLeft = box.localToGlobal(
+                          Offset.zero,
+                          ancestor: stackBox,
+                        );
+                        setState(() {
+                          _countdownOffset ??= topLeft;
+                          _draggingCountdown = true;
+                        });
+                      } else {
+                        setState(() => _draggingCountdown = true);
+                      }
+                    },
+                    onPanUpdate: (details) {
+                      // The builders above return the Positioned child, so this context's
+                      // own render object is the pill; the Stack one ancestor up
+                      // is the surface the drag is clamped against.
+                      final stackBox = context
+                          .findAncestorRenderObjectOfType<RenderStack>();
+                      final pillBox =
+                          _countdownKey.currentContext?.findRenderObject()
+                              as RenderBox?;
+                      final stackSize = stackBox?.size ?? media.size;
+                      final pillSize = pillBox?.size ?? const Size(72, 24);
+                      final minX = media.padding.left + 8.0;
+                      final minY = media.padding.top + 8.0;
+                      // max, not clamp: a window narrower than the
+                      // padding would invert the clamp's bounds and throw.
+                      final maxX = math.max(
+                        minX,
+                        stackSize.width -
+                            media.padding.right -
+                            pillSize.width -
+                            8.0,
+                      );
+                      final maxY = math.max(
+                        minY,
+                        stackSize.height -
+                            media.padding.bottom -
+                            pillSize.height -
+                            8.0,
+                      );
+                      final base = _countdownOffset ?? Offset(maxX, minY);
+                      final next = base + details.delta;
+                      setState(() {
+                        _countdownOffset = Offset(
+                          next.dx.clamp(minX, maxX),
+                          next.dy.clamp(minY, maxY),
+                        );
+                      });
+                    },
+                    onPanEnd: (_) => setState(() => _draggingCountdown = false),
+                    onPanCancel: () =>
+                        setState(() => _draggingCountdown = false),
+                    child: ValueListenableBuilder<Duration>(
+                      valueListenable: _remainingNotifier,
+                      builder: (context, remaining, child) {
+                        final totalSeconds = remaining.inSeconds.clamp(
+                          0,
+                          360000,
+                        );
+                        final mins = (totalSeconds ~/ 60).toString().padLeft(
+                          2,
+                          '0',
+                        );
+                        final secs = (totalSeconds % 60).toString().padLeft(
+                          2,
+                          '0',
+                        );
+                        return DecoratedBox(
+                          key: const ValueKey('eyecare-countdown'),
+                          decoration: BoxDecoration(
+                            color: _draggingCountdown
+                                ? Colors.black87
+                                : Colors.black54,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            key: _countdownKey,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.visibility_outlined,
+                                  size: 12,
+                                  color: Colors.white70,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '$mins:$secs',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 11,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                  if (_countdownOffset != null) {
+                    return Positioned(
+                      left: _countdownOffset!.dx,
+                      top: _countdownOffset!.dy,
+                      child: pill,
+                    );
+                  }
+                  return Positioned(
+                    top: media.padding.top + 8,
+                    right: media.padding.right + 8,
+                    child: pill,
+                  );
+                },
+              );
+            },
+          ),
         // A blink that already started finishes even if the setting is
         // switched off mid-way: cutting it short would flash the screen
         // open again instead of easing out.

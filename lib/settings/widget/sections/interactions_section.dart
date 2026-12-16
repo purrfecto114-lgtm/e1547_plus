@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
@@ -89,6 +90,20 @@ class SettingsInteractionsSection extends StatelessWidget {
           ),
         ),
         const AutoLoadVideosTile(),
+        ValueListenableBuilder<bool>(
+          valueListenable: settings.clipboardLinkDetection,
+          builder: (context, value, child) => SwitchListTile(
+            title: Text(l10n.settingsClipboardLinkDetection),
+            subtitle: Text(
+              value
+                  ? l10n.settingsClipboardLinkDetectionOn
+                  : l10n.settingsClipboardLinkDetectionOff,
+            ),
+            secondary: const Icon(Icons.content_paste_go),
+            value: value,
+            onChanged: (value) => settings.clipboardLinkDetection.value = value,
+          ),
+        ),
       ],
     );
   }

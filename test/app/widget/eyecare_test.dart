@@ -118,4 +118,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     expect(lids, findsNWidgets(2));
   });
+
+  testWidgets('shows countdown pill when eyeCare and eyeCareCountdown are on', (
+    tester,
+  ) async {
+    settings.eyeCare.value = true;
+    settings.eyeCareCountdown.value = true;
+    await pumpOverlay(tester, interval: const Duration(minutes: 5));
+
+    expect(find.byKey(const ValueKey('eyecare-countdown')), findsOneWidget);
+    expect(find.text('05:00'), findsOneWidget);
+
+    settings.eyeCareCountdown.value = false;
+    await tester.pump();
+    expect(find.byKey(const ValueKey('eyecare-countdown')), findsNothing);
+  });
+
+  testWidgets('countdown pill can be dragged within screen bounds', (
+    tester,
+  ) async {
+    settings.eyeCare.value = true;
+    settings.eyeCareCountdown.value = true;
+    await pumpOverlay(tester, interval: const Duration(minutes: 5));
+
+    final pill = find.byKey(const ValueKey('eyecare-countdown'));
+    final before = tester.getTopLeft(pill);
+    await tester.drag(pill, const Offset(-100, 120));
+    await tester.pump();
+    final after = tester.getTopLeft(pill);
+
+    expect(after.dx, lessThan(before.dx));
+    expect(after.dy, greaterThan(before.dy));
+  });
 }

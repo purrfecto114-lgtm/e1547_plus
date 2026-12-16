@@ -1,5 +1,44 @@
 # Changelog
 
+## [22.13.0-rc.2] - 2026-12-16
+
+### Added
+- the search bar now understands more than tags: a pasted post, pool or
+  wiki link opens it directly, a plain post id (`#123`, `post:123` or a
+  bare 5-digit number) opens the post, and everything else stays a tag
+  search
+- clipboard link detection: when the app returns to the foreground
+  holding an e621 link it did not copy itself, it offers to open it;
+  the toggle lives in the interactions settings and defaults off on
+  iOS, where every read raises the paste banner (issue #32)
+- the eye-care overlay grows an optional countdown pill showing the
+  time to the next blink; drag it anywhere on screen (issue #29)
+- pools join the denylist: `pool:<id>` hides a pool everywhere, and
+  the pool page and its prompt grow block and unblock actions
+  (issue #28)
+- artists whose posts carry a trigger tag (say `ai_generated`) can be
+  blocked on sight: the trigger tags are editable in the trait
+  settings and the discovered artists are listed beside them
+  (issue #25)
+- favorites get a one-tap cleaner: it scans the recent pages for
+  deleted or undisplayable posts, removes them in one go and can undo
+  (issue #14)
+- a selection of posts gains a block action: confirm once and every
+  selected post lands in the denylist as its own `id:` entry, with
+  undo on the snackbar (issue #44)
+
+### Fixed
+- the artist-tag block discovers a whole page at once and writes the
+  found artists back in one batch, instead of one settings write per
+  post
+- the selection block keeps the selection on a failed push so the
+  batch can be retried, matching the download and favorite actions
+- the invalid-favorites scan says so when it stopped at the page cap
+  instead of passing for a full sweep, and it can be canceled
+  mid-scan
+- removed favorites that were already deleted note that they cannot
+  be re-favorited, and the undo hides when nothing restorable remains
+
 ## [22.13.0-rc.1] - 2026-12-15
 
 ### Added
@@ -3434,4 +3473,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.15]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.14+276...22.12.1-rc.15+277
 [22.12.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.15+277...22.12.2+278
 [22.12.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.2+278...22.12.3+279
+[22.13.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.1+280...22.13.0-rc.2+282
 [22.13.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0-rc.1+280

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/client/client.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
@@ -13,6 +15,9 @@ class PostFilter extends FilterController<Post>
     : _value = value ?? const PostFilterValue() {
     client.traits.addListener(_updateDenyList);
     settings?.denylistEnabled.addListener(_updateDenyList);
+    settings?.artistTagBlockEnabled.addListener(_updateDenyList);
+    settings?.artistTagBlockTriggers.addListener(_updateDenyList);
+    settings?.artistTagBlockedArtists.addListener(_updateDenyList);
   }
 
   final Client client;
@@ -162,6 +167,55 @@ class PostFilter extends FilterController<Post>
     if (cached == null ||
         (!identical(cached.post, post) && cached.hash != post.hashCode)) {
       final deniers = post.getDeniers(denylist).toList();
+      final activeSettings = settings;
+      if (activeSettings != null &&
+          activeSettings.denylistEnabled.value &&
+          activeSettings.artistTagBlockEnabled.value) {
+        final triggers = activeSettings.artistTagBlockTriggers.value
+            .map((e) => e.trim().toLowerCase())
+            .where((e) => e.isNotEmpty)
+            .toSet();
+        final blockedArtists = activeSettings.artistTagBlockedArtists.value
+            .map((e) => e.trim().toLowerCase())
+            .where((e) => e.isNotEmpty)
+            .toSet();
+        final discovered = ArtistTagBlocker.findTriggeredArtists([
+          post,
+        ], triggers);
+        final newlyFound = discovered.difference(blockedArtists);
+        if (newlyFound.isNotEmpty) {
+          // The in-memory set blocks this post immediately; the setting
+          // write batches a whole page of discoveries into one update
+          // and one refilter instead of one per post.
+          blockedArtists.addAll(newlyFound);
+          _pendingArtists.addAll(newlyFound);
+          _artistFlush ??= Timer(const Duration(milliseconds: 500), () {
+            _artistFlush = null;
+            final flushSettings = settings;
+            if (flushSettings == null || _pendingArtists.isEmpty) return;
+            final current = flushSettings.artistTagBlockedArtists.value;
+            final currentSet = current.map((e) => e.toLowerCase()).toSet();
+            final pending = _pendingArtists
+                .where((a) => !currentSet.contains(a))
+                .toList();
+            _pendingArtists.clear();
+            if (pending.isEmpty) return;
+            flushSettings.artistTagBlockedArtists.value = {
+              ...currentSet,
+              ...pending,
+            }.toList()..sort();
+          });
+        }
+        final artistEntries = ArtistTagBlocker.matchedEntries(
+          post,
+          enabled: true,
+          blockedArtists: blockedArtists,
+          triggerTags: triggers,
+        );
+        for (final entry in artistEntries) {
+          if (!deniers.contains(entry)) deniers.add(entry);
+        }
+      }
       _filterCache[post.id] = (
         post: post,
         hash: post.hashCode,
@@ -214,10 +268,18 @@ class PostFilter extends FilterController<Post>
   Set<int> get _allowedPostSet => _allowedPostsView ??= Set.of(allowedPosts);
   Set<int>? _allowedPostsView;
 
+  /// Artists discovered since the last flush; see [entriesFor].
+  final Set<String> _pendingArtists = {};
+  Timer? _artistFlush;
+
   @override
   void dispose() {
+    _artistFlush?.cancel();
     client.traits.removeListener(_updateDenyList);
     settings?.denylistEnabled.removeListener(_updateDenyList);
+    settings?.artistTagBlockEnabled.removeListener(_updateDenyList);
+    settings?.artistTagBlockTriggers.removeListener(_updateDenyList);
+    settings?.artistTagBlockedArtists.removeListener(_updateDenyList);
     super.dispose();
   }
 }

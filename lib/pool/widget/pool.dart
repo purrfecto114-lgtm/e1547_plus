@@ -48,6 +48,40 @@ class PoolPage extends StatelessWidget {
                       child: DefaultAppBar(
                         title: TranslatableText(tagToName(pool.name)),
                         actions: [
+                          ValueListenableBuilder(
+                            valueListenable: client.traits,
+                            builder: (context, traits, child) {
+                              final token = 'pool:${pool.id}';
+                              final blocked = traits.denylist.any(
+                                (e) => e.trim().toLowerCase() == token,
+                              );
+                              return IconButton(
+                                icon: Icon(
+                                  blocked ? Icons.block_flipped : Icons.block,
+                                ),
+                                tooltip: blocked
+                                    ? AppLocalizations.of(context).actionUnblock
+                                    : AppLocalizations.of(context).actionBlock,
+                                onPressed: () async {
+                                  final current = client.traits.value;
+                                  final nextDenylist = blocked
+                                      ? current.denylist
+                                            .where(
+                                              (e) =>
+                                                  e.trim().toLowerCase() !=
+                                                  token,
+                                            )
+                                            .toList()
+                                      : [...current.denylist, token];
+                                  await client.accounts.push(
+                                    traits: current.copyWith(
+                                      denylist: nextDenylist,
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
                           IconButton(
                             icon: const Icon(Icons.info_outline),
                             tooltip: AppLocalizations.of(context).info,

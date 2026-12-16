@@ -456,6 +456,38 @@ class Settings extends NotifiedSettings {
     key: 'translationRegion',
     initialValue: null,
   );
+
+  /// Whether resuming the app checks the clipboard for e621/e926 links.
+  late final ValueNotifier<bool> clipboardLinkDetection = createSetting<bool>(
+    key: 'clipboardLinkDetection',
+    initialValue: true,
+  );
+
+  /// Whether artists who posted any trigger tag are automatically blocked.
+  late final ValueNotifier<bool> artistTagBlockEnabled = createSetting<bool>(
+    key: 'artistTagBlockEnabled',
+    initialValue: false,
+  );
+
+  /// Tags that trigger automatic artist blocking when [artistTagBlockEnabled] is on.
+  late final ValueNotifier<List<String>> artistTagBlockTriggers =
+      createSetting<List<String>>(
+        key: 'artistTagBlockTriggers',
+        initialValue: const ['ai_generated', 'ai_assisted'],
+      );
+
+  /// Normalized artist tags discovered and blocked by [artistTagBlockEnabled].
+  late final ValueNotifier<List<String>> artistTagBlockedArtists =
+      createSetting<List<String>>(
+        key: 'artistTagBlockedArtists',
+        initialValue: const [],
+      );
+
+  /// Whether [EyeCareOverlay] displays a remaining countdown pill.
+  late final ValueNotifier<bool> eyeCareCountdown = createSetting<bool>(
+    key: 'eyeCareCountdown',
+    initialValue: true,
+  );
 }
 
 // Decoding high tier videos can push low end Android devices, especially

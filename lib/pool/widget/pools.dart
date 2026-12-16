@@ -76,6 +76,24 @@ class PoolGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final postFilter = context.watch<PostFilter?>();
+    final filteredPaging = (postFilter == null || !postFilter.denying)
+        ? state.paging
+        : state.paging.copyWith(
+            pages: state.paging.pages
+                ?.map(
+                  (page) => page
+                      .where(
+                        (pool) => !isPoolDenied(
+                          pool,
+                          denylist: postFilter.denylist,
+                          postFilter: postFilter,
+                        ),
+                      )
+                      .toList(),
+                )
+                .toList(),
+          );
     return PullToRefresh(
       onRefresh: query.invalidate,
       child: CustomScrollView(
@@ -84,7 +102,7 @@ class PoolGrid extends StatelessWidget {
           SliverPadding(
             padding: defaultListPadding,
             sliver: SliverSkeletonPaging<Pool>(
-              state: state.paging,
+              state: filteredPaging,
               fetchNextPage: query.getNextPage,
               ghost: PoolGhost.new,
               builder: (context, paging, fetchNextPage) =>
