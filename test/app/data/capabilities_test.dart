@@ -79,4 +79,42 @@ void main() {
       );
     });
   });
+
+  group('PlatformCapabilities.translationForVersion', () {
+    test('iOS 15 and above carry the translation feature', () {
+      expect(
+        PlatformCapabilities.translationForVersion(
+          'Version 17.5.1 (Build 21F90)',
+        ),
+        isTrue,
+      );
+      expect(PlatformCapabilities.translationForVersion('15.0'), isTrue);
+    });
+
+    test('iOS 14 runs without the translation feature', () {
+      expect(
+        PlatformCapabilities.translationForVersion('Version 14.8 (18H12)'),
+        isFalse,
+      );
+      expect(
+        PlatformCapabilities.translationForVersion('14.0 (18A373)'),
+        isFalse,
+      );
+    });
+
+    test('older iOS keeps the feature off', () {
+      expect(
+        PlatformCapabilities.translationForVersion('13.6 (17G65)'),
+        isFalse,
+      );
+    });
+
+    test('unparseable input counts as modern iOS', () {
+      expect(PlatformCapabilities.translationForVersion(''), isTrue);
+      expect(
+        PlatformCapabilities.translationForVersion('99999999999999999999.0'),
+        isTrue,
+      );
+    });
+  });
 }

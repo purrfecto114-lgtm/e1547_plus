@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -71,16 +72,37 @@ class PostFullscreenState extends State<PostFullscreen> {
     _videoAspect = null;
   }
 
+  /// The orientations this page has already asked the platform for,
+  /// or null when it has asked for none.
+  List<DeviceOrientation>? _appliedOrientations;
+
   /// Turns the screen to a fullscreen video's own shape: a landscape
   /// video goes sideways, a portrait one stays upright. Images and the
   /// setting's off state leave the platform default untouched, and
   /// leaving the fullscreen always returns it.
+  ///
+  /// An unchanged lock is never re-sent, and an ask raised during a
+  /// build lands after the frame instead: a re-sent lock arriving in
+  /// the middle of the system's own rotation wedges the orientation on
+  /// some devices — the picture freezes in its old shape and further
+  /// sensor rotations go unanswered.
   void _applyVideoRotation([double? aspect]) {
     if (widget.post.type != PostType.video) return;
     if (!context.read<Settings>().rotateVideosToAspect.value) return;
-    SystemChrome.setPreferredOrientations(
-      rotationsForVideo(aspect ?? widget.post.aspectRatio),
+    final List<DeviceOrientation> orientations = rotationsForVideo(
+      aspect ?? widget.post.aspectRatio,
     );
+    if (identical(orientations, _appliedOrientations) ||
+        listEquals(orientations, _appliedOrientations)) {
+      return;
+    }
+    _appliedOrientations = orientations;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // A page disposed before its ask flew must not turn the screen
+      // behind its own restore.
+      if (!mounted) return;
+      SystemChrome.setPreferredOrientations(orientations);
+    });
   }
 
   /// The orientations a fullscreen video of [aspectRatio] locks the
@@ -100,7 +122,11 @@ class PostFullscreenState extends State<PostFullscreen> {
   @override
   void dispose() {
     _forgetVideoAspect();
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    // Only a page that actually turned the screen hands it back; the
+    // image fullscreen and the aspect-lock-off path never did.
+    if (_appliedOrientations != null) {
+      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    }
     super.dispose();
   }
 
