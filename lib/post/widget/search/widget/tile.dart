@@ -468,6 +468,7 @@ class PostFeedTile extends StatelessWidget {
                 final client = context.watch<Client>();
                 final enabled = client.hasLogin && !state.isLoading;
                 final failure = voteFailure(context);
+                final l10n = AppLocalizations.of(context);
 
                 return VoteDisplay(
                   vote: post.vote,
@@ -483,7 +484,18 @@ class PostFeedTile extends StatelessWidget {
                           }
                           return !isLiked;
                         }
-                      : null,
+                      : (isLiked) async {
+                          // An anonymous reader's tap is not silence:
+                          // the vote needs an account, and the reader
+                          // learns so with a way to pick one instead of
+                          // a button that does nothing.
+                          guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: l10n.loginRequiredVote,
+                          );
+                          return isLiked;
+                        },
                   onDownvote: enabled
                       ? (isLiked) async {
                           if ((await mutate((
@@ -495,17 +507,50 @@ class PostFeedTile extends StatelessWidget {
                           }
                           return !isLiked;
                         }
-                      : null,
+                      : (isLiked) async {
+                          guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: l10n.loginRequiredVote,
+                          );
+                          return isLiked;
+                        },
                 );
               },
             ),
-            Row(
-              children: [
-                FavoriteButton(post: post),
-                const SizedBox(width: 4),
-                Text(post.favCount.toString()),
-              ],
-            ),
+            if (context.watch<Client>().hasLogin)
+              Row(
+                children: [
+                  FavoriteButton(post: post),
+                  const SizedBox(width: 4),
+                  Text(post.favCount.toString()),
+                ],
+              )
+            else
+              // An anonymous reader still learns what the heart needs:
+              // the tap answers with the login hint the vote buttons
+              // give, not a failed request.
+              Row(
+                children: [
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => guardWithLogin(
+                      context: context,
+                      callback: () {},
+                      error: AppLocalizations.of(context).loginRequiredFavorite,
+                    ),
+                    icon: Icon(
+                      Icons.favorite,
+                      color: post.isFavorited
+                          ? Colors.pinkAccent
+                          : IconTheme.of(context).color,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(post.favCount.toString()),
+                ],
+              ),
             IconButton(
               icon: const Icon(Icons.share),
               onPressed: () => Share.text(
@@ -527,12 +572,12 @@ class PostFeedTile extends StatelessWidget {
           if (post.file != null)
             PopupMenuTile(
               value: () => postDownloadingNotification(context, {post}),
-              title: 'Download',
+              title: AppLocalizations.of(context).menuDownload,
               icon: Icons.file_download,
             ),
           PopupMenuTile(
             value: () => launch(context.read<Client>().withHost(post.link)),
-            title: 'Browse',
+            title: AppLocalizations.of(context).menuBrowse,
             icon: Icons.open_in_browser,
           ),
         ],

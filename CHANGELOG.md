@@ -1,5 +1,34 @@
 # Changelog
 
+## [22.12.4] - 2026-12-16
+
+### Changed
+- iOS 14 runs without the translation feature: the engines and the
+  overlay plumbing proved unreliable there, so the holder never
+  mounts, the settings lose their entry and the post pages lose their
+  toggle; the reader sees the original text with nothing to configure
+- the upright video bar carries its timestamps beside the slider the
+  way the landscape bar does, and its controls sit centered instead of
+  piled on one side (backported from the 22.13 line)
+- the exit-fullscreen button on the video bar answers a full-size tap
+  target instead of the bar's smallest one
+
+### Added
+- the about page's update check reaches the network on an explicit
+  ask, so a debug build can prove a release exists before shipping
+  (backported from the 22.13 line)
+
+### Fixed
+- a vote or a favorite tapped while signed out used to answer with
+  silence on the feeds and the comments; the tap now asks for an
+  account with a way to pick one, the way the detail page already did
+- a video whose load failed kept a play arrow over an empty surface
+  and nothing else; the failure now says so and offers a retry
+- the timeline's menu entries spoke English in every language
+- a rotation locked by the video player could fight the page's own
+  lock: the player's verdict now lands once per change and after the
+  frame (backported from the 22.13 line)
+
 ## [22.12.3] - 2026-12-15
 
 ### Changed
@@ -3401,3 +3430,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.1-rc.15]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.14+276...22.12.1-rc.15+277
 [22.12.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.15+277...22.12.2+278
 [22.12.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.2+278...22.12.3+279
+[22.12.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.12.4+281
