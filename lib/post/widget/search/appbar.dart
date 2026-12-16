@@ -19,7 +19,13 @@ class PostPageAppBar extends StatelessWidget implements PreferredSizeWidget {
     final controller = context.watch<PostParamsController>();
     final map = TagMap(controller.value.tags);
     final showInfo =
-        map.isNotEmpty && map['order'] != 'rank' && map['fav'] == null;
+        map.isNotEmpty &&
+        map['order'] != 'rank' &&
+        map['fav'] == null &&
+        // A pure metatag query has no wiki to show: the recommended
+        // order is this fork's own, and the info button would open a
+        // lookup that comes back empty.
+        !(map.length == 1 && map['order'] != null);
 
     return DefaultAppBar(
       title: const _PostPageTitle(),
@@ -92,6 +98,9 @@ class _PostPageTitle extends StatelessWidget {
     }
     if (map['order'] == 'rank') {
       return Text(AppLocalizations.of(context).navHot);
+    }
+    if (map['order'] == 'recommended') {
+      return Text(AppLocalizations.of(context).navRecommended);
     }
     final fav = map['fav'];
     if (fav != null) {

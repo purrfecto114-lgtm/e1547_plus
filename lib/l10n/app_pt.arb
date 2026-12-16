@@ -33,6 +33,7 @@
   "failedToInitialize": "Falha ao inicializar",
   "navHome": "Início",
   "navHot": "Populares",
+  "navRecommended": "Recomendado",
   "navSearch": "Pesquisar",
   "navFavorites": "Favoritos",
   "navTimeline": "Linha do tempo",
@@ -58,7 +59,6 @@
   "updaterPendingTitle": "A atualização baixada ainda não foi instalada",
   "updaterPendingAction": "Instalar",
   "translationQuotaExhausted": "A cota diária do motor de tradução esgotou. Ela se renova sozinha, ou mude para outro motor.",
-
   "tagsBlocked": "{count, plural, =1{1 tag bloqueada} other{{count} tags bloqueadas}}",
   "settingsFollows": "Inscrições",
   "searchesFollowed": "{count, plural, =1{1 pesquisa seguida} other{{count} pesquisas seguidas}}",
@@ -155,6 +155,9 @@
   "settingsUpvoteFavorites": "Upvote ao favoritar",
   "upvoteFavoritesOn": "upvote e favorito",
   "upvoteFavoritesOff": "somente favorito",
+  "settingsPersonalizedRecommendations": "Recomendações personalizadas",
+  "personalizedOn": "Ordena o feed pelas suas curtidas, seguidos e histórico",
+  "personalizedOff": "O feed mantém a ordem padrão",
   "settingsVideoVolume": "Volume do vídeo",
   "videoMuted": "silenciado",
   "videoWithSound": "com som",
@@ -875,7 +878,19 @@
   "updaterDownloadRetry": "Tentar novamente",
   "updaterDownloadConnecting": "Conectando…",
   "updaterDownloadCount": "{received} de {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Tamanho do download: {size}",
   "updaterInstallHandedOver": "O instalador do sistema assumiu — conclua a atualização lá.",
   "updaterErrorDigest": "O download não corresponde à soma de verificação. Ele pode ter sido corrompido no caminho — tente de novo.",

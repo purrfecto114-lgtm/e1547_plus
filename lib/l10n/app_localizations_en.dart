@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHot => 'Hot';
 
   @override
+  String get navRecommended => 'Recommended';
+
+  @override
   String get navSearch => 'Search';
 
   @override
@@ -465,6 +468,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upvoteFavoritesOff => 'favorite only';
+
+  @override
+  String get settingsPersonalizedRecommendations =>
+      'Personalized recommendations';
+
+  @override
+  String get personalizedOn =>
+      'rank the feed by your likes, follows and history';
+
+  @override
+  String get personalizedOff => 'the feed keeps its default order';
 
   @override
   String get settingsVideoVolume => 'Video volume';

@@ -33,6 +33,7 @@
   "failedToInitialize": "Не удалось инициализировать",
   "navHome": "Главная",
   "navHot": "Популярное",
+  "navRecommended": "Рекомендации",
   "navSearch": "Поиск",
   "navFavorites": "Избранное",
   "navTimeline": "Лента",
@@ -58,7 +59,6 @@
   "updaterPendingTitle": "Загруженное обновление ещё не установлено",
   "updaterPendingAction": "Установить",
   "translationQuotaExhausted": "Дневная квота движка перевода исчерпана. Она восстановится сама, или выберите другой движок.",
-
   "tagsBlocked": "{count, plural, one{заблокирован {count} тег} few{заблокировано {count} тега} many{заблокировано {count} тегов} other{заблокировано {count} тега}}",
   "settingsFollows": "Подписки",
   "searchesFollowed": "{count, plural, one{{count} подписка на поиск} few{{count} подписки на поиск} many{{count} подписок на поиск} other{{count} подписки на поиск}}",
@@ -155,6 +155,9 @@
   "settingsUpvoteFavorites": "Оценивать избранное",
   "upvoteFavoritesOn": "плюс и в избранное",
   "upvoteFavoritesOff": "только в избранное",
+  "settingsPersonalizedRecommendations": "Персональные рекомендации",
+  "personalizedOn": "Сортирует ленту по вашим отметкам, подпискам и истории",
+  "personalizedOff": "Лента сохраняет обычный порядок",
   "settingsVideoVolume": "Громкость видео",
   "videoMuted": "без звука",
   "videoWithSound": "со звуком",
@@ -875,7 +878,19 @@
   "updaterDownloadRetry": "Повторить",
   "updaterDownloadConnecting": "Подключение…",
   "updaterDownloadCount": "{received} из {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Размер загрузки: {size}",
   "updaterInstallHandedOver": "Системный установщик принял эстафету — завершите обновление там.",
   "updaterErrorDigest": "Загрузка не совпадает с контрольной суммой. Она могла повредиться в пути — попробуйте ещё раз.",

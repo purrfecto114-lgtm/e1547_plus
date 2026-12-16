@@ -123,6 +123,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navHot => 'Популярное';
 
   @override
+  String get navRecommended => 'Рекомендации';
+
+  @override
   String get navSearch => 'Поиск';
 
   @override
@@ -473,6 +476,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get upvoteFavoritesOff => 'только в избранное';
+
+  @override
+  String get settingsPersonalizedRecommendations => 'Персональные рекомендации';
+
+  @override
+  String get personalizedOn =>
+      'Сортирует ленту по вашим отметкам, подпискам и истории';
+
+  @override
+  String get personalizedOff => 'Лента сохраняет обычный порядок';
 
   @override
   String get settingsVideoVolume => 'Громкость видео';

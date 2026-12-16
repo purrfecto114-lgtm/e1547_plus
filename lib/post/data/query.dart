@@ -137,70 +137,75 @@ extension PostQuerying on PostClient {
     );
   }
 
-  InfiniteQuery<List<int>, Object> useRecommended({
-    QueryMap? query,
-  }) => InfiniteQuery<List<int>, Object>(
-    cache: queryCache,
-    key: [...queryKey, 'recommended', query],
-    getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
-    config: pagedObjectIdConfig(),
-    queryFn: (page) async {
-      // The collected profile must stay the same across a feed's
-      // pages: a page-two reshuffle would change the recall clause
-      // under the paginator. One collection per query, then.
-      List<RecommendationSeed>? collected;
-      final TagMap baseTags = TagMap(query?['tags']);
-      baseTags.remove('order');
+  InfiniteQuery<List<int>, Object> useRecommended({QueryMap? query}) {
+    // The collected profile must stay the same across a feed's pages:
+    // a page-two reshuffle would change the recall clause under the
+    // paginator. One collection per query, then — the cache lives out
+    // here, outside the per-page closure the queryFn is.
+    List<RecommendationSeed>? collected;
+    return InfiniteQuery<List<int>, Object>(
+      cache: queryCache,
+      key: [...queryKey, 'recommended', query],
+      getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
+      config: pagedObjectIdConfig(),
+      queryFn: (page) async {
+        final TagMap baseTags = TagMap(query?['tags']);
+        baseTags.remove('order');
 
-      bool denylistOn() => denylistEnabled?.call() ?? true;
-      List<String> denylist() =>
-          denylistOn() ? traits.value.denylist : const [];
+        bool denylistOn() => denylistEnabled?.call() ?? true;
+        List<String> denylist() =>
+            denylistOn() ? traits.value.denylist : const [];
 
-      if (!(recommendationsEnabled?.call() ?? true)) {
-        // The settings' own switch turns the engine off: the page
-        // falls back to rank over the user's own filters, the way
-        // a cold profile does.
-        baseTags['order'] = PostOrder.rank.value;
-        final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
-        return this.page(page: page, query: fallback).then(postCache.savePage);
-      }
+        if (!(recommendationsEnabled?.call() ?? true)) {
+          // The settings' own switch turns the engine off: the page
+          // falls back to rank over the user's own filters, the way
+          // a cold profile does.
+          baseTags['order'] = PostOrder.rank.value;
+          final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
+          return this
+              .page(page: page, query: fallback)
+              .then(postCache.savePage);
+        }
 
-      final List<RecommendationSeed> seeds = collected ??=
-          await recommendationSeeds?.call() ?? const [];
-      final LocalTagProfile profile = LocalRecommendationEngine.buildProfile(
-        seeds,
-        denylist: denylist(),
-      );
+        final List<RecommendationSeed> seeds = collected ??=
+            await recommendationSeeds?.call() ?? const [];
+        final LocalTagProfile profile = LocalRecommendationEngine.buildProfile(
+          seeds,
+          denylist: denylist(),
+        );
 
-      if (profile.isColdStart) {
-        baseTags['order'] = PostOrder.rank.value;
-        final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
-        return this.page(page: page, query: fallback).then(postCache.savePage);
-      }
+        if (profile.isColdStart) {
+          baseTags['order'] = PostOrder.rank.value;
+          final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
+          return this
+              .page(page: page, query: fallback)
+              .then(postCache.savePage);
+        }
 
-      // Reserve tag slots for user-supplied filters and fill remaining
-      // slots up to e621's 40-tag cap with top personal seed tags.
-      final int budget = max(1, min(12, 38 - baseTags.length));
-      final List<String> seedTags = profile.topSeedTags(limit: budget);
-      final String orClause = seedTags.map((t) => '~$t').join(' ');
-      final String baseStr = baseTags.toString();
-      final String combined = [
-        if (baseStr.isNotEmpty) baseStr,
-        if (orClause.isNotEmpty) orClause,
-      ].join(' ');
+        // Reserve tag slots for user-supplied filters and fill remaining
+        // slots up to e621's 40-tag cap with top personal seed tags.
+        final int budget = max(1, min(12, 38 - baseTags.length));
+        final List<String> seedTags = profile.topSeedTags(limit: budget);
+        final String orClause = seedTags.map((t) => '~$t').join(' ');
+        final String baseStr = baseTags.toString();
+        final String combined = [
+          if (baseStr.isNotEmpty) baseStr,
+          if (orClause.isNotEmpty) orClause,
+        ].join(' ');
 
-      final List<Post> candidates = await this.page(
-        page: page,
-        query: {...?query, 'tags': combined},
-      );
-      final List<Post> ranked = LocalRecommendationEngine.rankCandidates(
-        candidates,
-        profile: profile,
-        denylist: denylist(),
-      );
-      return postCache.savePage(ranked);
-    },
-  );
+        final List<Post> candidates = await this.page(
+          page: page,
+          query: {...?query, 'tags': combined},
+        );
+        final List<Post> ranked = LocalRecommendationEngine.rankCandidates(
+          candidates,
+          profile: profile,
+          denylist: denylist(),
+        );
+        return postCache.savePage(ranked);
+      },
+    );
+  }
 
   InfiniteQuery<List<int>, Object> useFavorites() =>
       InfiniteQuery<List<int>, Object>(

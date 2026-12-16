@@ -80,6 +80,7 @@
   "failedToInitialize": "Failed to initialize",
   "navHome": "Home",
   "navHot": "Hot",
+  "navRecommended": "Recommended",
   "navSearch": "Search",
   "navFavorites": "Favorites",
   "navTimeline": "Timeline",
@@ -105,7 +106,6 @@
   "updaterPendingTitle": "The downloaded update was not installed yet",
   "updaterPendingAction": "Install",
   "translationQuotaExhausted": "The translation engine's daily allowance is used up. Another engine skips the cap entirely; the allowance resets on its own.",
-
   "tagsBlocked": "{count, plural, =1{1 tag blocked} other{{count} tags blocked}}",
   "@tagsBlocked": {
     "placeholders": {
@@ -238,6 +238,9 @@
   "settingsUpvoteFavorites": "Upvote favorites",
   "upvoteFavoritesOn": "upvote and favorite",
   "upvoteFavoritesOff": "favorite only",
+  "settingsPersonalizedRecommendations": "Personalized recommendations",
+  "personalizedOn": "rank the feed by your likes, follows and history",
+  "personalizedOff": "the feed keeps its default order",
   "settingsVideoVolume": "Video volume",
   "videoMuted": "muted",
   "videoWithSound": "with sound",
@@ -2855,12 +2858,30 @@
   "updaterDownloadConnecting": "Connecting…",
   "@updaterDownloadConnecting": {},
   "updaterDownloadCount": "{received} of {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Download size: {size}",
-  "@updaterDownloadSize": {"placeholders": {"size": {"type": "String"}}},
-  "updaterInstallHandedOver": "The system installer has taken over \u2014 finish the update there.",
+  "@updaterDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "updaterInstallHandedOver": "The system installer has taken over — finish the update there.",
   "@updaterInstallHandedOver": {},
-  "updaterErrorDigest": "The download did not match the checksum. It may have been corrupted on the way \u2014 try again.",
+  "updaterErrorDigest": "The download did not match the checksum. It may have been corrupted on the way — try again.",
   "@updaterErrorDigest": {},
   "updaterErrorDownload": "The download failed.",
   "@updaterErrorDownload": {},

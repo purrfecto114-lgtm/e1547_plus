@@ -33,6 +33,7 @@
   "failedToInitialize": "Échec de l'initialisation",
   "navHome": "Accueil",
   "navHot": "Populaires",
+  "navRecommended": "Recommandé",
   "navSearch": "Recherche",
   "navFavorites": "Favoris",
   "navTimeline": "Chronologie",
@@ -58,7 +59,6 @@
   "updaterPendingTitle": "La mise à jour téléchargée n'a pas encore été installée",
   "updaterPendingAction": "Installer",
   "translationQuotaExhausted": "Le quota quotidien du moteur de traduction est épuisé. Il se rétablit de lui-même, ou choisissez un autre moteur.",
-
   "tagsBlocked": "{count, plural, =1{1 tag bloqué} other{{count} tags bloqués}}",
   "settingsFollows": "Abonnements",
   "searchesFollowed": "{count, plural, =1{1 recherche suivie} other{{count} recherches suivies}}",
@@ -155,6 +155,9 @@
   "settingsUpvoteFavorites": "Upvoter les favoris",
   "upvoteFavoritesOn": "upvoter et mettre en favori",
   "upvoteFavoritesOff": "mettre en favori seulement",
+  "settingsPersonalizedRecommendations": "Recommandations personnalisées",
+  "personalizedOn": "Classe le fil selon vos likes, abonnements et historique",
+  "personalizedOff": "Le fil conserve son ordre par défaut",
   "settingsVideoVolume": "Volume des vidéos",
   "videoMuted": "muet",
   "videoWithSound": "avec le son",
@@ -875,7 +878,19 @@
   "updaterDownloadRetry": "Réessayer",
   "updaterDownloadConnecting": "Connexion…",
   "updaterDownloadCount": "{received} sur {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Taille du téléchargement : {size}",
   "updaterInstallHandedOver": "Le programme d’installation du système a pris le relais — terminez la mise à jour là-bas.",
   "updaterErrorDigest": "Le téléchargement ne correspond pas à la somme de contrôle. Il a peut-être été corrompu en route — réessaie.",

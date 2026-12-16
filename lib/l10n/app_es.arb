@@ -33,6 +33,7 @@
   "failedToInitialize": "No se pudo inicializar",
   "navHome": "Inicio",
   "navHot": "Populares",
+  "navRecommended": "Recomendado",
   "navSearch": "Buscar",
   "navFavorites": "Favoritos",
   "navTimeline": "Cronología",
@@ -58,7 +59,6 @@
   "updaterPendingTitle": "La actualización descargada aún no se ha instalado",
   "updaterPendingAction": "Instalar",
   "translationQuotaExhausted": "La cuota diaria del motor de traducción se agotó. Se restablece sola, o cambia a otro motor.",
-
   "tagsBlocked": "{count, plural, =1{1 etiqueta bloqueada} other{{count} etiquetas bloqueadas}}",
   "settingsFollows": "Suscripciones",
   "searchesFollowed": "{count, plural, =1{1 búsqueda seguida} other{{count} búsquedas seguidas}}",
@@ -155,6 +155,9 @@
   "settingsUpvoteFavorites": "Votar favoritos",
   "upvoteFavoritesOn": "voto positivo y favorito",
   "upvoteFavoritesOff": "solo favorito",
+  "settingsPersonalizedRecommendations": "Recomendaciones personalizadas",
+  "personalizedOn": "Ordena el contenido por tus me gusta, seguidos e historial",
+  "personalizedOff": "El contenido mantiene su orden predeterminado",
   "settingsVideoVolume": "Volumen de vídeo",
   "videoMuted": "silenciado",
   "videoWithSound": "con sonido",
@@ -875,7 +878,19 @@
   "updaterDownloadRetry": "Reintentar",
   "updaterDownloadConnecting": "Conectando…",
   "updaterDownloadCount": "{received} de {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Tamaño de la descarga: {size}",
   "updaterInstallHandedOver": "El instalador del sistema ha tomado el control — termina la actualización allí.",
   "updaterErrorDigest": "La descarga no coincide con la suma de verificación. Puede haberse corrompido en el camino — inténtalo de nuevo.",

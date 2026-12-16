@@ -88,7 +88,10 @@ class Client with Disposable {
     final List<RecommendationSeed> seeds = [];
 
     try {
-      final List<Follow> followed = await follows.all();
+      // A heavy account follows thousands of artists: the profile they
+      // feed is a ranking hint, not a census, so the read caps itself
+      // and keeps the co-occurrence bookkeeping bounded with it.
+      final List<Follow> followed = await follows.all(limit: 500);
       for (final Follow item in followed) {
         final List<String> tokens = TagMap(
           item.tags,

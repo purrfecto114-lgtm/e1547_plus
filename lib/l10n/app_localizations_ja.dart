@@ -118,6 +118,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navHot => '人気';
 
   @override
+  String get navRecommended => 'おすすめ';
+
+  @override
   String get navSearch => '検索';
 
   @override
@@ -451,6 +454,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get upvoteFavoritesOff => 'お気に入りのみ';
+
+  @override
+  String get settingsPersonalizedRecommendations => 'パーソナライズされたおすすめ';
+
+  @override
+  String get personalizedOn => 'いいね・フォロー・履歴からフィードを順位付けします';
+
+  @override
+  String get personalizedOff => 'フィードは既定の順序を保ちます';
 
   @override
   String get settingsVideoVolume => '動画の音量';

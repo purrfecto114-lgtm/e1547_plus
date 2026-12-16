@@ -33,6 +33,7 @@
   "failedToInitialize": "初始化失敗",
   "navHome": "首頁",
   "navHot": "熱門",
+  "navRecommended": "推薦",
   "navSearch": "搜尋",
   "navFavorites": "收藏",
   "navTimeline": "時間軸",
@@ -58,7 +59,6 @@
   "updaterPendingTitle": "已下載的更新尚未安裝",
   "updaterPendingAction": "繼續安裝",
   "translationQuotaExhausted": "翻譯引擎的每日配額已用盡。配額會自動重置，或改用其他引擎。",
-
   "tagsBlocked": "{count, plural, other{已封鎖 {count} 個標籤}}",
   "settingsFollows": "追蹤",
   "searchesFollowed": "{count, plural, other{已追蹤 {count} 個搜尋}}",
@@ -155,6 +155,9 @@
   "settingsUpvoteFavorites": "收藏時按讚",
   "upvoteFavoritesOn": "按讚並收藏",
   "upvoteFavoritesOff": "僅收藏",
+  "settingsPersonalizedRecommendations": "個人化推薦",
+  "personalizedOn": "根據你的點讚、關注與歷史排序內容流",
+  "personalizedOff": "內容流保持預設排序",
   "settingsVideoVolume": "影片音量",
   "videoMuted": "靜音",
   "videoWithSound": "有聲音",
@@ -875,7 +878,19 @@
   "updaterDownloadRetry": "重試",
   "updaterDownloadConnecting": "連線中…",
   "updaterDownloadCount": "{received} / {total}（{percent}）",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "下載大小：{size}",
   "updaterInstallHandedOver": "已交給系統安裝器——請在系統介面完成更新。",
   "updaterErrorDigest": "下載內容與校驗和不符，可能傳輸中損壞——請重試。",

@@ -33,6 +33,7 @@
   "failedToInitialize": "Initialisierung fehlgeschlagen",
   "navHome": "Start",
   "navHot": "Beliebt",
+  "navRecommended": "Empfohlen",
   "navSearch": "Suche",
   "navFavorites": "Favoriten",
   "navTimeline": "Chronik",
@@ -58,7 +59,6 @@
   "updaterPendingTitle": "Das heruntergeladene Update wurde noch nicht installiert",
   "updaterPendingAction": "Installieren",
   "translationQuotaExhausted": "Das Tageskontingent der Übersetzungs-Engine ist aufgebraucht. Es füllt sich von selbst, oder wechsle zu einer anderen Engine.",
-
   "tagsBlocked": "{count, plural, =1{1 Tag blockiert} other{{count} Tags blockiert}}",
   "settingsFollows": "Abos",
   "searchesFollowed": "{count, plural, =1{1 Suche abonniert} other{{count} Suchen abonniert}}",
@@ -155,6 +155,9 @@
   "settingsUpvoteFavorites": "Favoriten bewerten",
   "upvoteFavoritesOn": "positiv bewerten und favorisieren",
   "upvoteFavoritesOff": "nur favorisieren",
+  "settingsPersonalizedRecommendations": "Personalisierte Empfehlungen",
+  "personalizedOn": "Der Feed wird nach Likes, Follows und Verlauf geordnet",
+  "personalizedOff": "Der Feed behält seine Standardreihenfolge",
   "settingsVideoVolume": "Video-Lautstärke",
   "videoMuted": "stumm",
   "videoWithSound": "mit Ton",
@@ -875,7 +878,19 @@
   "updaterDownloadRetry": "Erneut versuchen",
   "updaterDownloadConnecting": "Verbinde…",
   "updaterDownloadCount": "{received} von {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Downloadgröße: {size}",
   "updaterInstallHandedOver": "Das System-Installationsprogramm hat übernommen — schließe das Update dort ab.",
   "updaterErrorDigest": "Der Download stimmt nicht mit der Prüfsumme überein. Er wurde vielleicht auf dem Weg beschädigt — versuche es erneut.",

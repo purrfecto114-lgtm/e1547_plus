@@ -72,6 +72,7 @@
   "failedToInitialize": "Inizializzazione fallita",
   "navHome": "Home",
   "navHot": "Popolari",
+  "navRecommended": "Consigliati",
   "navSearch": "Ricerca",
   "navFavorites": "Preferiti",
   "navTimeline": "Timeline",
@@ -97,7 +98,6 @@
   "updaterPendingTitle": "L'aggiornamento scaricato non è ancora stato installato",
   "updaterPendingAction": "Installa",
   "translationQuotaExhausted": "La quota giornaliera del motore di traduzione è esaurita. Si ripristina da sola, oppure passa a un altro motore.",
-
   "tagsBlocked": "{count, plural, one{1 tag bloccato} other{{count} tag bloccati}}",
   "@tagsBlocked": {
     "placeholders": {
@@ -215,6 +215,9 @@
   "settingsUpvoteFavorites": "Apprezza i preferiti",
   "upvoteFavoritesOn": "apprezza e metti nei preferiti",
   "upvoteFavoritesOff": "solo nei preferiti",
+  "settingsPersonalizedRecommendations": "Consigli personalizzati",
+  "personalizedOn": "Ordina il feed in base ai like, ai seguiti e alla cronologia",
+  "personalizedOff": "Il feed mantiene l'ordine predefinito",
   "settingsVideoVolume": "Volume video",
   "videoMuted": "muto",
   "videoWithSound": "con suono",
@@ -2670,7 +2673,19 @@
   "updaterDownloadRetry": "Riprova",
   "updaterDownloadConnecting": "Connessione…",
   "updaterDownloadCount": "{received} di {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Dimensione del download: {size}",
   "updaterInstallHandedOver": "Il programma di installazione del sistema ha preso il controllo — concludi l’aggiornamento lì.",
   "updaterErrorDigest": "Il download non corrisponde al checksum. Potrebbe essersi corrotto lungo la strada — riprova.",

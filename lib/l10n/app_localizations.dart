@@ -311,6 +311,12 @@ abstract class AppLocalizations {
   /// **'Hot'**
   String get navHot;
 
+  /// No description provided for @navRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get navRecommended;
+
   /// No description provided for @navSearch.
   ///
   /// In en, this message translates to:
@@ -922,6 +928,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'favorite only'**
   String get upvoteFavoritesOff;
+
+  /// No description provided for @settingsPersonalizedRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalized recommendations'**
+  String get settingsPersonalizedRecommendations;
+
+  /// No description provided for @personalizedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'rank the feed by your likes, follows and history'**
+  String get personalizedOn;
+
+  /// No description provided for @personalizedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'the feed keeps its default order'**
+  String get personalizedOff;
 
   /// No description provided for @settingsVideoVolume.
   ///

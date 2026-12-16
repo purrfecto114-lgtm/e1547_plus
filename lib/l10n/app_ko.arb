@@ -72,6 +72,7 @@
   "failedToInitialize": "초기화 실패",
   "navHome": "홈",
   "navHot": "인기",
+  "navRecommended": "추천",
   "navSearch": "검색",
   "navFavorites": "즐겨찾기",
   "navTimeline": "타임라인",
@@ -97,7 +98,6 @@
   "updaterPendingTitle": "다운로드한 업데이트가 아직 설치되지 않았습니다",
   "updaterPendingAction": "계속 설치",
   "translationQuotaExhausted": "번역 엔진의 일일 한도를 모두 사용했습니다. 한도는 자동으로 초기화되며, 다른 엔진으로 전환할 수도 있습니다.",
-
   "tagsBlocked": "{count, plural, =1{1개 태그 차단됨} other{{count}개 태그 차단됨}}",
   "@tagsBlocked": {
     "placeholders": {
@@ -215,6 +215,9 @@
   "settingsUpvoteFavorites": "즐겨찾기에 추천",
   "upvoteFavoritesOn": "추천하고 즐겨찾기",
   "upvoteFavoritesOff": "즐겨찾기만",
+  "settingsPersonalizedRecommendations": "맞춤 추천",
+  "personalizedOn": "좋아요·팔로우·기록을 기준으로 피드를 정렬합니다",
+  "personalizedOff": "피드는 기본 순서를 유지합니다",
   "settingsVideoVolume": "동영상 볼륨",
   "videoMuted": "음소거",
   "videoWithSound": "소리 있음",
@@ -2670,7 +2673,19 @@
   "updaterDownloadRetry": "다시 시도",
   "updaterDownloadConnecting": "연결 중…",
   "updaterDownloadCount": "{received} / {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "다운로드 크기: {size}",
   "updaterInstallHandedOver": "시스템 설치 관리자가 이어받았습니다. 그쪽에서 업데이트를 완료하세요.",
   "updaterErrorDigest": "다운로드가 체크섬과 일치하지 않습니다. 전송 중 손상되었을 수 있으니 다시 시도하세요.",

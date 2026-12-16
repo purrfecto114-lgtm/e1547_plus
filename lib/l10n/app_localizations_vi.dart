@@ -121,6 +121,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navHot => 'Nổi bật';
 
   @override
+  String get navRecommended => 'Đề xuất';
+
+  @override
   String get navSearch => 'Tìm kiếm';
 
   @override
@@ -465,6 +468,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get upvoteFavoritesOff => 'chỉ lưu';
+
+  @override
+  String get settingsPersonalizedRecommendations => 'Đề xuất cá nhân hóa';
+
+  @override
+  String get personalizedOn =>
+      'Xếp thứ tự nội dung theo lượt thích, theo dõi và lịch sử của bạn';
+
+  @override
+  String get personalizedOff => 'Nội dung giữ thứ tự mặc định';
 
   @override
   String get settingsVideoVolume => 'Â lượng video';

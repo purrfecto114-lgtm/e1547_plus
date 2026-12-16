@@ -119,6 +119,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navHot => '인기';
 
   @override
+  String get navRecommended => '추천';
+
+  @override
   String get navSearch => '검색';
 
   @override
@@ -455,6 +458,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get upvoteFavoritesOff => '즐겨찾기만';
+
+  @override
+  String get settingsPersonalizedRecommendations => '맞춤 추천';
+
+  @override
+  String get personalizedOn => '좋아요·팔로우·기록을 기준으로 피드를 정렬합니다';
+
+  @override
+  String get personalizedOff => '피드는 기본 순서를 유지합니다';
 
   @override
   String get settingsVideoVolume => '동영상 볼륨';

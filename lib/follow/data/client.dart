@@ -47,9 +47,14 @@ class FollowClient {
     );
   }
 
-  Future<List<Follow>> all({QueryMap? query, CancelToken? cancelToken}) {
+  Future<List<Follow>> all({
+    QueryMap? query,
+    int? limit,
+    CancelToken? cancelToken,
+  }) {
     final search = FollowsQuery.from(query);
     return repository.all(
+      limit: limit,
       identity: identity.id,
       tagRegex: search?.tags?.infixRegex,
       titleRegex: search?.title?.infixRegex,

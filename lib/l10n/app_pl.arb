@@ -72,6 +72,7 @@
   "failedToInitialize": "Nie udało się zainicjować",
   "navHome": "Strona główna",
   "navHot": "Popularne",
+  "navRecommended": "Polecane",
   "navSearch": "Szukaj",
   "navFavorites": "Ulubione",
   "navTimeline": "Ostatnie",
@@ -97,7 +98,6 @@
   "updaterPendingTitle": "Pobrana aktualizacja nie została jeszcze zainstalowana",
   "updaterPendingAction": "Zainstaluj",
   "translationQuotaExhausted": "Dzienny limit silnika tłumaczeń jest wyczerpany. Zresetuje się sam, albo wybierz innego silnika.",
-
   "tagsBlocked": "{count, plural, one{1 tag zablokowany} few{{count} tagi zablokowane} many{{count} tagów zablokowanych} other{{count} tagów zablokowanych}}",
   "@tagsBlocked": {
     "placeholders": {
@@ -215,6 +215,9 @@
   "settingsUpvoteFavorites": "Ocena ulubionych",
   "upvoteFavoritesOn": "ocenianie i dodawanie do ulubionych",
   "upvoteFavoritesOff": "tylko dodawanie do ulubionych",
+  "settingsPersonalizedRecommendations": "Spersonalizowane rekomendacje",
+  "personalizedOn": "Porządkuje strumień według polubień, obserwowanych i historii",
+  "personalizedOff": "Strumień zachowuje domyślną kolejność",
   "settingsVideoVolume": "Głośność wideo",
   "videoMuted": "wyciszone",
   "videoWithSound": "z dźwiękiem",
@@ -2670,7 +2673,19 @@
   "updaterDownloadRetry": "Ponów",
   "updaterDownloadConnecting": "Łączenie…",
   "updaterDownloadCount": "{received} z {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Rozmiar pobierania: {size}",
   "updaterInstallHandedOver": "Instalator systemu przejął stery — dokończ aktualizację tam.",
   "updaterErrorDigest": "Pobrany plik nie zgadza się z sumą kontrolną. Mógł zostać uszkodzony w drodze — spróbuj ponownie.",

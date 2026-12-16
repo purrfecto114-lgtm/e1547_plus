@@ -150,9 +150,17 @@ class _VideoBarState extends State<VideoBar> {
   // Bounded LRU cache of captured preview frames keyed by quantized second
   // so scrubbing stays smooth without growing memory on low-RAM devices.
   static const int _maxPreviewFrames = 24;
+  // A frame is a PNG of the source resolution: 24 of those at 4K
+  // outrun the heap a 32-bit low-RAM device can spare, so the cache
+  // answers to a byte budget on top of the count.
+  static const int _maxPreviewBytes = 24 * 1024 * 1024;
   final LinkedHashMap<int, Uint8List> _previewFrames = LinkedHashMap();
+  int _previewBytes = 0;
   DateTime? _lastPreviewCapture;
   bool _capturingPreview = false;
+  // The scrub generation the captures belong to: a release or a new
+  // drag invalidates the ones still in flight.
+  int _previewEpoch = 0;
 
   List<StreamSubscription> subscriptions = [];
 
@@ -181,6 +189,7 @@ class _VideoBarState extends State<VideoBar> {
     seeking = false;
     _scrubFraction = null;
     _previewFrames.clear();
+    _previewBytes = 0;
   }
 
   Future<void> _capturePreviewAt(Duration target) async {
@@ -199,14 +208,28 @@ class _VideoBarState extends State<VideoBar> {
     }
     _capturingPreview = true;
     _lastPreviewCapture = now;
+    final int epoch = _previewEpoch;
     try {
+      // The scrub that spawned this capture may end while its seek and
+      // screenshot are still in flight: the release bumps the epoch and
+      // everything after the current await is dropped — an orphaned seek
+      // would drag the resumed playback back to the preview point.
+      if (_previewEpoch != epoch) return;
       await widget.player.seek(target);
+      if (_previewEpoch != epoch || !mounted) return;
       final Uint8List? shot = await widget.player.screenshot();
-      if (!mounted || shot == null || shot.isEmpty) return;
+      if (_previewEpoch != epoch || !mounted) return;
+      if (shot == null || shot.isEmpty) return;
       setState(() {
         _previewFrames[sec] = shot;
-        while (_previewFrames.length > _maxPreviewFrames) {
-          _previewFrames.remove(_previewFrames.keys.first);
+        _previewBytes += shot.length;
+        while (_previewFrames.length > _maxPreviewFrames ||
+            _previewBytes > _maxPreviewBytes) {
+          final Uint8List? evicted = _previewFrames.remove(
+            _previewFrames.keys.first,
+          );
+          if (evicted == null) break;
+          _previewBytes -= evicted.length;
         }
       });
     } on Object {
@@ -334,6 +357,13 @@ class _VideoBarState extends State<VideoBar> {
                             frame,
                             fit: BoxFit.cover,
                             gaplessPlayback: true,
+                            // The preview shows at 144dp wide: decoding
+                            // the capture at its source size spent a 4K
+                            // frame's worth of bitmap on an eighth of
+                            // the screen.
+                            cacheWidth:
+                                (144 * MediaQuery.devicePixelRatioOf(context))
+                                    .round(),
                           )
                         : widget.post != null
                         ? PostImageWidget(
@@ -494,6 +524,9 @@ class _VideoBarState extends State<VideoBar> {
           : null,
       onChangeEnd: (e) {
         final Duration target = Duration(milliseconds: e ~/ 1);
+        // The scrub is over: captures it left in flight are stale, and
+        // their seeks must not land after the release's own.
+        _previewEpoch++;
         setState(() {
           seeking = false;
           _scrubFraction = null;

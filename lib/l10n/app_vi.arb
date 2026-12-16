@@ -72,6 +72,7 @@
   "failedToInitialize": "Khởi tạo thất bại",
   "navHome": "Trang chủ",
   "navHot": "Nổi bật",
+  "navRecommended": "Đề xuất",
   "navSearch": "Tìm kiếm",
   "navFavorites": "Yêu thích",
   "navTimeline": "Dòng thời gian",
@@ -97,7 +98,6 @@
   "updaterPendingTitle": "Bản cập nhật đã tải xuống chưa được cài đặt",
   "updaterPendingAction": "Cài đặt",
   "translationQuotaExhausted": "Hạn mức hàng ngày của công cụ dịch đã hết. Nó sẽ tự đặt lại, hoặc chuyển sang công cụ khác.",
-
   "tagsBlocked": "{count, plural, =1{1 tag bị chặn} other{{count} tag bị chặn}}",
   "@tagsBlocked": {
     "placeholders": {
@@ -215,6 +215,9 @@
   "settingsUpvoteFavorites": "Bình chọn yêu thích",
   "upvoteFavoritesOn": "bình chọn và lưu",
   "upvoteFavoritesOff": "chỉ lưu",
+  "settingsPersonalizedRecommendations": "Đề xuất cá nhân hóa",
+  "personalizedOn": "Xếp thứ tự nội dung theo lượt thích, theo dõi và lịch sử của bạn",
+  "personalizedOff": "Nội dung giữ thứ tự mặc định",
   "settingsVideoVolume": "Â lượng video",
   "videoMuted": "âm thanh tắt",
   "videoWithSound": "có âm thanh",
@@ -2670,7 +2673,19 @@
   "updaterDownloadRetry": "Thử lại",
   "updaterDownloadConnecting": "Đang kết nối…",
   "updaterDownloadCount": "{received} / {total} ({percent})",
-  "@updaterDownloadCount": {"placeholders": {"received": {"type": "String"}, "total": {"type": "String"}, "percent": {"type": "String"}}},
+  "@updaterDownloadCount": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updaterDownloadSize": "Dung lượng tải xuống: {size}",
   "updaterInstallHandedOver": "Trình cài đặt của hệ thống đã tiếp quản — hãy hoàn tất cập nhật ở đó.",
   "updaterErrorDigest": "Bản tải xuống không khớp checksum. Nó có thể bị hỏng trên đường truyền — hãy thử lại.",

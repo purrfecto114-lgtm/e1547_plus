@@ -123,6 +123,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get navHot => 'Popularne';
 
   @override
+  String get navRecommended => 'Polecane';
+
+  @override
   String get navSearch => 'Szukaj';
 
   @override
@@ -476,6 +479,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get upvoteFavoritesOff => 'tylko dodawanie do ulubionych';
+
+  @override
+  String get settingsPersonalizedRecommendations =>
+      'Spersonalizowane rekomendacje';
+
+  @override
+  String get personalizedOn =>
+      'Porządkuje strumień według polubień, obserwowanych i historii';
+
+  @override
+  String get personalizedOff => 'Strumień zachowuje domyślną kolejność';
 
   @override
   String get settingsVideoVolume => 'Głośność wideo';
