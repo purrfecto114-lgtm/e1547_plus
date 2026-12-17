@@ -1,5 +1,32 @@
 # Changelog
 
+## [22.13.0-rc.3] - 2026-12-17
+
+### Added
+- every post can carry a local note: a badge on the tile, a card on the
+  detail page and a dialog from the post menu, all stored on the device
+  and shared across accounts (issue #55)
+- local collections group posts by purpose: create, rename and delete
+  them from the favorites drawer, add posts one by one from the post
+  menu or many at once from the selection bar (issue #56)
+- pool chapters read Roman (`series_ch_IV`) and Chinese
+  (`系列_第四章`) numerals, and a pool's description links to its
+  neighbours become the prev/next chapter buttons when the name gives
+  no chapter away (issue #66)
+
+### Changed
+- the followed-artist badge disappears inside pools and on
+  single-artist searches, where it said nothing new (issue #65)
+- the home feed is always personalized and blends a slice of top-ranked
+  posts into every page so it cannot go stale, with followed artists
+  weighted up and a quality floor against zero-score noise
+- flipping the layout mirror switch settles for one relayout instead
+  of one per tap
+
+### Fixed
+- switching translation settings no longer lets requests from the old
+  configuration block the new one
+
 ## [22.13.0-rc.2] - 2026-12-16
 
 ### Added
@@ -3475,3 +3502,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.12.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.2+278...22.12.3+279
 [22.13.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.1+280...22.13.0-rc.2+282
 [22.13.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0-rc.1+280
+[22.13.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.2+282...22.13.0-rc.3+283

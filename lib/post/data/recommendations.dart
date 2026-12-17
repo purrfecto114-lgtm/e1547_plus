@@ -33,16 +33,19 @@ class RecommendationSeed {
 class LocalTagProfile {
   const LocalTagProfile({
     required this.tagWeights,
+    required this.authorWeights,
     required this.cooccurrence,
     required this.signalCount,
     required this.seenPostIds,
     required this.isColdStart,
   });
 
-  /// Cold-start threshold discussed in #34: fall back to hot/rank below 50 items.
-  static const int defaultColdStartThreshold = 50;
+  /// Lowered cold-start threshold (inspired by Pixiv/Shaft) so personalized
+  /// recommendations engage promptly instead of waiting for 50 interactions.
+  static const int defaultColdStartThreshold = 10;
 
   final Map<String, double> tagWeights;
+  final Map<String, double> authorWeights;
   final Map<String, Map<String, double>> cooccurrence;
   final int signalCount;
   final Set<int> seenPostIds;
@@ -94,6 +97,16 @@ class LocalRecommendationEngine {
     'sitting',
     'looking_at_viewer',
     'conditional_dnp',
+    'fur',
+    'digital_drawing_(artwork)',
+    'portrait',
+    'full_body',
+    'open_mouth',
+    'smile',
+    'blue_eyes',
+    'eyebrows',
+    '5_fingers',
+    'white_background',
   };
 
   static Set<String> _extractBlockedTokens(List<String> denylist) {
@@ -118,6 +131,7 @@ class LocalRecommendationEngine {
     final DateTime reference = now ?? DateTime.now();
     final Set<String> blockedTokens = _extractBlockedTokens(denylist);
     final Map<String, double> weights = {};
+    final Map<String, double> authorWeights = {};
     final Map<String, Map<String, double>> cooccur = {};
     final Set<int> seenPostIds = {};
     int signalCount = 0;
@@ -131,8 +145,8 @@ class LocalRecommendationEngine {
       double recencyMultiplier = 1;
       if (seed.interactedAt case final DateTime ts) {
         final int days = math.max(0, reference.difference(ts).inDays);
-        // Smooth half-life decay (~60 days) so recent taste leads.
-        recencyMultiplier = 1.0 / (1.0 + days / 60.0);
+        // Smooth half-life decay (~45 days) so recent taste leads.
+        recencyMultiplier = 1.0 / (1.0 + days / 45.0);
       }
 
       final List<({String tag, double weight})> seedTags = [];
@@ -144,13 +158,16 @@ class LocalRecommendationEngine {
           if (tag.isEmpty || tag.contains(':') || tag.contains(' ')) continue;
           if (blockedTokens.contains(tag)) continue;
 
-          final double genericPenalty = _genericTags.contains(tag) ? 0.25 : 1.0;
+          final double genericPenalty = _genericTags.contains(tag) ? 0.2 : 1.0;
           final double w =
               seed.source.baseWeight *
               catWeight *
               genericPenalty *
               recencyMultiplier;
           weights[tag] = (weights[tag] ?? 0) + w;
+          if (entry.key == 'artist') {
+            authorWeights[tag] = (authorWeights[tag] ?? 0) + w * 1.25;
+          }
           seedTags.add((tag: tag, weight: w));
         }
       }
@@ -175,6 +192,7 @@ class LocalRecommendationEngine {
 
     return LocalTagProfile(
       tagWeights: weights,
+      authorWeights: authorWeights,
       cooccurrence: cooccur,
       signalCount: signalCount,
       seenPostIds: seenPostIds,
@@ -213,13 +231,16 @@ class LocalRecommendationEngine {
 
       double dot = 0;
       double cooccurBonus = 0;
+      double authorBonus = 0;
       final List<String> postTags = post.allTags
           .map((e) => e.toLowerCase())
           .toList();
       for (final String tag in postTags) {
         final double w = profile.tagWeights[tag] ?? 0;
         if (w > 0) {
-          dot += w;
+          // Mild log damping prevents a single dominant tag from crowding out
+          // multi-tag relevance (mirrors Shaft's ProfileManager scoring).
+          dot += w * (1.0 / (1.0 + math.log(1 + math.max(0, w)) * 0.2));
         }
         final Map<String, double>? neighbors = profile.cooccurrence[tag];
         if (neighbors != null) {
@@ -230,10 +251,20 @@ class LocalRecommendationEngine {
           }
         }
       }
+      for (final String artist in post.tags['artist'] ?? const <String>[]) {
+        final double aw = profile.authorWeights[artist.toLowerCase()] ?? 0;
+        if (aw > 0) authorBonus += math.log(1 + aw) * 0.4;
+      }
 
       final double tagSim = dot / profileNorm;
+      final double affinity = tagSim + authorBonus + cooccurBonus;
+      // Shaft-style quality floor: only penalize low-affinity candidates,
+      // letting high-affinity niche artworks surface freely.
+      if (affinity < 0.35 && post.favCount < 5 && post.score < 3) {
+        continue;
+      }
       final double popPrior = math.log(1 + math.max(0, post.favCount)) * 0.15;
-      final double total = tagSim + cooccurBonus + popPrior;
+      final double total = affinity + popPrior;
       scored.add((post: post, score: total));
     }
 

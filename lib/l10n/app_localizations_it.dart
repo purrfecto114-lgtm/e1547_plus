@@ -475,16 +475,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get upvoteFavoritesOff => 'solo nei preferiti';
 
   @override
-  String get settingsPersonalizedRecommendations => 'Consigli personalizzati';
-
-  @override
-  String get personalizedOn =>
-      'Ordina il feed in base ai like, ai seguiti e alla cronologia';
-
-  @override
-  String get personalizedOff => 'Il feed mantiene l\'ordine predefinito';
-
-  @override
   String get settingsVideoVolume => 'Volume video';
 
   @override

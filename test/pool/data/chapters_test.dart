@@ -60,4 +60,57 @@ void main() {
       expect(findAdjacentChapters(p2, [p1]).next, isNull);
     });
   });
+
+  group('Roman, Chinese, and description link fallbacks (#66)', () {
+    test('parses Roman and Chinese numeral chapter labels', () {
+      final ch2 = parsePoolChapter('不纯的思想_II');
+      final ch3 = parsePoolChapter('不纯的思想_III');
+      expect(ch2?.chapter, 2);
+      expect(ch3?.chapter, 3);
+      expect(ch2?.seriesKey, ch3?.seriesKey);
+
+      final cn1 = parsePoolChapter('测试系列_第一章');
+      final cn2 = parsePoolChapter('测试系列_第二章');
+      expect(cn1?.chapter, 1);
+      expect(cn2?.chapter, 2);
+      expect(cn1?.seriesKey, cn2?.seriesKey);
+    });
+
+    test('extracts previous and next pool IDs from descriptions', () {
+      final links = parsePoolDescriptionLinks(
+        '上一章: pool #100\n下一章: https://e621.net/pools/102',
+        currentPoolId: 101,
+      );
+      expect(links.previousId, 100);
+      expect(links.nextId, 102);
+      expect(links.allIds, [100, 102]);
+    });
+
+    test('roman branch requires a token boundary inside chapter labels', () {
+      // "liv" inside an ordinary trailing word must not read as chapter 54.
+      expect(parsePoolChapter('series_ch_live'), isNull);
+      expect(parsePoolChapter('series_ch_ivy'), isNull);
+      // Real roman labels still parse, in both cases and positions.
+      expect(parsePoolChapter('series_ch_iv')?.chapter, 4);
+      expect(parsePoolChapter('series_ii')?.chapter, 2);
+      expect(parsePoolChapter('不纯的思想_II')?.chapter, 2);
+    });
+
+    test('"last" is not a previous keyword and "continued" is a next one', () {
+      final links = parsePoolDescriptionLinks(
+        'Part 3 of 5. First: pool #1, Last: pool #5. Next: pool #7',
+        currentPoolId: 3,
+      );
+      // "Last" points at the final chapter, not at the previous one.
+      expect(links.previousId, isNull);
+      expect(links.nextId, 7);
+      expect(links.allIds, [1, 5, 7]);
+
+      final continued = parsePoolDescriptionLinks(
+        'Continued in pool #200',
+        currentPoolId: 199,
+      );
+      expect(continued.nextId, 200);
+    });
+  });
 }

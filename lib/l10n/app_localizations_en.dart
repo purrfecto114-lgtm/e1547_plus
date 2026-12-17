@@ -470,17 +470,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upvoteFavoritesOff => 'favorite only';
 
   @override
-  String get settingsPersonalizedRecommendations =>
-      'Personalized recommendations';
-
-  @override
-  String get personalizedOn =>
-      'rank the feed by your likes, follows and history';
-
-  @override
-  String get personalizedOff => 'the feed keeps its default order';
-
-  @override
   String get settingsVideoVolume => 'Video volume';
 
   @override

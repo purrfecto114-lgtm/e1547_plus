@@ -474,17 +474,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get upvoteFavoritesOff => 'solo favorito';
 
   @override
-  String get settingsPersonalizedRecommendations =>
-      'Recomendaciones personalizadas';
-
-  @override
-  String get personalizedOn =>
-      'Ordena el contenido por tus me gusta, seguidos e historial';
-
-  @override
-  String get personalizedOff => 'El contenido mantiene su orden predeterminado';
-
-  @override
   String get settingsVideoVolume => 'Volumen de vídeo';
 
   @override

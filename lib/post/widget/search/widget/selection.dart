@@ -61,6 +61,18 @@ class _PostSelectionAppBarState extends State<PostSelectionAppBar> {
       actionBuilder: (context, data) {
         return [
           IconButton(
+            icon: const Icon(Icons.collections_bookmark_outlined),
+            tooltip: AppLocalizations.of(context).collectionsAddTo,
+            onPressed: _queueing
+                ? null
+                : () {
+                    final selected = SelectionLayout.maybeOf<Post>(context);
+                    if (selected == null || selected.selections.isEmpty) return;
+                    final ids = selected.selections.map((p) => p.id).toList();
+                    showPostCollectionsDialog(context, ids);
+                  },
+          ),
+          IconButton(
             icon: const Icon(Icons.block),
             tooltip: AppLocalizations.of(context).actionBlock,
             onPressed: _queueing ? null : _block,

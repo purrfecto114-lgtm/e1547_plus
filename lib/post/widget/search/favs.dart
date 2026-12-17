@@ -53,6 +53,28 @@ class FavPage extends StatelessWidget {
                             const FavoriteOrderSwitch(),
                             ListTile(
                               leading: const Icon(
+                                Icons.collections_bookmark_outlined,
+                              ),
+                              title: Text(
+                                AppLocalizations.of(context).collectionsTitle,
+                              ),
+                              subtitle: Text(
+                                AppLocalizations.of(
+                                  context,
+                                ).collectionsSubtitle,
+                              ),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const PostCollectionsPage(),
+                                  ),
+                                );
+                              },
+                            ),
+                            ListTile(
+                              leading: const Icon(
                                 Icons.cleaning_services_outlined,
                               ),
                               title: Text(

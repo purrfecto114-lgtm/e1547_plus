@@ -115,9 +115,12 @@ class PoolPage extends StatelessWidget {
                       pool: pool,
                       orderByOldest: orderByOldest,
                     ),
-                    body: LimitedWidthLayout(
-                      child: TileLayout(
-                        child: PostList(state: state, query: query),
+                    body: PostFollowBadgeScope(
+                      show: false,
+                      child: LimitedWidthLayout(
+                        child: TileLayout(
+                          child: PostList(state: state, query: query),
+                        ),
                       ),
                     ),
                   ),
@@ -192,7 +195,13 @@ class PoolChapterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (parsePoolChapter(pool.name) == null) return const SizedBox.shrink();
+    final bool hasDescLinks = parsePoolDescriptionLinks(
+      pool.description,
+      currentPoolId: pool.id,
+    ).hasAny;
+    if (parsePoolChapter(pool.name) == null && !hasDescLinks) {
+      return const SizedBox.shrink();
+    }
     final Client client = context.watch<Client>();
     return QueryBuilder<QueryStatus<({Pool? previous, Pool? next})>>(
       query: client.pools.useAdjacentChapters(pool: pool),

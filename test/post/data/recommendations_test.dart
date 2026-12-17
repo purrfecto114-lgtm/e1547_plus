@@ -154,5 +154,22 @@ void main() {
         expect(ranked.map((e) => e.id).toList(), [102, 103]);
       },
     );
+
+    test('uses lowered cold-start threshold and boosts followed authors', () {
+      expect(LocalTagProfile.defaultColdStartThreshold, 10);
+      final profile = LocalRecommendationEngine.buildProfile([
+        for (int i = 0; i < 10; i++)
+          RecommendationSeed(
+            postId: i,
+            source: RecommendationSignalSource.followed,
+            tagsByCategory: const {
+              'artist': ['fav_artist'],
+              'general': ['wolf'],
+            },
+          ),
+      ]);
+      expect(profile.isColdStart, isFalse);
+      expect(profile.authorWeights['fav_artist'], greaterThan(0));
+    });
   });
 }

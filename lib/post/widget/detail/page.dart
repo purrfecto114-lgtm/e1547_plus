@@ -61,7 +61,12 @@ class PostDetail extends StatelessWidget {
 
   Widget middleBody(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Column(children: [CommentDisplay(post: post)]),
+    child: Column(
+      children: [
+        PostNoteDisplay(post: post),
+        CommentDisplay(post: post),
+      ],
+    ),
   );
 
   Widget lowerBody(BuildContext context) => Padding(

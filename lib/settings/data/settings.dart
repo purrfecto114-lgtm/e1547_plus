@@ -247,11 +247,6 @@ class Settings extends NotifiedSettings {
     key: 'resumeVideoPlayback',
     initialValue: true,
   );
-  late final ValueNotifier<bool> personalizedRecommendations =
-      createSetting<bool>(
-        key: 'personalizedRecommendations',
-        initialValue: true,
-      );
   late final ValueNotifier<bool> upvoteFavs = createSetting<bool>(
     key: 'upvoteFavs',
     initialValue: false,

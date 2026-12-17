@@ -474,17 +474,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get upvoteFavoritesOff => 'mettre en favori seulement';
 
   @override
-  String get settingsPersonalizedRecommendations =>
-      'Recommandations personnalisées';
-
-  @override
-  String get personalizedOn =>
-      'Classe le fil selon vos likes, abonnements et historique';
-
-  @override
-  String get personalizedOff => 'Le fil conserve son ordre par défaut';
-
-  @override
   String get settingsVideoVolume => 'Volume des vidéos';
 
   @override

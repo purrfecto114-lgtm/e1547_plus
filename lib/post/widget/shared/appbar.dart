@@ -21,6 +21,16 @@ List<PopupMenuItem<VoidCallback>> postMenuPostActions(
       icon: Icons.share,
     ),
     PopupMenuTile(
+      value: () => showPostNoteDialog(context, post.id),
+      title: AppLocalizations.of(context).postNoteTitle,
+      icon: Icons.sticky_note_2_outlined,
+    ),
+    PopupMenuTile(
+      value: () => showPostCollectionsDialog(context, [post.id]),
+      title: AppLocalizations.of(context).collectionsAddTo,
+      icon: Icons.collections_bookmark_outlined,
+    ),
+    PopupMenuTile(
       value: () => _showPostDenylistDialog(context, post),
       title: AppLocalizations.of(context).actionBlock,
       icon: Icons.block,

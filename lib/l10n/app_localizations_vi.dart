@@ -470,16 +470,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get upvoteFavoritesOff => 'chỉ lưu';
 
   @override
-  String get settingsPersonalizedRecommendations => 'Đề xuất cá nhân hóa';
-
-  @override
-  String get personalizedOn =>
-      'Xếp thứ tự nội dung theo lượt thích, theo dõi và lịch sử của bạn';
-
-  @override
-  String get personalizedOff => 'Nội dung giữ thứ tự mặc định';
-
-  @override
   String get settingsVideoVolume => 'Â lượng video';
 
   @override

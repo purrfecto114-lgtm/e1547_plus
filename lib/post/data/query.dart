@@ -156,10 +156,9 @@ extension PostQuerying on PostClient {
         List<String> denylist() =>
             denylistOn() ? traits.value.denylist : const [];
 
-        if (!(recommendationsEnabled?.call() ?? true)) {
-          // The settings' own switch turns the engine off: the page
-          // falls back to rank over the user's own filters, the way
-          // a cold profile does.
+        if (recommendationsEnabled != null && !recommendationsEnabled!()) {
+          // The host can still disable the engine: the page falls back to
+          // rank over the user's own filters, the way a cold profile does.
           baseTags['order'] = PostOrder.rank.value;
           final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
           return this
@@ -183,8 +182,9 @@ extension PostQuerying on PostClient {
         }
 
         // Reserve tag slots for user-supplied filters and fill remaining
-        // slots up to e621's 40-tag cap with top personal seed tags.
-        final int budget = max(1, min(12, 38 - baseTags.length));
+        // slots up to e621's 40-tag cap with a broader seed pool (inspired by
+        // Pixiv/Shaft's discovery pool).
+        final int budget = max(1, min(18, 38 - baseTags.length));
         final List<String> seedTags = profile.topSeedTags(limit: budget);
         final String orClause = seedTags.map((t) => '~$t').join(' ');
         final String baseStr = baseTags.toString();
@@ -193,12 +193,30 @@ extension PostQuerying on PostClient {
           if (orClause.isNotEmpty) orClause,
         ].join(' ');
 
-        final List<Post> candidates = await this.page(
+        final List<Post> personalCandidates = await this.page(
           page: page,
           query: {...?query, 'tags': combined},
         );
+        // Blend a slice of broader discovery posts (`order:rank`) on top pages
+        // to prevent a narrow filter bubble while keeping taste dominant.
+        final List<Post> merged = List<Post>.from(personalCandidates);
+        final seenIds = {for (final p in merged) p.id};
+        try {
+          final discoveryTags = TagMap(baseStr);
+          discoveryTags['order'] = PostOrder.rank.value;
+          final discoveryBatch = await this.page(
+            page: page,
+            limit: 15,
+            query: {...?query, 'tags': discoveryTags.toString()},
+          );
+          for (final post in discoveryBatch) {
+            if (seenIds.add(post.id)) merged.add(post);
+          }
+        } on Object {
+          // Discovery blend is best-effort; keep personal candidates on error.
+        }
         final List<Post> ranked = LocalRecommendationEngine.rankCandidates(
-          candidates,
+          merged,
           profile: profile,
           denylist: denylist(),
         );

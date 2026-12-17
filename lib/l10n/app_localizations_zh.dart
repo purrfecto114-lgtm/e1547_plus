@@ -453,15 +453,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upvoteFavoritesOff => '仅收藏';
 
   @override
-  String get settingsPersonalizedRecommendations => '个性化推荐';
-
-  @override
-  String get personalizedOn => '根据你的点赞、关注与历史排序内容流';
-
-  @override
-  String get personalizedOff => '内容流保持默认排序';
-
-  @override
   String get settingsVideoVolume => '视频音量';
 
   @override
@@ -3261,15 +3252,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get upvoteFavoritesOff => '僅收藏';
-
-  @override
-  String get settingsPersonalizedRecommendations => '個人化推薦';
-
-  @override
-  String get personalizedOn => '根據你的點讚、關注與歷史排序內容流';
-
-  @override
-  String get personalizedOff => '內容流保持預設排序';
 
   @override
   String get settingsVideoVolume => '影片音量';

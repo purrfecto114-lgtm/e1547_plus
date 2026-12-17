@@ -456,15 +456,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get upvoteFavoritesOff => 'お気に入りのみ';
 
   @override
-  String get settingsPersonalizedRecommendations => 'パーソナライズされたおすすめ';
-
-  @override
-  String get personalizedOn => 'いいね・フォロー・履歴からフィードを順位付けします';
-
-  @override
-  String get personalizedOff => 'フィードは既定の順序を保ちます';
-
-  @override
   String get settingsVideoVolume => '動画の音量';
 
   @override

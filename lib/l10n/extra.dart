@@ -112,4 +112,33 @@ extension AppLocalizationsExtra on AppLocalizations {
   String get settingsEyeCareCountdownSubtitle => _isZh
       ? '在屏幕角落显示距离下次护眼提醒的剩余时间'
       : 'Show remaining time until the next eye care reminder';
+
+  String get postNoteTitle => _isZh ? '作品备注' : 'Post note';
+  String get postNoteHint => _isZh
+      ? '记录收藏原因、待验证的 Bug 或其他备注...'
+      : 'Add a reminder, bug verification note, or comment...';
+  String get postNoteSave => _isZh ? '保存备注' : 'Save note';
+  String get postNoteDelete => _isZh ? '删除备注' : 'Delete note';
+  String get postNoteSaved => _isZh ? '备注已保存' : 'Note saved';
+  String get postNoteDeleted => _isZh ? '备注已删除' : 'Note deleted';
+
+  String get collectionsTitle => _isZh ? '收藏集' : 'Collections';
+  String get collectionsSubtitle =>
+      _isZh ? '按用途分类整理作品（如待验证 Bug、最爱等）' : 'Organize posts into local groups';
+  String get collectionsCreate => _isZh ? '新建收藏集' : 'New collection';
+  String get collectionsRename => _isZh ? '重命名收藏集' : 'Rename collection';
+  String get collectionsDelete => _isZh ? '删除收藏集' : 'Delete collection';
+  String collectionsDeleteConfirm(String name) => _isZh
+      ? '确定删除收藏集“$name”吗？不会取消原站点收藏。'
+      : 'Delete collection "$name"? Your site favorites stay intact.';
+  String get collectionsNameHint =>
+      _isZh ? '例如：待验证 Bug / 最爱 / 参考' : 'e.g. Bug checks, Favorites';
+  String get collectionsEmpty => _isZh ? '暂无收藏集，点击右下角新建' : 'No collections yet';
+  String collectionsCount(int count) => _isZh ? '$count 个作品' : '$count post(s)';
+  String get collectionsAddTo => _isZh ? '加入收藏集' : 'Add to collection';
+  String get collectionsUpdated => _isZh ? '已更新收藏集' : 'Collections updated';
+  String get collectionsRemoveFrom =>
+      _isZh ? '从当前收藏集移除' : 'Remove from collection';
+  String get collectionsEmptyPosts =>
+      _isZh ? '此收藏集暂无作品' : 'This collection is empty';
 }

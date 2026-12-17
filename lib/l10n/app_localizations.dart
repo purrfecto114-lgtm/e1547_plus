@@ -929,24 +929,6 @@ abstract class AppLocalizations {
   /// **'favorite only'**
   String get upvoteFavoritesOff;
 
-  /// No description provided for @settingsPersonalizedRecommendations.
-  ///
-  /// In en, this message translates to:
-  /// **'Personalized recommendations'**
-  String get settingsPersonalizedRecommendations;
-
-  /// No description provided for @personalizedOn.
-  ///
-  /// In en, this message translates to:
-  /// **'rank the feed by your likes, follows and history'**
-  String get personalizedOn;
-
-  /// No description provided for @personalizedOff.
-  ///
-  /// In en, this message translates to:
-  /// **'the feed keeps its default order'**
-  String get personalizedOff;
-
   /// No description provided for @settingsVideoVolume.
   ///
   /// In en, this message translates to:

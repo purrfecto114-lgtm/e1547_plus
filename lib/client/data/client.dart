@@ -78,8 +78,8 @@ class Client with Disposable {
     // The switches live in the settings' preference store, which this
     // client already owns; reading the keys directly keeps the engine
     // answerable without threading a Settings through the clients.
-    recommendationsEnabled: () =>
-        storage.preferences.getBool('personalizedRecommendations') ?? true,
+    // Recommendations are always enabled by default on Home (no setting toggle).
+    recommendationsEnabled: () => true,
     denylistEnabled: () =>
         storage.preferences.getBool('denylistEnabled') ?? true,
   );

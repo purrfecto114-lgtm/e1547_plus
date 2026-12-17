@@ -56,19 +56,6 @@ class SettingsInteractionsSection extends StatelessWidget {
             onChanged: (value) => settings.upvoteFavs.value = value,
           ),
         ),
-        // The recommended feed orders itself by the reader's own
-        // history; this is the off switch the ordering answers to.
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.personalizedRecommendations,
-          builder: (context, value, child) => SwitchListTile(
-            title: Text(l10n.settingsPersonalizedRecommendations),
-            subtitle: Text(value ? l10n.personalizedOn : l10n.personalizedOff),
-            secondary: const Icon(Icons.thumb_up),
-            value: value,
-            onChanged: (value) =>
-                settings.personalizedRecommendations.value = value,
-          ),
-        ),
         ValueListenableBuilder<bool>(
           valueListenable: settings.swipeToClose,
           builder: (context, value, child) => SwitchListTile(

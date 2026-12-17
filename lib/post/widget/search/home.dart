@@ -22,9 +22,13 @@ class HomePage extends StatelessWidget {
             PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: ChangeNotifierProvider(
-          create: (_) => PostParamsController(
-            initial: PostParams(tags: client.traits.value.homeTags),
-          ),
+          create: (_) {
+            final saved = client.traits.value.homeTags.trim();
+            final initialTags = saved.isEmpty
+                ? 'order:${PostOrder.recommended.value}'
+                : saved;
+            return PostParamsController(initial: PostParams(tags: initialTags));
+          },
           builder: (context, _) => SubValueListener(
             listenable: context.watch<PostParamsController>(),
             listener: (PostParams value) => client.traits.value = client

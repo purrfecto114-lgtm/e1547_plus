@@ -190,7 +190,7 @@ class TranslationController extends ChangeNotifier {
       // A run already in flight is asking about this text: its answer
       // reaches the screen through the same scope, and a second
       // request would only pay the engine twice for it.
-      if (_inFlight.containsKey(text)) continue;
+      if (_inFlight[text] == _epoch) continue;
       if (!needsTranslation(text, targetLanguage: targetLanguage)) continue;
       pending.add(text);
     }

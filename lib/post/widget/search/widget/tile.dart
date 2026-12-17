@@ -108,6 +108,7 @@ class PostImageTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   PostStatusBadges(post: post),
+                  PostNoteBadge(postId: post.id),
                   PostFollowBadge(post: post),
                   PostImageTag(post: post),
                 ],
@@ -212,6 +213,56 @@ class PostStatusBadges extends StatelessWidget {
 /// shared database hostage at close, which the detail page's star
 /// already learned the hard way. Absent follows render nothing, so
 /// unauthenticated readers and unknown artists see the unchanged row.
+/// Controls whether [PostFollowBadge] should render inside a subtree (issue #65).
+///
+/// Pool pages wrap their grid in `PostFollowBadgeScope(show: false)` so inner
+/// comic/gallery views stay visually uncluttered.
+class PostFollowBadgeScope extends InheritedWidget {
+  const PostFollowBadgeScope({
+    super.key,
+    required this.show,
+    required super.child,
+  });
+
+  final bool show;
+
+  static bool shouldShow(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<PostFollowBadgeScope>()
+            ?.show ??
+        true;
+  }
+
+  @override
+  bool updateShouldNotify(PostFollowBadgeScope oldWidget) =>
+      show != oldWidget.show;
+}
+
+/// Returns whether the followed-artist badge should be hidden for a search
+/// query [tags] given the post's [postArtists] (issue #65).
+///
+/// Hidden inside pool queries (`pool:<id>`) and single-artist pages whose
+/// query uniquely targets one of this post's artists.
+bool isFollowBadgeHiddenForQuery(String? tags, List<String> postArtists) {
+  if (tags == null || tags.trim().isEmpty) return false;
+  final tokens = tags
+      .trim()
+      .toLowerCase()
+      .split(RegExp(r'\s+'))
+      .where((e) => e.isNotEmpty)
+      .toList();
+  if (tokens.any((t) => t.startsWith('pool:'))) return true;
+  final nonMeta = tokens
+      .where((t) => !t.contains(':') && !t.startsWith('-'))
+      .toList();
+  if (nonMeta.length == 1 && postArtists.isNotEmpty) {
+    final target = nonMeta.first;
+    final normalizedArtists = postArtists.map((e) => e.trim().toLowerCase());
+    if (normalizedArtists.contains(target)) return true;
+  }
+  return false;
+}
+
 class PostFollowBadge extends StatefulWidget {
   const PostFollowBadge({super.key, required this.post});
 
@@ -222,19 +273,7 @@ class PostFollowBadge extends StatefulWidget {
 }
 
 class _PostFollowBadgeState extends State<PostFollowBadge> {
-  late final Future<bool> _followed;
-
-  @override
-  void initState() {
-    super.initState();
-    final Client? client = context.read<Client?>();
-    final List<String> artists = filterArtists(
-      widget.post.tags['artist'] ?? const [],
-    );
-    _followed = (client == null || artists.isEmpty)
-        ? Future.value(false)
-        : _anyFollowed(client, artists);
-  }
+  Future<bool>? _followed;
 
   Future<bool> _anyFollowed(Client client, List<String> artists) async {
     for (final String artist in artists) {
@@ -245,6 +284,18 @@ class _PostFollowBadgeState extends State<PostFollowBadge> {
 
   @override
   Widget build(BuildContext context) {
+    if (!PostFollowBadgeScope.shouldShow(context)) {
+      return const SizedBox.shrink();
+    }
+    final params = context.watch<PostParamsController?>();
+    final artists = filterArtists(widget.post.tags['artist'] ?? const []);
+    if (isFollowBadgeHiddenForQuery(params?.value.tags, artists)) {
+      return const SizedBox.shrink();
+    }
+    final Client? client = context.read<Client?>();
+    _followed ??= (client == null || artists.isEmpty)
+        ? Future.value(false)
+        : _anyFollowed(client, artists);
     return FutureBuilder<bool>(
       future: _followed,
       builder: (context, snapshot) {

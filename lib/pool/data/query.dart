@@ -41,19 +41,51 @@ extension PoolQuerying on PoolClient {
     key: [...queryKey, 'chapters', pool.id],
     queryFn: () async {
       final PoolChapterInfo? info = parsePoolChapter(pool.name);
-      if (info == null) return (previous: null, next: null);
-      final List<Pool> candidates = await page(
-        limit: 40,
-        query: {
-          'search[name_matches]': '${info.searchPrefix}*',
-          // Name order keeps a long series together inside the page
-          // window; a >40-chapter series cannot lose its real
-          // neighbours to the pool list's default ordering.
-          'search[order]': 'name',
-        },
+      final PoolDescriptionLinks descLinks = parsePoolDescriptionLinks(
+        pool.description,
+        currentPoolId: pool.id,
       );
-      poolCache.savePage(candidates);
-      return findAdjacentChapters(pool, candidates);
+      Pool? previous;
+      Pool? next;
+
+      if (info != null) {
+        final List<Pool> candidates = await page(
+          limit: 40,
+          query: {
+            'search[name_matches]': '${info.searchPrefix}*',
+            // Name order keeps a long series together inside the page
+            // window; a >40-chapter series cannot lose its real
+            // neighbours to the pool list's default ordering.
+            'search[order]': 'name',
+          },
+        );
+        poolCache.savePage(candidates);
+        final adj = findAdjacentChapters(pool, candidates);
+        previous = adj.previous;
+        next = adj.next;
+      }
+
+      // Fall back to explicit links found in the pool description when
+      // naming conventions are irregular (issue #66).
+      Future<Pool?> resolvePool(int? id) async {
+        if (id == null || id == pool.id) return null;
+        final cached = poolCache.get(id);
+        if (cached != null) return cached;
+        try {
+          final fetched = await get(id: id);
+          poolCache.savePage([fetched]);
+          return fetched;
+        } on Object {
+          return null;
+        }
+      }
+
+      previous ??= await resolvePool(descLinks.previousId);
+      next ??= await resolvePool(descLinks.nextId);
+      if (previous == null && next == null && descLinks.allIds.length == 1) {
+        next = await resolvePool(descLinks.allIds.first);
+      }
+      return (previous: previous, next: next);
     },
   );
 }

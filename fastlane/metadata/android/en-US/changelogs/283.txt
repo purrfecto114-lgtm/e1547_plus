@@ -1,0 +1,1 @@
+Posts gain local notes with a badge on each tile and an editable card on the detail page, plus local collections to group favorites by purpose. Pool chapters read Roman and Chinese numerals and follow prev/next links from a pool's description. The follow badge stays out of pools and single-artist pages, and the home feed always blends fresh top-ranked posts with your taste.

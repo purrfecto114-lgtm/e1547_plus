@@ -104,12 +104,10 @@ class SettingsProvider extends SubProvider<AppStorage, Settings> {
     : super(
         create: (context, databases) => Settings(databases.preferences),
         builder: (context, child) => PrivateTextFields(
-          child: LayoutMirrorScope(
-            child: HandednessScope(
-              child: DismissScope(
-                enabled: context.watch<Settings>().swipeToClose,
-                child: builder?.call(context, child) ?? child!,
-              ),
+          child: HandednessScope(
+            child: DismissScope(
+              enabled: context.watch<Settings>().swipeToClose,
+              child: builder?.call(context, child) ?? child!,
             ),
           ),
         ),

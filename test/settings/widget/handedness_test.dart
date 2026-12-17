@@ -105,11 +105,22 @@ void main() {
     );
 
     settings.layoutMirror.value = true;
-    await tester.pumpWidget(app());
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.pumpAndSettle();
     expect(
       Directionality.of(tester.element(find.byKey(const Key('probe')))),
       TextDirection.rtl,
+    );
+
+    // Rapid consecutive flips coalesce without throwing or freezing.
+    settings.layoutMirror.value = false;
+    settings.layoutMirror.value = true;
+    settings.layoutMirror.value = false;
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(
+      Directionality.of(tester.element(find.byKey(const Key('probe')))),
+      TextDirection.ltr,
     );
   });
 }
