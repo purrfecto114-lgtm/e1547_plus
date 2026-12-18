@@ -69,11 +69,22 @@ class EdgeTranslationService implements TranslationService {
       _cachedToken = null;
       _tokenExpiresAt = null;
       final refreshed = await _getToken(cancelToken: cancelToken);
-      return _postTranslate(
-        request,
-        token: refreshed,
-        cancelToken: cancelToken,
-      );
+      try {
+        // await is load-bearing: without it the returned future's error
+        // skips this catch entirely.
+        return await _postTranslate(
+          request,
+          token: refreshed,
+          cancelToken: cancelToken,
+        );
+      } on _EdgeAuthExpiredException {
+        // A token the server keeps rejecting is a dead engine, not a
+        // retryable one: surface it as a translation error instead of
+        // letting this private type escape past the controller's catch.
+        throw const TranslationException(
+          'edge auth rejected the refreshed token',
+        );
+      }
     }
   }
 

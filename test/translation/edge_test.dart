@@ -113,6 +113,32 @@ void main() {
       expect(authCalls, 2);
       expect(translateCalls, 2);
     });
+
+    test('a second rejection after the refresh surfaces as an error', () async {
+      final dio = Dio()
+        ..httpClientAdapter = _FakeAdapter((options) {
+          if (options.uri.path == '/translate/auth') {
+            return ResponseBody.fromString(
+              'token',
+              200,
+              headers: {
+                Headers.contentTypeHeader: ['text/plain'],
+              },
+            );
+          }
+          return ResponseBody.fromString('Unauthorized', 401);
+        });
+
+      final service = EdgeTranslationService(dio: dio);
+      // The refreshed token is rejected too: the engine must report a
+      // translation error, not let a private exception type escape.
+      await expectLater(
+        service.translate(
+          const TranslationRequest(texts: ['hi'], targetLanguage: 'zh'),
+        ),
+        throwsA(isA<TranslationException>()),
+      );
+    });
   });
 }
 
