@@ -1,4 +1,6 @@
+import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/topic/topic.dart';
@@ -19,7 +21,19 @@ class TopicsPage extends StatelessWidget {
           child: AdaptiveScaffold(
             appBar: DefaultAppBar(
               title: Text(AppLocalizations.of(context).topicsTitle),
-              actions: const [ContextDrawerButton()],
+              actions: [
+                if (context.watch<Client>().hasLogin)
+                  IconButton(
+                    icon: const Icon(Icons.edit_note),
+                    tooltip: AppLocalizations.of(context).topicCreateTitle,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const TopicCreatePage(),
+                      ),
+                    ),
+                  ),
+                const ContextDrawerButton(),
+              ],
             ),
             floatingActionButton: const TopicSearchFab(),
             drawer: const RouterDrawer(),

@@ -867,7 +867,9 @@ class _BiometricsLockScreenState extends State<BiometricsLockScreen> {
     await tryLocalAuth(
       context: context,
       onSuccess: widget.onSuccess,
-      onFailure: () => setState(() => failed = true),
+      onFailure: () {
+        if (mounted) setState(() => failed = true);
+      },
     );
   }
 

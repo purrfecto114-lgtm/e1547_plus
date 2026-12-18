@@ -148,7 +148,9 @@ void main() {
       expect(find.text('DeepL'), findsNothing);
 
       // Turning the switch back on unlocks the area on the same frame
-      // the switch itself lands on.
+      // the switch itself lands on. The consent dialog is bypassed here:
+      // this test is about the lock, the consent has its own below.
+      settings.translationDisclaimerDismissed.value = true;
       await tester.tap(find.text('翻译帖子和评论'));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byIcon(Icons.dns_outlined));
@@ -156,6 +158,55 @@ void main() {
       expect(find.text('DeepL'), findsOneWidget);
     },
   );
+
+  testWidgets('the master switch asks for consent before enabling', (
+    tester,
+  ) async {
+    settings.translationEnabled.value = false;
+    settings.translationDisclaimerDismissed.value = false;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [Provider<Settings>.value(value: settings)],
+        child: const MaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: TranslationSection()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('翻译帖子和评论'));
+    await tester.pump(const Duration(milliseconds: 300));
+    // The consent dialog gates the switch before it turns on.
+    expect(
+      find.byKey(const ValueKey('translation-disclaimer-dialog')),
+      findsOneWidget,
+    );
+    expect(settings.translationEnabled.value, isFalse);
+
+    // "Don't show again" enables as well and remembers the choice.
+    await tester.tap(
+      find.byKey(const ValueKey('translation-disclaimer-dont-show')),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(settings.translationEnabled.value, isTrue);
+    expect(settings.translationDisclaimerDismissed.value, isTrue);
+
+    // The remembered consent lets the next toggle pass without a dialog.
+    settings.translationEnabled.value = false;
+    // Let the switch render its off state before the next tap: a tap on
+    // a stale-on switch asks to turn translation off, not on.
+    await tester.pump();
+    await tester.tap(find.text('翻译帖子和评论'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.byKey(const ValueKey('translation-disclaimer-dialog')),
+      findsNothing,
+    );
+    expect(settings.translationEnabled.value, isTrue);
+  });
 
   testWidgets('the machine translation disclaimer is shown', (tester) async {
     settings.translationEnabled.value = true;

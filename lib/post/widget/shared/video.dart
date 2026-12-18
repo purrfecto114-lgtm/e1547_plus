@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:ffi';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -154,11 +155,14 @@ class _VideoBarState extends State<VideoBar> {
 
   // Bounded LRU cache of captured preview frames keyed by quantized second
   // so scrubbing stays smooth without growing memory on low-RAM devices.
-  static const int _maxPreviewFrames = 24;
-  // A frame is a PNG of the source resolution: 24 of those at 4K
-  // outrun the heap a 32-bit low-RAM device can spare, so the cache
-  // answers to a byte budget on top of the count.
-  static const int _maxPreviewBytes = 24 * 1024 * 1024;
+  static bool get _is32BitAndroid => switch (Abi.current()) {
+    Abi.androidArm || Abi.androidIA32 => true,
+    _ => false,
+  };
+  static final int _maxPreviewFrames = _is32BitAndroid ? 12 : 24;
+  // Keep a tighter preview-frame byte budget on 32-bit Android so scrubbing
+  // cannot starve the process alongside the 48 MiB global ImageCache.
+  static final int _maxPreviewBytes = (_is32BitAndroid ? 8 : 24) * 1024 * 1024;
   final LinkedHashMap<int, Uint8List> _previewFrames = LinkedHashMap();
   int _previewBytes = 0;
   DateTime? _lastPreviewCapture;
@@ -257,8 +261,15 @@ class _VideoBarState extends State<VideoBar> {
         });
       }),
       player.stream.position.listen((event) {
+        if (seeking) return;
+        // Coalesce high-frequency position ticks to cut full bar rebuilds.
+        if (event != duration &&
+            event.inSeconds == position.inSeconds &&
+            (event - position).abs() < const Duration(milliseconds: 200)) {
+          return;
+        }
         setState(() {
-          if (!seeking) position = event;
+          position = event;
         });
       }),
       player.stream.duration.listen((event) {
@@ -411,6 +422,17 @@ class _VideoBarState extends State<VideoBar> {
     );
   }
 
+  // Keep timestamps at their intrinsic width so they never steal flex
+  // space from the progress slider; still shrink down if very long or
+  // under large accessibility text scales.
+  Widget _durationLabel(Duration value) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 72),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(formatVideoDuration(value)),
+    ),
+  );
+
   Widget _wideBar(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -418,26 +440,13 @@ class _VideoBarState extends State<VideoBar> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const VideoServiceVolumeControl(),
               const SizedBox(width: 4),
-              // Long durations and large text scales overflow a
-              // phone wide bar: the timestamps shrink instead.
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(formatVideoDuration(position)),
-                ),
-              ),
-              Flexible(child: _slider(context)),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(formatVideoDuration(duration)),
-                ),
-              ),
+              _durationLabel(position),
+              Expanded(child: _slider(context)),
+              _durationLabel(duration),
               const SizedBox(width: 4),
               VideoPlaybackButton(post: widget.post),
               const SizedBox(width: 4),
@@ -457,22 +466,12 @@ class _VideoBarState extends State<VideoBar> {
         // does: a single left-aligned stamp left every control piled on
         // the other side, and the upright bar read lopsided.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(formatVideoDuration(position)),
-                ),
-              ),
+              _durationLabel(position),
               Expanded(child: _slider(context)),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(formatVideoDuration(duration)),
-                ),
-              ),
+              _durationLabel(duration),
             ],
           ),
         ),
@@ -586,7 +585,11 @@ String videoSpeedLabel(double rate) => rate == rate.roundToDouble()
 /// Both bar entries — the speed label and the video settings icon —
 /// open this same panel; the watches belong to the caller's build, so
 /// the values the panel opens with are the ones on screen.
-VideoPlaybackDialog buildVideoPlaybackDialog(BuildContext context, Post? post) {
+VideoPlaybackDialog buildVideoPlaybackDialog(
+  BuildContext context,
+  Post? post, {
+  bool listen = true,
+}) {
   // The quality section rides the fullscreen scope that owns the
   // override; outside one the panel names the speeds alone.
   PostFullscreenState? fullscreen = post == null
@@ -595,7 +598,9 @@ VideoPlaybackDialog buildVideoPlaybackDialog(BuildContext context, Post? post) {
   // The quality scope only exists inside a fullscreen scope; watching
   // it outside one reads nothing, and the old button shrank there.
   PostVideoQuality? quality = fullscreen != null
-      ? context.watch<PostVideoQuality?>()
+      ? (listen
+            ? context.watch<PostVideoQuality?>()
+            : context.read<PostVideoQuality?>())
       : null;
   Settings settings = context.read<Settings>();
   return VideoPlaybackDialog(
@@ -620,11 +625,17 @@ class VideoPlaybackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     VideoService service = context.watch<VideoService>();
     double rate = service.videoRate;
-    VideoPlaybackDialog dialog = buildVideoPlaybackDialog(context, post);
     return Tooltip(
       message: AppLocalizations.of(context).videoPlayback,
       child: InkWell(
-        onTap: () => showDialog(context: context, builder: (context) => dialog),
+        onTap: () {
+          final VideoPlaybackDialog dialog = buildVideoPlaybackDialog(
+            context,
+            post,
+            listen: false,
+          );
+          showDialog(context: context, builder: (context) => dialog);
+        },
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: Text(
@@ -651,11 +662,17 @@ class VideoSettingsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    VideoPlaybackDialog dialog = buildVideoPlaybackDialog(context, post);
     return Tooltip(
       message: AppLocalizations.of(context).videoPlayback,
       child: InkWell(
-        onTap: () => showDialog(context: context, builder: (context) => dialog),
+        onTap: () {
+          final VideoPlaybackDialog dialog = buildVideoPlaybackDialog(
+            context,
+            post,
+            listen: false,
+          );
+          showDialog(context: context, builder: (context) => dialog);
+        },
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: Icon(

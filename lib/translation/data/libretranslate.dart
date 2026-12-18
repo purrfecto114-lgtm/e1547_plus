@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
 
 /// The user's own LibreTranslate instance.
@@ -14,7 +15,10 @@ class LibreTranslateService implements TranslationService {
     required this.endpoint,
     required this.apiKey,
     Dio? dio,
-  }) : _dio = dio ?? Dio();
+  }) : _dio = dio ?? Dio(),
+       _ownDio = dio == null {
+    if (_ownDio) applyTranslationTimeouts(_dio);
+  }
 
   /// The translate url of the user's own instance.
   final String endpoint;
@@ -23,6 +27,8 @@ class LibreTranslateService implements TranslationService {
   final String apiKey;
 
   final Dio _dio;
+  final bool _ownDio;
+  ProxyConfig? _lastProxy;
 
   @override
   String get id => 'libretranslate';
@@ -49,6 +55,9 @@ class LibreTranslateService implements TranslationService {
     final uri = Uri.tryParse(endpoint);
     if (uri == null || !uri.hasScheme) {
       throw TranslationException('the endpoint has no scheme: $endpoint');
+    }
+    if (_ownDio) {
+      _lastProxy = syncTranslationProxy(_dio, _lastProxy);
     }
     final Response<Map<String, dynamic>> response;
     try {

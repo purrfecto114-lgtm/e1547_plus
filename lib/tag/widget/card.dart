@@ -25,13 +25,15 @@ class TagCard extends StatelessWidget {
       onLongPress: () => showTagSearchPrompt(context: context, tag: tag),
       onSecondaryTap: () => showTagSearchPrompt(context: context, tag: tag),
       icon: icon,
-      // The search still rides the raw tag; only the label the
-      // reader sees joins the translation.
-      child: TranslatableText(
-        tagToTitle(tag),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      // The search still rides the raw tag; artist names stay verbatim
+      // while other tag labels join the translation.
+      child: category?.toLowerCase() == 'artist'
+          ? Text(tagToTitle(tag), maxLines: 1, overflow: TextOverflow.ellipsis)
+          : TranslatableText(
+              tagToTitle(tag),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
     );
   }
 }

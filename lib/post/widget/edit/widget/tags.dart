@@ -91,6 +91,7 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
     try {
       final client = context.read<Client>().tags;
       final previews = await client.preview(tags: missing.join(' '));
+      if (!mounted) return;
 
       setState(() {
         for (final preview in previews) {

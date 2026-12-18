@@ -128,6 +128,12 @@ void main() {
 
     expect(find.byKey(const ValueKey('eyecare-countdown')), findsOneWidget);
     expect(find.text('05:00'), findsOneWidget);
+    final pillText = tester.widget<Text>(find.text('05:00'));
+    expect(pillText.style?.decoration, TextDecoration.none);
+    final pillTop = tester
+        .getTopLeft(find.byKey(const ValueKey('eyecare-countdown')))
+        .dy;
+    expect(pillTop, greaterThanOrEqualTo(kToolbarHeight + 8));
 
     settings.eyeCareCountdown.value = false;
     await tester.pump();

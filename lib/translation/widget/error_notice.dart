@@ -61,6 +61,16 @@ class TranslationErrorNotice extends StatelessWidget {
               ),
             ),
           ),
+          IconButton(
+            key: const ValueKey('translation-error-dismiss'),
+            icon: const Icon(Icons.close, size: 16),
+            color: Theme.of(context).colorScheme.error,
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            visualDensity: VisualDensity.compact,
+            onPressed: controller?.dismissError,
+          ),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
 
 /// The user's own engine.
@@ -13,7 +14,10 @@ class OpenAiCompatibleService implements TranslationService {
     required this.model,
     required this.apiKey,
     Dio? dio,
-  }) : _dio = dio ?? Dio();
+  }) : _dio = dio ?? Dio(),
+       _ownDio = dio == null {
+    if (_ownDio) applyTranslationTimeouts(_dio);
+  }
 
   /// The chat completions url of the user's own engine.
   final String endpoint;
@@ -25,6 +29,8 @@ class OpenAiCompatibleService implements TranslationService {
   final String apiKey;
 
   final Dio _dio;
+  final bool _ownDio;
+  ProxyConfig? _lastProxy;
 
   @override
   String get id => 'openai-compatible';
@@ -60,6 +66,9 @@ class OpenAiCompatibleService implements TranslationService {
     }
     if (model.isEmpty) {
       throw const TranslationException('the model is empty');
+    }
+    if (_ownDio) {
+      _lastProxy = syncTranslationProxy(_dio, _lastProxy);
     }
     final Response<Map<String, dynamic>> response;
     try {

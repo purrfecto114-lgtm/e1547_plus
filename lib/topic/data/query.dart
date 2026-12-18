@@ -28,4 +28,16 @@ extension TopicQuerying on TopicClient {
         queryFn: (key) =>
             page(page: key, query: query).then(topicCache.savePage),
       );
+
+  Mutation<Topic, ({String title, String body, int categoryId})> useCreate() =>
+      Mutation(
+        mutationFn: (input) => create(
+          title: input.title,
+          body: input.body,
+          categoryId: input.categoryId,
+        ),
+        onSuccess: (topic, _) {
+          queryCache.invalidateKey(queryKey);
+        },
+      );
 }

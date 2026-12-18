@@ -16,7 +16,9 @@ class MicrosoftTranslationService implements TranslationService {
     this.region = '',
     Dio? dio,
   }) : _dio = dio ?? Dio(),
-       _ownDio = dio == null;
+       _ownDio = dio == null {
+    if (_ownDio) applyTranslationTimeouts(_dio);
+  }
 
   /// The key of the user's own Azure account.
   final String apiKey;
@@ -51,11 +53,7 @@ class MicrosoftTranslationService implements TranslationService {
     // The proxy is re-resolved per request, the way every public
     // endpoint in the app follows a mid-session proxy switch.
     if (_ownDio) {
-      final proxy = systemProxy.value;
-      if (proxy != _lastProxy) {
-        _dio.httpClientAdapter = proxyAwareAdapter(proxy);
-        _lastProxy = proxy;
-      }
+      _lastProxy = syncTranslationProxy(_dio, _lastProxy);
     }
     final Response<List<dynamic>> response;
     try {

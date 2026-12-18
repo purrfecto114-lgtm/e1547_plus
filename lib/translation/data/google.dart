@@ -20,7 +20,9 @@ class GoogleTranslationService implements TranslationService {
   /// proxy-aware adapter.
   GoogleTranslationService({Dio? dio})
     : _dio = dio ?? Dio(),
-      _ownDio = dio == null;
+      _ownDio = dio == null {
+    if (_ownDio) applyTranslationTimeouts(_dio);
+  }
 
   final Dio _dio;
   final bool _ownDio;
@@ -48,11 +50,7 @@ class GoogleTranslationService implements TranslationService {
     // client in the app follows a mid-session switch — this one must
     // too.
     if (_ownDio) {
-      final proxy = systemProxy.value;
-      if (proxy != _lastProxy) {
-        _dio.httpClientAdapter = proxyAwareAdapter(proxy);
-        _lastProxy = proxy;
-      }
+      _lastProxy = syncTranslationProxy(_dio, _lastProxy);
     }
     try {
       final result = await _translate(
@@ -74,11 +72,49 @@ class GoogleTranslationService implements TranslationService {
     }
   }
 
+  Future<TranslationResult> _translateIndividually(
+    TranslationRequest request, {
+    required bool fallback,
+    CancelToken? cancelToken,
+  }) async {
+    final answers = <String>[];
+    for (final text in request.texts) {
+      if (cancelToken?.isCancelled ?? false) {
+        throw const _GoogleTransportException('google request cancelled');
+      }
+      final single = await _translate(
+        TranslationRequest(
+          texts: [text],
+          sourceLanguage: request.sourceLanguage,
+          targetLanguage: request.targetLanguage,
+        ),
+        fallback: fallback,
+        cancelToken: cancelToken,
+      );
+      answers.addAll(single.texts);
+    }
+    return TranslationResult(texts: answers);
+  }
+
   Future<TranslationResult> _translate(
     TranslationRequest request, {
     required bool fallback,
     CancelToken? cancelToken,
   }) async {
+    if (request.texts.isEmpty) {
+      return const TranslationResult(texts: []);
+    }
+    // translate_a/single (client=gtx) is a single-text endpoint and returns
+    // an 8-element single-translation payload even when multiple `q` fields
+    // are posted (causing "google sent 8 answers for 2 texts"). Translate
+    // multi-text batches one text at a time on the primary endpoint.
+    if (!fallback && request.texts.length > 1) {
+      return _translateIndividually(
+        request,
+        fallback: false,
+        cancelToken: cancelToken,
+      );
+    }
     final Response<List<dynamic>> response;
     try {
       response = await _dio.post<List<dynamic>>(
@@ -99,9 +135,10 @@ class GoogleTranslationService implements TranslationService {
           // state spinning forever.
           receiveTimeout: const Duration(seconds: 30),
         ),
-        // One request carries every text of the batch, in order, so the
-        // answers map back one to one.
-        data: {'q': request.texts},
+        // Single text on the primary endpoint; batched `q` on the fallback.
+        data: {
+          'q': request.texts.length == 1 ? request.texts.first : request.texts,
+        },
       );
     } on DioException catch (error) {
       // The fallback retry rides on this marker: a transport failure is
@@ -135,9 +172,12 @@ class GoogleTranslationService implements TranslationService {
       }
       answers.add(_answer(parsed, request.texts.first));
     } else {
-      throw TranslationException(
-        'google sent ${data.length} answers '
-        'for ${request.texts.length} texts',
+      // If a batched response ever comes back with an unexpected item count,
+      // fall back to translating each text individually instead of failing.
+      return _translateIndividually(
+        request,
+        fallback: fallback,
+        cancelToken: cancelToken,
       );
     }
     return TranslationResult(texts: answers);

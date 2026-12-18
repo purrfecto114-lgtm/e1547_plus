@@ -7,14 +7,17 @@ import 'package:e1547/translation/translation.dart';
 /// remains on the selected provider so its own validation/error is visible;
 /// it never silently sends text to a different translation vendor.
 class TranslationServiceFactory {
+  /// Ordered from best zero-config free engines first, followed by
+  /// self-hosted/API-key engines, then LLM engines.
   static const List<String> engineIds = [
+    'edge',
     'google',
-    'deepl',
-    'libretranslate',
-    'gemini',
-    'microsoft',
-    'glm',
     'mymemory',
+    'libretranslate',
+    'deepl',
+    'microsoft',
+    'gemini',
+    'glm',
     'openai-compatible',
   ];
 
@@ -37,6 +40,7 @@ class TranslationServiceFactory {
         model: model ?? '',
         apiKey: apiKey ?? '',
       ),
+      'edge' => EdgeTranslationService(),
       'deepl' => DeeplTranslationService(apiKey: apiKey ?? ''),
       'libretranslate' => LibreTranslateService(
         endpoint: endpoint ?? '',
@@ -61,6 +65,7 @@ class TranslationServiceFactory {
   /// Returns the canonical engine identifier for [service].
   static String engineIdOf(TranslationService service) => switch (service) {
     OpenAiCompatibleService() => 'openai-compatible',
+    EdgeTranslationService() => 'edge',
     DeeplTranslationService() => 'deepl',
     LibreTranslateService() => 'libretranslate',
     GeminiTranslationService() => 'gemini',
@@ -80,6 +85,9 @@ class TranslationServiceFactory {
 /// the same one — must not clear the translations on the screen.
 bool sameTranslationEngine(TranslationService a, TranslationService b) {
   if (identical(a, b)) return true;
+  if (a is EdgeTranslationService) {
+    return b is EdgeTranslationService;
+  }
   if (a is GoogleTranslationService) {
     return b is GoogleTranslationService;
   }

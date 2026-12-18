@@ -7,6 +7,7 @@
 library;
 
 import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
 
 /// One batch of texts, bound for one target language.
 class TranslationRequest {
@@ -78,4 +79,36 @@ class TranslationException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Shared connect timeout for all translation engines so unreachable hosts
+/// fail cleanly instead of hanging for the OS TCP timeout.
+const Duration defaultTranslationConnectTimeout = Duration(seconds: 15);
+
+/// Shared send timeout for all translation engines.
+const Duration defaultTranslationSendTimeout = Duration(seconds: 15);
+
+/// Shared receive timeout for all translation engines.
+const Duration defaultTranslationReceiveTimeout = Duration(seconds: 30);
+
+/// Re-resolves the Android system proxy onto [dio] whenever it changes
+/// mid-session, returning the latest proxy configuration.
+ProxyConfig? syncTranslationProxy(Dio dio, ProxyConfig? lastProxy) {
+  final proxy = systemProxy.value;
+  if (proxy != lastProxy) {
+    dio.httpClientAdapter = proxyAwareAdapter(proxy);
+    return proxy;
+  }
+  return lastProxy;
+}
+
+/// Applies shared connect/send/receive timeouts to a [Dio] instance owned
+/// by a translation engine.
+void applyTranslationTimeouts(
+  Dio dio, {
+  Duration receiveTimeout = defaultTranslationReceiveTimeout,
+}) {
+  dio.options.connectTimeout ??= defaultTranslationConnectTimeout;
+  dio.options.sendTimeout ??= defaultTranslationSendTimeout;
+  dio.options.receiveTimeout ??= receiveTimeout;
 }

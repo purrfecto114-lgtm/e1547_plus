@@ -132,8 +132,16 @@ Stream<ConnectionStatus> apiHostConnectionStream({
   // and a network that comes and goes between probes without an
   // interface change ( captive portal login, proxy toggling ) would
   // otherwise be invisible to the retry path.
-  Timer.periodic(period, (_) => check());
-  controller.onListen = check;
+  Timer? timer;
+  controller.onListen = () {
+    timer?.cancel();
+    timer = Timer.periodic(period, (_) => check());
+    check();
+  };
+  controller.onCancel = () {
+    timer?.cancel();
+    timer = null;
+  };
 
   return controller.stream;
 }

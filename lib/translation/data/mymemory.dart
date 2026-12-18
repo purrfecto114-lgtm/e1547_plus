@@ -76,11 +76,7 @@ class MyMemoryTranslationService implements TranslationService {
     // The proxy is re-resolved per request, the way every public
     // endpoint in the app follows a mid-session proxy switch.
     if (_ownDio) {
-      final proxy = systemProxy.value;
-      if (proxy != _lastProxy) {
-        _dio.httpClientAdapter = proxyAwareAdapter(proxy);
-        _lastProxy = proxy;
-      }
+      _lastProxy = syncTranslationProxy(_dio, _lastProxy);
     }
     // MyMemory demands an explicit source language — the service has
     // no autodetect — so an automatic one rides the detector's verdict

@@ -215,4 +215,26 @@ extension AppLocalizationsExtra on AppLocalizations {
   String get diagPrivacyNote => _isZh
       ? '以上信息仅用于排查问题，不包含账号令牌、PIN 或翻译 API 密钥。'
       : 'This report excludes account tokens, PIN hashes, and translation API keys.';
+
+  String get translationServiceEdge =>
+      _isZh ? 'Microsoft Edge（免费免密钥）' : 'Microsoft Edge (Free, no key)';
+
+  String get translationDisclaimerTitle =>
+      _isZh ? '翻译功能免责声明' : 'Translation Disclaimer';
+  String get translationDisclaimerBody => _isZh
+      ? '开启翻译后，当前页面待翻译文本将发送至你选择的第三方翻译服务。机翻结果仅供参考，可能存在语义偏差或误译，请勿用于提交敏感个人信息。'
+      : 'When enabled, text on the current page is sent to your selected third-party translation service. Machine translations are for reference only and may contain inaccuracies. Please avoid translating sensitive personal information.';
+  String get translationDisclaimerDontShowAgain =>
+      _isZh ? '不再提示' : "Don't show again";
+  String get translationDisclaimerAccept => _isZh ? '继续开启' : 'Enable';
+
+  String get topicCreateTitle => _isZh ? '发布新主题' : 'New topic';
+  String get topicCreateFieldTitle => _isZh ? '标题' : 'Title';
+  String get topicCreateFieldCategory => _isZh ? '分类' : 'Category';
+  String get topicCreateFieldBody => _isZh ? '正文内容' : 'Body';
+  String get topicCreateTitleRequired => _isZh ? '请输入标题' : 'Title is required';
+  String get topicCreateBodyRequired => _isZh ? '请输入正文内容' : 'Body is required';
+  String get topicCreateSuccess => _isZh ? '主题发布成功' : 'Topic created';
+  String get topicCreateFailed =>
+      _isZh ? '发布主题失败，请检查网络或登录状态' : 'Failed to create topic';
 }

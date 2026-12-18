@@ -190,6 +190,9 @@ class AboutLogo extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Balance the trailing chevron (4 + 18) so the version
+                    // label stays optically centered beneath the app name.
+                    const SizedBox(width: 22),
                     Text(appInfo.version, style: const TextStyle(fontSize: 16)),
                     const SizedBox(width: 4),
                     const Icon(Icons.chevron_right, size: 18),

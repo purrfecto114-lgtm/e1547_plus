@@ -402,6 +402,13 @@ class Settings extends NotifiedSettings {
     initialValue: false,
   );
 
+  /// Whether the reader dismissed the translation disclaimer dialog.
+  late final ValueNotifier<bool> translationDisclaimerDismissed =
+      createSetting<bool>(
+        key: 'translationDisclaimerDismissed',
+        initialValue: false,
+      );
+
   /// Whether post descriptions translate while the master switch is
   /// on. A page's own part switch overrides this for that page.
   late final ValueNotifier<bool> translationCategoryDescription =

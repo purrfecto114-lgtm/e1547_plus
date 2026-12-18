@@ -166,6 +166,18 @@ void main() {
   ) async {
     // The reader opens the page behind a global off, then turns the
     // switch on from the settings — the reverse flow from the issue.
+    // The flip refetches every registered text, the comment skeleton's
+    // ghost bodies included — no seed can cover those. An engine with
+    // an empty endpoint answers the misses synchronously with an
+    // error instead of a real request, so the refetch cannot leave a
+    // pending connect-timeout timer behind.
+    settings.translationService.value = 'libretranslate';
+    await TranslationRepository(database: sqlite).put(
+      'libretranslate:invalid',
+      'zh',
+      'Recorded text with "a link":/posts/1000.',
+      '已翻译的评论',
+    );
     settings.translationEnabled.value = false;
     await pumpCommentsPage(tester);
     expect(

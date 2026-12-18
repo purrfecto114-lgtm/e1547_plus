@@ -1,5 +1,34 @@
 # Changelog
 
+## [22.13.0-rc.5] - 2026-12-18
+
+### Added
+- Microsoft Edge joins the engine list as a free, key-less translation
+  engine and leads the picker
+- forum topics can be created from the topics page — title, category
+  and DText body (issue #62)
+- translation asks for consent before it first sends page text to a
+  third-party service, with a "don't show again" escape hatch
+
+### Changed
+- the eye-care countdown pill moves below the toolbar, and the overlay
+  stops waking every second while the pill is hidden
+- video scrubbing previews halve their frame and byte budget on
+  32-bit Android devices
+- the video playback dialog builds when opened, not on every bar
+  rebuild
+
+### Fixed
+- the Google engine garbled multi-text batches into one answer; it now
+  translates them one text at a time
+- the connection probe timer kept running with no listener attached
+- the biometric lock and the post edit forms could touch dead widgets
+  after an await
+- machine translation no longer mangles artist names on tags and post
+  details
+- all translation engines now fail cleanly on unreachable hosts instead
+  of hanging on the OS TCP timeout
+
 ## [22.13.0-rc.4] - 2026-12-18
 
 ### Added

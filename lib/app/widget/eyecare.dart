@@ -55,6 +55,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   );
   late Duration _beat;
   DateTime? _lastTickAt;
+  bool _periodicActive = false;
 
   Duration _effectiveInterval() {
     if (widget.interval != null) return widget.interval!;
@@ -88,11 +89,25 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
     }
   }
 
+  void _onCountdownVisibilityChanged() {
+    if (!mounted || _blinking || _showingCard) return;
+    _flushPartialTick();
+    _arm();
+  }
+
+  bool _needsPeriodicTick() {
+    if (widget.interval != null) return true;
+    final Settings? settings = _settings;
+    if (settings == null) return true;
+    return settings.eyeCare.value && settings.eyeCareCountdown.value;
+  }
+
   @override
   void initState() {
     super.initState();
     _settings = context.read<Settings?>();
     _settings?.eyeCareIntervalMinutes.addListener(_onIntervalChanged);
+    _settings?.eyeCareCountdown.addListener(_onCountdownVisibilityChanged);
     _beat = _deriveBeat();
     _remaining = _effectiveInterval();
     _remainingNotifier.value = _remaining;
@@ -103,6 +118,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   @override
   void dispose() {
     _settings?.eyeCareIntervalMinutes.removeListener(_onIntervalChanged);
+    _settings?.eyeCareCountdown.removeListener(_onCountdownVisibilityChanged);
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _remainingNotifier.dispose();
@@ -143,7 +159,8 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
     if (last == null || _blinking || _showingCard) return;
     final Duration elapsed = DateTime.now().difference(last);
     if (elapsed > Duration.zero) {
-      final Duration clamped = elapsed < _beat ? elapsed : _beat;
+      final Duration cap = _periodicActive ? _beat : _remaining;
+      final Duration clamped = elapsed < cap ? elapsed : cap;
       _remaining = _remaining > clamped ? _remaining - clamped : Duration.zero;
       _remainingNotifier.value = _remaining;
     }
@@ -152,13 +169,29 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   void _arm() {
     _timer?.cancel();
     if (_remaining <= Duration.zero) {
+      _periodicActive = false;
       _remainingNotifier.value = Duration.zero;
       _blink();
       return;
     }
     _lastTickAt = DateTime.now();
     _remainingNotifier.value = _remaining;
-    _timer = Timer.periodic(_beat, _tick);
+    if (_needsPeriodicTick()) {
+      _periodicActive = true;
+      _timer = Timer.periodic(_beat, _tick);
+    } else {
+      // When the countdown pill is hidden, schedule a single one-shot
+      // timer instead of waking up every second (issue #45 still stays
+      // exact via _flushPartialTick on lifecycle transitions).
+      _periodicActive = false;
+      _timer = Timer(_remaining, () {
+        _timer = null;
+        _lastTickAt = null;
+        _remaining = Duration.zero;
+        _remainingNotifier.value = Duration.zero;
+        _blink();
+      });
+    }
   }
 
   void _tick(Timer timer) {
@@ -287,7 +320,11 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
                             pillSize.height -
                             8.0,
                       );
-                      final base = _countdownOffset ?? Offset(maxX, minY);
+                      final defaultY = math.min(
+                        maxY,
+                        media.padding.top + kToolbarHeight + 8.0,
+                      );
+                      final base = _countdownOffset ?? Offset(maxX, defaultY);
                       final next = base + details.delta;
                       setState(() {
                         _countdownOffset = Offset(
@@ -299,59 +336,59 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
                     onPanEnd: (_) => setState(() => _draggingCountdown = false),
                     onPanCancel: () =>
                         setState(() => _draggingCountdown = false),
-                    child: ValueListenableBuilder<Duration>(
-                      valueListenable: _remainingNotifier,
-                      builder: (context, remaining, child) {
-                        final totalSeconds = remaining.inSeconds.clamp(
-                          0,
-                          360000,
-                        );
-                        final mins = (totalSeconds ~/ 60).toString().padLeft(
-                          2,
-                          '0',
-                        );
-                        final secs = (totalSeconds % 60).toString().padLeft(
-                          2,
-                          '0',
-                        );
-                        return DecoratedBox(
-                          key: const ValueKey('eyecare-countdown'),
-                          decoration: BoxDecoration(
-                            color: _draggingCountdown
-                                ? Colors.black87
-                                : Colors.black54,
-                            borderRadius: BorderRadius.circular(12),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: DecoratedBox(
+                        key: const ValueKey('eyecare-countdown'),
+                        decoration: BoxDecoration(
+                          color: _draggingCountdown
+                              ? Colors.black87
+                              : Colors.black54,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          key: _countdownKey,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
                           ),
-                          child: Padding(
-                            key: _countdownKey,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.visibility_outlined,
-                                  size: 12,
-                                  color: Colors.white70,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '$mins:$secs',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 11,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.visibility_outlined,
+                                size: 12,
+                                color: Colors.white70,
+                              ),
+                              const SizedBox(width: 4),
+                              ValueListenableBuilder<Duration>(
+                                valueListenable: _remainingNotifier,
+                                builder: (context, remaining, child) {
+                                  final totalSeconds = remaining.inSeconds
+                                      .clamp(0, 360000);
+                                  final mins = (totalSeconds ~/ 60)
+                                      .toString()
+                                      .padLeft(2, '0');
+                                  final secs = (totalSeconds % 60)
+                                      .toString()
+                                      .padLeft(2, '0');
+                                  return Text(
+                                    '$mins:$secs',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 11,
+                                      decoration: TextDecoration.none,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
-                        );
-                      },
+                        ),
+                      ),
                     ),
                   );
                   if (_countdownOffset != null) {
@@ -362,7 +399,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
                     );
                   }
                   return Positioned(
-                    top: media.padding.top + 8,
+                    top: media.padding.top + kToolbarHeight + 8,
                     right: media.padding.right + 8,
                     child: pill,
                   );

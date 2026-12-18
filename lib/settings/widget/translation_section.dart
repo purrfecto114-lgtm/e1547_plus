@@ -1,4 +1,5 @@
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
@@ -18,6 +19,7 @@ class TranslationSection extends StatefulWidget {
 /// The label of an engine id, for the picker and the subtitle alike.
 String _serviceLabel(AppLocalizations l10n, String service) =>
     switch (service) {
+      'edge' => l10n.translationServiceEdge,
       'deepl' => l10n.translationServiceDeepl,
       'libretranslate' => l10n.translationServiceLibreTranslate,
       'gemini' => l10n.translationServiceGemini,
@@ -81,7 +83,16 @@ class _TranslationSectionState extends State<TranslationSection> {
                 subtitle: Text(l10n.translationEnabledHint),
                 secondary: const Icon(Icons.translate),
                 value: value,
-                onChanged: (value) => settings.translationEnabled.value = value,
+                onChanged: (next) async {
+                  if (next) {
+                    final ok = await confirmTranslationDisclaimer(
+                      context,
+                      settings,
+                    );
+                    if (!ok || !context.mounted) return;
+                  }
+                  settings.translationEnabled.value = next;
+                },
               ),
             ),
             // Everything below the master switch is its machinery: with
@@ -177,35 +188,8 @@ class _TranslationSectionState extends State<TranslationSection> {
               title: l10n.settingsTranslationService,
               selected: value,
               options: [
-                PickerOption(
-                  value: 'google',
-                  label: l10n.translationServiceGoogle,
-                ),
-                PickerOption(
-                  value: 'deepl',
-                  label: l10n.translationServiceDeepl,
-                ),
-                PickerOption(
-                  value: 'libretranslate',
-                  label: l10n.translationServiceLibreTranslate,
-                ),
-                PickerOption(
-                  value: 'gemini',
-                  label: l10n.translationServiceGemini,
-                ),
-                PickerOption(
-                  value: 'microsoft',
-                  label: l10n.translationServiceMicrosoft,
-                ),
-                PickerOption(value: 'glm', label: l10n.translationServiceGlm),
-                PickerOption(
-                  value: 'mymemory',
-                  label: l10n.translationServiceMyMemory,
-                ),
-                PickerOption(
-                  value: 'openai-compatible',
-                  label: l10n.translationServiceCustom,
-                ),
+                for (final id in TranslationServiceFactory.engineIds)
+                  PickerOption(value: id, label: _serviceLabel(l10n, id)),
               ],
               onSelected: (service) =>
                   settings.translationService.value = service,
@@ -222,7 +206,7 @@ class _TranslationSectionState extends State<TranslationSection> {
             final showEndpoint =
                 value == 'openai-compatible' || value == 'libretranslate';
             final showModel = value == 'openai-compatible' || value == 'gemini';
-            if (value == 'google') {
+            if (value == 'google' || value == 'edge') {
               return const SizedBox.shrink();
             }
             if (value == 'mymemory') {

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 String _engineLabel(AppLocalizations l10n, String engineId) =>
     switch (engineId) {
+      'edge' => l10n.translationServiceEdge,
       'deepl' => l10n.translationServiceDeepl,
       'libretranslate' => l10n.translationServiceLibreTranslate,
       'gemini' => l10n.translationServiceGemini,
@@ -130,7 +131,16 @@ class PostDetailTranslationFab extends StatelessWidget {
               children: [
                 SwitchListTile(
                   value: page.showsTranslations,
-                  onChanged: (_) => page.toggle(),
+                  onChanged: (next) async {
+                    if (next && settings != null) {
+                      final ok = await confirmTranslationDisclaimer(
+                        context,
+                        settings,
+                      );
+                      if (!ok) return;
+                    }
+                    page.toggle();
+                  },
                   title: Text(l10n.translationTranslatePost),
                 ),
                 SwitchListTile(

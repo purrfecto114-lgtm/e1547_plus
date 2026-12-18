@@ -551,6 +551,16 @@ class TranslationController extends ChangeNotifier {
     }
   }
 
+  /// Clears the displayed translation error without dropping completed
+  /// translations or turning translation off.
+  void dismissError() {
+    if (_error == null) return;
+    _error = null;
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
   /// Cancels the engine requests of every run in flight.
   void _cancelRunTokens() {
     for (final tokens in _tokensByEpoch.values) {
