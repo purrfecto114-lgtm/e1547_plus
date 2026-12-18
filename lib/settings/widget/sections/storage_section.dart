@@ -11,7 +11,6 @@ class SettingsStorageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Settings settings = context.watch<Settings>();
     final l10n = AppLocalizations.of(context);
     return Column(
       // stretch keeps the section header pinned to the list edge instead
@@ -22,28 +21,7 @@ class SettingsStorageSection extends StatelessWidget {
           indent: SectionHeader.listTileIndent,
           title: l10n.sectionStorage,
         ),
-        ValueListenableBuilder<CacheSize>(
-          valueListenable: settings.cacheSize,
-          builder: (context, value, child) => ListTile(
-            title: Text(l10n.settingsCacheSize),
-            subtitle: Text(cacheSizeTitle(context, value)),
-            leading: const Icon(Icons.storage_outlined),
-            onTap: () => showPickerDialog<CacheSize>(
-              context: context,
-              title: l10n.settingsCacheSize,
-              selected: value,
-              note: l10n.cacheSizeNote,
-              options: [
-                for (final size in CacheSize.values)
-                  PickerOption(
-                    value: size,
-                    label: cacheSizeTitle(context, size),
-                  ),
-              ],
-              onSelected: (size) => settings.cacheSize.value = size,
-            ),
-          ),
-        ),
+        const SettingsCacheSizeTile(),
         const CacheClearTile(),
       ],
     );
@@ -134,6 +112,37 @@ class _CacheClearTileState extends State<CacheClearTile> {
             : null,
         leading: const Icon(Icons.cleaning_services_outlined),
         onTap: _clear,
+      ),
+    );
+  }
+}
+
+/// The cache size picker, shared between the storage section and the
+/// settings search index so both stay in step.
+class SettingsCacheSizeTile extends StatelessWidget {
+  const SettingsCacheSizeTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Settings settings = context.watch<Settings>();
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<CacheSize>(
+      valueListenable: settings.cacheSize,
+      builder: (context, value, child) => ListTile(
+        title: Text(l10n.settingsCacheSize),
+        subtitle: Text(cacheSizeTitle(context, value)),
+        leading: const Icon(Icons.storage_outlined),
+        onTap: () => showPickerDialog<CacheSize>(
+          context: context,
+          title: l10n.settingsCacheSize,
+          selected: value,
+          note: l10n.cacheSizeNote,
+          options: [
+            for (final size in CacheSize.values)
+              PickerOption(value: size, label: cacheSizeTitle(context, size)),
+          ],
+          onSelected: (size) => settings.cacheSize.value = size,
+        ),
       ),
     );
   }

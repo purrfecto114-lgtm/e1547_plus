@@ -197,7 +197,16 @@ void main() {
     );
 
     expect(find.text('设置'), findsOneWidget);
-    for (final title in ['账户', '用户', '外观', '交互', '安全', '开发']) {
+    for (final title in [
+      '账户',
+      '用户',
+      '首页推荐',
+      '显示与语言',
+      '网格与媒体',
+      '交互与下载',
+      '安全',
+      '开发',
+    ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
     for (final title in [
@@ -315,7 +324,16 @@ void main() {
     );
 
     expect(find.text('設定'), findsOneWidget);
-    for (final title in ['帳戶', '使用者', '外觀', '互動', '安全性', '開發']) {
+    for (final title in [
+      '帳戶',
+      '使用者',
+      '首頁推薦',
+      '顯示與語言',
+      '網格與媒體',
+      '互動與下載',
+      '安全性',
+      '開發',
+    ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
     for (final title in [

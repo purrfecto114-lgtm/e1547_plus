@@ -150,4 +150,84 @@ void main() {
     expect(after.dx, lessThan(before.dx));
     expect(after.dy, greaterThan(before.dy));
   });
+
+  testWidgets('repeated lifecycle pauses deduct the countdown once', (
+    tester,
+  ) async {
+    await pumpOverlay(tester);
+
+    // Mid-beat: 52ms into a 100ms interval, ~50ms remain.
+    await tester.pump(const Duration(milliseconds: 52));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    // The platform may deliver several non-resumed states back to back;
+    // only the first carries the partial beat away with it.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(mask, findsNothing);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    // An over-eager deduction would have zeroed the countdown and
+    // blinked right on resume.
+    await tester.pump(const Duration(milliseconds: 5));
+    expect(mask, findsNothing);
+
+    // The full remaining span still has to be served.
+    await tester.pump(const Duration(milliseconds: 33));
+    expect(mask, findsNothing);
+    await tester.pump(const Duration(milliseconds: 25));
+    expect(lids, findsNWidgets(2));
+  });
+
+  testWidgets('real sessions show a rest card after blinking', (tester) async {
+    settings.eyeCareIntervalMinutes.value = 10;
+    final card = find.byKey(const ValueKey('eyecare-card'));
+    await tester.pumpWidget(wrap(const EyeCareOverlay(child: Text('below'))));
+    await tester.pump();
+
+    await tester.pump(const Duration(minutes: 10));
+    expect(lids, findsNWidgets(2));
+
+    // The blink finishes and the rest card takes over.
+    await tester.pump(const Duration(seconds: 2));
+    expect(card, findsOneWidget);
+    expect(mask, findsNothing);
+
+    // Snoozing postpones the reminder by five minutes.
+    await tester.tap(find.text('Snooze 5 min'));
+    await tester.pump();
+    expect(card, findsNothing);
+    await tester.pump(const Duration(minutes: 4));
+    expect(mask, findsNothing);
+    await tester.pump(const Duration(minutes: 2));
+    expect(lids, findsNWidgets(2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(card, findsOneWidget);
+
+    // Acknowledging the card restarts the full interval.
+    await tester.tap(find.text('Got it'));
+    await tester.pump();
+    expect(card, findsNothing);
+    await tester.pump(const Duration(minutes: 9));
+    expect(mask, findsNothing);
+    await tester.pump(const Duration(minutes: 2));
+    expect(lids, findsNWidgets(2));
+  });
+
+  testWidgets('a zero interval blinks once instead of looping', (tester) async {
+    await pumpOverlay(tester, interval: Duration.zero);
+
+    // Nothing to count down: the blink starts at once.
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(lids, findsNWidgets(2));
+
+    // The blink finishes and the overlay stops there: a zero interval
+    // must not blink in a loop.
+    await tester.pump(const Duration(seconds: 2));
+    expect(mask, findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+    expect(mask, findsNothing);
+    expect(lids, findsNothing);
+  });
 }

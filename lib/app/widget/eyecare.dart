@@ -457,14 +457,18 @@ class _EyeCareReminderCard extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 18),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
+                        // OverflowBar instead of a Row: on a narrow card
+                        // the two buttons wrap to a second line instead of
+                        // painting past the edge.
+                        OverflowBar(
+                          alignment: MainAxisAlignment.end,
+                          overflowAlignment: OverflowBarAlignment.end,
+                          spacing: 8,
                           children: [
                             TextButton(
                               onPressed: onSnooze,
                               child: Text(snoozeLabel),
                             ),
-                            const SizedBox(width: 8),
                             FilledButton(
                               onPressed: onDismiss,
                               child: Text(doneLabel),

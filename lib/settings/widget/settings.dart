@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:e1547/app/app.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/identity/identity.dart';
@@ -561,6 +563,45 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
       icon: Icons.cleaning_services_outlined,
       keywords: const ['cache', 'clear', 'storage', '缓存', '清理', '存储'],
       builder: (context, settings) => const CacheClearTile(),
+    ),
+    if (!Platform.isIOS)
+      _SettingsSearchEntry(
+        title: l10n.settingsDownloadLocation,
+        section: l10n.sectionInteractionsDownloads,
+        icon: Icons.folder,
+        keywords: const [
+          'download',
+          'path',
+          'save',
+          'folder',
+          'location',
+          '下载',
+          '路径',
+          '保存',
+          '位置',
+        ],
+        builder: (context, settings) => const SettingsDownloadLocationTile(),
+      ),
+    _SettingsSearchEntry(
+      title: l10n.settingsCacheSize,
+      section: l10n.sectionStorage,
+      icon: Icons.storage_outlined,
+      keywords: const ['cache', 'size', 'limit', '缓存', '上限', '大小'],
+      builder: (context, settings) => const SettingsCacheSizeTile(),
+    ),
+    _SettingsSearchEntry(
+      title: l10n.settingsPinLock,
+      section: l10n.sectionSecurity,
+      icon: Icons.pin,
+      keywords: const ['pin', 'lock', 'passcode', '密码', '锁'],
+      builder: (context, settings) => const SettingsPinLockTile(),
+    ),
+    _SettingsSearchEntry(
+      title: l10n.settingsBiometricLock,
+      section: l10n.sectionSecurity,
+      icon: Icons.fingerprint,
+      keywords: const ['biometric', 'fingerprint', '指纹', '生物识别'],
+      builder: (context, settings) => const SettingsBiometricLockTile(),
     ),
     _SettingsSearchEntry(
       title: l10n.settingsSecureDisplay,

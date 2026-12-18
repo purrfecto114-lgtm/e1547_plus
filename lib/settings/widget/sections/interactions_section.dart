@@ -22,26 +22,7 @@ class SettingsInteractionsSection extends StatelessWidget {
           indent: SectionHeader.listTileIndent,
           title: l10n.sectionInteractionsDownloads,
         ),
-        if (!Platform.isIOS)
-          ValueListenableBuilder<String?>(
-            valueListenable: settings.downloadPath,
-            builder: (context, value, child) => ListTile(
-              title: Text(l10n.settingsDownloadLocation),
-              subtitle: value != null
-                  ? Text(Uri.decodeComponent(Uri.parse(value).path))
-                  : null,
-              leading: const Icon(Icons.folder),
-              onTap: () async {
-                final String? result = await FileDownloader.pickDirectory(
-                  initial: value,
-                );
-                if (result != null) {
-                  unawaited(FileDownloader.forgetDirectory(value));
-                  settings.downloadPath.value = result;
-                }
-              },
-            ),
-          ),
+        if (!Platform.isIOS) const SettingsDownloadLocationTile(),
         ValueListenableBuilder<bool>(
           valueListenable: settings.upvoteFavs,
           builder: (context, value, child) => SwitchListTile(
@@ -79,6 +60,37 @@ class SettingsInteractionsSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The download location picker, shared between the interactions section and
+/// the settings search index so both stay in step.
+class SettingsDownloadLocationTile extends StatelessWidget {
+  const SettingsDownloadLocationTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Settings settings = context.watch<Settings>();
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<String?>(
+      valueListenable: settings.downloadPath,
+      builder: (context, value, child) => ListTile(
+        title: Text(l10n.settingsDownloadLocation),
+        subtitle: value != null
+            ? Text(Uri.decodeComponent(Uri.parse(value).path))
+            : null,
+        leading: const Icon(Icons.folder),
+        onTap: () async {
+          final String? result = await FileDownloader.pickDirectory(
+            initial: value,
+          );
+          if (result != null) {
+            unawaited(FileDownloader.forgetDirectory(value));
+            settings.downloadPath.value = result;
+          }
+        },
+      ),
     );
   }
 }
