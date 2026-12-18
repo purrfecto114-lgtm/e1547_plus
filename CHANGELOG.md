@@ -3562,3 +3562,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0-rc.1+280
 [22.13.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.2+282...22.13.0-rc.3+283
 [22.13.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.3+283...22.13.0-rc.4+284
+[22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
