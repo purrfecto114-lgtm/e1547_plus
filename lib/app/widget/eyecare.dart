@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -33,9 +35,11 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
 
   Timer? _timer;
   bool _blinking = false;
+  bool _showingCard = false;
   final GlobalKey _countdownKey = GlobalKey();
   Offset? _countdownOffset;
   bool _draggingCountdown = false;
+  Settings? _settings;
 
   // The countdown runs on a heartbeat instead of one long timer: a
   // single timer cannot tell how much of it is left when the app goes
@@ -49,19 +53,48 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   late final ValueNotifier<Duration> _remainingNotifier = ValueNotifier(
     widget.interval ?? defaultInterval,
   );
-  Timer? _displayTimer;
-  late final Duration _beat = _deriveBeat();
+  late Duration _beat;
+  DateTime? _lastTickAt;
 
+  Duration _effectiveInterval() {
+    if (widget.interval != null) return widget.interval!;
+    final Settings? settings = _settings;
+    if (settings == null) return defaultInterval;
+    final int minutes = Settings.clampEyeCareInterval(
+      settings.eyeCareIntervalMinutes.value,
+    );
+    return Duration(minutes: minutes);
+  }
+
+  /// Uses a 1-second heartbeat for normal intervals so pausing/resuming never
+  /// rounds the countdown back up to a coarser boundary (issue #45), while
+  /// keeping sub-second beats for short intervals in widget tests.
   Duration _deriveBeat() {
-    final int total = (widget.interval ?? defaultInterval).inMicroseconds;
-    final Duration beat = Duration(microseconds: total ~/ 20);
+    final Duration total = _effectiveInterval();
+    if (total >= const Duration(seconds: 2)) {
+      return const Duration(seconds: 1);
+    }
+    final Duration beat = Duration(microseconds: total.inMicroseconds ~/ 20);
     return beat <= Duration.zero ? const Duration(microseconds: 1) : beat;
+  }
+
+  void _onIntervalChanged() {
+    if (!mounted || widget.interval != null) return;
+    _beat = _deriveBeat();
+    _remaining = _effectiveInterval();
+    _remainingNotifier.value = _remaining;
+    if (!_blinking && !_showingCard) {
+      _arm();
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _remaining = widget.interval ?? defaultInterval;
+    _settings = context.read<Settings?>();
+    _settings?.eyeCareIntervalMinutes.addListener(_onIntervalChanged);
+    _beat = _deriveBeat();
+    _remaining = _effectiveInterval();
     _remainingNotifier.value = _remaining;
     WidgetsBinding.instance.addObserver(this);
     _arm();
@@ -69,9 +102,9 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
 
   @override
   void dispose() {
+    _settings?.eyeCareIntervalMinutes.removeListener(_onIntervalChanged);
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    _displayTimer?.cancel();
     _remainingNotifier.dispose();
     super.dispose();
   }
@@ -80,7 +113,8 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   void didUpdateWidget(EyeCareOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.interval != oldWidget.interval) {
-      _remaining = widget.interval ?? defaultInterval;
+      _beat = _deriveBeat();
+      _remaining = _effectiveInterval();
       _remainingNotifier.value = _remaining;
       _arm();
     }
@@ -88,35 +122,52 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Hidden time does not count towards the reminder: the countdown
-    // freezes while the app is away and continues where it stopped.
+    // Hidden time does not count towards the reminder: deduct the partial
+    // foreground beat accrued before pausing so the countdown freezes cleanly
+    // at its exact second and never rounds back up on resume (issue #45).
     if (state == AppLifecycleState.resumed) {
-      _arm();
+      if (!_showingCard && !_blinking) {
+        _arm();
+      }
     } else {
+      _flushPartialTick();
       _timer?.cancel();
-      _displayTimer?.cancel();
+      _timer = null;
       if (_blinking) setState(() => _blinking = false);
+    }
+  }
+
+  void _flushPartialTick() {
+    final DateTime? last = _lastTickAt;
+    _lastTickAt = null;
+    if (last == null || _blinking || _showingCard) return;
+    final Duration elapsed = DateTime.now().difference(last);
+    if (elapsed > Duration.zero) {
+      final Duration clamped = elapsed < _beat ? elapsed : _beat;
+      _remaining = _remaining > clamped ? _remaining - clamped : Duration.zero;
+      _remainingNotifier.value = _remaining;
     }
   }
 
   void _arm() {
     _timer?.cancel();
-    _displayTimer?.cancel();
+    if (_remaining <= Duration.zero) {
+      _remainingNotifier.value = Duration.zero;
+      _blink();
+      return;
+    }
+    _lastTickAt = DateTime.now();
     _remainingNotifier.value = _remaining;
     _timer = Timer.periodic(_beat, _tick);
-    _displayTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || _blinking) return;
-      final current = _remainingNotifier.value - const Duration(seconds: 1);
-      if (current >= Duration.zero) {
-        _remainingNotifier.value = current;
-      }
-    });
   }
 
   void _tick(Timer timer) {
+    _lastTickAt = DateTime.now();
     if (_remaining <= _beat) {
       timer.cancel();
-      _displayTimer?.cancel();
+      _timer = null;
+      _lastTickAt = null;
+      _remaining = Duration.zero;
       _remainingNotifier.value = Duration.zero;
       _blink();
       return;
@@ -130,7 +181,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
     // The setting is read at fire time: a mid-session toggle needs no
     // rebuild here to take effect.
     if (!context.read<Settings>().eyeCare.value) {
-      _remaining = widget.interval ?? defaultInterval;
+      _remaining = _effectiveInterval();
       _arm();
       return;
     }
@@ -138,8 +189,23 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
   }
 
   void _onBlinkDone() {
-    _remaining = widget.interval ?? defaultInterval;
+    if (widget.interval == null) {
+      setState(() {
+        _blinking = false;
+        _showingCard = true;
+      });
+      return;
+    }
+    _remaining = _effectiveInterval();
     setState(() => _blinking = false);
+    _arm();
+  }
+
+  void _dismissCard({Duration? nextDelay}) {
+    _remaining = nextDelay ?? _effectiveInterval();
+    _beat = _deriveBeat();
+    _remainingNotifier.value = _remaining;
+    setState(() => _showingCard = false);
     _arm();
   }
 
@@ -153,7 +219,7 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
       fit: StackFit.expand,
       children: [
         widget.child,
-        if (!_blinking)
+        if (!_blinking && !_showingCard)
           ValueListenableBuilder<bool>(
             valueListenable: settings.eyeCare,
             builder: (context, eyeCareOn, child) {
@@ -302,7 +368,112 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
         // switched off mid-way: cutting it short would flash the screen
         // open again instead of easing out.
         if (_blinking) _EyelidBlink(onDone: _onBlinkDone),
+        if (_showingCard)
+          _EyeCareReminderCard(
+            intervalMinutes: _effectiveInterval().inMinutes,
+            onDismiss: () => _dismissCard(),
+            onSnooze: () => _dismissCard(nextDelay: const Duration(minutes: 5)),
+          ),
       ],
+    );
+  }
+}
+
+/// Gentle reminder card shown after the eyelid blink on real sessions.
+class _EyeCareReminderCard extends StatelessWidget {
+  const _EyeCareReminderCard({
+    required this.intervalMinutes,
+    required this.onDismiss,
+    required this.onSnooze,
+  });
+
+  final int intervalMinutes;
+  final VoidCallback onDismiss;
+  final VoidCallback onSnooze;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations? l10n = Localizations.of<AppLocalizations>(
+      context,
+      AppLocalizations,
+    );
+    final ThemeData theme = Theme.of(context);
+    final String title = l10n?.eyeCareCardTitle ?? 'Time to rest your eyes';
+    final String body =
+        l10n?.eyeCareCardBody(intervalMinutes) ??
+        "You've been browsing for $intervalMinutes min. Look 20 feet away for 20 seconds and blink gently.";
+    final String snoozeLabel = l10n?.eyeCareCardSnooze ?? 'Snooze 5 min';
+    final String doneLabel = l10n?.eyeCareCardDone ?? 'Got it';
+
+    return Positioned.fill(
+      key: const ValueKey('eyecare-card'),
+      child: GestureDetector(
+        onTap: onDismiss,
+        child: ColoredBox(
+          color: Colors.black54,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: GestureDetector(
+                onTap: () {},
+                child: Card(
+                  margin: const EdgeInsets.symmetric(horizontal: 24),
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircleAvatar(
+                          radius: 26,
+                          backgroundColor: theme.colorScheme.primaryContainer,
+                          child: Icon(
+                            Icons.remove_red_eye_outlined,
+                            size: 28,
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          body,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.textTheme.bodySmall?.color,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: onSnooze,
+                              child: Text(snoozeLabel),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                              onPressed: onDismiss,
+                              child: Text(doneLabel),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

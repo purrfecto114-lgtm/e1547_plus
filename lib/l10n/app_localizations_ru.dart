@@ -168,12 +168,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sectionUser => 'Пользователь';
 
   @override
-  String get sectionAppearance => 'Оформление';
-
-  @override
-  String get sectionInteractions => 'Взаимодействие';
-
-  @override
   String get sectionSecurity => 'Безопасность';
 
   @override

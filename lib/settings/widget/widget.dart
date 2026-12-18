@@ -1,6 +1,7 @@
 export 'about.dart';
 export 'auto_load_videos.dart';
 export 'database.dart';
+export 'diagnostics.dart';
 export 'donations.dart';
 export 'grid.dart';
 export 'handedness.dart';

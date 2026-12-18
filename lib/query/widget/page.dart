@@ -213,7 +213,9 @@ class _PagedQueryBuilderState<T, Arg> extends State<PagedQueryBuilder<T, Arg>> {
       ),
       InfiniteQuerySuccess() => InfiniteQueryStatus<List<T>, Arg>.success(
         timeCreated: state.timeCreated,
-        data: data!,
+        data:
+            data ??
+            InfiniteQueryData<List<T>, Arg>(pages: const [], args: const []),
         // ignore: deprecated_member_use
         hasReachedMax: state.hasReachedMax,
         hasNextPage: state.hasNextPage,

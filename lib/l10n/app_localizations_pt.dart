@@ -166,12 +166,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sectionUser => 'Usuário';
 
   @override
-  String get sectionAppearance => 'Aparência';
-
-  @override
-  String get sectionInteractions => 'Interações';
-
-  @override
   String get sectionSecurity => 'Segurança';
 
   @override

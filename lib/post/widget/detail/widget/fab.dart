@@ -1,16 +1,27 @@
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/l10n/extra.dart';
+import 'package:e1547/settings/settings.dart';
+import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
+String _engineLabel(AppLocalizations l10n, String engineId) =>
+    switch (engineId) {
+      'deepl' => l10n.translationServiceDeepl,
+      'libretranslate' => l10n.translationServiceLibreTranslate,
+      'gemini' => l10n.translationServiceGemini,
+      'microsoft' => l10n.translationServiceMicrosoft,
+      'glm' => l10n.translationServiceGlm,
+      'mymemory' => l10n.translationServiceMyMemory,
+      'openai-compatible' => l10n.translationServiceCustom,
+      _ => l10n.translationServiceGoogle,
+    };
+
 /// The page's own translate toggle.
 ///
-/// It is the only floating action on the detail page; favorite now lives
-/// inline beside the vote controls. A tap opens the page's translation
-/// menu: the main switch flips this page's translation without touching
-/// the global one, and the part switches — the descriptions, the
-/// comments, the tag labels — answer on their own: they start from the
-/// settings' part defaults and flip this page's parts over them,
-/// whether the page's main switch is on or off.
+/// Opens a bottom sheet with per-page and per-category switches, a cancel
+/// button for in-flight requests, and a temporary engine switcher that does
+/// not overwrite global settings.
 class PostDetailTranslationFab extends StatelessWidget {
   const PostDetailTranslationFab({super.key});
 
@@ -20,10 +31,6 @@ class PostDetailTranslationFab extends StatelessWidget {
     final page = TranslationPageScope.watch(context);
     if (page == null) return const SizedBox.shrink();
     final showsTranslations = page.showsTranslations;
-    // The engine may take seconds on a slow connection, and a button
-    // that flips with no sign of the work behind it reads as broken.
-    // The icon swaps for a spinner while any run is in flight, so the
-    // reader knows the words are on their way.
     final translating = TranslationScope.watch(context)?.translating ?? false;
     return FloatingActionButton(
       heroTag: null,
@@ -48,6 +55,53 @@ class PostDetailTranslationFab extends StatelessWidget {
     );
   }
 
+  Future<void> _showEnginePicker(
+    BuildContext context,
+    TranslationController controller,
+    Settings settings,
+    AppLocalizations l10n,
+  ) async {
+    final String activeId = TranslationServiceFactory.engineIdOf(
+      controller.service,
+    );
+    final String defaultId = settings.translationService.value;
+    final String? selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(l10n.translationTempSwitchTitle),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(
+              l10n.translationTempSwitchHint,
+              style: Theme.of(dialogContext).textTheme.bodySmall,
+            ),
+          ),
+          RadioGroup<String>(
+            groupValue: activeId,
+            onChanged: (v) => Navigator.of(dialogContext).pop(v),
+            child: Column(
+              children: [
+                for (final id in TranslationServiceFactory.engineIds)
+                  RadioListTile<String>(
+                    value: id,
+                    title: Text(_engineLabel(l10n, id)),
+                    subtitle: id == defaultId
+                        ? Text(l10n.translationDefaultBadge)
+                        : null,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    controller.setService(
+      TranslationServiceFactory.createForEngine(settings, selected),
+    );
+  }
+
   Future<void> _showTranslationMenu(
     BuildContext context,
     TranslationPageController page,
@@ -60,8 +114,16 @@ class PostDetailTranslationFab extends StatelessWidget {
         listenable: page,
         builder: (context, child) {
           final controller = TranslationScope.watch(context);
+          final settings = context.read<Settings?>();
           final error = controller?.error;
           final translating = controller?.translating ?? false;
+          final String? activeId = controller == null
+              ? null
+              : TranslationServiceFactory.engineIdOf(controller.service);
+          final String? defaultId = settings?.translationService.value;
+          final bool isOverridden =
+              activeId != null && defaultId != null && activeId != defaultId;
+
           return SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -71,13 +133,6 @@ class PostDetailTranslationFab extends StatelessWidget {
                   onChanged: (_) => page.toggle(),
                   title: Text(l10n.translationTranslatePost),
                 ),
-                // The part switches answer on their own: each starts
-                // from the settings' part default and flips this
-                // page's part over it. They stay reachable while the
-                // main switch is off — a reader may want the tag
-                // labels translated on this page while its
-                // descriptions and comments stay original — so none
-                // of them greys out behind the main switch.
                 SwitchListTile(
                   value: page.categoryEnabled(TranslationCategory.description),
                   onChanged: (_) =>
@@ -96,7 +151,30 @@ class PostDetailTranslationFab extends StatelessWidget {
                       page.toggleCategory(TranslationCategory.label),
                   title: Text(l10n.translationCategoryLabel),
                 ),
-                if (translating)
+                if (controller != null && settings != null && activeId != null)
+                  ListTile(
+                    leading: const Icon(Icons.swap_horiz),
+                    title: Text(l10n.translationTempSwitchTitle),
+                    subtitle: Text(
+                      isOverridden
+                          ? '${_engineLabel(l10n, activeId)} (${l10n.translationTempActive})'
+                          : _engineLabel(l10n, activeId),
+                    ),
+                    trailing: isOverridden
+                        ? TextButton(
+                            onPressed: () => controller.setService(
+                              TranslationServiceFactory.createForEngine(
+                                settings,
+                                defaultId,
+                              ),
+                            ),
+                            child: Text(l10n.translationRestoreDefault),
+                          )
+                        : const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        _showEnginePicker(context, controller, settings, l10n),
+                  ),
+                if (translating && controller != null)
                   ListTile(
                     dense: true,
                     leading: const SizedBox(
@@ -105,6 +183,11 @@ class PostDetailTranslationFab extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     title: Text(l10n.translationTranslating),
+                    trailing: TextButton.icon(
+                      icon: const Icon(Icons.close, size: 18),
+                      label: Text(l10n.translationCancel),
+                      onPressed: controller.cancelPending,
+                    ),
                   ),
                 if (error != null)
                   ListTile(

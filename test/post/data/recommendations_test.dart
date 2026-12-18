@@ -171,5 +171,96 @@ void main() {
       expect(profile.isColdStart, isFalse);
       expect(profile.authorWeights['fav_artist'], greaterThan(0));
     });
+
+    test('topSeedTags excludes artist tags by default and respects limit', () {
+      final profile = LocalRecommendationEngine.buildProfile([
+        const RecommendationSeed(
+          source: RecommendationSignalSource.liked,
+          tagsByCategory: {
+            'artist': ['followed_artist'],
+            'character': ['hero'],
+            'species': ['fox'],
+          },
+        ),
+      ], coldStartThreshold: 1);
+      expect(profile.topSeedTags(limit: 5), isNot(contains('followed_artist')));
+      expect(
+        profile.topSeedTags(limit: 5, maxArtistTags: 1),
+        contains('followed_artist'),
+      );
+    });
+
+    test('rankCandidates applies per-page artist cap and extraSeenPostIds', () {
+      final profile = LocalRecommendationEngine.buildProfile(
+        [
+          const RecommendationSeed(
+            source: RecommendationSignalSource.followed,
+            tagsByCategory: {
+              'artist': ['alice'],
+              'general': ['wolf'],
+            },
+          ),
+        ],
+        extraSeenPostIds: const {202},
+        coldStartThreshold: 1,
+      );
+      final candidates = [
+        _makePost(
+          id: 201,
+          tags: {
+            'artist': ['alice'],
+            'general': ['wolf'],
+          },
+        ),
+        _makePost(
+          id: 202,
+          tags: {
+            'artist': ['alice'],
+            'general': ['wolf'],
+          },
+        ),
+        _makePost(
+          id: 203,
+          tags: {
+            'artist': ['alice'],
+            'general': ['wolf'],
+          },
+        ),
+        _makePost(
+          id: 204,
+          tags: {
+            'artist': ['bob'],
+            'general': ['wolf'],
+          },
+        ),
+      ];
+      final ranked = LocalRecommendationEngine.rankCandidates(
+        candidates,
+        profile: profile,
+        mode: RecommendationMode.explore,
+      );
+      expect(ranked.map((e) => e.id).toList(), isNot(contains(202)));
+      // Explore caps each artist to 1 primary post per page before overflow.
+      final firstTwoArtists = ranked
+          .take(2)
+          .expand((e) => e.tags['artist'] ?? const [])
+          .toSet();
+      expect(firstTwoArtists, containsAll(['alice', 'bob']));
+    });
+
+    test('blendPools interleaves discovery posts according to mode share', () {
+      final personal = [for (int i = 1; i <= 4; i++) _makePost(id: i)];
+      final discovery = [for (int i = 101; i <= 104; i++) _makePost(id: i)];
+      final balanced = LocalRecommendationEngine.blendPools(
+        personal: personal,
+        discovery: discovery,
+        mode: RecommendationMode.balanced,
+      );
+      final discoveryInFirstFour = balanced
+          .take(4)
+          .where((p) => p.id >= 100)
+          .length;
+      expect(discoveryInFirstFour, 2);
+    });
   });
 }

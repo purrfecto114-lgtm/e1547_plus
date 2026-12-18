@@ -164,12 +164,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sectionUser => '사용자';
 
   @override
-  String get sectionAppearance => '외관';
-
-  @override
-  String get sectionInteractions => '상호작용';
-
-  @override
   String get sectionSecurity => '보안';
 
   @override

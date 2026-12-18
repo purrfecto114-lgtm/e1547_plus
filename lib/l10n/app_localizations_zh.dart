@@ -163,12 +163,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionUser => '用户';
 
   @override
-  String get sectionAppearance => '外观';
-
-  @override
-  String get sectionInteractions => '交互';
-
-  @override
   String get sectionSecurity => '安全';
 
   @override
@@ -2962,12 +2956,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sectionUser => '使用者';
-
-  @override
-  String get sectionAppearance => '外觀';
-
-  @override
-  String get sectionInteractions => '互動';
 
   @override
   String get sectionSecurity => '安全性';

@@ -75,6 +75,12 @@ class Client with Disposable {
     traits: traits,
     identity: identity,
     recommendationSeeds: _collectRecommendationSeeds,
+    recommendationViewedIds: _collectViewedPostIds,
+    recommendationMode: () => RecommendationMode.fromName(
+      storage.preferences.getString('recommendationMode'),
+    ),
+    recommendationFilterSeen: () =>
+        storage.preferences.getBool('recommendationFilterSeen') ?? true,
     // The switches live in the settings' preference store, which this
     // client already owns; reading the keys directly keeps the engine
     // answerable without threading a Settings through the clients.
@@ -83,6 +89,30 @@ class Client with Disposable {
     denylistEnabled: () =>
         storage.preferences.getBool('denylistEnabled') ?? true,
   );
+
+  Future<Set<int>> _collectViewedPostIds() async {
+    final Set<int> viewed = {};
+    try {
+      final List<History> recent = await histories.page(
+        limit: 500,
+        query: const HistoryParams(
+          link: r'/posts/\d+',
+          categories: {HistoryCategory.items},
+          types: {HistoryType.posts},
+        ).toQuery(),
+      );
+      final RegExp pattern = RegExp(r'/posts/(\d+)');
+      for (final History entry in recent) {
+        final RegExpMatch? postMatch = pattern.firstMatch(entry.link);
+        if (postMatch != null) {
+          viewed.add(int.parse(postMatch.group(1)!));
+        }
+      }
+    } on Object {
+      // Ignore history read errors when filtering optional seen posts.
+    }
+    return viewed;
+  }
 
   Future<List<RecommendationSeed>> _collectRecommendationSeeds() async {
     final List<RecommendationSeed> seeds = [];

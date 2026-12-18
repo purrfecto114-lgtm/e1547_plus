@@ -163,12 +163,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sectionUser => 'ユーザー';
 
   @override
-  String get sectionAppearance => '外観';
-
-  @override
-  String get sectionInteractions => '操作';
-
-  @override
   String get sectionSecurity => 'セキュリティ';
 
   @override

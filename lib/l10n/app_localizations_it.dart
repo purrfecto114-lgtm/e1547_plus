@@ -166,12 +166,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sectionUser => 'Utente';
 
   @override
-  String get sectionAppearance => 'Aspetto';
-
-  @override
-  String get sectionInteractions => 'Interazioni';
-
-  @override
   String get sectionSecurity => 'Sicurezza';
 
   @override

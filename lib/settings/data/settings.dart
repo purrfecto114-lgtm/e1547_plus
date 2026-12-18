@@ -235,9 +235,22 @@ class Settings extends NotifiedSettings {
     key: 'showPostInfo',
     initialValue: false,
   );
+
+  /// Minimum and maximum allowed custom eye care reminder interval (minutes).
+  static const int minEyeCareIntervalMinutes = 10;
+  static const int maxEyeCareIntervalMinutes = 120;
+
+  /// Clamps a custom eye care interval into the supported `[10, 120]` range.
+  static int clampEyeCareInterval(int minutes) =>
+      minutes.clamp(minEyeCareIntervalMinutes, maxEyeCareIntervalMinutes);
+
   late final ValueNotifier<bool> eyeCare = createSetting<bool>(
     key: 'eyeCare',
     initialValue: true,
+  );
+  late final ValueNotifier<int> eyeCareIntervalMinutes = createSetting<int>(
+    key: 'eyeCareIntervalMinutes',
+    initialValue: 20,
   );
   late final ValueNotifier<bool> rotateVideosToAspect = createSetting<bool>(
     key: 'rotateVideosToAspect',
@@ -245,6 +258,14 @@ class Settings extends NotifiedSettings {
   );
   late final ValueNotifier<bool> resumeVideoPlayback = createSetting<bool>(
     key: 'resumeVideoPlayback',
+    initialValue: true,
+  );
+  late final ValueNotifier<String> recommendationMode = createSetting<String>(
+    key: 'recommendationMode',
+    initialValue: 'balanced',
+  );
+  late final ValueNotifier<bool> recommendationFilterSeen = createSetting<bool>(
+    key: 'recommendationFilterSeen',
     initialValue: true,
   );
   late final ValueNotifier<bool> upvoteFavs = createSetting<bool>(

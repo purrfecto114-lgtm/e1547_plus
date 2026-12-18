@@ -173,13 +173,28 @@ class AboutLogo extends StatelessWidget {
                 style: const TextStyle(fontSize: 22),
               ),
             ),
-            // A tap copies the version: issue reports read better with
-            // the exact build at hand (issue #38).
-            GestureDetector(
-              onTap: () => Share.clipboard(context, appInfo.version),
-              child: Text(
-                appInfo.version,
-                style: const TextStyle(fontSize: 16),
+            // Tapping the version opens a diagnostics page with system and
+            // app parameters for bug reports, plus a quick copy button.
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const DiagnosticsPage(),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(appInfo.version, style: const TextStyle(fontSize: 16)),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right, size: 18),
+                  ],
+                ),
               ),
             ),
           ],

@@ -166,12 +166,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sectionUser => 'Người dùng';
 
   @override
-  String get sectionAppearance => 'Giao diện';
-
-  @override
-  String get sectionInteractions => 'Tương tác';
-
-  @override
   String get sectionSecurity => 'Bảo mật';
 
   @override

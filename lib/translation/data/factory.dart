@@ -7,12 +7,31 @@ import 'package:e1547/translation/translation.dart';
 /// remains on the selected provider so its own validation/error is visible;
 /// it never silently sends text to a different translation vendor.
 class TranslationServiceFactory {
-  static TranslationService create(Settings settings) {
+  static const List<String> engineIds = [
+    'google',
+    'deepl',
+    'libretranslate',
+    'gemini',
+    'microsoft',
+    'glm',
+    'mymemory',
+    'openai-compatible',
+  ];
+
+  static TranslationService create(Settings settings) =>
+      createForEngine(settings, settings.translationService.value);
+
+  /// Builds a translation service for a specific [engineId] using the stored
+  /// credentials/endpoints from [settings] without mutating global settings.
+  static TranslationService createForEngine(
+    Settings settings,
+    String engineId,
+  ) {
     final endpoint = settings.translationEndpoint.value;
     final model = settings.translationModel.value;
     final apiKey = settings.translationApiKey.value;
     final region = settings.translationRegion.value ?? '';
-    return switch (settings.translationService.value) {
+    return switch (engineId) {
       'openai-compatible' => OpenAiCompatibleService(
         endpoint: endpoint ?? '',
         model: model ?? '',
@@ -38,6 +57,18 @@ class TranslationServiceFactory {
       _ => GoogleTranslationService(),
     };
   }
+
+  /// Returns the canonical engine identifier for [service].
+  static String engineIdOf(TranslationService service) => switch (service) {
+    OpenAiCompatibleService() => 'openai-compatible',
+    DeeplTranslationService() => 'deepl',
+    LibreTranslateService() => 'libretranslate',
+    GeminiTranslationService() => 'gemini',
+    MicrosoftTranslationService() => 'microsoft',
+    GlmTranslationService() => 'glm',
+    MyMemoryTranslationService() => 'mymemory',
+    _ => 'google',
+  };
 }
 
 /// Whether two engines are the same one for the controller's purposes.

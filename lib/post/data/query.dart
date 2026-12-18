@@ -143,9 +143,13 @@ extension PostQuerying on PostClient {
     // paginator. One collection per query, then — the cache lives out
     // here, outside the per-page closure the queryFn is.
     List<RecommendationSeed>? collected;
+    Set<int>? collectedViewed;
+    final RecommendationMode mode =
+        recommendationMode?.call() ?? RecommendationMode.balanced;
+    final bool filterSeen = recommendationFilterSeen?.call() ?? true;
     return InfiniteQuery<List<int>, Object>(
       cache: queryCache,
-      key: [...queryKey, 'recommended', query],
+      key: [...queryKey, 'recommended', query, mode.name, filterSeen],
       getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
       config: pagedObjectIdConfig(),
       queryFn: (page) async {
@@ -168,9 +172,14 @@ extension PostQuerying on PostClient {
 
         final List<RecommendationSeed> seeds = collected ??=
             await recommendationSeeds?.call() ?? const [];
+        final Set<int> viewedIds = filterSeen
+            ? (collectedViewed ??=
+                  await recommendationViewedIds?.call() ?? const {})
+            : const {};
         final LocalTagProfile profile = LocalRecommendationEngine.buildProfile(
           seeds,
           denylist: denylist(),
+          extraSeenPostIds: viewedIds,
         );
 
         if (profile.isColdStart) {
@@ -182,10 +191,12 @@ extension PostQuerying on PostClient {
         }
 
         // Reserve tag slots for user-supplied filters and fill remaining
-        // slots up to e621's 40-tag cap with a broader seed pool (inspired by
-        // Pixiv/Shaft's discovery pool).
+        // slots up to e621's 40-tag cap with thematically driven seed tags.
         final int budget = max(1, min(18, 38 - baseTags.length));
-        final List<String> seedTags = profile.topSeedTags(limit: budget);
+        final List<String> seedTags = profile.topSeedTags(
+          limit: budget,
+          maxArtistTags: mode.maxArtistSeedTags,
+        );
         final String orClause = seedTags.map((t) => '~$t').join(' ');
         final String baseStr = baseTags.toString();
         final String combined = [
@@ -197,30 +208,49 @@ extension PostQuerying on PostClient {
           page: page,
           query: {...?query, 'tags': combined},
         );
-        // Blend a slice of broader discovery posts (`order:rank`) on top pages
-        // to prevent a narrow filter bubble while keeping taste dominant.
-        final List<Post> merged = List<Post>.from(personalCandidates);
-        final seenIds = {for (final p in merged) p.id};
-        try {
-          final discoveryTags = TagMap(baseStr);
-          discoveryTags['order'] = PostOrder.rank.value;
-          final discoveryBatch = await this.page(
-            page: page,
-            limit: 15,
-            query: {...?query, 'tags': discoveryTags.toString()},
-          );
-          for (final post in discoveryBatch) {
-            if (seenIds.add(post.id)) merged.add(post);
+        List<Post> discoveryCandidates = const [];
+        if (mode.discoveryLimit > 0) {
+          try {
+            final discoveryTags = TagMap(baseStr);
+            discoveryTags['order'] = PostOrder.rank.value;
+            discoveryCandidates = await this.page(
+              page: page,
+              limit: mode.discoveryLimit,
+              query: {...?query, 'tags': discoveryTags.toString()},
+            );
+          } on Object {
+            // Discovery blend is best-effort; keep personal candidates on error.
           }
-        } on Object {
-          // Discovery blend is best-effort; keep personal candidates on error.
         }
-        final List<Post> ranked = LocalRecommendationEngine.rankCandidates(
-          merged,
-          profile: profile,
-          denylist: denylist(),
+
+        final List<String> activeDenylist = denylist();
+        final List<Post> rankedPersonal =
+            LocalRecommendationEngine.rankCandidates(
+              personalCandidates,
+              profile: profile,
+              denylist: activeDenylist,
+              excludeSeen: filterSeen,
+              mode: mode,
+            );
+        final Set<int> blockedByDenylist = activeDenylist.isEmpty
+            ? const {}
+            : {
+                for (final p in discoveryCandidates)
+                  if (p.getDeniers(activeDenylist).isNotEmpty) p.id,
+              };
+        final List<Post> filteredDiscovery = [
+          for (final p in discoveryCandidates)
+            if (p.isDisplayable &&
+                !blockedByDenylist.contains(p.id) &&
+                (!filterSeen || !profile.seenPostIds.contains(p.id)))
+              p,
+        ];
+        final List<Post> blended = LocalRecommendationEngine.blendPools(
+          personal: rankedPersonal,
+          discovery: filteredDiscovery,
+          mode: mode,
         );
-        return postCache.savePage(ranked);
+        return postCache.savePage(blended);
       },
     );
   }

@@ -130,14 +130,17 @@ class SliverPostList extends StatelessWidget {
         PostDisplayType.grid => PostGridSliver(
           state: paging,
           fetchNextPage: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
         ),
         PostDisplayType.comic => PostComicSliver(
           state: paging,
           fetchNextPage: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
         ),
         PostDisplayType.timeline => PostTimelineSliver(
           state: paging,
           fetchNextPage: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
         ),
       };
     }
@@ -158,10 +161,12 @@ class PostGridSliver extends StatelessWidget {
     super.key,
     required this.state,
     required this.fetchNextPage,
+    this.onRetryFirstPage,
   });
 
   final PagingState<Object, Post> state;
   final VoidCallback fetchNextPage;
+  final VoidCallback? onRetryFirstPage;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +174,7 @@ class PostGridSliver extends StatelessWidget {
       ItemWidgetBuilder<Post> itemBuilder,
     ) => defaultPagedChildBuilderDelegate<Post>(
       onRetry: fetchNextPage,
+      onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
       onEmpty: Text(AppLocalizations.of(context).noPosts),
       onError: switch (state.error) {
         final error? when isConnectionError(error) => Text(
@@ -250,10 +256,12 @@ class PostComicSliver extends StatelessWidget {
     super.key,
     required this.state,
     required this.fetchNextPage,
+    this.onRetryFirstPage,
   });
 
   final PagingState<Object, Post> state;
   final VoidCallback fetchNextPage;
+  final VoidCallback? onRetryFirstPage;
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +270,7 @@ class PostComicSliver extends StatelessWidget {
       fetchNextPage: fetchNextPage,
       builderDelegate: defaultPagedChildBuilderDelegate<Post>(
         onRetry: fetchNextPage,
+        onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
         onEmpty: Text(AppLocalizations.of(context).noPosts),
         onError: Text(AppLocalizations.of(context).failedToLoadPosts),
         itemBuilder: (context, item, index) => Padding(
@@ -282,10 +291,12 @@ class PostTimelineSliver extends StatelessWidget {
     super.key,
     required this.state,
     required this.fetchNextPage,
+    this.onRetryFirstPage,
   });
 
   final PagingState<Object, Post> state;
   final VoidCallback fetchNextPage;
+  final VoidCallback? onRetryFirstPage;
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +305,7 @@ class PostTimelineSliver extends StatelessWidget {
       fetchNextPage: fetchNextPage,
       builderDelegate: defaultPagedChildBuilderDelegate<Post>(
         onRetry: fetchNextPage,
+        onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
         onEmpty: Text(AppLocalizations.of(context).noPosts),
         onError: Text(AppLocalizations.of(context).failedToLoadPosts),
         itemBuilder: (context, item, index) => Padding(

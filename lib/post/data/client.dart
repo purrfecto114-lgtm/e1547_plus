@@ -17,6 +17,9 @@ class PostClient {
     required this.traits,
     required this.identity,
     this.recommendationSeeds,
+    this.recommendationViewedIds,
+    this.recommendationMode,
+    this.recommendationFilterSeen,
     this.recommendationsEnabled,
     this.denylistEnabled,
   });
@@ -27,6 +30,16 @@ class PostClient {
   final ValueNotifier<Traits> traits;
   final Identity identity;
   final Future<List<RecommendationSeed>> Function()? recommendationSeeds;
+
+  /// Post IDs from local browsing history used to hide already-viewed items,
+  /// even when their full post payload is no longer in cache.
+  final Future<Set<int>> Function()? recommendationViewedIds;
+
+  /// Active 3-tier balance between familiar taste and discovering new artists.
+  final RecommendationMode Function()? recommendationMode;
+
+  /// Whether local browsing history posts are excluded from recommendations.
+  final bool Function()? recommendationFilterSeen;
 
   /// Whether the personalized feed answers the settings' own switch.
   final bool Function()? recommendationsEnabled;

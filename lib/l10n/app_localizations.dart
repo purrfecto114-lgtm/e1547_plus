@@ -401,18 +401,6 @@ abstract class AppLocalizations {
   /// **'User'**
   String get sectionUser;
 
-  /// No description provided for @sectionAppearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get sectionAppearance;
-
-  /// No description provided for @sectionInteractions.
-  ///
-  /// In en, this message translates to:
-  /// **'Interactions'**
-  String get sectionInteractions;
-
   /// No description provided for @sectionSecurity.
   ///
   /// In en, this message translates to:

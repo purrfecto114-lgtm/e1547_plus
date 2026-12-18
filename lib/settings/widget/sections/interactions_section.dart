@@ -7,22 +7,20 @@ import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 
-/// The tiles that shape how posts are loaded and interacted with.
+/// Interaction gestures, clipboard helpers, and download location settings.
 class SettingsInteractionsSection extends StatelessWidget {
   const SettingsInteractionsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    Settings settings = context.watch<Settings>();
+    final Settings settings = context.watch<Settings>();
     final l10n = AppLocalizations.of(context);
     return Column(
-      // stretch keeps the section header pinned to the list edge instead
-      // of letting the column center its narrower children.
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
           indent: SectionHeader.listTileIndent,
-          title: l10n.sectionInteractions,
+          title: l10n.sectionInteractionsDownloads,
         ),
         if (!Platform.isIOS)
           ValueListenableBuilder<String?>(
@@ -34,7 +32,7 @@ class SettingsInteractionsSection extends StatelessWidget {
                   : null,
               leading: const Icon(Icons.folder),
               onTap: () async {
-                String? result = await FileDownloader.pickDirectory(
+                final String? result = await FileDownloader.pickDirectory(
                   initial: value,
                 );
                 if (result != null) {
@@ -66,17 +64,6 @@ class SettingsInteractionsSection extends StatelessWidget {
             onChanged: (value) => settings.swipeToClose.value = value,
           ),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.muteVideos,
-          builder: (context, value, child) => SwitchListTile(
-            title: Text(l10n.settingsVideoVolume),
-            subtitle: Text(value ? l10n.videoMuted : l10n.videoWithSound),
-            secondary: Icon(value ? Icons.volume_off : Icons.volume_up),
-            value: value,
-            onChanged: (value) => settings.muteVideos.value = value,
-          ),
-        ),
-        const AutoLoadVideosTile(),
         ValueListenableBuilder<bool>(
           valueListenable: settings.clipboardLinkDetection,
           builder: (context, value, child) => SwitchListTile(

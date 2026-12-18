@@ -536,6 +536,21 @@ class TranslationController extends ChangeNotifier {
     _error = null;
   }
 
+  /// Cancels all in-flight translation requests while keeping already
+  /// completed translations and the current enabled state intact.
+  void cancelPending() {
+    if (!translating &&
+        _tokensByEpoch.isEmpty &&
+        _pendingRegistration.isEmpty) {
+      return;
+    }
+    _pendingRegistration.clear();
+    _retireRuns();
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
   /// Cancels the engine requests of every run in flight.
   void _cancelRunTokens() {
     for (final tokens in _tokensByEpoch.values) {

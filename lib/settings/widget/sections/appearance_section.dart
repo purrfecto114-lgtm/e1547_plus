@@ -6,22 +6,20 @@ import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 
-/// The look and feel tiles of the settings page.
+/// Display, language, translation, handedness, and eye-care settings.
 class SettingsAppearanceSection extends StatelessWidget {
   const SettingsAppearanceSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    Settings settings = context.watch<Settings>();
+    final Settings settings = context.watch<Settings>();
     final l10n = AppLocalizations.of(context);
     return Column(
-      // stretch keeps the section header pinned to the list edge instead
-      // of letting the column center its narrower children.
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
           indent: SectionHeader.listTileIndent,
-          title: l10n.sectionAppearance,
+          title: l10n.sectionDisplay,
         ),
         ValueListenableBuilder<AppTheme>(
           valueListenable: settings.theme,
@@ -32,7 +30,6 @@ class SettingsAppearanceSection extends StatelessWidget {
             onTap: () => showPickerDialog<AppTheme>(
               context: context,
               title: l10n.settingsTheme,
-              // the swatches carry the state, so no check mark is drawn
               options: [
                 for (final theme in AppTheme.values)
                   PickerOption(
@@ -75,116 +72,30 @@ class SettingsAppearanceSection extends StatelessWidget {
                 for (final language in appLanguages)
                   PickerOption(value: language.value, label: language.label),
               ],
-              // null is a legitimate pick here (system default), so the
-              // assignment rides onSelected instead of the dismissible
-              // future, where it would be indistinguishable from backing
-              // out of the dialog.
               onSelected: (language) => settings.language.value = language,
             ),
           ),
         ),
-        ValueListenableBuilder<TileSize>(
-          valueListenable: settings.tileSize,
-          builder: (context, value, child) => ListTile(
-            title: Text(l10n.thumbnailSize),
-            subtitle: Text(value.localizedTitle(context)),
-            leading: const Icon(Icons.grid_view_outlined),
-            onTap: () => showPickerDialog<TileSize>(
-              context: context,
-              title: l10n.thumbnailSize,
-              selected: value,
-              options: [
-                for (final size in TileSize.values)
-                  PickerOption(
-                    value: size,
-                    label: size.localizedTitle(context),
-                  ),
-              ],
-              onSelected: (size) => settings.tileSize.value = size,
+        if (PlatformCapabilities.hasTranslation)
+          ListTile(
+            leading: const Icon(Icons.swap_horiz),
+            title: Text(l10n.settingsTranslation),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const TranslationSection(),
+              ),
             ),
           ),
-        ),
-        ValueListenableBuilder<GridDensity>(
-          valueListenable: settings.gridDensity,
-          builder: (context, value, child) => ListTile(
-            title: Text(l10n.gridDensity),
-            subtitle: Text(value.localizedTitle(context)),
-            leading: const Icon(Icons.view_week_outlined),
-            onTap: () => showPickerDialog<GridDensity>(
-              context: context,
-              title: l10n.gridDensity,
-              selected: value,
-              options: [
-                for (final density in GridDensity.values)
-                  PickerOption(
-                    value: density,
-                    label: density.localizedTitle(context),
-                  ),
-              ],
-              onSelected: (density) => settings.gridDensity.value = density,
+        ValueListenableBuilder<Handedness>(
+          valueListenable: settings.handedness,
+          builder: (context, value, child) => ValueListenableBuilder<bool>(
+            valueListenable: settings.layoutMirror,
+            builder: (context, mirror, child) => HandednessSettingsTile(
+              state: value,
+              onChange: (value) => settings.handedness.value = value,
+              mirror: mirror,
+              onMirrorChange: (value) => settings.layoutMirror.value = value,
             ),
-          ),
-        ),
-        ValueListenableBuilder<ThumbnailQuality>(
-          valueListenable: settings.thumbnailQuality,
-          builder: (context, value, child) => ListTile(
-            title: Text(l10n.thumbnailQuality),
-            subtitle: Text(value.localizedTitle(context)),
-            leading: const Icon(Icons.image_outlined),
-            onTap: () => showPickerDialog<ThumbnailQuality>(
-              context: context,
-              title: l10n.thumbnailQuality,
-              selected: value,
-              options: [
-                for (final quality in ThumbnailQuality.values)
-                  PickerOption(
-                    value: quality,
-                    label: quality.localizedTitle(context),
-                  ),
-              ],
-              onSelected: (quality) =>
-                  settings.thumbnailQuality.value = quality,
-            ),
-          ),
-        ),
-        ValueListenableBuilder<VideoResolution>(
-          valueListenable: settings.videoResolution,
-          builder: (context, value, child) => ListTile(
-            title: Text(l10n.videoQuality),
-            subtitle: Text(value.localizedTitle(context)),
-            leading: const Icon(Icons.video_settings),
-            onTap: () => showPickerDialog<VideoResolution>(
-              context: context,
-              title: l10n.videoQuality,
-              note: l10n.videoResNote,
-              selected: value,
-              options: [
-                for (final resolution in VideoResolution.values)
-                  PickerOption(
-                    value: resolution,
-                    label: resolution.localizedTitle(context),
-                  ),
-              ],
-              onSelected: (resolution) =>
-                  settings.videoResolution.value = resolution,
-            ),
-          ),
-        ),
-        ValueListenableBuilder<GridQuilt>(
-          valueListenable: settings.quilt,
-          builder: (context, value, child) => GridSettingsTile(
-            state: value,
-            onChange: (value) => settings.quilt.value = value,
-          ),
-        ),
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.showPostInfo,
-          builder: (context, value, child) => SwitchListTile(
-            title: Text(l10n.settingsPostInfo),
-            subtitle: Text(value ? l10n.postInfoShown : l10n.postInfoHidden),
-            secondary: const Icon(Icons.subtitles),
-            value: value,
-            onChanged: (value) => settings.showPostInfo.value = value,
           ),
         ),
         ValueListenableBuilder<bool>(
@@ -201,56 +112,123 @@ class SettingsAppearanceSection extends StatelessWidget {
           valueListenable: settings.eyeCare,
           builder: (context, eyeCareOn, child) {
             if (!eyeCareOn) return const SizedBox.shrink();
-            return ValueListenableBuilder<bool>(
-              valueListenable: settings.eyeCareCountdown,
-              builder: (context, value, child) => SwitchListTile(
-                title: Text(l10n.settingsEyeCareCountdown),
-                subtitle: Text(l10n.settingsEyeCareCountdownSubtitle),
-                secondary: const Icon(Icons.timer_outlined),
-                value: value,
-                onChanged: (v) => settings.eyeCareCountdown.value = v,
-              ),
+            return Column(
+              children: [
+                ValueListenableBuilder<int>(
+                  valueListenable: settings.eyeCareIntervalMinutes,
+                  builder: (context, minutes, child) {
+                    final int clamped = Settings.clampEyeCareInterval(minutes);
+                    return ListTile(
+                      leading: const Icon(Icons.schedule_outlined),
+                      title: Text(l10n.settingsEyeCareInterval),
+                      subtitle: Text(
+                        l10n.settingsEyeCareIntervalValue(clamped),
+                      ),
+                      onTap: () => showEyeCareIntervalDialog(context, settings),
+                    );
+                  },
+                ),
+                ValueListenableBuilder<bool>(
+                  valueListenable: settings.eyeCareCountdown,
+                  builder: (context, value, child) => SwitchListTile(
+                    title: Text(l10n.settingsEyeCareCountdown),
+                    subtitle: Text(l10n.settingsEyeCareCountdownSubtitle),
+                    secondary: const Icon(Icons.timer_outlined),
+                    value: value,
+                    onChanged: (v) => settings.eyeCareCountdown.value = v,
+                  ),
+                ),
+              ],
             );
           },
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.rotateVideosToAspect,
-          builder: (context, value, child) => SwitchListTile(
-            title: Text(l10n.settingsRotateVideos),
-            subtitle: Text(
-              value
-                  ? l10n.settingsRotateVideosOnHint
-                  : l10n.settingsRotateVideosOffHint,
-            ),
-            secondary: const Icon(Icons.screen_rotation),
-            value: value,
-            onChanged: (value) => settings.rotateVideosToAspect.value = value,
+      ],
+    );
+  }
+}
+
+/// Dialog letting the user pick a custom eye care reminder interval
+/// between [Settings.minEyeCareIntervalMinutes] and
+/// [Settings.maxEyeCareIntervalMinutes].
+Future<void> showEyeCareIntervalDialog(
+  BuildContext context,
+  Settings settings,
+) async {
+  final int initial = Settings.clampEyeCareInterval(
+    settings.eyeCareIntervalMinutes.value,
+  );
+  final int? selected = await showDialog<int>(
+    context: context,
+    builder: (dialogContext) => _EyeCareIntervalDialog(initialMinutes: initial),
+  );
+  if (selected != null) {
+    settings.eyeCareIntervalMinutes.value = Settings.clampEyeCareInterval(
+      selected,
+    );
+  }
+}
+
+class _EyeCareIntervalDialog extends StatefulWidget {
+  const _EyeCareIntervalDialog({required this.initialMinutes});
+
+  final int initialMinutes;
+
+  @override
+  State<_EyeCareIntervalDialog> createState() => _EyeCareIntervalDialogState();
+}
+
+class _EyeCareIntervalDialogState extends State<_EyeCareIntervalDialog> {
+  static const List<int> _presets = [10, 20, 30, 45, 60, 90, 120];
+  late int _minutes = widget.initialMinutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.settingsEyeCareInterval),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.settingsEyeCareIntervalValue(_minutes),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
+          Slider(
+            value: _minutes.toDouble(),
+            min: Settings.minEyeCareIntervalMinutes.toDouble(),
+            max: Settings.maxEyeCareIntervalMinutes.toDouble(),
+            divisions:
+                (Settings.maxEyeCareIntervalMinutes -
+                    Settings.minEyeCareIntervalMinutes) ~/
+                5,
+            label: '$_minutes min',
+            onChanged: (v) => setState(() => _minutes = v.round()),
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final preset in _presets)
+                ChoiceChip(
+                  label: Text('${preset}m'),
+                  selected: _minutes == preset,
+                  onSelected: (_) => setState(() => _minutes = preset),
+                ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.actionCancel),
         ),
-        ValueListenableBuilder<Handedness>(
-          valueListenable: settings.handedness,
-          builder: (context, value, child) => ValueListenableBuilder<bool>(
-            valueListenable: settings.layoutMirror,
-            builder: (context, mirror, child) => HandednessSettingsTile(
-              state: value,
-              onChange: (value) => settings.handedness.value = value,
-              mirror: mirror,
-              onMirrorChange: (value) => settings.layoutMirror.value = value,
-            ),
-          ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_minutes),
+          child: Text(l10n.actionOk),
         ),
-        // iOS 14 runs without the translation feature: no entry, no
-        // section, nothing to configure.
-        if (PlatformCapabilities.hasTranslation)
-          ListTile(
-            leading: const Icon(Icons.swap_horiz),
-            title: Text(l10n.settingsTranslation),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const TranslationSection(),
-              ),
-            ),
-          ),
       ],
     );
   }
