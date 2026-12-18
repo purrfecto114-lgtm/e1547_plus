@@ -196,6 +196,12 @@ class _EyeCareOverlayState extends State<EyeCareOverlay>
       });
       return;
     }
+    // A zero test interval must not blink in a loop: stop instead of
+    // re-arming when there is nothing to count down.
+    if (widget.interval! <= Duration.zero) {
+      setState(() => _blinking = false);
+      return;
+    }
     _remaining = _effectiveInterval();
     setState(() => _blinking = false);
     _arm();

@@ -2942,4 +2942,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'Не удалось установить.';
+
+  @override
+  String get sectionRecommendations => 'Рекомендации';
+
+  @override
+  String get sectionDisplay => 'Экран и язык';
+
+  @override
+  String get sectionMedia => 'Сетка и медиа';
+
+  @override
+  String get sectionInteractionsDownloads => 'Взаимодействия и загрузки';
 }

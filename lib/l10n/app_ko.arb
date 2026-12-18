@@ -2689,5 +2689,9 @@
   "updaterErrorSignature": "다운로드한 패키지가 다른 키로 서명되어 이 앱 위에 설치할 수 없습니다.",
   "updaterErrorNoInstaller": "이 기기에서는 패키지 설치 관리자를 사용할 수 없습니다.",
   "updaterErrorFileMissing": "다운로드한 파일이 사라졌습니다. 다시 다운로드하세요.",
-  "updaterErrorInstall": "설치에 실패했습니다."
+  "updaterErrorInstall": "설치에 실패했습니다.",
+  "sectionRecommendations": "추천",
+  "sectionDisplay": "화면 및 언어",
+  "sectionMedia": "그리드 및 미디어",
+  "sectionInteractionsDownloads": "상호작용 및 다운로드"
 }

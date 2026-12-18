@@ -2913,4 +2913,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'A instalação falhou.';
+
+  @override
+  String get sectionRecommendations => 'Recomendações';
+
+  @override
+  String get sectionDisplay => 'Exibição e idioma';
+
+  @override
+  String get sectionMedia => 'Grade e mídia';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interações e downloads';
 }

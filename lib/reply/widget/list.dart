@@ -38,6 +38,7 @@ class SliverReplyList extends StatelessWidget {
         fetchNextPage: fetchNextPage,
         builderDelegate: defaultPagedChildBuilderDelegate(
           onRetry: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
           itemBuilder: (context, item, index) => ReplyTile(reply: item),
           onEmpty: Text(AppLocalizations.of(context).noComments),
           onError: Text(AppLocalizations.of(context).failedToLoadComments),

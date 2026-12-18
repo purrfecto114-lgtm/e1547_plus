@@ -185,7 +185,7 @@ class PostDetailTranslationFab extends StatelessWidget {
                     title: Text(l10n.translationTranslating),
                     trailing: TextButton.icon(
                       icon: const Icon(Icons.close, size: 18),
-                      label: Text(l10n.translationCancel),
+                      label: Text(l10n.actionCancel),
                       onPressed: controller.cancelPending,
                     ),
                   ),

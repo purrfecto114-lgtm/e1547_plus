@@ -894,5 +894,9 @@
   "updaterErrorSignature": "Das geladene Paket ist mit einem anderen Schlüssel signiert und kann diese App nicht ersetzen.",
   "updaterErrorNoInstaller": "Auf diesem Gerät ist kein Paket-Installationsprogramm verfügbar.",
   "updaterErrorFileMissing": "Die geladene Datei ist verschwunden. Lade sie erneut.",
-  "updaterErrorInstall": "Die Installation ist fehlgeschlagen."
+  "updaterErrorInstall": "Die Installation ist fehlgeschlagen.",
+  "sectionRecommendations": "Empfehlungen",
+  "sectionDisplay": "Anzeige & Sprache",
+  "sectionMedia": "Raster & Medien",
+  "sectionInteractionsDownloads": "Interaktionen & Downloads"
 }

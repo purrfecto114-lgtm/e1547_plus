@@ -894,5 +894,9 @@
   "updaterErrorSignature": "Le paquet téléchargé est signé avec une autre clé et ne peut pas remplacer cette application.",
   "updaterErrorNoInstaller": "Aucun programme d’installation de paquets n’est disponible sur cet appareil.",
   "updaterErrorFileMissing": "Le fichier téléchargé a disparu. Télécharge-le à nouveau.",
-  "updaterErrorInstall": "L’installation a échoué."
+  "updaterErrorInstall": "L’installation a échoué.",
+  "sectionRecommendations": "Recommandations",
+  "sectionDisplay": "Affichage et langue",
+  "sectionMedia": "Grille et médias",
+  "sectionInteractionsDownloads": "Interactions et téléchargements"
 }

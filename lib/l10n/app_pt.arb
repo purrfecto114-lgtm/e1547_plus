@@ -894,5 +894,9 @@
   "updaterErrorSignature": "O pacote baixado está assinado com uma chave diferente e não pode ser instalado sobre este app.",
   "updaterErrorNoInstaller": "Nenhum instalador de pacotes está disponível neste dispositivo.",
   "updaterErrorFileMissing": "O arquivo baixado sumiu. Baixe novamente.",
-  "updaterErrorInstall": "A instalação falhou."
+  "updaterErrorInstall": "A instalação falhou.",
+  "sectionRecommendations": "Recomendações",
+  "sectionDisplay": "Exibição e idioma",
+  "sectionMedia": "Grade e mídia",
+  "sectionInteractionsDownloads": "Interações e downloads"
 }

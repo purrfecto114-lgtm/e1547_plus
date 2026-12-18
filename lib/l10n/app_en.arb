@@ -2889,5 +2889,9 @@
   "updaterErrorFileMissing": "The downloaded file is gone. Download it again.",
   "@updaterErrorFileMissing": {},
   "updaterErrorInstall": "The install failed.",
-  "@updaterErrorInstall": {}
+  "@updaterErrorInstall": {},
+  "sectionRecommendations": "Recommendations",
+  "sectionDisplay": "Display & Language",
+  "sectionMedia": "Grid & Media",
+  "sectionInteractionsDownloads": "Interactions & Downloads"
 }

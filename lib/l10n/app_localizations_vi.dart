@@ -2888,4 +2888,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'Cài đặt thất bại.';
+
+  @override
+  String get sectionRecommendations => 'Đề xuất';
+
+  @override
+  String get sectionDisplay => 'Hiển thị và ngôn ngữ';
+
+  @override
+  String get sectionMedia => 'Lưới và phương tiện';
+
+  @override
+  String get sectionInteractionsDownloads => 'Tương tác và tải xuống';
 }

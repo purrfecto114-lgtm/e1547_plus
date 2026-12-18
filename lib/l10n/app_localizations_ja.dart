@@ -2819,4 +2819,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'インストールに失敗しました。';
+
+  @override
+  String get sectionRecommendations => 'おすすめ';
+
+  @override
+  String get sectionDisplay => '表示と言語';
+
+  @override
+  String get sectionMedia => 'グリッドとメディア';
+
+  @override
+  String get sectionInteractionsDownloads => '操作とダウンロード';
 }

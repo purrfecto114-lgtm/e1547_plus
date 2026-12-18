@@ -2689,5 +2689,9 @@
   "updaterErrorSignature": "Pobrana paczka jest podpisana innym kluczem i nie może zastąpić tej aplikacji.",
   "updaterErrorNoInstaller": "Na tym urządzeniu nie ma instalatora pakietów.",
   "updaterErrorFileMissing": "Pobrany plik zniknął. Pobierz go ponownie.",
-  "updaterErrorInstall": "Instalacja nie powiodła się."
+  "updaterErrorInstall": "Instalacja nie powiodła się.",
+  "sectionRecommendations": "Rekomendacje",
+  "sectionDisplay": "Wyświetlanie i język",
+  "sectionMedia": "Siatka i multimedia",
+  "sectionInteractionsDownloads": "Interakcje i pobieranie"
 }

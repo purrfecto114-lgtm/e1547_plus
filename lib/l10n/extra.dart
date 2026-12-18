@@ -142,11 +142,6 @@ extension AppLocalizationsExtra on AppLocalizations {
   String get collectionsEmptyPosts =>
       _isZh ? '此收藏集暂无作品' : 'This collection is empty';
 
-  String get sectionRecommendations => _isZh ? '首页推荐' : 'Recommendations';
-  String get sectionDisplay => _isZh ? '显示与语言' : 'Display & Language';
-  String get sectionMedia => _isZh ? '网格与媒体' : 'Grid & Media';
-  String get sectionInteractionsDownloads =>
-      _isZh ? '交互与下载' : 'Interactions & Downloads';
   String get settingsSearchTooltip => _isZh ? '搜索设置' : 'Search settings';
   String get settingsSearchHint =>
       _isZh ? '搜索设置项，如 推荐 / 视频 / 护眼 / 缓存' : 'Search settings...';
@@ -177,7 +172,6 @@ extension AppLocalizationsExtra on AppLocalizations {
       ? '推荐中可能再次出现已浏览过的作品'
       : 'Previously viewed posts may reappear in recommendations';
 
-  String get translationCancel => _isZh ? '取消' : 'Cancel';
   String get translationTempSwitchTitle =>
       _isZh ? '临时切换翻译模型' : 'Switch engine temporarily';
   String get translationTempSwitchHint => _isZh

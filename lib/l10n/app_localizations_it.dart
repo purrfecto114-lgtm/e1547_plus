@@ -2910,4 +2910,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'L’installazione non è riuscita.';
+
+  @override
+  String get sectionRecommendations => 'Consigliati';
+
+  @override
+  String get sectionDisplay => 'Schermo e lingua';
+
+  @override
+  String get sectionMedia => 'Griglia e media';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interazioni e download';
 }

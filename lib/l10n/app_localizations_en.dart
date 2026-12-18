@@ -2895,4 +2895,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'The install failed.';
+
+  @override
+  String get sectionRecommendations => 'Recommendations';
+
+  @override
+  String get sectionDisplay => 'Display & Language';
+
+  @override
+  String get sectionMedia => 'Grid & Media';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interactions & Downloads';
 }

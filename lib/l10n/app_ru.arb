@@ -894,5 +894,9 @@
   "updaterErrorSignature": "Скачанный пакет подписан другим ключом и не может заменить это приложение.",
   "updaterErrorNoInstaller": "На этом устройстве нет установщика пакетов.",
   "updaterErrorFileMissing": "Скачанный файл исчез. Скачайте его заново.",
-  "updaterErrorInstall": "Не удалось установить."
+  "updaterErrorInstall": "Не удалось установить.",
+  "sectionRecommendations": "Рекомендации",
+  "sectionDisplay": "Экран и язык",
+  "sectionMedia": "Сетка и медиа",
+  "sectionInteractionsDownloads": "Взаимодействия и загрузки"
 }

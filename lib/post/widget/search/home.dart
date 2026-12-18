@@ -35,49 +35,64 @@ class HomePage extends StatelessWidget {
                 .traits
                 .value
                 .copyWith(homeTags: value.tags ?? ''),
-            builder: (context, _) => PostPageHistoryConnector(
-              child: PostPageQueryBuilder(
-                builder: (context, state, query) => SelectionLayout<Post>(
-                  items: state.data?.pages.expand((p) => p).toList(),
-                  keyOf: (post) => post.id,
-                  child: AdaptiveScaffold(
-                    appBar: const PostSelectionAppBar(
-                      child: DefaultAppBar(
-                        title: AppIcon(),
-                        centerTitle: true,
-                        leading: FollowUnseenDrawerButton(),
-                        actions: [
-                          PostsPageFilterButton(),
-                          PostsContextDrawerButton(),
-                        ],
-                      ),
-                    ),
-                    floatingActionButton: const PostsPageFab(),
-                    drawer: const RouterDrawer(),
-                    endDrawer: ContextDrawer(
-                      title: Text(AppLocalizations.of(context).postsTitle),
-                      children: [
-                        const DrawerDenySwitch(),
-                        // The footer's own jump control hides behind the
-                        // list's infinite scrolling, so the drawer keeps a
-                        // copy of it within reach — the search page and the
-                        // pools carry the same one.
-                        DrawerPageJumper(state: state, query: query),
-                        DrawerTagCounter(
-                          posts: state.data?.pages.expand((p) => p).toList(),
-                          error: state.error,
+            builder: (context, _) {
+              // The recommended feed's query key encodes the mode and the
+              // seen-filter: rebuilding on their notifiers swaps the key
+              // and refreshes the mounted feed as soon as the settings
+              // change, without leaving the page.
+              final settings = context.read<Settings>();
+              return ListenableBuilder(
+                listenable: Listenable.merge([
+                  settings.recommendationMode,
+                  settings.recommendationFilterSeen,
+                ]),
+                builder: (context, _) => PostPageHistoryConnector(
+                  child: PostPageQueryBuilder(
+                    builder: (context, state, query) => SelectionLayout<Post>(
+                      items: state.data?.pages.expand((p) => p).toList(),
+                      keyOf: (post) => post.id,
+                      child: AdaptiveScaffold(
+                        appBar: const PostSelectionAppBar(
+                          child: DefaultAppBar(
+                            title: AppIcon(),
+                            centerTitle: true,
+                            leading: FollowUnseenDrawerButton(),
+                            actions: [
+                              PostsPageFilterButton(),
+                              PostsContextDrawerButton(),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                    body: LimitedWidthLayout(
-                      child: TileLayout(
-                        child: PostList(state: state, query: query),
+                        floatingActionButton: const PostsPageFab(),
+                        drawer: const RouterDrawer(),
+                        endDrawer: ContextDrawer(
+                          title: Text(AppLocalizations.of(context).postsTitle),
+                          children: [
+                            const DrawerDenySwitch(),
+                            // The footer's own jump control hides behind the
+                            // list's infinite scrolling, so the drawer keeps a
+                            // copy of it within reach — the search page and the
+                            // pools carry the same one.
+                            DrawerPageJumper(state: state, query: query),
+                            DrawerTagCounter(
+                              posts: state.data?.pages
+                                  .expand((p) => p)
+                                  .toList(),
+                              error: state.error,
+                            ),
+                          ],
+                        ),
+                        body: LimitedWidthLayout(
+                          child: TileLayout(
+                            child: PostList(state: state, query: query),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),

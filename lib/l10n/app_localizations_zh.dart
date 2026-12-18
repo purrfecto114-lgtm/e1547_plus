@@ -2797,6 +2797,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => '安装失败。';
+
+  @override
+  String get sectionRecommendations => '首页推荐';
+
+  @override
+  String get sectionDisplay => '显示与语言';
+
+  @override
+  String get sectionMedia => '网格与媒体';
+
+  @override
+  String get sectionInteractionsDownloads => '交互与下载';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5591,4 +5603,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updaterErrorInstall => '安裝失敗。';
+
+  @override
+  String get sectionRecommendations => '首頁推薦';
+
+  @override
+  String get sectionDisplay => '顯示與語言';
+
+  @override
+  String get sectionMedia => '網格與媒體';
+
+  @override
+  String get sectionInteractionsDownloads => '互動與下載';
 }

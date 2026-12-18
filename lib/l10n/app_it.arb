@@ -2689,5 +2689,9 @@
   "updaterErrorSignature": "Il pacchetto scaricato è firmato con una chiave diversa e non può sostituire questa app.",
   "updaterErrorNoInstaller": "Nessun programma di installazione di pacchetti disponibile su questo dispositivo.",
   "updaterErrorFileMissing": "Il file scaricato è scomparso. Scaricalo di nuovo.",
-  "updaterErrorInstall": "L’installazione non è riuscita."
+  "updaterErrorInstall": "L’installazione non è riuscita.",
+  "sectionRecommendations": "Consigliati",
+  "sectionDisplay": "Schermo e lingua",
+  "sectionMedia": "Griglia e media",
+  "sectionInteractionsDownloads": "Interazioni e download"
 }

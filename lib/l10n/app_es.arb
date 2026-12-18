@@ -894,5 +894,9 @@
   "updaterErrorSignature": "El paquete descargado está firmado con una clave distinta y no puede instalarse sobre esta app.",
   "updaterErrorNoInstaller": "No hay ningún instalador de paquetes disponible en este dispositivo.",
   "updaterErrorFileMissing": "El archivo descargado ya no está. Descárgalo de nuevo.",
-  "updaterErrorInstall": "La instalación falló."
+  "updaterErrorInstall": "La instalación falló.",
+  "sectionRecommendations": "Recomendaciones",
+  "sectionDisplay": "Pantalla e idioma",
+  "sectionMedia": "Cuadrícula y multimedia",
+  "sectionInteractionsDownloads": "Interacciones y descargas"
 }

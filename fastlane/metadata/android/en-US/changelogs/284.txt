@@ -1,0 +1,1 @@
+The home feed gains focused, balanced and explore recommendation modes plus a viewed-post filter, the eye-care reminder grows a custom interval with a rest card and snooze, settings become searchable, and the about version opens a diagnostics page. Translate can switch engines per page, and failed first pages retry properly everywhere.

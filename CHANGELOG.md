@@ -1,5 +1,34 @@
 # Changelog
 
+## [22.13.0-rc.4] - 2026-12-18
+
+### Added
+- the home feed answers a three-way recommendation mode — focused,
+  balanced and explore — and a filter that hides posts you already
+  viewed, both in a new recommendations settings section
+- the eye-care reminder grows a custom interval (10-120 minutes), a
+  rest card after each blink with a 5-minute snooze, and a countdown
+  that no longer rounds back up after pausing (issue #45)
+- the settings page gains search: every preference is reachable by
+  typing, in Chinese or English
+- tapping the version on the about page opens a diagnostics page with
+  app, system, display and preference facts for bug reports
+- the translate menu can switch engines for this page only, without
+  touching the global setting, and can cancel in-flight translations
+
+### Changed
+- followed artists feed the engine's author weights directly, and
+  every page of the feed blends top-ranked discovery posts under the
+  mode's share
+
+### Fixed
+- the browsing-history seeds of the recommendation profile were never
+  collected: a regex sent to a plain-text filter matched nothing, so
+  history-based taste was silently missing
+- a failed first page now retries the whole query instead of a no-op
+  next-page call, across post, pool, comment, topic, reply, follow and
+  history lists
+
 ## [22.13.0-rc.3] - 2026-12-17
 
 ### Added
@@ -3503,3 +3532,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.1+280...22.13.0-rc.2+282
 [22.13.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0-rc.1+280
 [22.13.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.2+282...22.13.0-rc.3+283
+[22.13.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.3+283...22.13.0-rc.4+284

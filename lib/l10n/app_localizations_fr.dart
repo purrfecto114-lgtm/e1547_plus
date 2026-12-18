@@ -2927,4 +2927,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'L’installation a échoué.';
+
+  @override
+  String get sectionRecommendations => 'Recommandations';
+
+  @override
+  String get sectionDisplay => 'Affichage et langue';
+
+  @override
+  String get sectionMedia => 'Grille et médias';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interactions et téléchargements';
 }

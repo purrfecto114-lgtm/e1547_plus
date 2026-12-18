@@ -93,10 +93,14 @@ class Client with Disposable {
   Future<Set<int>> _collectViewedPostIds() async {
     final Set<int> viewed = {};
     try {
+      // Best-effort: one recent page of post-view history. Older entries
+      // beyond the cap may reappear in recommendations.
+      // The link parameter takes plain text (the server layer wraps it in
+      // an escaped regex), so only categories and types may be used here;
+      // the post id is recovered by the plain regex below.
       final List<History> recent = await histories.page(
         limit: 500,
         query: const HistoryParams(
-          link: r'/posts/\d+',
           categories: {HistoryCategory.items},
           types: {HistoryType.posts},
         ).toQuery(),
@@ -127,10 +131,12 @@ class Client with Disposable {
           item.tags,
         ).keys.where((t) => !t.contains(':') && !t.startsWith('-')).toList();
         if (tokens.isEmpty) continue;
+        // Follow entries track artists: filing them under 'artist' feeds
+        // the engine's author weights instead of the generic tag pool.
         seeds.add(
           RecommendationSeed(
             source: RecommendationSignalSource.followed,
-            tagsByCategory: {'general': tokens},
+            tagsByCategory: {'artist': tokens},
             interactedAt: item.updated,
           ),
         );
@@ -142,8 +148,9 @@ class Client with Disposable {
     try {
       final List<History> recent = await histories.page(
         limit: 120,
+        // The link parameter takes plain text (escaped into a literal
+        // regex by the server layer), so it must not carry regex syntax.
         query: const HistoryParams(
-          link: r'/posts/\d+',
           categories: {HistoryCategory.items},
           types: {HistoryType.posts},
         ).toQuery(),

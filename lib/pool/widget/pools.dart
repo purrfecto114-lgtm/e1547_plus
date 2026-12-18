@@ -119,6 +119,7 @@ class PoolGrid extends StatelessWidget {
                     crossAxisSpacing: 8,
                     builderDelegate: defaultPagedChildBuilderDelegate<Pool>(
                       onRetry: query.getNextPage,
+                      onRetryFirstPage: query.invalidate,
                       itemBuilder: (context, item, index) =>
                           ImageCacheSizeProvider(
                             size: TileLayout.of(context).tileSize * 2,

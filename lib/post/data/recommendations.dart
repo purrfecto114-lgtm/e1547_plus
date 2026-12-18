@@ -378,28 +378,36 @@ class LocalRecommendationEngine {
     }
     diversified.sort((a, b) => b.score.compareTo(a.score));
 
-    // Apply soft per-page artist cap: defer excess posts behind diverse ones.
+    return _applyArtistPageCap(diversified.map((e) => e.post).toList(), mode);
+  }
+
+  /// Applies the mode's soft per-page artist cap: the first
+  /// [RecommendationMode.maxPostsPerArtistPerPage] posts of each artist keep
+  /// their position, extras are deferred behind the capped ones.
+  static List<Post> _applyArtistPageCap(
+    List<Post> posts,
+    RecommendationMode mode,
+  ) {
     final Map<String, int> pageCounts = {};
     final List<Post> primary = [];
     final List<Post> overflow = [];
-    for (final item in diversified) {
-      final List<String> artists = item.post.tags['artist'] ?? const [];
+    for (final Post post in posts) {
+      final List<String> artists = post.tags['artist'] ?? const [];
       final bool exceedsCap = artists.any(
         (artist) =>
             (pageCounts[artist.toLowerCase()] ?? 0) >=
             mode.maxPostsPerArtistPerPage,
       );
       if (exceedsCap) {
-        overflow.add(item.post);
+        overflow.add(post);
       } else {
-        primary.add(item.post);
+        primary.add(post);
         for (final String artist in artists) {
           final String key = artist.toLowerCase();
           pageCounts[key] = (pageCounts[key] ?? 0) + 1;
         }
       }
     }
-
     return [...primary, ...overflow];
   }
 
@@ -440,6 +448,9 @@ class LocalRecommendationEngine {
       }
     }
 
-    return result;
+    // The cap must hold over the blended page, not just each pool alone:
+    // discovery posts by an artist already capped in the personal pool
+    // defer behind the diverse ones too.
+    return _applyArtistPageCap(result, mode);
   }
 }

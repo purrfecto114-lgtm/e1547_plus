@@ -2949,4 +2949,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'Instalacja nie powiodła się.';
+
+  @override
+  String get sectionRecommendations => 'Rekomendacje';
+
+  @override
+  String get sectionDisplay => 'Wyświetlanie i język';
+
+  @override
+  String get sectionMedia => 'Siatka i multimedia';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interakcje i pobieranie';
 }

@@ -59,6 +59,7 @@ class FollowsBookmarkPage extends StatelessWidget {
                           fetchNextPage: query.getNextPage,
                           builderDelegate: defaultPagedChildBuilderDelegate(
                             onRetry: query.getNextPage,
+                            onRetryFirstPage: query.invalidate,
                             itemBuilder: (context, item, index) =>
                                 FollowTile(follow: item),
                             onEmpty: Text(

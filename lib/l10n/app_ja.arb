@@ -894,5 +894,9 @@
   "updaterErrorSignature": "ダウンロードしたパッケージは別の鍵で署名されており、このアプリの上にインストールできません。",
   "updaterErrorNoInstaller": "このデバイスではパッケージインストーラーを利用できません。",
   "updaterErrorFileMissing": "ダウンロードしたファイルが見つかりません。もう一度ダウンロードしてください。",
-  "updaterErrorInstall": "インストールに失敗しました。"
+  "updaterErrorInstall": "インストールに失敗しました。",
+  "sectionRecommendations": "おすすめ",
+  "sectionDisplay": "表示と言語",
+  "sectionMedia": "グリッドとメディア",
+  "sectionInteractionsDownloads": "操作とダウンロード"
 }

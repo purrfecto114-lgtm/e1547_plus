@@ -203,7 +203,7 @@ class _EyeCareIntervalDialogState extends State<_EyeCareIntervalDialog> {
                 (Settings.maxEyeCareIntervalMinutes -
                     Settings.minEyeCareIntervalMinutes) ~/
                 5,
-            label: '$_minutes min',
+            label: '$_minutes',
             onChanged: (v) => setState(() => _minutes = v.round()),
           ),
           Wrap(
@@ -212,7 +212,7 @@ class _EyeCareIntervalDialogState extends State<_EyeCareIntervalDialog> {
             children: [
               for (final preset in _presets)
                 ChoiceChip(
-                  label: Text('${preset}m'),
+                  label: Text('$preset'),
                   selected: _minutes == preset,
                   onSelected: (_) => setState(() => _minutes = preset),
                 ),

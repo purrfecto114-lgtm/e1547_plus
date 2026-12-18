@@ -2689,5 +2689,9 @@
   "updaterErrorSignature": "Gói đã tải được ký bằng khóa khác nên không thể cài đè lên ứng dụng này.",
   "updaterErrorNoInstaller": "Thiết bị này không có trình cài đặt gói.",
   "updaterErrorFileMissing": "Tệp đã tải không còn nữa. Hãy tải lại.",
-  "updaterErrorInstall": "Cài đặt thất bại."
+  "updaterErrorInstall": "Cài đặt thất bại.",
+  "sectionRecommendations": "Đề xuất",
+  "sectionDisplay": "Hiển thị và ngôn ngữ",
+  "sectionMedia": "Lưới và phương tiện",
+  "sectionInteractionsDownloads": "Tương tác và tải xuống"
 }

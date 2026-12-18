@@ -2835,4 +2835,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => '설치에 실패했습니다.';
+
+  @override
+  String get sectionRecommendations => '추천';
+
+  @override
+  String get sectionDisplay => '화면 및 언어';
+
+  @override
+  String get sectionMedia => '그리드 및 미디어';
+
+  @override
+  String get sectionInteractionsDownloads => '상호작용 및 다운로드';
 }

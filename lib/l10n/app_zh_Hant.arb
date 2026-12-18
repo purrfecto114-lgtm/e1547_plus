@@ -894,5 +894,9 @@
   "updaterErrorSignature": "下載的安裝包簽名與目前應用不一致，無法覆蓋安裝。",
   "updaterErrorNoInstaller": "此裝置上沒有可用的套件安裝器。",
   "updaterErrorFileMissing": "下載的檔案已不存在，請重新下載。",
-  "updaterErrorInstall": "安裝失敗。"
+  "updaterErrorInstall": "安裝失敗。",
+  "sectionRecommendations": "首頁推薦",
+  "sectionDisplay": "顯示與語言",
+  "sectionMedia": "網格與媒體",
+  "sectionInteractionsDownloads": "互動與下載"
 }

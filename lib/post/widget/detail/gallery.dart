@@ -98,6 +98,7 @@ class _PostDetailGalleryState extends State<PostDetailGallery>
                 fetchNextPage: query.getNextPage,
                 builderDelegate: defaultPagedChildBuilderDelegate<Post>(
                   onRetry: query.getNextPage,
+                  onRetryFirstPage: query.invalidate,
                   pageBuilder: (context, child) => Scaffold(
                     appBar: const TransparentAppBar(child: DefaultAppBar()),
                     body: child,

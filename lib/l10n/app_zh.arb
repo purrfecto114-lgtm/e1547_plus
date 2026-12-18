@@ -894,5 +894,9 @@
   "updaterErrorSignature": "下载的安装包签名与当前应用不一致，无法覆盖安装。",
   "updaterErrorNoInstaller": "此设备上没有可用的包安装器。",
   "updaterErrorFileMissing": "下载的文件已不存在，请重新下载。",
-  "updaterErrorInstall": "安装失败。"
+  "updaterErrorInstall": "安装失败。",
+  "sectionRecommendations": "首页推荐",
+  "sectionDisplay": "显示与语言",
+  "sectionMedia": "网格与媒体",
+  "sectionInteractionsDownloads": "交互与下载"
 }

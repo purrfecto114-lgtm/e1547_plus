@@ -97,6 +97,7 @@ class FollowsSubscriptionsPage extends StatelessWidget {
                             addAutomaticKeepAlives: false,
                             builderDelegate: defaultPagedChildBuilderDelegate(
                               onRetry: query.getNextPage,
+                              onRetryFirstPage: query.invalidate,
                               itemBuilder: (context, item, index) => FollowTile(
                                 key: ValueKey('follow-${item.id}'),
                                 follow: item,

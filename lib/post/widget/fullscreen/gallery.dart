@@ -110,6 +110,7 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                     },
                     builderDelegate: defaultPagedChildBuilderDelegate(
                       onRetry: query.getNextPage,
+                      onRetryFirstPage: query.invalidate,
                       itemBuilder: (context, item, index) =>
                           PostFullscreen(post: item),
                     ),

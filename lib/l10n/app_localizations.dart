@@ -5062,6 +5062,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The install failed.'**
   String get updaterErrorInstall;
+
+  /// No description provided for @sectionRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get sectionRecommendations;
+
+  /// No description provided for @sectionDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display & Language'**
+  String get sectionDisplay;
+
+  /// No description provided for @sectionMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid & Media'**
+  String get sectionMedia;
+
+  /// No description provided for @sectionInteractionsDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactions & Downloads'**
+  String get sectionInteractionsDownloads;
 }
 
 class _AppLocalizationsDelegate

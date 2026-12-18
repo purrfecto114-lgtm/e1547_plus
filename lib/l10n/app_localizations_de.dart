@@ -2927,4 +2927,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'Die Installation ist fehlgeschlagen.';
+
+  @override
+  String get sectionRecommendations => 'Empfehlungen';
+
+  @override
+  String get sectionDisplay => 'Anzeige & Sprache';
+
+  @override
+  String get sectionMedia => 'Raster & Medien';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interaktionen & Downloads';
 }

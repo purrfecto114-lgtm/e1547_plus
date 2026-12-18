@@ -2921,4 +2921,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updaterErrorInstall => 'La instalación falló.';
+
+  @override
+  String get sectionRecommendations => 'Recomendaciones';
+
+  @override
+  String get sectionDisplay => 'Pantalla e idioma';
+
+  @override
+  String get sectionMedia => 'Cuadrícula y multimedia';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interacciones y descargas';
 }

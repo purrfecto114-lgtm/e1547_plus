@@ -46,6 +46,7 @@ class SliverHistoryList extends StatelessWidget {
         itemComparator: (a, b) => a.visitedAt.compareTo(b.visitedAt),
         builderDelegate: defaultPagedChildBuilderDelegate<History>(
           onRetry: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
           onEmpty: Text(AppLocalizations.of(context).historyEmpty),
           onError: Text(AppLocalizations.of(context).historyFailedToLoad),
           itemBuilder: (context, item, index) => HistoryTile(entry: item),

@@ -204,24 +204,32 @@ extension PostQuerying on PostClient {
           if (orClause.isNotEmpty) orClause,
         ].join(' ');
 
-        final List<Post> personalCandidates = await this.page(
+        // Personal and discovery pages are fetched in parallel — two
+        // sequential round trips would double the feed's first paint.
+        final TagMap discoveryTags = TagMap(baseStr);
+        discoveryTags['order'] = PostOrder.rank.value;
+        final bool wantsDiscovery = mode.discoveryLimit > 0;
+        final Future<List<Post>> personalFetch = this.page(
           page: page,
           query: {...?query, 'tags': combined},
         );
-        List<Post> discoveryCandidates = const [];
-        if (mode.discoveryLimit > 0) {
-          try {
-            final discoveryTags = TagMap(baseStr);
-            discoveryTags['order'] = PostOrder.rank.value;
-            discoveryCandidates = await this.page(
-              page: page,
-              limit: mode.discoveryLimit,
-              query: {...?query, 'tags': discoveryTags.toString()},
-            );
-          } on Object {
-            // Discovery blend is best-effort; keep personal candidates on error.
-          }
-        }
+        final Future<List<Post>> discoveryFetch = wantsDiscovery
+            ? this
+                  .page(
+                    page: page,
+                    limit: mode.discoveryLimit,
+                    query: {...?query, 'tags': discoveryTags.toString()},
+                  )
+                  // Discovery blend is best-effort; keep personal
+                  // candidates when its request fails.
+                  .catchError((Object _) => const <Post>[])
+            : Future.value(const <Post>[]);
+        final List<List<Post>> fetched = await Future.wait([
+          personalFetch,
+          discoveryFetch,
+        ]);
+        final List<Post> personalCandidates = fetched[0];
+        final List<Post> discoveryCandidates = fetched[1];
 
         final List<String> activeDenylist = denylist();
         final List<Post> rankedPersonal =

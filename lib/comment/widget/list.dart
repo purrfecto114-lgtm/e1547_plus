@@ -42,6 +42,7 @@ class SliverCommentList extends StatelessWidget {
               fetchNextPage: fetchNextPage,
               builderDelegate: defaultPagedChildBuilderDelegate(
                 onRetry: query.getNextPage,
+                onRetryFirstPage: query.invalidate,
                 itemBuilder: (context, item, index) =>
                     CommentTile(comment: item),
                 onEmpty: Text(AppLocalizations.of(context).noComments),
