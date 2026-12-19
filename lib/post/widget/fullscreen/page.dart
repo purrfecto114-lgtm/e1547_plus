@@ -106,13 +106,10 @@ class PostFullscreenState extends State<PostFullscreen> {
       SystemChrome.setPreferredOrientations(orientations);
       // Release the orientation lock once the initial rotation settles so
       // system auto-rotate / sensor rotation still works while watching.
-      _unlockOrientationTimer = Timer(
-        const Duration(milliseconds: 600),
-        () {
-          if (!mounted) return;
-          SystemChrome.setPreferredOrientations(const []);
-        },
-      );
+      _unlockOrientationTimer = Timer(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+        SystemChrome.setPreferredOrientations(const []);
+      });
     });
   }
 
