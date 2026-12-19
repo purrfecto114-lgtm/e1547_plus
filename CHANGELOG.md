@@ -1,5 +1,72 @@
 # Changelog
 
+## [22.13.0] - 2026-12-19
+
+### Added
+- videos remember where they stopped: playback resumes from its saved
+  position, the seek bar previews the frame it scrubs toward, and the
+  player takes gestures — the horizontal drag seeks, the edges drive
+  brightness and volume, the center double-taps play, and holding
+  boosts the speed (issues #46 and #47)
+- a personalized home feed rides on order:recommended — the likes,
+  follows, favorites and history rank the page on device
+  (Discussion #34), with three recommendation modes, a filter that
+  hides posts you already viewed, and followed artists feeding the
+  ranking weights directly
+- pool series grow a chapter bar with previous and next buttons that
+  reads Roman and Chinese numerals (issues #50 and #66)
+- the search bar opens a pasted post, pool or wiki link directly, and
+  a plain post id (`#123`, `post:123` or a bare number) opens the post
+- clipboard link detection: returning to the foreground holding an
+  e621 link offers to open it (issue #32)
+- the eye-care reminder grows a draggable countdown pill (issue #29)
+  and a custom 10-120 minute interval with a rest card and a snooze
+  (issue #45)
+- pools join the denylist — `pool:<id>` hides a pool everywhere — and
+  artists whose posts carry a trigger tag can be blocked on sight
+  (issues #28 and #25)
+- favorites get a one-tap cleaner for deleted or undisplayable posts,
+  and a selection of posts gains a block action (issues #14 and #44)
+- every post can carry a local note (issue #55), and local collections
+  group posts by purpose (issue #56)
+- the settings page gains search, and the about page's version tap
+  opens a diagnostics page for bug reports
+- the translate menu can switch engines for this page only and cancel
+  in-flight translations; Microsoft Edge joins the engine list as a
+  free, key-less engine and leads the picker
+- forum topics can be created from the topics page — title, category
+  and DText body (issue #62)
+- translation asks for consent before it first sends page text to a
+  third-party service
+
+### Changed
+- the eye-care countdown pill moves below the toolbar, and the overlay
+  stops waking every second while the pill is hidden
+- video scrubbing previews wait for a short pause before capturing a
+  frame so dragging stays smooth, halve their budget on 32-bit
+  devices, and the fullscreen orientation lock releases once the
+  rotation settles so system auto-rotate keeps working while watching
+- the video playback dialog builds when opened, and flipping the
+  layout mirror settles for one relayout
+- the followed-artist badge disappears where it says nothing new:
+  inside pools and on single-artist searches (issue #65)
+
+### Fixed
+- the fullscreen orientation lock went out on every rebuild and wedged
+  the orientation; it now goes out once, after the frame, and only a
+  page that turned the screen hands it back
+- the Google engine no longer garbles multi-text batches, machine
+  translation leaves artist names alone, and every engine fails
+  cleanly on unreachable hosts
+- a failed first page retries the whole query across every list, and
+  the browsing-history seeds of the recommendation profile are
+  actually collected
+- switching translation settings no longer lets old requests block the
+  new configuration
+- several async windows no longer touch dead widgets: the connection
+  probe timer, the biometric lock, the post edit forms, the window
+  frame and the translation disclaimer
+
 ## [22.13.0-rc.5] - 2026-12-18
 
 ### Added
@@ -3562,4 +3629,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0-rc.1+280
 [22.13.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.2+282...22.13.0-rc.3+283
 [22.13.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.3+283...22.13.0-rc.4+284
+[22.13.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.5+285...22.13.0+286
 [22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
