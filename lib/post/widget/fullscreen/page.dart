@@ -75,6 +75,7 @@ class PostFullscreenState extends State<PostFullscreen> {
   /// The orientations this page has already asked the platform for,
   /// or null when it has asked for none.
   List<DeviceOrientation>? _appliedOrientations;
+  Timer? _unlockOrientationTimer;
 
   /// Turns the screen to a fullscreen video's own shape: a landscape
   /// video goes sideways, a portrait one stays upright. Images and the
@@ -97,11 +98,21 @@ class PostFullscreenState extends State<PostFullscreen> {
       return;
     }
     _appliedOrientations = orientations;
+    _unlockOrientationTimer?.cancel();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // A page disposed before its ask flew must not turn the screen
       // behind its own restore.
       if (!mounted) return;
       SystemChrome.setPreferredOrientations(orientations);
+      // Release the orientation lock once the initial rotation settles so
+      // system auto-rotate / sensor rotation still works while watching.
+      _unlockOrientationTimer = Timer(
+        const Duration(milliseconds: 600),
+        () {
+          if (!mounted) return;
+          SystemChrome.setPreferredOrientations(const []);
+        },
+      );
     });
   }
 
@@ -121,6 +132,8 @@ class PostFullscreenState extends State<PostFullscreen> {
 
   @override
   void dispose() {
+    _unlockOrientationTimer?.cancel();
+    _unlockOrientationTimer = null;
     _forgetVideoAspect();
     // Only a page that actually turned the screen hands it back; the
     // image fullscreen and the aspect-lock-off path never did.

@@ -33,6 +33,7 @@ class _WindowFrameState extends State<WindowFrame> with WindowListener {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       _manager = context.read<WindowManager?>();
       await initializeManager();
     });
@@ -45,6 +46,7 @@ class _WindowFrameState extends State<WindowFrame> with WindowListener {
       isFullscreen = await manager.isFullScreen();
       isFocused = await manager.isFocused();
       isMaximized = await manager.isMaximized();
+      if (!mounted) return;
       setState(() {});
     }
   }

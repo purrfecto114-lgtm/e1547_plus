@@ -36,6 +36,24 @@ class FakePlatformPlayer extends PlatformPlayer {
     bufferController.add(value);
   }
 
+  /// Frames [screenshot] hands out; the default mimics a tiny JPEG so
+  /// scrub-preview tests exercise the real capture path.
+  List<Uint8List?> frameResponses = [
+    Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]),
+  ];
+
+  /// How many times the scrub preview asked for a frame.
+  int screenshotCalls = 0;
+
+  @override
+  Future<Uint8List?> screenshot({
+    String? format,
+    bool includeLibassSubtitles = false,
+  }) async {
+    screenshotCalls++;
+    return frameResponses.isEmpty ? null : frameResponses.first;
+  }
+
   /// Playback speeds passed to [setRate], in call order.
   final List<double> rates = [];
 

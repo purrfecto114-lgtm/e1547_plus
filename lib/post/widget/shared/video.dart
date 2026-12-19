@@ -166,6 +166,8 @@ class _VideoBarState extends State<VideoBar> {
   final LinkedHashMap<int, Uint8List> _previewFrames = LinkedHashMap();
   int _previewBytes = 0;
   DateTime? _lastPreviewCapture;
+  int? _lastPreviewSecond;
+  Timer? _previewDebounceTimer;
   bool _capturingPreview = false;
   // The scrub generation the captures belong to: a release or a new
   // drag invalidates the ones still in flight.
@@ -197,8 +199,29 @@ class _VideoBarState extends State<VideoBar> {
     buffer = player.state.buffer;
     seeking = false;
     _scrubFraction = null;
+    _previewDebounceTimer?.cancel();
+    _previewDebounceTimer = null;
+    _lastPreviewSecond = null;
     _previewFrames.clear();
     _previewBytes = 0;
+  }
+
+  void _schedulePreviewCapture(Duration target) {
+    if (widget.player.isDeferred) return;
+    final int sec = target.inSeconds;
+    if (_previewFrames.containsKey(sec)) {
+      final Uint8List cached = _previewFrames.remove(sec)!;
+      _previewFrames[sec] = cached;
+      return;
+    }
+    if (_lastPreviewSecond == sec) return;
+    // Debounce seek+screenshot so continuous dragging stays at 60fps instead
+    // of choking the decoder with back-to-back seeks and JPEG encodes.
+    _previewDebounceTimer?.cancel();
+    _previewDebounceTimer = Timer(const Duration(milliseconds: 260), () {
+      if (!mounted || !seeking) return;
+      unawaited(_capturePreviewAt(target));
+    });
   }
 
   Future<void> _capturePreviewAt(Duration target) async {
@@ -212,11 +235,12 @@ class _VideoBarState extends State<VideoBar> {
     final DateTime now = DateTime.now();
     if (_lastPreviewCapture != null &&
         now.difference(_lastPreviewCapture!) <
-            const Duration(milliseconds: 180)) {
+            const Duration(milliseconds: 400)) {
       return;
     }
     _capturingPreview = true;
     _lastPreviewCapture = now;
+    _lastPreviewSecond = sec;
     final int epoch = _previewEpoch;
     try {
       // The scrub that spawned this capture may end while its seek and
@@ -299,6 +323,7 @@ class _VideoBarState extends State<VideoBar> {
 
   @override
   void dispose() {
+    _previewDebounceTimer?.cancel();
     _unsubscribe();
     super.dispose();
   }
@@ -523,13 +548,15 @@ class _VideoBarState extends State<VideoBar> {
                 position = target;
                 _scrubFraction = (e / duration.inMilliseconds).clamp(0.0, 1.0);
               });
-              unawaited(_capturePreviewAt(target));
+              _schedulePreviewCapture(target);
             }
           : null,
       onChangeEnd: (e) {
         final Duration target = Duration(milliseconds: e ~/ 1);
         // The scrub is over: captures it left in flight are stale, and
         // their seeks must not land after the release's own.
+        _previewDebounceTimer?.cancel();
+        _previewDebounceTimer = null;
         _previewEpoch++;
         setState(() {
           seeking = false;

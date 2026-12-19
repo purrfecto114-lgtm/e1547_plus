@@ -137,7 +137,7 @@ class PostDetailTranslationFab extends StatelessWidget {
                         context,
                         settings,
                       );
-                      if (!ok) return;
+                      if (!ok || !context.mounted) return;
                     }
                     page.toggle();
                   },
