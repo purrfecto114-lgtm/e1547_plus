@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter_test/flutter_test.dart';
 
