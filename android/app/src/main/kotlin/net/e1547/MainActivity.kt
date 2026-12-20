@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.view.WindowManager
 import androidx.biometric.BiometricManager
 import androidx.core.content.FileProvider
 import androidx.core.hardware.fingerprint.FingerprintManagerCompat
@@ -17,6 +18,31 @@ class MainActivity : FlutterFragmentActivity() {
     // The pending result of a local network permission request, completed
     // from onRequestPermissionsResult once the user answers the dialog.
     private var localNetworkResult: MethodChannel.Result? = null
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The secure display used to arm itself only when the dart side's
+        // first frame landed — a pause before that left the switcher its
+        // snapshot, and on LineageOS the recents task takes it earlier
+        // still. The flag now rides the window from the very first
+        // frame: the preferences the dart settings write are plain xml,
+        // readable here without waiting for the engine. Verified only
+        // by design so far — real-device confirmation on LineageOS
+        // pending (待真机验证). A rooted reader with an LSPosed
+        // screenshot module defeats both paths by design; that is out
+        // of the app's hands.
+        val secure = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+            .getBoolean("flutter.secureDisplay", false)
+        if (secure) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // Android 13's own switcher switch: some builds —
+                // LineageOS among them — snapshot the task outside the
+                // FLAG_SECURE path, and this is the switch they answer.
+                setRecentsScreenshotEnabled(false)
+            }
+        }
+    }
 
     // The framework fingerprint manager is deprecated on newer releases,
     // where it no longer routes to real hardware; the probe only asks it
