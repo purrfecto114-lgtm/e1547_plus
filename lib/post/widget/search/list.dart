@@ -156,6 +156,17 @@ class SliverPostList extends StatelessWidget {
   }
 }
 
+/// The error message of a post list's first page.
+///
+/// Every display type answers the same: an offline reader hears about
+/// the connection, everyone else about the load.
+Text postListError(BuildContext context, Object? error) => switch (error) {
+  final connectionError when isConnectionError(connectionError) => Text(
+    AppLocalizations.of(context).offlineNoData,
+  ),
+  _ => Text(AppLocalizations.of(context).failedToLoadPosts),
+};
+
 class PostGridSliver extends StatelessWidget {
   const PostGridSliver({
     super.key,
@@ -176,12 +187,7 @@ class PostGridSliver extends StatelessWidget {
       onRetry: fetchNextPage,
       onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
       onEmpty: Text(AppLocalizations.of(context).noPosts),
-      onError: switch (state.error) {
-        final error? when isConnectionError(error) => Text(
-          AppLocalizations.of(context).offlineNoData,
-        ),
-        _ => Text(AppLocalizations.of(context).failedToLoadPosts),
-      },
+      onError: postListError(context, state.error),
       itemBuilder: itemBuilder,
     );
 
@@ -272,7 +278,7 @@ class PostComicSliver extends StatelessWidget {
         onRetry: fetchNextPage,
         onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
         onEmpty: Text(AppLocalizations.of(context).noPosts),
-        onError: Text(AppLocalizations.of(context).failedToLoadPosts),
+        onError: postListError(context, state.error),
         itemBuilder: (context, item, index) => Padding(
           padding:
               LimitedWidthLayout.maybeOf(context)?.padding ?? EdgeInsets.zero,
@@ -307,7 +313,7 @@ class PostTimelineSliver extends StatelessWidget {
         onRetry: fetchNextPage,
         onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
         onEmpty: Text(AppLocalizations.of(context).noPosts),
-        onError: Text(AppLocalizations.of(context).failedToLoadPosts),
+        onError: postListError(context, state.error),
         itemBuilder: (context, item, index) => Padding(
           padding:
               LimitedWidthLayout.maybeOf(context)?.padding ?? EdgeInsets.zero,
