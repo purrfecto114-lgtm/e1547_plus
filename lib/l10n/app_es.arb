@@ -1017,5 +1017,12 @@
   "edited": "(editado)",
   "userUploadsOf": "Subidas de {user}",
   "translationEndpointInsecureTitle": "Endpoint HTTP sin cifrar",
-  "translationEndpointInsecureBody": "Este endpoint no es https ni está en este dispositivo. Tu clave de API y cada texto traducido viajan sin cifrar por la red."
+  "translationEndpointInsecureBody": "Este endpoint no es https ni está en este dispositivo. Tu clave de API y cada texto traducido viajan sin cifrar por la red.",
+  "voteUp": "Votar a favor",
+  "voteDown": "Votar en contra",
+  "actionBackspace": "Borrar",
+  "onboardingDots": "Página {page} de {count}",
+  "settingsNotificationsDenied": "Las notificaciones están desactivadas",
+  "settingsNotificationsDeniedSubtitle": "Se rechazaron las notificaciones de follows y seguirán en silencio hasta que se permitan en los ajustes del sistema.",
+  "settingsOpenSystemSettings": "Abrir ajustes del sistema"
 }

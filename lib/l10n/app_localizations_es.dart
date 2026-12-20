@@ -3347,4 +3347,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       'Este endpoint no es https ni está en este dispositivo. Tu clave de API y cada texto traducido viajan sin cifrar por la red.';
+
+  @override
+  String get voteUp => 'Votar a favor';
+
+  @override
+  String get voteDown => 'Votar en contra';
+
+  @override
+  String get actionBackspace => 'Borrar';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return 'Página $page de $count';
+  }
+
+  @override
+  String get settingsNotificationsDenied =>
+      'Las notificaciones están desactivadas';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'Se rechazaron las notificaciones de follows y seguirán en silencio hasta que se permitan en los ajustes del sistema.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Abrir ajustes del sistema';
 }

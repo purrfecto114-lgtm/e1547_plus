@@ -147,20 +147,26 @@ class _PageDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(
-        count,
-        (index) => AnimatedContainer(
-          duration: defaultAnimationDuration,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          height: 8,
-          width: 8,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: index == active
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).dividerColor,
+    return Semantics(
+      // The dots are pictures of progress: the reader hears the page
+      // they sit on, not eight unlabeled circles.
+      label: AppLocalizations.of(context).onboardingDots(active + 1, count),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(
+          count,
+          (index) => AnimatedContainer(
+            duration: defaultAnimationDuration,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            height: 8,
+            width: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: index == active
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).dividerColor,
+            ),
           ),
         ),
       ),

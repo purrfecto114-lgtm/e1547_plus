@@ -3366,4 +3366,28 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       'Этот эндпоинт не https и находится не на этом устройстве. Ваш ключ API и каждый переводимый текст идут по сети без шифрования.';
+
+  @override
+  String get voteUp => 'За';
+
+  @override
+  String get voteDown => 'Против';
+
+  @override
+  String get actionBackspace => 'Backspace';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return 'Страница $page из $count';
+  }
+
+  @override
+  String get settingsNotificationsDenied => 'Уведомления отключены';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'Уведомления о подписках были отклонены и молчат, пока их не разрешат в системных настройках.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Открыть настройки системы';
 }

@@ -3310,4 +3310,28 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       'Điểm cuối này không phải https và không nằm trên thiết bị này. Khóa API và mọi văn bản bạn dịch đều đi qua mạng không mã hóa.';
+
+  @override
+  String get voteUp => 'Bình chọn lên';
+
+  @override
+  String get voteDown => 'Bình chọn xuống';
+
+  @override
+  String get actionBackspace => 'Xóa';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return 'Trang $page/$count';
+  }
+
+  @override
+  String get settingsNotificationsDenied => 'Thông báo đang tắt';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'Thông báo theo dõi đã bị từ chối và im lặng cho đến khi được cho phép trong cài đặt hệ thống.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Mở cài đặt hệ thống';
 }

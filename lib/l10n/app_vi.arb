@@ -2812,5 +2812,12 @@
   "edited": "(đã sửa)",
   "userUploadsOf": "Đăng lên của {user}",
   "translationEndpointInsecureTitle": "Điểm cuối HTTP không mã hóa",
-  "translationEndpointInsecureBody": "Điểm cuối này không phải https và không nằm trên thiết bị này. Khóa API và mọi văn bản bạn dịch đều đi qua mạng không mã hóa."
+  "translationEndpointInsecureBody": "Điểm cuối này không phải https và không nằm trên thiết bị này. Khóa API và mọi văn bản bạn dịch đều đi qua mạng không mã hóa.",
+  "voteUp": "Bình chọn lên",
+  "voteDown": "Bình chọn xuống",
+  "actionBackspace": "Xóa",
+  "onboardingDots": "Trang {page}/{count}",
+  "settingsNotificationsDenied": "Thông báo đang tắt",
+  "settingsNotificationsDeniedSubtitle": "Thông báo theo dõi đã bị từ chối và im lặng cho đến khi được cho phép trong cài đặt hệ thống.",
+  "settingsOpenSystemSettings": "Mở cài đặt hệ thống"
 }

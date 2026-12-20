@@ -1017,5 +1017,12 @@
   "edited": "（已编辑）",
   "userUploadsOf": "{user} 的上传",
   "translationEndpointInsecureTitle": "明文 HTTP 端点",
-  "translationEndpointInsecureBody": "该端点既非 https，也不在本机上。你的 API 密钥与所有翻译文本都将以明文形式经过网络。"
+  "translationEndpointInsecureBody": "该端点既非 https，也不在本机上。你的 API 密钥与所有翻译文本都将以明文形式经过网络。",
+  "voteUp": "顶",
+  "voteDown": "踩",
+  "actionBackspace": "退格",
+  "onboardingDots": "第 {page} 页，共 {count} 页",
+  "settingsNotificationsDenied": "通知已被关闭",
+  "settingsNotificationsDeniedSubtitle": "关注通知被拒绝后将保持静音，需在系统设置中重新允许。",
+  "settingsOpenSystemSettings": "打开系统设置"
 }

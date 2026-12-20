@@ -3245,4 +3245,28 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       '이 엔드포인트는 https도 아니고 이 기기에 있는 것도 아닙니다. API 키와 번역되는 모든 텍스트가 암호화 없이 네트워크를 통과합니다.';
+
+  @override
+  String get voteUp => '추천';
+
+  @override
+  String get voteDown => '비추천';
+
+  @override
+  String get actionBackspace => '지우기';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '$count페이지 중 $page번째';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '알림이 꺼져 있습니다';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      '팔로우 알림이 거부되어 시스템 설정에서 허용하기 전까지 표시되지 않습니다.';
+
+  @override
+  String get settingsOpenSystemSettings => '시스템 설정 열기';
 }

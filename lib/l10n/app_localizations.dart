@@ -5800,6 +5800,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This endpoint is neither https nor on this device. Your API key and every text you translate travel the network unencrypted.'**
   String get translationEndpointInsecureBody;
+
+  /// No description provided for @voteUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Upvote'**
+  String get voteUp;
+
+  /// No description provided for @voteDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Downvote'**
+  String get voteDown;
+
+  /// No description provided for @actionBackspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Backspace'**
+  String get actionBackspace;
+
+  /// No description provided for @onboardingDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String onboardingDots(int page, int count);
+
+  /// No description provided for @settingsNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off'**
+  String get settingsNotificationsDenied;
+
+  /// No description provided for @settingsNotificationsDeniedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow notifications were denied and stay silent until they are allowed in the system settings.'**
+  String get settingsNotificationsDeniedSubtitle;
+
+  /// No description provided for @settingsOpenSystemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get settingsOpenSystemSettings;
 }
 
 class _AppLocalizationsDelegate

@@ -74,28 +74,32 @@ class VoteDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUpvoted = vote == 1;
     final isDownvoted = vote == -1;
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkResponse(
-          onTap: onUpvote != null ? () {} : null,
-          child: LikeButton(
-            isLiked: isUpvoted,
-            circleColor: const CircleColor(
-              start: Colors.orange,
-              end: Colors.amber,
+        Tooltip(
+          message: l10n.voteUp,
+          child: InkResponse(
+            onTap: onUpvote != null ? () {} : null,
+            child: LikeButton(
+              isLiked: isUpvoted,
+              circleColor: const CircleColor(
+                start: Colors.orange,
+                end: Colors.amber,
+              ),
+              bubblesColor: const BubblesColor(
+                dotPrimaryColor: Colors.amber,
+                dotSecondaryColor: Colors.orange,
+                dotThirdColor: Colors.deepOrange,
+                dotLastColor: Colors.redAccent,
+              ),
+              likeBuilder: (bool isLiked) => Icon(
+                Icons.arrow_upward,
+                color: isLiked ? Colors.deepOrange : null,
+              ),
+              onTap: onUpvote ?? (_) async => isUpvoted,
             ),
-            bubblesColor: const BubblesColor(
-              dotPrimaryColor: Colors.amber,
-              dotSecondaryColor: Colors.orange,
-              dotThirdColor: Colors.deepOrange,
-              dotLastColor: Colors.redAccent,
-            ),
-            likeBuilder: (bool isLiked) => Icon(
-              Icons.arrow_upward,
-              color: isLiked ? Colors.deepOrange : null,
-            ),
-            onTap: onUpvote ?? (_) async => isUpvoted,
           ),
         ),
         Padding(
@@ -114,23 +118,28 @@ class VoteDisplay extends StatelessWidget {
             ),
           ),
         ),
-        InkResponse(
-          onTap: onDownvote != null ? () {} : null,
-          child: LikeButton(
-            isLiked: isDownvoted,
-            circleColor: const CircleColor(
-              start: Colors.blue,
-              end: Colors.cyanAccent,
+        Tooltip(
+          message: l10n.voteDown,
+          child: InkResponse(
+            onTap: onDownvote != null ? () {} : null,
+            child: LikeButton(
+              isLiked: isDownvoted,
+              circleColor: const CircleColor(
+                start: Colors.blue,
+                end: Colors.cyanAccent,
+              ),
+              bubblesColor: const BubblesColor(
+                dotPrimaryColor: Colors.cyanAccent,
+                dotSecondaryColor: Colors.blue,
+                dotThirdColor: Colors.indigoAccent,
+                dotLastColor: Colors.indigo,
+              ),
+              likeBuilder: (bool isLiked) => Icon(
+                Icons.arrow_downward,
+                color: isLiked ? Colors.blue : null,
+              ),
+              onTap: onDownvote ?? (_) async => isDownvoted,
             ),
-            bubblesColor: const BubblesColor(
-              dotPrimaryColor: Colors.cyanAccent,
-              dotSecondaryColor: Colors.blue,
-              dotThirdColor: Colors.indigoAccent,
-              dotLastColor: Colors.indigo,
-            ),
-            likeBuilder: (bool isLiked) =>
-                Icon(Icons.arrow_downward, color: isLiked ? Colors.blue : null),
-            onTap: onDownvote ?? (_) async => isDownvoted,
           ),
         ),
       ],

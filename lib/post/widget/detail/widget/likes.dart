@@ -97,21 +97,33 @@ class LikeDisplay extends StatelessWidget {
                     // An anonymous reader still learns what the heart
                     // needs: the tap answers with the login hint the
                     // vote buttons give, not silence.
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: () => guardWithLogin(
-                        context: context,
-                        callback: () {},
-                        error: AppLocalizations.of(
-                          context,
-                        ).loginRequiredFavorite,
-                      ),
-                      icon: Icon(
-                        Icons.favorite,
-                        color: post.isFavorited
-                            ? Colors.pinkAccent
-                            : IconTheme.of(context).color,
+                    child: Tooltip(
+                      message: AppLocalizations.of(context).taskActionFavorite,
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: IconButton(
+                          // The picture stays small, but the finger
+                          // target carries Material's minimum.
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          onPressed: () => guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: AppLocalizations.of(
+                              context,
+                            ).loginRequiredFavorite,
+                          ),
+                          icon: Icon(
+                            Icons.favorite,
+                            color: post.isFavorited
+                                ? Colors.pinkAccent
+                                : IconTheme.of(context).color,
+                          ),
+                        ),
                       ),
                     ),
                   ),

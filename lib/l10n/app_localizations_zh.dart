@@ -3205,6 +3205,30 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       '该端点既非 https，也不在本机上。你的 API 密钥与所有翻译文本都将以明文形式经过网络。';
+
+  @override
+  String get voteUp => '顶';
+
+  @override
+  String get voteDown => '踩';
+
+  @override
+  String get actionBackspace => '退格';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '第 $page 页，共 $count 页';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '通知已被关闭';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      '关注通知被拒绝后将保持静音，需在系统设置中重新允许。';
+
+  @override
+  String get settingsOpenSystemSettings => '打开系统设置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6407,4 +6431,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get translationEndpointInsecureBody =>
       '該端點既非 https，也不在本機上。你的 API 金鑰與所有翻譯文字都會以明文形式經過網路。';
+
+  @override
+  String get voteUp => '推';
+
+  @override
+  String get voteDown => '噓';
+
+  @override
+  String get actionBackspace => '退格';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '第 $page 頁，共 $count 頁';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '通知已被關閉';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      '關注通知被拒絕後將保持靜音，需在系統設定中重新允許。';
+
+  @override
+  String get settingsOpenSystemSettings => '開啟系統設定';
 }

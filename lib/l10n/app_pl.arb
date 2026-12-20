@@ -2812,5 +2812,12 @@
   "edited": "(edytowano)",
   "userUploadsOf": "Przesłane użytkownika {user}",
   "translationEndpointInsecureTitle": "Zwykły endpoint HTTP",
-  "translationEndpointInsecureBody": "Ten endpoint nie jest ani https, ani na tym urządzeniu. Twój klucz API i każdy tłumaczony tekst podróżują po sieci bez szyfrowania."
+  "translationEndpointInsecureBody": "Ten endpoint nie jest ani https, ani na tym urządzeniu. Twój klucz API i każdy tłumaczony tekst podróżują po sieci bez szyfrowania.",
+  "voteUp": "Głosuj za",
+  "voteDown": "Głosuj przeciw",
+  "actionBackspace": "Backspace",
+  "onboardingDots": "Strona {page} z {count}",
+  "settingsNotificationsDenied": "Powiadomienia są wyłączone",
+  "settingsNotificationsDeniedSubtitle": "Powiadomienia o followach zostały odrzucone i milczą, dopóki nie zostaną zezwolone w ustawieniach systemowych.",
+  "settingsOpenSystemSettings": "Otwórz ustawienia systemowe"
 }

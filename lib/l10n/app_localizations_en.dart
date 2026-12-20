@@ -3314,4 +3314,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       'This endpoint is neither https nor on this device. Your API key and every text you translate travel the network unencrypted.';
+
+  @override
+  String get voteUp => 'Upvote';
+
+  @override
+  String get voteDown => 'Downvote';
+
+  @override
+  String get actionBackspace => 'Backspace';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get settingsNotificationsDenied => 'Notifications are turned off';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'Follow notifications were denied and stay silent until they are allowed in the system settings.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Open system settings';
 }

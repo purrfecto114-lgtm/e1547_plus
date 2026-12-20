@@ -2812,5 +2812,12 @@
   "edited": "(modificato)",
   "userUploadsOf": "Caricamenti di {user}",
   "translationEndpointInsecureTitle": "Endpoint HTTP in chiaro",
-  "translationEndpointInsecureBody": "Questo endpoint non è https e non è su questo dispositivo. La tua chiave API e ogni testo tradotto viaggiano in chiaro sulla rete."
+  "translationEndpointInsecureBody": "Questo endpoint non è https e non è su questo dispositivo. La tua chiave API e ogni testo tradotto viaggiano in chiaro sulla rete.",
+  "voteUp": "Vota a favore",
+  "voteDown": "Vota contro",
+  "actionBackspace": "Cancella",
+  "onboardingDots": "Pagina {page} di {count}",
+  "settingsNotificationsDenied": "Le notifiche sono disattivate",
+  "settingsNotificationsDeniedSubtitle": "Le notifiche dei follow sono state rifiutate e restano silenziose finché non vengono consentite nelle impostazioni di sistema.",
+  "settingsOpenSystemSettings": "Apri impostazioni di sistema"
 }

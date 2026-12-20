@@ -1017,5 +1017,12 @@
   "edited": "(modifié)",
   "userUploadsOf": "Publications de {user}",
   "translationEndpointInsecureTitle": "Endpoint HTTP en clair",
-  "translationEndpointInsecureBody": "Cet endpoint n'est ni en https ni sur cet appareil. Votre clé d'API et chaque texte traduit traversent le réseau en clair."
+  "translationEndpointInsecureBody": "Cet endpoint n'est ni en https ni sur cet appareil. Votre clé d'API et chaque texte traduit traversent le réseau en clair.",
+  "voteUp": "Voter pour",
+  "voteDown": "Voter contre",
+  "actionBackspace": "Retour arrière",
+  "onboardingDots": "Page {page} sur {count}",
+  "settingsNotificationsDenied": "Les notifications sont désactivées",
+  "settingsNotificationsDeniedSubtitle": "Les notifications des follows ont été refusées et restent silencieuses jusqu'à ce qu'elles soient autorisées dans les réglages système.",
+  "settingsOpenSystemSettings": "Ouvrir les réglages système"
 }

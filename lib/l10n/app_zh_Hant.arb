@@ -1017,5 +1017,12 @@
   "edited": "（已編輯）",
   "userUploadsOf": "{user} 的上傳",
   "translationEndpointInsecureTitle": "明文 HTTP 端點",
-  "translationEndpointInsecureBody": "該端點既非 https，也不在本機上。你的 API 金鑰與所有翻譯文字都會以明文形式經過網路。"
+  "translationEndpointInsecureBody": "該端點既非 https，也不在本機上。你的 API 金鑰與所有翻譯文字都會以明文形式經過網路。",
+  "voteUp": "推",
+  "voteDown": "噓",
+  "actionBackspace": "退格",
+  "onboardingDots": "第 {page} 頁，共 {count} 頁",
+  "settingsNotificationsDenied": "通知已被關閉",
+  "settingsNotificationsDeniedSubtitle": "關注通知被拒絕後將保持靜音，需在系統設定中重新允許。",
+  "settingsOpenSystemSettings": "開啟系統設定"
 }

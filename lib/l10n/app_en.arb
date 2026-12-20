@@ -3134,5 +3134,22 @@
     }
   },
   "translationEndpointInsecureTitle": "Plain HTTP endpoint",
-  "translationEndpointInsecureBody": "This endpoint is neither https nor on this device. Your API key and every text you translate travel the network unencrypted."
+  "translationEndpointInsecureBody": "This endpoint is neither https nor on this device. Your API key and every text you translate travel the network unencrypted.",
+  "voteUp": "Upvote",
+  "voteDown": "Downvote",
+  "actionBackspace": "Backspace",
+  "onboardingDots": "Page {page} of {count}",
+  "settingsNotificationsDenied": "Notifications are turned off",
+  "settingsNotificationsDeniedSubtitle": "Follow notifications were denied and stay silent until they are allowed in the system settings.",
+  "settingsOpenSystemSettings": "Open system settings",
+  "@onboardingDots": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

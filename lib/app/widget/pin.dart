@@ -127,13 +127,18 @@ class _PinEntryState extends State<PinEntry> {
           height: 20,
           child: line == null
               ? null
-              : Text(
-                  line,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _error != null
-                        ? Theme.of(context).colorScheme.error
-                        : dimTextColor(context),
+              : Semantics(
+                  // The mismatch the reader just typed announces itself
+                  // instead of waiting for a focus pass to find it.
+                  liveRegion: true,
+                  child: Text(
+                    line,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: _error != null
+                          ? Theme.of(context).colorScheme.error
+                          : dimTextColor(context),
+                    ),
                   ),
                 ),
         ),
@@ -160,7 +165,12 @@ class _PinEntryState extends State<PinEntry> {
             PinKey(
               surface: false,
               onTap: _delete,
-              child: Icon(Icons.backspace, color: dimTextColor(context)),
+              // The tooltip rides inside the key: PinKey's Expanded
+              // answer stays a direct child of the pad's row.
+              child: Tooltip(
+                message: AppLocalizations.of(context).actionBackspace,
+                child: Icon(Icons.backspace, color: dimTextColor(context)),
+              ),
             ),
           ],
         ),

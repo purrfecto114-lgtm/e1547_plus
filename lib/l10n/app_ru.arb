@@ -1017,5 +1017,12 @@
   "edited": "(изменено)",
   "userUploadsOf": "Загрузки {user}",
   "translationEndpointInsecureTitle": "Открытый HTTP-эндпоинт",
-  "translationEndpointInsecureBody": "Этот эндпоинт не https и находится не на этом устройстве. Ваш ключ API и каждый переводимый текст идут по сети без шифрования."
+  "translationEndpointInsecureBody": "Этот эндпоинт не https и находится не на этом устройстве. Ваш ключ API и каждый переводимый текст идут по сети без шифрования.",
+  "voteUp": "За",
+  "voteDown": "Против",
+  "actionBackspace": "Backspace",
+  "onboardingDots": "Страница {page} из {count}",
+  "settingsNotificationsDenied": "Уведомления отключены",
+  "settingsNotificationsDeniedSubtitle": "Уведомления о подписках были отклонены и молчат, пока их не разрешат в системных настройках.",
+  "settingsOpenSystemSettings": "Открыть настройки системы"
 }

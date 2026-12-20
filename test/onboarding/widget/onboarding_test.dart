@@ -262,4 +262,10 @@ void main() {
     expect(find.byType(OnboardingScreen), findsNothing);
     expect(find.text('app shell'), findsOneWidget);
   });
+  testWidgets('the page dots announce the page they sit on', (tester) async {
+    await tester.pumpWidget(wrap(const OnboardingScreen()));
+    await tester.pump();
+
+    expect(find.bySemanticsLabel(RegExp('Page 1 of ')), findsOneWidget);
+  });
 }

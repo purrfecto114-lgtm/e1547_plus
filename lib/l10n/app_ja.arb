@@ -1017,5 +1017,12 @@
   "edited": "（編集済み）",
   "userUploadsOf": "{user} のアップロード",
   "translationEndpointInsecureTitle": "平文のHTTPエンドポイント",
-  "translationEndpointInsecureBody": "このエンドポイントは https でも、この端末上でもありません。API キーも翻訳するテキストも、暗号化されずにネットワークを流れます。"
+  "translationEndpointInsecureBody": "このエンドポイントは https でも、この端末上でもありません。API キーも翻訳するテキストも、暗号化されずにネットワークを流れます。",
+  "voteUp": "いいね",
+  "voteDown": "低評価",
+  "actionBackspace": "バックスペース",
+  "onboardingDots": "{page}/{count} ページ",
+  "settingsNotificationsDenied": "通知が無効です",
+  "settingsNotificationsDeniedSubtitle": "フォローの通知が拒否されたため、システム設定で許可されるまで通知されません。",
+  "settingsOpenSystemSettings": "システム設定を開く"
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -22,6 +23,24 @@ class SettingsInteractionsSection extends StatelessWidget {
           title: l10n.sectionInteractionsDownloads,
         ),
         if (!Platform.isIOS) const SettingsDownloadLocationTile(),
+        ValueListenableBuilder<bool>(
+          valueListenable: settings.deniedNotifications,
+          builder: (context, denied, child) =>
+              denied ? child! : const SizedBox.shrink(),
+          child: ListTile(
+            leading: const Icon(Icons.notifications_off),
+            title: Text(l10n.settingsNotificationsDenied),
+            subtitle: Text(l10n.settingsNotificationsDeniedSubtitle),
+            isThreeLine: true,
+            trailing: TextButton.icon(
+              // The scheme lands on the app's own system settings
+              // page, one tap from its notification switch.
+              onPressed: () => launch('app-settings:'),
+              icon: const Icon(Icons.settings),
+              label: Text(l10n.settingsOpenSystemSettings),
+            ),
+          ),
+        ),
         ValueListenableBuilder<bool>(
           valueListenable: settings.upvoteFavs,
           builder: (context, value, child) => SwitchListTile(

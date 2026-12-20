@@ -3229,4 +3229,28 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get translationEndpointInsecureBody =>
       'このエンドポイントは https でも、この端末上でもありません。API キーも翻訳するテキストも、暗号化されずにネットワークを流れます。';
+
+  @override
+  String get voteUp => 'いいね';
+
+  @override
+  String get voteDown => '低評価';
+
+  @override
+  String get actionBackspace => 'バックスペース';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '$page/$count ページ';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '通知が無効です';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'フォローの通知が拒否されたため、システム設定で許可されるまで通知されません。';
+
+  @override
+  String get settingsOpenSystemSettings => 'システム設定を開く';
 }

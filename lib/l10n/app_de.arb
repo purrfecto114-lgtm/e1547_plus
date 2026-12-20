@@ -1017,5 +1017,12 @@
   "edited": "(bearbeitet)",
   "userUploadsOf": "Uploads von {user}",
   "translationEndpointInsecureTitle": "Klartext-HTTP-Endpunkt",
-  "translationEndpointInsecureBody": "Dieser Endpunkt ist weder https noch auf diesem Gerät. Dein API-Schlüssel und jeder übersetzte Text reisen unverschlüsselt durchs Netz."
+  "translationEndpointInsecureBody": "Dieser Endpunkt ist weder https noch auf diesem Gerät. Dein API-Schlüssel und jeder übersetzte Text reisen unverschlüsselt durchs Netz.",
+  "voteUp": "Hochstimmen",
+  "voteDown": "Herunterstimmen",
+  "actionBackspace": "Löschtaste",
+  "onboardingDots": "Seite {page} von {count}",
+  "settingsNotificationsDenied": "Mitteilungen sind aus",
+  "settingsNotificationsDeniedSubtitle": "Mitteilungen zu Follows wurden abgelehnt und bleiben stumm, bis sie in den Systemeinstellungen erlaubt werden.",
+  "settingsOpenSystemSettings": "Systemeinstellungen öffnen"
 }
