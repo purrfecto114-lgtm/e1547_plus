@@ -1,5 +1,4 @@
 import 'package:e1547/l10n/app_localizations.dart';
-import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
@@ -61,6 +60,52 @@ class _TranslationSectionState extends State<TranslationSection> {
     region.dispose();
     contactEmail.dispose();
     super.dispose();
+  }
+
+  /// Gives an insecure endpoint its confirmation ask.
+  ///
+  /// The field saves private endpoints as they are typed; a plain
+  /// http endpoint on another host waits until the reader finishes
+  /// the field, and only their word saves it. A canceled ask puts the
+  /// field back to what the settings hold.
+  Future<void> _settleEndpoint(
+    BuildContext context,
+    Settings settings,
+    AppLocalizations l10n,
+    String value,
+  ) async {
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        !uri.hasScheme ||
+        uri.host.isEmpty ||
+        endpointTransportIsPrivate(uri)) {
+      return;
+    }
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey('translation-endpoint-insecure-dialog'),
+        title: Text(l10n.translationEndpointInsecureTitle),
+        content: Text(l10n.translationEndpointInsecureBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('translation-endpoint-insecure-accept'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.actionContinue),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) {
+      settings.translationEndpoint.value = value;
+    } else {
+      endpoint.text = settings.translationEndpoint.value ?? '';
+    }
   }
 
   @override
@@ -242,8 +287,29 @@ class _TranslationSectionState extends State<TranslationSection> {
                             ? 'http://localhost:5000/translate'
                             : 'http://localhost:11434/v1/chat/completions',
                       ),
-                      onChanged: (value) =>
-                          settings.translationEndpoint.value = value,
+                      onChanged: (value) {
+                        // A private endpoint saves as it is typed; an
+                        // insecure one waits for the field to settle,
+                        // and the reader's word decides below.
+                        final uri = Uri.tryParse(value);
+                        final bool private;
+                        if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+                          private = true;
+                        } else {
+                          private = endpointTransportIsPrivate(uri);
+                        }
+                        if (private) {
+                          settings.translationEndpoint.value = value;
+                        }
+                      },
+                      onSubmitted: (value) =>
+                          _settleEndpoint(context, settings, l10n, value),
+                      onTapOutside: (_) => _settleEndpoint(
+                        context,
+                        settings,
+                        l10n,
+                        endpoint.text,
+                      ),
                     ),
                   ),
                 if (showModel)

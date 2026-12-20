@@ -1,3 +1,4 @@
+import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
@@ -68,7 +69,9 @@ class _DTextFoldState extends State<DTextFold> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
-                expanded ? 'Show less' : 'Show more',
+                expanded
+                    ? AppLocalizations.of(context).showLess
+                    : AppLocalizations.of(context).showMore,
                 style: TextStyle(color: theme.colorScheme.primary),
               ),
             ),

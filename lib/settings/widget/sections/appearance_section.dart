@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
-import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';

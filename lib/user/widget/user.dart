@@ -64,19 +64,23 @@ class UserPage extends StatelessWidget {
                                 children: [
                                   const SizedBox(height: 8),
                                   UserPostRow(
-                                    title: 'Uploads',
+                                    title: AppLocalizations.of(
+                                      context,
+                                    ).userUploads,
                                     count: stats?.postUploadCount,
                                     params: uploads,
                                     onAll: () => open(uploads),
                                   ),
                                   UserPostRow(
-                                    title: 'Favorites',
+                                    title: AppLocalizations.of(
+                                      context,
+                                    ).userSectionFavorites,
                                     count: stats?.favoriteCount,
                                     params: favorites,
                                     onAll: () => open(favorites),
-                                    hidden:
-                                        '${user.name} keeps their favorites '
-                                        'private',
+                                    hidden: AppLocalizations.of(
+                                      context,
+                                    ).userFavoritesPrivate(user.name),
                                   ),
                                 ],
                               ),
@@ -274,17 +278,18 @@ class _UserProfileActions extends StatelessWidget {
     ValueNotifier<Traits> traits = context.watch<Client>().traits;
     String userTag = 'user:${user.id}';
     bool blocked = traits.value.denylist.contains(userTag);
+    final l10n = AppLocalizations.of(context);
     return PopupMenuButton<VoidCallback>(
       icon: const Icon(Icons.more_vert),
       onSelected: (value) => value(),
       itemBuilder: (context) => [
         PopupMenuTile(
-          title: 'Browse',
+          title: l10n.menuBrowse,
           icon: Icons.open_in_browser,
           value: () async => launch(context.read<Client>().withHost(user.link)),
         ),
         PopupMenuTile(
-          title: 'Report',
+          title: l10n.menuReport,
           icon: Icons.report,
           value: () => guardWithLogin(
             context: context,
@@ -295,11 +300,11 @@ class _UserProfileActions extends StatelessWidget {
                 ),
               );
             },
-            error: 'You must be logged in to report users!',
+            error: l10n.loginRequiredReportUser,
           ),
         ),
         PopupMenuTile(
-          title: blocked ? 'Unblock' : 'Block',
+          title: blocked ? l10n.actionUnblock : l10n.actionBlock,
           icon: blocked ? Icons.check : Icons.block,
           value: () {
             if (blocked) {

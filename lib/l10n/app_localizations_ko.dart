@@ -2847,4 +2847,402 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sectionInteractionsDownloads => '상호작용 및 다운로드';
+
+  @override
+  String get userUploads => '업로드';
+
+  @override
+  String get loginRequiredReportUser => '사용자를 신고하려면 로그인해야 합니다!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user님은 즐겨찾기를 비공개로 유지합니다';
+  }
+
+  @override
+  String get userSectionFavorites => '즐겨찾기';
+
+  @override
+  String get settingsClipboardLinkDetection => '클립보드 링크 감지';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      '앱으로 돌아올 때 클립보드의 e621 링크를 감지하고 열도록 제안';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => '클립보드 링크 감지 비활성화됨';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return '링크 감지됨: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return '이 게시물만 차단 ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '선택한 게시물 $count개를 차단할까요?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '게시물 $count개 차단됨';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '선택한 게시물 차단 실패';
+
+  @override
+  String get artistTagBlockTitle => '태그로 아티스트 자동 차단';
+
+  @override
+  String get artistTagBlockEnableTitle => '태그 기반 아티스트 자동 차단 사용';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '트리거 태그가 포함된 게시물을 올린 아티스트의 모든 게시물을 자동으로 차단';
+
+  @override
+  String get artistTagBlockTriggersTitle => '트리거 태그';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '예: ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => '트리거 태그 추가';
+
+  @override
+  String get artistTagBlockAddHint => '태그 입력, 예: ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '자동 차단된 아티스트 ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '유효하지 않은 즐겨찾기 정리';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '삭제되었거나 유효하지 않은 즐겨찾기를 검색해 제거';
+
+  @override
+  String get cleanupScanFailed => '검색 실패';
+
+  @override
+  String get cleanupScanningTitle => '즐겨찾기 검색 중';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '$pages페이지 검색, 무효 게시물 $found개 발견…';
+  }
+
+  @override
+  String get cleanupDoneTitle => '검색 완료';
+
+  @override
+  String get cleanupNoneFound => '삭제되었거나 유효하지 않은 즐겨찾기가 없습니다.';
+
+  @override
+  String get cleanupConfirmTitle => '무효 즐겨찾기 발견';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '삭제되었거나 유효하지 않은 즐겨찾기 $count개를 발견했습니다. 지금 제거할까요?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '제거 ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '무효 즐겨찾기 $count개 제거됨';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '이 중 $count개는 삭제되어 다시 즐겨찾기할 수 없습니다.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '최근 $pages페이지만 확인했습니다.';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '눈 보호 카운트다운';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '다음 눈 보호 알림까지 남은 시간 표시';
+
+  @override
+  String get settingsEyeCareInterval => '알림 간격';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '$minutes분마다';
+  }
+
+  @override
+  String get eyeCareCardTitle => '눈을 쉬게 할 시간입니다';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '$minutes분 동안 계속 사용 중입니다. 20초간 먼 곳을 바라보고 천천히 눈을 깜빡이세요.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5분 후 알림';
+
+  @override
+  String get eyeCareCardDone => '확인';
+
+  @override
+  String get postNoteTitle => '메모';
+
+  @override
+  String get postNoteHint => '상기 사항, 버그 확인 노트, 코멘트 추가...';
+
+  @override
+  String get postNoteSave => '메모 저장';
+
+  @override
+  String get postNoteDelete => '메모 삭제';
+
+  @override
+  String get postNoteSaved => '메모 저장됨';
+
+  @override
+  String get postNoteDeleted => '메모 삭제됨';
+
+  @override
+  String get collectionsTitle => '컬렉션';
+
+  @override
+  String get collectionsSubtitle => '게시물을 로컬 그룹으로 정리';
+
+  @override
+  String get collectionsCreate => '새 컬렉션';
+
+  @override
+  String get collectionsRename => '컬렉션 이름 바꾸기';
+
+  @override
+  String get collectionsDelete => '컬렉션 삭제';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '컬렉션 \"$name\"을(를) 삭제할까요? 사이트 즐겨찾기는 유지됩니다.';
+  }
+
+  @override
+  String get collectionsNameHint => '예: 버그 확인, 즐겨찾기';
+
+  @override
+  String get collectionsEmpty => '아직 컬렉션이 없습니다';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count개';
+  }
+
+  @override
+  String get collectionsAddTo => '컬렉션에 추가';
+
+  @override
+  String get collectionsUpdated => '컬렉션 업데이트됨';
+
+  @override
+  String get collectionsRemoveFrom => '컬렉션에서 제거';
+
+  @override
+  String get collectionsEmptyPosts => '이 컬렉션은 비어 있습니다';
+
+  @override
+  String get settingsSearchTooltip => '설정 검색';
+
+  @override
+  String get settingsSearchHint => '설정 검색...';
+
+  @override
+  String get settingsSearchEmpty => '일치하는 설정이 없습니다';
+
+  @override
+  String get settingsRecommendationMode => '추천 모드';
+
+  @override
+  String get recommendationModeFocused => '집중';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '약 70% 익숙한 취향과 팔로우 아티스트 (페이지당 아티스트별 최대 4개)';
+
+  @override
+  String get recommendationModeBalanced => '균형';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '약 50% 개인 취향 + 50% 새로운 발견 (페이지당 아티스트별 최대 2개)';
+
+  @override
+  String get recommendationModeExplore => '탐색';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '약 70% 미팔로우 발견 (페이지당 아티스트별 최대 1개)';
+
+  @override
+  String get settingsRecommendationFilterSeen => '본 게시물 숨기기';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => '로컬 검색 기록에 있는 게시물을 숨깁니다';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '이전에 본 게시물이 다시 나타날 수 있습니다';
+
+  @override
+  String get translationTempSwitchTitle => '엔진 임시 전환';
+
+  @override
+  String get translationTempSwitchHint => '전역 설정을 바꾸지 않고 이 세션에만 적용됩니다';
+
+  @override
+  String get translationDefaultBadge => '기본';
+
+  @override
+  String get translationTempActive => '임시';
+
+  @override
+  String get translationRestoreDefault => '재설정';
+
+  @override
+  String get diagTitle => '진단 정보';
+
+  @override
+  String get diagCopyAll => '진단 정보 모두 복사';
+
+  @override
+  String get diagSectionApp => '앱 정보';
+
+  @override
+  String get diagSectionSystem => '시스템 및 런타임';
+
+  @override
+  String get diagSectionDisplay => '화면 및 표시';
+
+  @override
+  String get diagSectionPreferences => '주요 설정';
+
+  @override
+  String get diagAppName => '앱 이름';
+
+  @override
+  String get diagVersion => '버전';
+
+  @override
+  String get diagPackageName => '패키지 이름';
+
+  @override
+  String get diagBuildMode => '빌드 모드';
+
+  @override
+  String get diagInstallSource => '설치 출처';
+
+  @override
+  String get diagDeveloper => '개발자';
+
+  @override
+  String get diagOS => '운영체제';
+
+  @override
+  String get diagOSVersion => '시스템 버전';
+
+  @override
+  String get diagLocale => '시스템 로캘';
+
+  @override
+  String get diagProcessors => 'CPU 코어';
+
+  @override
+  String get diagDartVersion => 'Dart 런타임';
+
+  @override
+  String get diagScreenSize => '논리 해상도';
+
+  @override
+  String get diagPixelRatio => '픽셀 밀도';
+
+  @override
+  String get diagTextScale => '텍스트 배율';
+
+  @override
+  String get diagBrightness => '플랫폼 밝기';
+
+  @override
+  String get diagPrivacyNote => '이 보고서에는 계정 토큰, PIN 해시, 번역 API 키가 포함되지 않습니다.';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge (무료, 키 불필요)';
+
+  @override
+  String get translationDisclaimerTitle => '번역 기능 고지';
+
+  @override
+  String get translationDisclaimerBody =>
+      '사용 설정하면 현재 페이지의 텍스트가 선택한 제3자 번역 서비스로 전송됩니다. 기계 번역은 참고용이며 부정확할 수 있습니다. 민감한 개인 정보는 번역하지 마세요.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '다시 표시하지 않음';
+
+  @override
+  String get translationDisclaimerAccept => '사용';
+
+  @override
+  String get topicCreateTitle => '새 토픽';
+
+  @override
+  String get topicCreateFieldTitle => '제목';
+
+  @override
+  String get topicCreateFieldCategory => '분류';
+
+  @override
+  String get topicCreateFieldBody => '본문';
+
+  @override
+  String get topicCreateTitleRequired => '제목이 필요합니다';
+
+  @override
+  String get topicCreateBodyRequired => '본문이 필요합니다';
+
+  @override
+  String get topicCreateSuccess => '토픽이 생성되었습니다';
+
+  @override
+  String get topicCreateFailed => '토픽 생성 실패';
+
+  @override
+  String get showMore => '더 보기';
+
+  @override
+  String get showLess => '접기';
+
+  @override
+  String get edited => '(편집됨)';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user님의 업로드';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '평문 HTTP 엔드포인트';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      '이 엔드포인트는 https도 아니고 이 기기에 있는 것도 아닙니다. API 키와 번역되는 모든 텍스트가 암호화 없이 네트워크를 통과합니다.';
 }

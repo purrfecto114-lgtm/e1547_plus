@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -305,7 +306,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
     }
     setState(() {
       _first = null;
-      _message = 'The two did not match';
+      _message = AppLocalizations.of(context).lockPinMismatch;
     });
     return null;
   }
@@ -316,7 +317,9 @@ class _PinSetupPageState extends State<PinSetupPage> {
     body: SafeArea(
       top: false,
       child: PinEntry(
-        title: _first == null ? 'Create a PIN' : 'Confirm your PIN',
+        title: _first == null
+            ? AppLocalizations.of(context).lockEnterNewPin
+            : AppLocalizations.of(context).lockConfirmNewPin,
         message: _message,
         onEntered: _entered,
         onCancel: () => Navigator.of(context).maybePop(),

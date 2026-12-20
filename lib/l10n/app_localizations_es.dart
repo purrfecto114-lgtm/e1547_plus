@@ -2933,4 +2933,418 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sectionInteractionsDownloads => 'Interacciones y descargas';
+
+  @override
+  String get userUploads => 'Subidas';
+
+  @override
+  String get loginRequiredReportUser =>
+      '¡Necesitas iniciar sesión para reportar usuarios!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user mantiene sus favoritos en privado';
+  }
+
+  @override
+  String get userSectionFavorites => 'Favoritos';
+
+  @override
+  String get settingsClipboardLinkDetection =>
+      'Detección de enlaces en el portapapeles';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'Detectar enlaces de e621 en el portapapeles al volver a la app y ofrecer abrirlos';
+
+  @override
+  String get settingsClipboardLinkDetectionOff =>
+      'Detección de enlaces en el portapapeles desactivada';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'Enlace detectado: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'Bloquear solo esta publicación ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '¿Bloquear $count publicaciones seleccionadas?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '$count publicación(es) bloqueada(s)';
+  }
+
+  @override
+  String get blockSelectedPostsFailed =>
+      'Error al bloquear las publicaciones seleccionadas';
+
+  @override
+  String get artistTagBlockTitle =>
+      'Bloquear artistas automáticamente por etiqueta';
+
+  @override
+  String get artistTagBlockEnableTitle =>
+      'Activar el bloqueo automático de artistas por etiqueta';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      'Bloquear automáticamente todas las publicaciones de un artista que haya publicado algún tag detonador';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'Etiquetas detonadoras';
+
+  @override
+  String get artistTagBlockTriggersSubtitle =>
+      'p. ej., ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'Añadir etiqueta detonadora';
+
+  @override
+  String get artistTagBlockAddHint =>
+      'Introduce una etiqueta, p. ej. ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return 'Artistas bloqueados automáticamente ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => 'Limpiar favoritos no válidos';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle =>
+      'Buscar y eliminar favoritos borrados o no válidos';
+
+  @override
+  String get cleanupScanFailed => 'Error al escanear';
+
+  @override
+  String get cleanupScanningTitle => 'Escaneando favoritos';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '$pages página(s) escaneada(s), se encontraron $found publicaciones no válidas...';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'Escaneo completado';
+
+  @override
+  String get cleanupNoneFound =>
+      'No se encontraron favoritos borrados o no válidos.';
+
+  @override
+  String get cleanupConfirmTitle => 'Favoritos no válidos encontrados';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return 'Se encontraron $count favoritos borrados o no válidos. ¿Eliminarlos ahora?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return 'Eliminar ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '$count favorito(s) no válido(s) eliminado(s)';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '$count de ellos están borrados y no se pueden volver a marcar.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return 'Solo se verificaron las últimas $pages página(s).';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => 'Cuenta regresiva de descanso visual';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle =>
+      'Mostrar el tiempo restante hasta el próximo recordatorio de descanso visual';
+
+  @override
+  String get settingsEyeCareInterval => 'Intervalo de recordatorio';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return 'Cada $minutes min';
+  }
+
+  @override
+  String get eyeCareCardTitle => 'Hora de descansar la vista';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return 'Llevas $minutes min mirando la pantalla. Mira a 6 metros de distancia durante 20 segundos y parpadea suavemente.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => 'Recordar en 5 min';
+
+  @override
+  String get eyeCareCardDone => 'Entendido';
+
+  @override
+  String get postNoteTitle => 'Nota';
+
+  @override
+  String get postNoteHint =>
+      'Añade un recordatorio, nota de verificación o comentario...';
+
+  @override
+  String get postNoteSave => 'Guardar nota';
+
+  @override
+  String get postNoteDelete => 'Eliminar nota';
+
+  @override
+  String get postNoteSaved => 'Nota guardada';
+
+  @override
+  String get postNoteDeleted => 'Nota eliminada';
+
+  @override
+  String get collectionsTitle => 'Colecciones';
+
+  @override
+  String get collectionsSubtitle => 'Organiza publicaciones en grupos locales';
+
+  @override
+  String get collectionsCreate => 'Nueva colección';
+
+  @override
+  String get collectionsRename => 'Renombrar colección';
+
+  @override
+  String get collectionsDelete => 'Eliminar colección';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '¿Eliminar la colección «$name»? Tus favoritos del sitio no se tocan.';
+  }
+
+  @override
+  String get collectionsNameHint => 'p. ej., verificación de bugs, favoritos';
+
+  @override
+  String get collectionsEmpty => 'Aún no hay colecciones';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count publicación(es)';
+  }
+
+  @override
+  String get collectionsAddTo => 'Añadir a colección';
+
+  @override
+  String get collectionsUpdated => 'Colecciones actualizadas';
+
+  @override
+  String get collectionsRemoveFrom => 'Quitar de la colección';
+
+  @override
+  String get collectionsEmptyPosts => 'Esta colección está vacía';
+
+  @override
+  String get settingsSearchTooltip => 'Buscar en ajustes';
+
+  @override
+  String get settingsSearchHint => 'Buscar ajustes...';
+
+  @override
+  String get settingsSearchEmpty => 'No hay ajustes que coincidan';
+
+  @override
+  String get settingsRecommendationMode => 'Modo de recomendación';
+
+  @override
+  String get recommendationModeFocused => 'Enfocado';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '~70 % de gustos familiares y artistas seguidos (hasta 4 por artista/página)';
+
+  @override
+  String get recommendationModeBalanced => 'Equilibrado';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '~50 % de gusto personal + 50 % de descubrimiento (hasta 2 por artista/página)';
+
+  @override
+  String get recommendationModeExplore => 'Explorar';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '~70 % de descubrimiento sin seguir (hasta 1 por artista/página)';
+
+  @override
+  String get settingsRecommendationFilterSeen => 'Ocultar publicaciones vistas';
+
+  @override
+  String get settingsRecommendationFilterSeenOn =>
+      'Ocultar publicaciones que ya están en el historial local';
+
+  @override
+  String get settingsRecommendationFilterSeenOff =>
+      'Las publicaciones ya vistas pueden reaparecer';
+
+  @override
+  String get translationTempSwitchTitle => 'Cambiar motor temporalmente';
+
+  @override
+  String get translationTempSwitchHint =>
+      'Aplica solo a esta sesión sin cambiar los ajustes globales';
+
+  @override
+  String get translationDefaultBadge => 'Predeterminado';
+
+  @override
+  String get translationTempActive => 'temporal';
+
+  @override
+  String get translationRestoreDefault => 'Restablecer';
+
+  @override
+  String get diagTitle => 'Diagnóstico';
+
+  @override
+  String get diagCopyAll => 'Copiar todo el diagnóstico';
+
+  @override
+  String get diagSectionApp => 'Aplicación';
+
+  @override
+  String get diagSectionSystem => 'Sistema y tiempo de ejecución';
+
+  @override
+  String get diagSectionDisplay => 'Pantalla';
+
+  @override
+  String get diagSectionPreferences => 'Preferencias clave';
+
+  @override
+  String get diagAppName => 'Nombre de la app';
+
+  @override
+  String get diagVersion => 'Versión';
+
+  @override
+  String get diagPackageName => 'Nombre del paquete';
+
+  @override
+  String get diagBuildMode => 'Modo de compilación';
+
+  @override
+  String get diagInstallSource => 'Origen de instalación';
+
+  @override
+  String get diagDeveloper => 'Desarrollador';
+
+  @override
+  String get diagOS => 'Sistema operativo';
+
+  @override
+  String get diagOSVersion => 'Versión del sistema';
+
+  @override
+  String get diagLocale => 'Región del sistema';
+
+  @override
+  String get diagProcessors => 'Núcleos de CPU';
+
+  @override
+  String get diagDartVersion => 'Tiempo de ejecución de Dart';
+
+  @override
+  String get diagScreenSize => 'Resolución lógica';
+
+  @override
+  String get diagPixelRatio => 'Densidad de píxeles';
+
+  @override
+  String get diagTextScale => 'Escala de texto';
+
+  @override
+  String get diagBrightness => 'Brillo de la plataforma';
+
+  @override
+  String get diagPrivacyNote =>
+      'Este informe no incluye tokens de cuenta, hashes de PIN ni claves de API de traducción.';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge (gratis, sin clave)';
+
+  @override
+  String get translationDisclaimerTitle => 'Aviso sobre la traducción';
+
+  @override
+  String get translationDisclaimerBody =>
+      'Al activarlo, el texto de la página actual se envía al servicio de traducción de terceros que elijas. Las traducciones automáticas son solo orientativas y pueden contener errores. Evita traducir información personal sensible.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => 'No mostrar de nuevo';
+
+  @override
+  String get translationDisclaimerAccept => 'Activar';
+
+  @override
+  String get topicCreateTitle => 'Nuevo tema';
+
+  @override
+  String get topicCreateFieldTitle => 'Título';
+
+  @override
+  String get topicCreateFieldCategory => 'Categoría';
+
+  @override
+  String get topicCreateFieldBody => 'Contenido';
+
+  @override
+  String get topicCreateTitleRequired => 'El título es obligatorio';
+
+  @override
+  String get topicCreateBodyRequired => 'El contenido es obligatorio';
+
+  @override
+  String get topicCreateSuccess => 'Tema creado';
+
+  @override
+  String get topicCreateFailed => 'Error al crear el tema';
+
+  @override
+  String get showMore => 'Mostrar más';
+
+  @override
+  String get showLess => 'Mostrar menos';
+
+  @override
+  String get edited => '(editado)';
+
+  @override
+  String userUploadsOf(String user) {
+    return 'Subidas de $user';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => 'Endpoint HTTP sin cifrar';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'Este endpoint no es https ni está en este dispositivo. Tu clave de API y cada texto traducido viajan sin cifrar por la red.';
 }

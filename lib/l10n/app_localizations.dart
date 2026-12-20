@@ -5086,6 +5086,720 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Interactions & Downloads'**
   String get sectionInteractionsDownloads;
+
+  /// No description provided for @userUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads'**
+  String get userUploads;
+
+  /// No description provided for @loginRequiredReportUser.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be logged in to report users!'**
+  String get loginRequiredReportUser;
+
+  /// No description provided for @userFavoritesPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'{user} keeps their favorites private'**
+  String userFavoritesPrivate(String user);
+
+  /// No description provided for @userSectionFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get userSectionFavorites;
+
+  /// No description provided for @settingsClipboardLinkDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard link detection'**
+  String get settingsClipboardLinkDetection;
+
+  /// No description provided for @settingsClipboardLinkDetectionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect e621 links in clipboard on resume and offer to open'**
+  String get settingsClipboardLinkDetectionOn;
+
+  /// No description provided for @settingsClipboardLinkDetectionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard link detection disabled'**
+  String get settingsClipboardLinkDetectionOff;
+
+  /// No description provided for @clipboardLinkDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Link detected: {link}'**
+  String clipboardLinkDetected(String link);
+
+  /// No description provided for @blockSinglePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this post ({entry})'**
+  String blockSinglePost(String entry);
+
+  /// No description provided for @blockSelectedPostsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {count} selected post(s)?'**
+  String blockSelectedPostsConfirm(int count);
+
+  /// No description provided for @blockedPostsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked {count} post(s)'**
+  String blockedPostsCount(int count);
+
+  /// No description provided for @blockSelectedPostsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking the selected posts failed'**
+  String get blockSelectedPostsFailed;
+
+  /// No description provided for @artistTagBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-block artists by tag'**
+  String get artistTagBlockTitle;
+
+  /// No description provided for @artistTagBlockEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable auto-blocking artists by tag'**
+  String get artistTagBlockEnableTitle;
+
+  /// No description provided for @artistTagBlockEnableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically block all posts from an artist who has posted any trigger tag'**
+  String get artistTagBlockEnableSubtitle;
+
+  /// No description provided for @artistTagBlockTriggersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger tags'**
+  String get artistTagBlockTriggersTitle;
+
+  /// No description provided for @artistTagBlockTriggersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ai_generated, ai_assisted'**
+  String get artistTagBlockTriggersSubtitle;
+
+  /// No description provided for @artistTagBlockAddLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trigger tag'**
+  String get artistTagBlockAddLabel;
+
+  /// No description provided for @artistTagBlockAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter tag, e.g. ai_generated'**
+  String get artistTagBlockAddHint;
+
+  /// No description provided for @artistTagBlockArtistsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-blocked artists ({count})'**
+  String artistTagBlockArtistsHeader(int count);
+
+  /// No description provided for @cleanupInvalidFavoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean invalid favorites'**
+  String get cleanupInvalidFavoritesTitle;
+
+  /// No description provided for @cleanupInvalidFavoritesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan and remove deleted or invalid favorites'**
+  String get cleanupInvalidFavoritesSubtitle;
+
+  /// No description provided for @cleanupScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan failed'**
+  String get cleanupScanFailed;
+
+  /// No description provided for @cleanupScanningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning favorites'**
+  String get cleanupScanningTitle;
+
+  /// No description provided for @cleanupScanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {pages} page(s), found {found} invalid post(s)...'**
+  String cleanupScanProgress(int pages, int found);
+
+  /// No description provided for @cleanupDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan complete'**
+  String get cleanupDoneTitle;
+
+  /// No description provided for @cleanupNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No deleted or invalid favorites found.'**
+  String get cleanupNoneFound;
+
+  /// No description provided for @cleanupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid favorites found'**
+  String get cleanupConfirmTitle;
+
+  /// No description provided for @cleanupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {count} deleted or invalid favorite(s). Remove them now?'**
+  String cleanupConfirmBody(int count);
+
+  /// No description provided for @cleanupActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ({count})'**
+  String cleanupActionButton(int count);
+
+  /// No description provided for @cleanupRemovedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count} invalid favorite(s)'**
+  String cleanupRemovedSnack(int count);
+
+  /// No description provided for @cleanupDeletedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of them are deleted and cannot be re-favorited.'**
+  String cleanupDeletedNote(int count);
+
+  /// No description provided for @cleanupScanPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the most recent {pages} page(s) were checked.'**
+  String cleanupScanPartial(int pages);
+
+  /// No description provided for @settingsEyeCareCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye care countdown'**
+  String get settingsEyeCareCountdown;
+
+  /// No description provided for @settingsEyeCareCountdownSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show remaining time until the next eye care reminder'**
+  String get settingsEyeCareCountdownSubtitle;
+
+  /// No description provided for @settingsEyeCareInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder interval'**
+  String get settingsEyeCareInterval;
+
+  /// No description provided for @settingsEyeCareIntervalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {minutes} min'**
+  String settingsEyeCareIntervalValue(int minutes);
+
+  /// No description provided for @eyeCareCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to rest your eyes'**
+  String get eyeCareCardTitle;
+
+  /// No description provided for @eyeCareCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been browsing for {minutes} min. Look 20 feet away for 20 seconds and blink gently.'**
+  String eyeCareCardBody(int minutes);
+
+  /// No description provided for @eyeCareCardSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 5 min'**
+  String get eyeCareCardSnooze;
+
+  /// No description provided for @eyeCareCardDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get eyeCareCardDone;
+
+  /// No description provided for @postNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post note'**
+  String get postNoteTitle;
+
+  /// No description provided for @postNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder, bug verification note, or comment...'**
+  String get postNoteHint;
+
+  /// No description provided for @postNoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get postNoteSave;
+
+  /// No description provided for @postNoteDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get postNoteDelete;
+
+  /// No description provided for @postNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved'**
+  String get postNoteSaved;
+
+  /// No description provided for @postNoteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get postNoteDeleted;
+
+  /// No description provided for @collectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get collectionsTitle;
+
+  /// No description provided for @collectionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize posts into local groups'**
+  String get collectionsSubtitle;
+
+  /// No description provided for @collectionsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New collection'**
+  String get collectionsCreate;
+
+  /// No description provided for @collectionsRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename collection'**
+  String get collectionsRename;
+
+  /// No description provided for @collectionsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection'**
+  String get collectionsDelete;
+
+  /// No description provided for @collectionsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection \"{name}\"? Your site favorites stay intact.'**
+  String collectionsDeleteConfirm(String name);
+
+  /// No description provided for @collectionsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bug checks, Favorites'**
+  String get collectionsNameHint;
+
+  /// No description provided for @collectionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No collections yet'**
+  String get collectionsEmpty;
+
+  /// No description provided for @collectionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} post(s)'**
+  String collectionsCount(int count);
+
+  /// No description provided for @collectionsAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to collection'**
+  String get collectionsAddTo;
+
+  /// No description provided for @collectionsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections updated'**
+  String get collectionsUpdated;
+
+  /// No description provided for @collectionsRemoveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from collection'**
+  String get collectionsRemoveFrom;
+
+  /// No description provided for @collectionsEmptyPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection is empty'**
+  String get collectionsEmptyPosts;
+
+  /// No description provided for @settingsSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchTooltip;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings...'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get settingsSearchEmpty;
+
+  /// No description provided for @settingsRecommendationMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation mode'**
+  String get settingsRecommendationMode;
+
+  /// No description provided for @recommendationModeFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get recommendationModeFocused;
+
+  /// No description provided for @recommendationModeFocusedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'~70% familiar taste & followed artists (up to 4 per artist/page)'**
+  String get recommendationModeFocusedDesc;
+
+  /// No description provided for @recommendationModeBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get recommendationModeBalanced;
+
+  /// No description provided for @recommendationModeBalancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'~50% personal taste + 50% discovery (up to 2 per artist/page)'**
+  String get recommendationModeBalancedDesc;
+
+  /// No description provided for @recommendationModeExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get recommendationModeExplore;
+
+  /// No description provided for @recommendationModeExploreDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'~70% unfollowed discovery (up to 1 per artist/page)'**
+  String get recommendationModeExploreDesc;
+
+  /// No description provided for @settingsRecommendationFilterSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide viewed posts'**
+  String get settingsRecommendationFilterSeen;
+
+  /// No description provided for @settingsRecommendationFilterSeenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide posts already present in local browsing history'**
+  String get settingsRecommendationFilterSeenOn;
+
+  /// No description provided for @settingsRecommendationFilterSeenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously viewed posts may reappear in recommendations'**
+  String get settingsRecommendationFilterSeenOff;
+
+  /// No description provided for @translationTempSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch engine temporarily'**
+  String get translationTempSwitchTitle;
+
+  /// No description provided for @translationTempSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to this session only without changing global settings'**
+  String get translationTempSwitchHint;
+
+  /// No description provided for @translationDefaultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get translationDefaultBadge;
+
+  /// No description provided for @translationTempActive.
+  ///
+  /// In en, this message translates to:
+  /// **'temp'**
+  String get translationTempActive;
+
+  /// No description provided for @translationRestoreDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get translationRestoreDefault;
+
+  /// No description provided for @diagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagTitle;
+
+  /// No description provided for @diagCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all diagnostics'**
+  String get diagCopyAll;
+
+  /// No description provided for @diagSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get diagSectionApp;
+
+  /// No description provided for @diagSectionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System & Runtime'**
+  String get diagSectionSystem;
+
+  /// No description provided for @diagSectionDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get diagSectionDisplay;
+
+  /// No description provided for @diagSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get diagSectionPreferences;
+
+  /// No description provided for @diagAppName.
+  ///
+  /// In en, this message translates to:
+  /// **'App name'**
+  String get diagAppName;
+
+  /// No description provided for @diagVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get diagVersion;
+
+  /// No description provided for @diagPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Package name'**
+  String get diagPackageName;
+
+  /// No description provided for @diagBuildMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Build mode'**
+  String get diagBuildMode;
+
+  /// No description provided for @diagInstallSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Install source'**
+  String get diagInstallSource;
+
+  /// No description provided for @diagDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get diagDeveloper;
+
+  /// No description provided for @diagOS.
+  ///
+  /// In en, this message translates to:
+  /// **'OS'**
+  String get diagOS;
+
+  /// No description provided for @diagOSVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'OS version'**
+  String get diagOSVersion;
+
+  /// No description provided for @diagLocale.
+  ///
+  /// In en, this message translates to:
+  /// **'System locale'**
+  String get diagLocale;
+
+  /// No description provided for @diagProcessors.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU cores'**
+  String get diagProcessors;
+
+  /// No description provided for @diagDartVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Dart runtime'**
+  String get diagDartVersion;
+
+  /// No description provided for @diagScreenSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen size'**
+  String get diagScreenSize;
+
+  /// No description provided for @diagPixelRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Pixel ratio'**
+  String get diagPixelRatio;
+
+  /// No description provided for @diagTextScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Text scale'**
+  String get diagTextScale;
+
+  /// No description provided for @diagBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform brightness'**
+  String get diagBrightness;
+
+  /// No description provided for @diagPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This report excludes account tokens, PIN hashes, and translation API keys.'**
+  String get diagPrivacyNote;
+
+  /// No description provided for @translationServiceEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft Edge (Free, no key)'**
+  String get translationServiceEdge;
+
+  /// No description provided for @translationDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation Disclaimer'**
+  String get translationDisclaimerTitle;
+
+  /// No description provided for @translationDisclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When enabled, text on the current page is sent to your selected third-party translation service. Machine translations are for reference only and may contain inaccuracies. Please avoid translating sensitive personal information.'**
+  String get translationDisclaimerBody;
+
+  /// No description provided for @translationDisclaimerDontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get translationDisclaimerDontShowAgain;
+
+  /// No description provided for @translationDisclaimerAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get translationDisclaimerAccept;
+
+  /// No description provided for @topicCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get topicCreateTitle;
+
+  /// No description provided for @topicCreateFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get topicCreateFieldTitle;
+
+  /// No description provided for @topicCreateFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get topicCreateFieldCategory;
+
+  /// No description provided for @topicCreateFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get topicCreateFieldBody;
+
+  /// No description provided for @topicCreateTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get topicCreateTitleRequired;
+
+  /// No description provided for @topicCreateBodyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Body is required'**
+  String get topicCreateBodyRequired;
+
+  /// No description provided for @topicCreateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic created'**
+  String get topicCreateSuccess;
+
+  /// No description provided for @topicCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create topic'**
+  String get topicCreateFailed;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'(edited)'**
+  String get edited;
+
+  /// No description provided for @userUploadsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{user}\'s Uploads'**
+  String userUploadsOf(String user);
+
+  /// No description provided for @translationEndpointInsecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain HTTP endpoint'**
+  String get translationEndpointInsecureTitle;
+
+  /// No description provided for @translationEndpointInsecureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This endpoint is neither https nor on this device. Your API key and every text you translate travel the network unencrypted.'**
+  String get translationEndpointInsecureBody;
 }
 
 class _AppLocalizationsDelegate

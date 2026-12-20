@@ -2831,4 +2831,402 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sectionInteractionsDownloads => '操作とダウンロード';
+
+  @override
+  String get userUploads => 'アップロード';
+
+  @override
+  String get loginRequiredReportUser => 'ユーザーを通報するにはログインが必要です！';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user はお気に入りを非公開にしています';
+  }
+
+  @override
+  String get userSectionFavorites => 'お気に入り';
+
+  @override
+  String get settingsClipboardLinkDetection => 'クリップボードのリンク検出';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'アプリ復帰時にクリップボードの e621 リンクを検出して開くか提案する';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => 'クリップボードのリンク検出は無効です';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'リンクを検出：$link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'この作品のみブロック（$entry）';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '選択した $count 件の作品をブロックしますか？';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '$count 件の作品をブロックしました';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '選択した作品のブロックに失敗しました';
+
+  @override
+  String get artistTagBlockTitle => 'タグでアーティストを自動ブロック';
+
+  @override
+  String get artistTagBlockEnableTitle => '作品タグによるアーティスト自動ブロックを有効化';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '指定したいずれかのタグを含む作品を投稿したアーティストの全作品を自動ブロック';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'トリガータグ一覧';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '例: ai_generated、ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'トリガータグを追加';
+
+  @override
+  String get artistTagBlockAddHint => 'タグを入力（例: ai_generated）';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '自動ブロックしたアーティスト（$count）';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '無効なお気に入りを一括整理';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '削除済みまたは無効なお気に入りを検索して削除';
+
+  @override
+  String get cleanupScanFailed => 'スキャンに失敗しました';
+
+  @override
+  String get cleanupScanningTitle => 'お気に入りをスキャン中';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '$pages ページをスキャン、無効な作品 $found 件を発見…';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'スキャン完了';
+
+  @override
+  String get cleanupNoneFound => '削除済みまたは無効なお気に入りは見つかりませんでした。';
+
+  @override
+  String get cleanupConfirmTitle => '無効なお気に入りを発見';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '削除済みまたは無効なお気に入りが $count 件見つかりました。まとめて解除しますか？';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '削除（$count）';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '無効なお気に入り $count 件を削除しました';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return 'うち $count 件は削除済みのため、再びお気に入りにできません。';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '直近 $pages ページのみ確認しました。';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '目の休憩カウントダウン';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '次の目の休憩リマインダーまでの残り時間を表示';
+
+  @override
+  String get settingsEyeCareInterval => 'リマインダー間隔';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '$minutes 分ごと';
+  }
+
+  @override
+  String get eyeCareCardTitle => '目を休めましょう';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '$minutes 分間使い続けています。20 秒ほど遠くを見て、ゆっくりまばたきしましょう。';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5 分後に再通知';
+
+  @override
+  String get eyeCareCardDone => 'わかりました';
+
+  @override
+  String get postNoteTitle => '作品メモ';
+
+  @override
+  String get postNoteHint => '理由や確認中のバグ、メモなどを記録……';
+
+  @override
+  String get postNoteSave => 'メモを保存';
+
+  @override
+  String get postNoteDelete => 'メモを削除';
+
+  @override
+  String get postNoteSaved => 'メモを保存しました';
+
+  @override
+  String get postNoteDeleted => 'メモを削除しました';
+
+  @override
+  String get collectionsTitle => 'コレクション';
+
+  @override
+  String get collectionsSubtitle => '作品をローカルグループに整理';
+
+  @override
+  String get collectionsCreate => '新しいコレクション';
+
+  @override
+  String get collectionsRename => 'コレクション名を変更';
+
+  @override
+  String get collectionsDelete => 'コレクションを削除';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return 'コレクション「$name」を削除しますか？サイト上のお気に入りは残ります。';
+  }
+
+  @override
+  String get collectionsNameHint => '例：バグ確認 / お気に入り';
+
+  @override
+  String get collectionsEmpty => 'コレクションはまだありません';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String get collectionsAddTo => 'コレクションに追加';
+
+  @override
+  String get collectionsUpdated => 'コレクションを更新しました';
+
+  @override
+  String get collectionsRemoveFrom => 'このコレクションから削除';
+
+  @override
+  String get collectionsEmptyPosts => 'このコレクションは空です';
+
+  @override
+  String get settingsSearchTooltip => '設定を検索';
+
+  @override
+  String get settingsSearchHint => '設定を検索……';
+
+  @override
+  String get settingsSearchEmpty => '一致する設定はありません';
+
+  @override
+  String get settingsRecommendationMode => 'おすすめ方式';
+
+  @override
+  String get recommendationModeFocused => '重視好み';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '約 70% は好みの題材とフォロー中のアーティスト（同作者は1ページ最大4枚）';
+
+  @override
+  String get recommendationModeBalanced => 'バランス';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '約 50% は自分の好み + 50% は新しい発見（同作者は1ページ最大2枚）';
+
+  @override
+  String get recommendationModeExplore => '探索';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '約 70% はフォロー外の新しいアーティスト（同作者は1ページ最大1枚）';
+
+  @override
+  String get settingsRecommendationFilterSeen => '閲覧済みの作品を隠す';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => 'ローカル閲覧履歴にある作品を隠します';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '閲覧済みの作品が再度表示されることがあります';
+
+  @override
+  String get translationTempSwitchTitle => '翻訳エンジンを一時切替';
+
+  @override
+  String get translationTempSwitchHint => 'このセッションのみ有効で、グローバル設定は変更しません';
+
+  @override
+  String get translationDefaultBadge => 'デフォルト';
+
+  @override
+  String get translationTempActive => '一時';
+
+  @override
+  String get translationRestoreDefault => 'デフォルトに戻す';
+
+  @override
+  String get diagTitle => '診断情報';
+
+  @override
+  String get diagCopyAll => '診断情報をすべてコピー';
+
+  @override
+  String get diagSectionApp => 'アプリ情報';
+
+  @override
+  String get diagSectionSystem => 'システムとランタイム';
+
+  @override
+  String get diagSectionDisplay => '画面と表示';
+
+  @override
+  String get diagSectionPreferences => '主要設定';
+
+  @override
+  String get diagAppName => 'アプリ名';
+
+  @override
+  String get diagVersion => 'バージョン';
+
+  @override
+  String get diagPackageName => 'パッケージ名';
+
+  @override
+  String get diagBuildMode => 'ビルドモード';
+
+  @override
+  String get diagInstallSource => 'インストール元';
+
+  @override
+  String get diagDeveloper => '開発者';
+
+  @override
+  String get diagOS => 'オペレーティングシステム';
+
+  @override
+  String get diagOSVersion => 'システムバージョン';
+
+  @override
+  String get diagLocale => 'システムの地域設定';
+
+  @override
+  String get diagProcessors => 'CPU コア数';
+
+  @override
+  String get diagDartVersion => 'Dart ランタイム';
+
+  @override
+  String get diagScreenSize => '論理解像度';
+
+  @override
+  String get diagPixelRatio => 'ピクセル密度';
+
+  @override
+  String get diagTextScale => 'テキストスケール';
+
+  @override
+  String get diagBrightness => 'システムの明るさモード';
+
+  @override
+  String get diagPrivacyNote => 'この報告にはアカウントトークン、PIN ハッシュ、翻訳 API キーは含まれません。';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge（無料・キー不要）';
+
+  @override
+  String get translationDisclaimerTitle => '翻訳機能に関する注意';
+
+  @override
+  String get translationDisclaimerBody =>
+      '有効にすると、現在のページのテキストが選択したサードパーティ翻訳サービスへ送信されます。機械翻訳は参考程度のもので、誤りを含む可能性があります。機密性の高い個人情報の翻訳は避けてください。';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '次回から表示しない';
+
+  @override
+  String get translationDisclaimerAccept => '有効にする';
+
+  @override
+  String get topicCreateTitle => '新しいトピック';
+
+  @override
+  String get topicCreateFieldTitle => 'タイトル';
+
+  @override
+  String get topicCreateFieldCategory => 'カテゴリ';
+
+  @override
+  String get topicCreateFieldBody => '本文';
+
+  @override
+  String get topicCreateTitleRequired => 'タイトルを入力してください';
+
+  @override
+  String get topicCreateBodyRequired => '本文を入力してください';
+
+  @override
+  String get topicCreateSuccess => 'トピックを作成しました';
+
+  @override
+  String get topicCreateFailed => 'トピックの作成に失敗しました';
+
+  @override
+  String get showMore => 'もっと表示';
+
+  @override
+  String get showLess => '閉じる';
+
+  @override
+  String get edited => '（編集済み）';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user のアップロード';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '平文のHTTPエンドポイント';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'このエンドポイントは https でも、この端末上でもありません。API キーも翻訳するテキストも、暗号化されずにネットワークを流れます。';
 }

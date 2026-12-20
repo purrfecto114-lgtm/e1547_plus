@@ -2900,4 +2900,414 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sectionInteractionsDownloads => 'Tương tác và tải xuống';
+
+  @override
+  String get userUploads => 'Đăng lên';
+
+  @override
+  String get loginRequiredReportUser =>
+      'Bạn phải đăng nhập để báo cáo người dùng!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user giữ danh sách yêu thích ở chế độ riêng tư';
+  }
+
+  @override
+  String get userSectionFavorites => 'Yêu thích';
+
+  @override
+  String get settingsClipboardLinkDetection =>
+      'Phát hiện liên kết trong bộ nhớ tạm';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'Khi quay lại ứng dụng, phát hiện liên kết e621 trong bộ nhớ tạm và gợi ý mở';
+
+  @override
+  String get settingsClipboardLinkDetectionOff =>
+      'Đã tắt phát hiện liên kết trong bộ nhớ tạm';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'Đã phát hiện liên kết: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'Chỉ chặn bài đăng này ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return 'Chặn $count bài đăng đã chọn?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return 'Đã chặn $count bài đăng';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => 'Chặn các bài đăng đã chọn thất bại';
+
+  @override
+  String get artistTagBlockTitle => 'Tự động chặn nghệ sĩ theo thẻ';
+
+  @override
+  String get artistTagBlockEnableTitle => 'Bật tự động chặn nghệ sĩ theo thẻ';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      'Tự động chặn mọi bài đăng của nghệ sĩ từng đăng bài chứa thẻ kích hoạt';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'Thẻ kích hoạt';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => 'vd. ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'Thêm thẻ kích hoạt';
+
+  @override
+  String get artistTagBlockAddHint => 'Nhập thẻ, vd. ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return 'Nghệ sĩ đã tự động chặn ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => 'Dọn dẹp yêu thích không hợp lệ';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle =>
+      'Quét và xóa các mục yêu thích đã bị xóa hoặc không hợp lệ';
+
+  @override
+  String get cleanupScanFailed => 'Quét thất bại';
+
+  @override
+  String get cleanupScanningTitle => 'Đang quét yêu thích';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return 'Đã quét $pages trang, phát hiện $found bài không hợp lệ...';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'Quét hoàn tất';
+
+  @override
+  String get cleanupNoneFound =>
+      'Không tìm thấy mục yêu thích đã xóa hoặc không hợp lệ.';
+
+  @override
+  String get cleanupConfirmTitle => 'Đã phát hiện yêu thích không hợp lệ';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return 'Đã phát hiện $count mục yêu thích đã xóa hoặc không hợp lệ. Xóa ngay bây giờ?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return 'Xóa ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return 'Đã xóa $count mục yêu thích không hợp lệ';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return 'Trong đó $count bài đã bị xóa và không thể yêu thích lại.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return 'Chỉ mới kiểm tra $pages trang gần nhất.';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => 'Đếm ngược nghỉ mắt';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle =>
+      'Hiện thời gian còn lại đến nhắc nghỉ mắt tiếp theo';
+
+  @override
+  String get settingsEyeCareInterval => 'Khoảng thời gian nhắc';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return 'Mỗi $minutes phút';
+  }
+
+  @override
+  String get eyeCareCardTitle => 'Đã đến lúc để mắt nghỉ ngơi';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return 'Bạn đã dùng $minutes phút. Hãy nhìn xa 20 giây và nháy mắt nhẹ nhàng.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => 'Nhắc lại sau 5 phút';
+
+  @override
+  String get eyeCareCardDone => 'Đã rõ';
+
+  @override
+  String get postNoteTitle => 'Ghi chú';
+
+  @override
+  String get postNoteHint =>
+      'Thêm lời nhắc, ghi chú xác minh lỗi hoặc bình luận...';
+
+  @override
+  String get postNoteSave => 'Lưu ghi chú';
+
+  @override
+  String get postNoteDelete => 'Xóa ghi chú';
+
+  @override
+  String get postNoteSaved => 'Đã lưu ghi chú';
+
+  @override
+  String get postNoteDeleted => 'Đã xóa ghi chú';
+
+  @override
+  String get collectionsTitle => 'Bộ sưu tập';
+
+  @override
+  String get collectionsSubtitle => 'Sắp xếp bài đăng vào nhóm cục bộ';
+
+  @override
+  String get collectionsCreate => 'Bộ sưu tập mới';
+
+  @override
+  String get collectionsRename => 'Đổi tên bộ sưu tập';
+
+  @override
+  String get collectionsDelete => 'Xóa bộ sưu tập';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return 'Xóa bộ sưu tập \"$name\"? Yêu thích trên trang vẫn được giữ.';
+  }
+
+  @override
+  String get collectionsNameHint => 'vd. kiểm tra lỗi, yêu thích';
+
+  @override
+  String get collectionsEmpty => 'Chưa có bộ sưu tập nào';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count bài đăng';
+  }
+
+  @override
+  String get collectionsAddTo => 'Thêm vào bộ sưu tập';
+
+  @override
+  String get collectionsUpdated => 'Đã cập nhật bộ sưu tập';
+
+  @override
+  String get collectionsRemoveFrom => 'Xóa khỏi bộ sưu tập';
+
+  @override
+  String get collectionsEmptyPosts => 'Bộ sưu tập này đang trống';
+
+  @override
+  String get settingsSearchTooltip => 'Tìm trong cài đặt';
+
+  @override
+  String get settingsSearchHint => 'Tìm trong cài đặt...';
+
+  @override
+  String get settingsSearchEmpty => 'Không có cài đặt nào khớp';
+
+  @override
+  String get settingsRecommendationMode => 'Chế độ gợi ý';
+
+  @override
+  String get recommendationModeFocused => 'Tập trung';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '~70% thị hiếu quen thuộc và nghệ sĩ đang theo dõi (tối đa 4/nghệ sĩ/trang)';
+
+  @override
+  String get recommendationModeBalanced => 'Cân bằng';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '~50% thị hiếu cá nhân + 50% khám phá (tối đa 2/nghệ sĩ/trang)';
+
+  @override
+  String get recommendationModeExplore => 'Khám phá';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '~70% khám phá ngoài danh sách theo dõi (tối đa 1/nghệ sĩ/trang)';
+
+  @override
+  String get settingsRecommendationFilterSeen => 'Ẩn bài đã xem';
+
+  @override
+  String get settingsRecommendationFilterSeenOn =>
+      'Ẩn các bài đã có trong lịch sử duyệt cục bộ';
+
+  @override
+  String get settingsRecommendationFilterSeenOff =>
+      'Bài đã xem có thể xuất hiện lại';
+
+  @override
+  String get translationTempSwitchTitle => 'Đổi tạm thời bộ dịch';
+
+  @override
+  String get translationTempSwitchHint =>
+      'Chỉ áp dụng cho phiên này, không đổi cài đặt chung';
+
+  @override
+  String get translationDefaultBadge => 'Mặc định';
+
+  @override
+  String get translationTempActive => 'tạm';
+
+  @override
+  String get translationRestoreDefault => 'Đặt lại';
+
+  @override
+  String get diagTitle => 'Thông tin chẩn đoán';
+
+  @override
+  String get diagCopyAll => 'Sao chép toàn bộ chẩn đoán';
+
+  @override
+  String get diagSectionApp => 'Ứng dụng';
+
+  @override
+  String get diagSectionSystem => 'Hệ thống và runtime';
+
+  @override
+  String get diagSectionDisplay => 'Màn hình';
+
+  @override
+  String get diagSectionPreferences => 'Cấu hình chính';
+
+  @override
+  String get diagAppName => 'Tên ứng dụng';
+
+  @override
+  String get diagVersion => 'Phiên bản';
+
+  @override
+  String get diagPackageName => 'Tên gói';
+
+  @override
+  String get diagBuildMode => 'Chế độ build';
+
+  @override
+  String get diagInstallSource => 'Nguồn cài đặt';
+
+  @override
+  String get diagDeveloper => 'Nhà phát triển';
+
+  @override
+  String get diagOS => 'Hệ điều hành';
+
+  @override
+  String get diagOSVersion => 'Phiên bản hệ thống';
+
+  @override
+  String get diagLocale => 'Miền địa phương hệ thống';
+
+  @override
+  String get diagProcessors => 'Số nhân CPU';
+
+  @override
+  String get diagDartVersion => 'Runtime Dart';
+
+  @override
+  String get diagScreenSize => 'Độ phân giải logic';
+
+  @override
+  String get diagPixelRatio => 'Mật độ điểm ảnh';
+
+  @override
+  String get diagTextScale => 'Tỉ lệ văn bản';
+
+  @override
+  String get diagBrightness => 'Chế độ độ sáng hệ thống';
+
+  @override
+  String get diagPrivacyNote =>
+      'Báo cáo này không chứa token tài khoản, băm PIN hay khóa API dịch.';
+
+  @override
+  String get translationServiceEdge =>
+      'Microsoft Edge (miễn phí, không cần khóa)';
+
+  @override
+  String get translationDisclaimerTitle => 'Lưu ý về tính năng dịch';
+
+  @override
+  String get translationDisclaimerBody =>
+      'Khi bật, văn bản của trang hiện tại sẽ được gửi đến dịch vụ dịch bên ngoài bạn chọn. Bản dịch máy chỉ để tham khảo và có thể chứa sai sót. Tránh dịch thông tin cá nhân nhạy cảm.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => 'Không hiện lại';
+
+  @override
+  String get translationDisclaimerAccept => 'Bật';
+
+  @override
+  String get topicCreateTitle => 'Chủ đề mới';
+
+  @override
+  String get topicCreateFieldTitle => 'Tiêu đề';
+
+  @override
+  String get topicCreateFieldCategory => 'Phân loại';
+
+  @override
+  String get topicCreateFieldBody => 'Nội dung';
+
+  @override
+  String get topicCreateTitleRequired => 'Cần nhập tiêu đề';
+
+  @override
+  String get topicCreateBodyRequired => 'Cần nhập nội dung';
+
+  @override
+  String get topicCreateSuccess => 'Đã tạo chủ đề';
+
+  @override
+  String get topicCreateFailed => 'Tạo chủ đề thất bại';
+
+  @override
+  String get showMore => 'Xem thêm';
+
+  @override
+  String get showLess => 'Thu gọn';
+
+  @override
+  String get edited => '(đã sửa)';
+
+  @override
+  String userUploadsOf(String user) {
+    return 'Đăng lên của $user';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => 'Điểm cuối HTTP không mã hóa';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'Điểm cuối này không phải https và không nằm trên thiết bị này. Khóa API và mọi văn bản bạn dịch đều đi qua mạng không mã hóa.';
 }

@@ -115,8 +115,8 @@ class _PostPageTitle extends StatelessWidget {
     if (uploader != null) {
       return Text(
         uploader == client.identity.username
-            ? 'Uploads'
-            : "$uploader's Uploads",
+            ? AppLocalizations.of(context).userUploads
+            : AppLocalizations.of(context).userUploadsOf(uploader),
       );
     }
 

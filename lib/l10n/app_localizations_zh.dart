@@ -2809,6 +2809,402 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sectionInteractionsDownloads => '交互与下载';
+
+  @override
+  String get userUploads => '上传';
+
+  @override
+  String get loginRequiredReportUser => '必须登录才能举报用户！';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user 的收藏仅自己可见';
+  }
+
+  @override
+  String get userSectionFavorites => '收藏';
+
+  @override
+  String get settingsClipboardLinkDetection => '剪贴板链接识别';
+
+  @override
+  String get settingsClipboardLinkDetectionOn => '切回应用时自动识别剪贴板中的 e621 链接并提示打开';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => '已关闭剪贴板链接识别';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return '检测到链接：$link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return '仅屏蔽此作品（$entry）';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '确定要屏蔽选中的 $count 个作品吗？';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '已屏蔽 $count 个作品';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '批量屏蔽失败';
+
+  @override
+  String get artistTagBlockTitle => '按 Tag 自动屏蔽画师';
+
+  @override
+  String get artistTagBlockEnableTitle => '启用按作品 Tag 自动屏蔽画师';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '当画师发布过包含以下任意 Tag 的作品时，自动屏蔽该画师的全部作品';
+
+  @override
+  String get artistTagBlockTriggersTitle => '触发屏蔽的 Tag 列表';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '例如 ai_generated、ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => '添加触发 Tag';
+
+  @override
+  String get artistTagBlockAddHint => '输入英文 Tag，如 ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '已自动屏蔽的画师（$count）';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '一键清理失效收藏';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '扫描并移除已删除或失效的收藏作品';
+
+  @override
+  String get cleanupScanFailed => '扫描失败';
+
+  @override
+  String get cleanupScanningTitle => '正在扫描失效收藏';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '已扫描 $pages 页，发现 $found 个失效作品……';
+  }
+
+  @override
+  String get cleanupDoneTitle => '扫描完成';
+
+  @override
+  String get cleanupNoneFound => '未发现已删除或失效的收藏作品。';
+
+  @override
+  String get cleanupConfirmTitle => '发现失效收藏';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '共检测到 $count 个已删除或失效的收藏作品，是否一键取消收藏？';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '清除（$count）';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '已清除 $count 个失效收藏';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '其中 $count 个作品已删除，无法恢复收藏。';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '仅扫描了最近 $pages 页，更早的收藏未检查。';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '护眼倒计时显示';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '在屏幕角落显示距离下次护眼提醒的剩余时间';
+
+  @override
+  String get settingsEyeCareInterval => '护眼提醒间隔';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '每 $minutes 分钟提醒一次';
+  }
+
+  @override
+  String get eyeCareCardTitle => '休息一下眼睛';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '已连续使用 $minutes 分钟，建议远眺 20 秒并轻轻眨眼放松。';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5 分钟后提醒';
+
+  @override
+  String get eyeCareCardDone => '好的';
+
+  @override
+  String get postNoteTitle => '作品备注';
+
+  @override
+  String get postNoteHint => '记录收藏原因、待验证的 Bug 或其他备注……';
+
+  @override
+  String get postNoteSave => '保存备注';
+
+  @override
+  String get postNoteDelete => '删除备注';
+
+  @override
+  String get postNoteSaved => '备注已保存';
+
+  @override
+  String get postNoteDeleted => '备注已删除';
+
+  @override
+  String get collectionsTitle => '收藏集';
+
+  @override
+  String get collectionsSubtitle => '按用途分类整理作品（如待验证 Bug、最爱等）';
+
+  @override
+  String get collectionsCreate => '新建收藏集';
+
+  @override
+  String get collectionsRename => '重命名收藏集';
+
+  @override
+  String get collectionsDelete => '删除收藏集';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '确定删除收藏集“$name”吗？不会取消原站点收藏。';
+  }
+
+  @override
+  String get collectionsNameHint => '例如：待验证 Bug / 最爱 / 参考';
+
+  @override
+  String get collectionsEmpty => '暂无收藏集，点击右下角新建';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count 个作品';
+  }
+
+  @override
+  String get collectionsAddTo => '加入收藏集';
+
+  @override
+  String get collectionsUpdated => '已更新收藏集';
+
+  @override
+  String get collectionsRemoveFrom => '从当前收藏集移除';
+
+  @override
+  String get collectionsEmptyPosts => '此收藏集暂无作品';
+
+  @override
+  String get settingsSearchTooltip => '搜索设置';
+
+  @override
+  String get settingsSearchHint => '搜索设置项，如 推荐 / 视频 / 护眼 / 缓存';
+
+  @override
+  String get settingsSearchEmpty => '未找到匹配的设置项';
+
+  @override
+  String get settingsRecommendationMode => '推荐策略';
+
+  @override
+  String get recommendationModeFocused => '精准偏好';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '约 70% 熟悉题材与关注画师，放宽同作者上限（每页最多 4 张）';
+
+  @override
+  String get recommendationModeBalanced => '均衡推荐';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '约 50% 个人偏好 + 50% 新鲜发现，同作者每页最多 2 张';
+
+  @override
+  String get recommendationModeExplore => '探索发现';
+
+  @override
+  String get recommendationModeExploreDesc => '约 70% 未关注新画师，强力去重（每页最多 1 张）';
+
+  @override
+  String get settingsRecommendationFilterSeen => '过滤已看过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => '在首页推荐中自动隐藏本地历史浏览过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '推荐中可能再次出现已浏览过的作品';
+
+  @override
+  String get translationTempSwitchTitle => '临时切换翻译模型';
+
+  @override
+  String get translationTempSwitchHint => '仅对当前会话生效，不会覆盖全局翻译设置';
+
+  @override
+  String get translationDefaultBadge => '全局默认';
+
+  @override
+  String get translationTempActive => '临时';
+
+  @override
+  String get translationRestoreDefault => '恢复默认';
+
+  @override
+  String get diagTitle => '诊断信息';
+
+  @override
+  String get diagCopyAll => '复制全部诊断信息';
+
+  @override
+  String get diagSectionApp => '应用信息';
+
+  @override
+  String get diagSectionSystem => '系统与运行时';
+
+  @override
+  String get diagSectionDisplay => '屏幕与显示';
+
+  @override
+  String get diagSectionPreferences => '关键配置';
+
+  @override
+  String get diagAppName => '应用名称';
+
+  @override
+  String get diagVersion => '版本号';
+
+  @override
+  String get diagPackageName => '包名';
+
+  @override
+  String get diagBuildMode => '构建模式';
+
+  @override
+  String get diagInstallSource => '安装来源';
+
+  @override
+  String get diagDeveloper => '开发者';
+
+  @override
+  String get diagOS => '操作系统';
+
+  @override
+  String get diagOSVersion => '系统版本';
+
+  @override
+  String get diagLocale => '系统区域';
+
+  @override
+  String get diagProcessors => 'CPU 核心数';
+
+  @override
+  String get diagDartVersion => 'Dart 运行时';
+
+  @override
+  String get diagScreenSize => '逻辑分辨率';
+
+  @override
+  String get diagPixelRatio => '像素密度';
+
+  @override
+  String get diagTextScale => '字体缩放';
+
+  @override
+  String get diagBrightness => '系统亮度模式';
+
+  @override
+  String get diagPrivacyNote => '以上信息仅用于排查问题，不包含账号令牌、PIN 或翻译 API 密钥。';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge（免费免密钥）';
+
+  @override
+  String get translationDisclaimerTitle => '翻译功能免责声明';
+
+  @override
+  String get translationDisclaimerBody =>
+      '开启翻译后，当前页面待翻译文本将发送至你选择的第三方翻译服务。机翻结果仅供参考，可能存在语义偏差或误译，请勿用于提交敏感个人信息。';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '不再提示';
+
+  @override
+  String get translationDisclaimerAccept => '继续开启';
+
+  @override
+  String get topicCreateTitle => '发布新主题';
+
+  @override
+  String get topicCreateFieldTitle => '标题';
+
+  @override
+  String get topicCreateFieldCategory => '分类';
+
+  @override
+  String get topicCreateFieldBody => '正文内容';
+
+  @override
+  String get topicCreateTitleRequired => '请输入标题';
+
+  @override
+  String get topicCreateBodyRequired => '请输入正文内容';
+
+  @override
+  String get topicCreateSuccess => '主题发布成功';
+
+  @override
+  String get topicCreateFailed => '发布主题失败，请检查网络或登录状态';
+
+  @override
+  String get showMore => '展开';
+
+  @override
+  String get showLess => '收起';
+
+  @override
+  String get edited => '（已编辑）';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user 的上传';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '明文 HTTP 端点';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      '该端点既非 https，也不在本机上。你的 API 密钥与所有翻译文本都将以明文形式经过网络。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5615,4 +6011,400 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sectionInteractionsDownloads => '互動與下載';
+
+  @override
+  String get userUploads => '上傳';
+
+  @override
+  String get loginRequiredReportUser => '必須登入才能檢舉使用者！';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user 的收藏僅自己可見';
+  }
+
+  @override
+  String get userSectionFavorites => '收藏';
+
+  @override
+  String get settingsClipboardLinkDetection => '剪贴板链接识别';
+
+  @override
+  String get settingsClipboardLinkDetectionOn => '切回应用时自动识别剪贴板中的 e621 链接并提示打开';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => '已关闭剪贴板链接识别';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return '检测到链接：$link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return '仅屏蔽此作品（$entry）';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '确定要屏蔽选中的 $count 个作品吗？';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '已屏蔽 $count 个作品';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '批量屏蔽失败';
+
+  @override
+  String get artistTagBlockTitle => '按標籤自動封鎖畫師';
+
+  @override
+  String get artistTagBlockEnableTitle => '启用按作品 Tag 自动屏蔽画师';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '当画师发布过包含以下任意 Tag 的作品时，自动屏蔽该画师的全部作品';
+
+  @override
+  String get artistTagBlockTriggersTitle => '触发屏蔽的 Tag 列表';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '例如 ai_generated、ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => '添加触发 Tag';
+
+  @override
+  String get artistTagBlockAddHint => '输入英文 Tag，如 ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '已自动屏蔽的画师（$count）';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '一鍵清理失效收藏';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '扫描并移除已删除或失效的收藏作品';
+
+  @override
+  String get cleanupScanFailed => '扫描失败';
+
+  @override
+  String get cleanupScanningTitle => '正在掃描失效收藏';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '已扫描 $pages 页，发现 $found 个失效作品……';
+  }
+
+  @override
+  String get cleanupDoneTitle => '扫描完成';
+
+  @override
+  String get cleanupNoneFound => '未发现已删除或失效的收藏作品。';
+
+  @override
+  String get cleanupConfirmTitle => '發現失效收藏';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '共检测到 $count 个已删除或失效的收藏作品，是否一键取消收藏？';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '清除（$count）';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '已清除 $count 个失效收藏';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '其中 $count 个作品已删除，无法恢复收藏。';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '仅扫描了最近 $pages 页，更早的收藏未检查。';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '護眼倒數計時顯示';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '在屏幕角落显示距离下次护眼提醒的剩余时间';
+
+  @override
+  String get settingsEyeCareInterval => '护眼提醒间隔';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '每 $minutes 分钟提醒一次';
+  }
+
+  @override
+  String get eyeCareCardTitle => '休息一下眼睛';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '已连续使用 $minutes 分钟，建议远眺 20 秒并轻轻眨眼放松。';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5 分钟后提醒';
+
+  @override
+  String get eyeCareCardDone => '好的';
+
+  @override
+  String get postNoteTitle => '作品备注';
+
+  @override
+  String get postNoteHint => '记录收藏原因、待验证的 Bug 或其他备注……';
+
+  @override
+  String get postNoteSave => '保存备注';
+
+  @override
+  String get postNoteDelete => '删除备注';
+
+  @override
+  String get postNoteSaved => '备注已保存';
+
+  @override
+  String get postNoteDeleted => '备注已删除';
+
+  @override
+  String get collectionsTitle => '收藏集';
+
+  @override
+  String get collectionsSubtitle => '按用途分类整理作品（如待验证 Bug、最爱等）';
+
+  @override
+  String get collectionsCreate => '新建收藏集';
+
+  @override
+  String get collectionsRename => '重命名收藏集';
+
+  @override
+  String get collectionsDelete => '删除收藏集';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '确定删除收藏集“$name”吗？不会取消原站点收藏。';
+  }
+
+  @override
+  String get collectionsNameHint => '例如：待验证 Bug / 最爱 / 参考';
+
+  @override
+  String get collectionsEmpty => '暂无收藏集，点击右下角新建';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count 个作品';
+  }
+
+  @override
+  String get collectionsAddTo => '加入收藏集';
+
+  @override
+  String get collectionsUpdated => '已更新收藏集';
+
+  @override
+  String get collectionsRemoveFrom => '从当前收藏集移除';
+
+  @override
+  String get collectionsEmptyPosts => '此收藏集暂无作品';
+
+  @override
+  String get settingsSearchTooltip => '搜索设置';
+
+  @override
+  String get settingsSearchHint => '搜索设置项，如 推荐 / 视频 / 护眼 / 缓存';
+
+  @override
+  String get settingsSearchEmpty => '未找到匹配的设置项';
+
+  @override
+  String get settingsRecommendationMode => '推荐策略';
+
+  @override
+  String get recommendationModeFocused => '精准偏好';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '约 70% 熟悉题材与关注画师，放宽同作者上限（每页最多 4 张）';
+
+  @override
+  String get recommendationModeBalanced => '均衡推荐';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '约 50% 个人偏好 + 50% 新鲜发现，同作者每页最多 2 张';
+
+  @override
+  String get recommendationModeExplore => '探索发现';
+
+  @override
+  String get recommendationModeExploreDesc => '约 70% 未关注新画师，强力去重（每页最多 1 张）';
+
+  @override
+  String get settingsRecommendationFilterSeen => '过滤已看过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => '在首页推荐中自动隐藏本地历史浏览过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '推荐中可能再次出现已浏览过的作品';
+
+  @override
+  String get translationTempSwitchTitle => '临时切换翻译模型';
+
+  @override
+  String get translationTempSwitchHint => '仅对当前会话生效，不会覆盖全局翻译设置';
+
+  @override
+  String get translationDefaultBadge => '全局默认';
+
+  @override
+  String get translationTempActive => '临时';
+
+  @override
+  String get translationRestoreDefault => '恢复默认';
+
+  @override
+  String get diagTitle => '诊断信息';
+
+  @override
+  String get diagCopyAll => '复制全部诊断信息';
+
+  @override
+  String get diagSectionApp => '应用信息';
+
+  @override
+  String get diagSectionSystem => '系统与运行时';
+
+  @override
+  String get diagSectionDisplay => '屏幕与显示';
+
+  @override
+  String get diagSectionPreferences => '关键配置';
+
+  @override
+  String get diagAppName => '应用名称';
+
+  @override
+  String get diagVersion => '版本号';
+
+  @override
+  String get diagPackageName => '包名';
+
+  @override
+  String get diagBuildMode => '构建模式';
+
+  @override
+  String get diagInstallSource => '安装来源';
+
+  @override
+  String get diagDeveloper => '开发者';
+
+  @override
+  String get diagOS => '操作系统';
+
+  @override
+  String get diagOSVersion => '系统版本';
+
+  @override
+  String get diagLocale => '系统区域';
+
+  @override
+  String get diagProcessors => 'CPU 核心数';
+
+  @override
+  String get diagDartVersion => 'Dart 运行时';
+
+  @override
+  String get diagScreenSize => '逻辑分辨率';
+
+  @override
+  String get diagPixelRatio => '像素密度';
+
+  @override
+  String get diagTextScale => '字体缩放';
+
+  @override
+  String get diagBrightness => '系统亮度模式';
+
+  @override
+  String get diagPrivacyNote => '以上信息仅用于排查问题，不包含账号令牌、PIN 或翻译 API 密钥。';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge（免费免密钥）';
+
+  @override
+  String get translationDisclaimerTitle => '翻译功能免责声明';
+
+  @override
+  String get translationDisclaimerBody =>
+      '开启翻译后，当前页面待翻译文本将发送至你选择的第三方翻译服务。机翻结果仅供参考，可能存在语义偏差或误译，请勿用于提交敏感个人信息。';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '不再提示';
+
+  @override
+  String get translationDisclaimerAccept => '继续开启';
+
+  @override
+  String get topicCreateTitle => '发布新主题';
+
+  @override
+  String get topicCreateFieldTitle => '标题';
+
+  @override
+  String get topicCreateFieldCategory => '分类';
+
+  @override
+  String get topicCreateFieldBody => '正文内容';
+
+  @override
+  String get topicCreateTitleRequired => '请输入标题';
+
+  @override
+  String get topicCreateBodyRequired => '请输入正文内容';
+
+  @override
+  String get topicCreateSuccess => '主题发布成功';
+
+  @override
+  String get topicCreateFailed => '发布主题失败，请检查网络或登录状态';
+
+  @override
+  String get showMore => '展開';
+
+  @override
+  String get showLess => '收起';
+
+  @override
+  String get edited => '（已編輯）';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user 的上傳';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '明文 HTTP 端點';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      '該端點既非 https，也不在本機上。你的 API 金鑰與所有翻譯文字都會以明文形式經過網路。';
 }

@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:e1547/l10n/app_localizations.dart';
-import 'package:e1547/l10n/extra.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';

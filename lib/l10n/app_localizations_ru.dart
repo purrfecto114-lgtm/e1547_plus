@@ -2954,4 +2954,416 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sectionInteractionsDownloads => 'Взаимодействия и загрузки';
+
+  @override
+  String get userUploads => 'Загрузки';
+
+  @override
+  String get loginRequiredReportUser =>
+      'Чтобы жаловаться на пользователей, необходимо войти!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user скрывает свои избранные';
+  }
+
+  @override
+  String get userSectionFavorites => 'Избранное';
+
+  @override
+  String get settingsClipboardLinkDetection =>
+      'Обнаружение ссылок в буфере обмена';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'При возвращении в приложение находить ссылки e621 в буфере обмена и предлагать их открыть';
+
+  @override
+  String get settingsClipboardLinkDetectionOff =>
+      'Обнаружение ссылок в буфере обмена отключено';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'Обнаружена ссылка: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'Заблокировать только этот пост ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return 'Заблокировать выбранные посты ($count)?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return 'Заблокировано постов: $count';
+  }
+
+  @override
+  String get blockSelectedPostsFailed =>
+      'Не удалось заблокировать выбранные посты';
+
+  @override
+  String get artistTagBlockTitle => 'Автоблокировка художников по тегу';
+
+  @override
+  String get artistTagBlockEnableTitle =>
+      'Включить автоблокировку художников по тегу';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      'Автоматически скрывать все посты художника, опубликовавшего любой из тегов-триггеров';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'Теги-триггеры';
+
+  @override
+  String get artistTagBlockTriggersSubtitle =>
+      'например ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'Добавить тег-триггер';
+
+  @override
+  String get artistTagBlockAddHint => 'Введите тег, например ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return 'Автоблокированные художники ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => 'Очистить нерабочие избранное';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle =>
+      'Найти и удалить удалённые или нерабочие избранное';
+
+  @override
+  String get cleanupScanFailed => 'Ошибка сканирования';
+
+  @override
+  String get cleanupScanningTitle => 'Сканирование избранного';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return 'Просканировано страниц: $pages, найдено нерабочих постов: $found...';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'Сканирование завершено';
+
+  @override
+  String get cleanupNoneFound =>
+      'Удалённых или нерабочих избранное не найдено.';
+
+  @override
+  String get cleanupConfirmTitle => 'Найдены нерабочие избранное';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return 'Найдено удалённых или нерабочих избранного: $count. Убрать их сейчас?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return 'Убрать ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return 'Убрано нерабочих избранного: $count';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '$count из них удалены и не могут быть снова добавлены в избранное.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return 'Проверены только последние $pages страниц.';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => 'Обратный отсчёт перерыва для глаз';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle =>
+      'Показывать время до следующего перерыва для глаз';
+
+  @override
+  String get settingsEyeCareInterval => 'Интервал напоминаний';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return 'Каждые $minutes мин';
+  }
+
+  @override
+  String get eyeCareCardTitle => 'Время дать глазам отдохнуть';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return 'Вы читаете уже $minutes мин. Посмотрите вдаль 20 секунд и мягко поморгайте.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => 'Напомнить через 5 мин';
+
+  @override
+  String get eyeCareCardDone => 'Понятно';
+
+  @override
+  String get postNoteTitle => 'Заметка';
+
+  @override
+  String get postNoteHint =>
+      'Добавить напоминание, заметку о баге или комментарий...';
+
+  @override
+  String get postNoteSave => 'Сохранить заметку';
+
+  @override
+  String get postNoteDelete => 'Удалить заметку';
+
+  @override
+  String get postNoteSaved => 'Заметка сохранена';
+
+  @override
+  String get postNoteDeleted => 'Заметка удалена';
+
+  @override
+  String get collectionsTitle => 'Коллекции';
+
+  @override
+  String get collectionsSubtitle => 'Группировать посты в локальные коллекции';
+
+  @override
+  String get collectionsCreate => 'Новая коллекция';
+
+  @override
+  String get collectionsRename => 'Переименовать коллекцию';
+
+  @override
+  String get collectionsDelete => 'Удалить коллекцию';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return 'Удалить коллекцию «$name»? Избранное на сайте не изменится.';
+  }
+
+  @override
+  String get collectionsNameHint => 'например проверки багов, избранное';
+
+  @override
+  String get collectionsEmpty => 'Коллекций пока нет';
+
+  @override
+  String collectionsCount(int count) {
+    return 'постов: $count';
+  }
+
+  @override
+  String get collectionsAddTo => 'Добавить в коллекцию';
+
+  @override
+  String get collectionsUpdated => 'Коллекции обновлены';
+
+  @override
+  String get collectionsRemoveFrom => 'Убрать из коллекции';
+
+  @override
+  String get collectionsEmptyPosts => 'Эта коллекция пуста';
+
+  @override
+  String get settingsSearchTooltip => 'Поиск по настройкам';
+
+  @override
+  String get settingsSearchHint => 'Поиск по настройкам...';
+
+  @override
+  String get settingsSearchEmpty => 'Нет подходящих настроек';
+
+  @override
+  String get settingsRecommendationMode => 'Режим рекомендаций';
+
+  @override
+  String get recommendationModeFocused => 'Сфокусированный';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '~70% знакомых тем и отслеживаемых художников (до 4 на художника/страницу)';
+
+  @override
+  String get recommendationModeBalanced => 'Сбалансированный';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '~50% личных предпочтений + 50% нового (до 2 на художника/страницу)';
+
+  @override
+  String get recommendationModeExplore => 'Исследовать';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '~70% неотслеживаемого нового (до 1 на художника/страницу)';
+
+  @override
+  String get settingsRecommendationFilterSeen => 'Скрывать просмотренные посты';
+
+  @override
+  String get settingsRecommendationFilterSeenOn =>
+      'Скрывать посты, уже имеющиеся в локальной истории';
+
+  @override
+  String get settingsRecommendationFilterSeenOff =>
+      'Ранее просмотренные посты могут появляться снова';
+
+  @override
+  String get translationTempSwitchTitle => 'Сменить движок временно';
+
+  @override
+  String get translationTempSwitchHint =>
+      'Действует только для этой сессии, не меняя глобальные настройки';
+
+  @override
+  String get translationDefaultBadge => 'По умолчанию';
+
+  @override
+  String get translationTempActive => 'врем.';
+
+  @override
+  String get translationRestoreDefault => 'Сбросить';
+
+  @override
+  String get diagTitle => 'Диагностика';
+
+  @override
+  String get diagCopyAll => 'Скопировать всю диагностику';
+
+  @override
+  String get diagSectionApp => 'Приложение';
+
+  @override
+  String get diagSectionSystem => 'Система и среда';
+
+  @override
+  String get diagSectionDisplay => 'Экран';
+
+  @override
+  String get diagSectionPreferences => 'Ключевые настройки';
+
+  @override
+  String get diagAppName => 'Название приложения';
+
+  @override
+  String get diagVersion => 'Версия';
+
+  @override
+  String get diagPackageName => 'Имя пакета';
+
+  @override
+  String get diagBuildMode => 'Режим сборки';
+
+  @override
+  String get diagInstallSource => 'Источник установки';
+
+  @override
+  String get diagDeveloper => 'Разработчик';
+
+  @override
+  String get diagOS => 'Операционная система';
+
+  @override
+  String get diagOSVersion => 'Версия системы';
+
+  @override
+  String get diagLocale => 'Регион системы';
+
+  @override
+  String get diagProcessors => 'Ядра CPU';
+
+  @override
+  String get diagDartVersion => 'Среда Dart';
+
+  @override
+  String get diagScreenSize => 'Логическое разрешение';
+
+  @override
+  String get diagPixelRatio => 'Плотность пикселей';
+
+  @override
+  String get diagTextScale => 'Масштаб текста';
+
+  @override
+  String get diagBrightness => 'Режим яркости системы';
+
+  @override
+  String get diagPrivacyNote =>
+      'Отчёт не содержит токенов аккаунта, хэшей PIN и ключей API перевода.';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge (бесплатно, без ключа)';
+
+  @override
+  String get translationDisclaimerTitle => 'Уведомление о переводе';
+
+  @override
+  String get translationDisclaimerBody =>
+      'При включении текст текущей страницы отправляется выбранному стороннему сервису перевода. Машинный перевод носит справочный характер и может содержать неточности. Не переводите конфиденциальные личные данные.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => 'Больше не показывать';
+
+  @override
+  String get translationDisclaimerAccept => 'Включить';
+
+  @override
+  String get topicCreateTitle => 'Новая тема';
+
+  @override
+  String get topicCreateFieldTitle => 'Заголовок';
+
+  @override
+  String get topicCreateFieldCategory => 'Категория';
+
+  @override
+  String get topicCreateFieldBody => 'Текст';
+
+  @override
+  String get topicCreateTitleRequired => 'Укажите заголовок';
+
+  @override
+  String get topicCreateBodyRequired => 'Введите текст';
+
+  @override
+  String get topicCreateSuccess => 'Тема создана';
+
+  @override
+  String get topicCreateFailed => 'Не удалось создать тему';
+
+  @override
+  String get showMore => 'Показать ещё';
+
+  @override
+  String get showLess => 'Свернуть';
+
+  @override
+  String get edited => '(изменено)';
+
+  @override
+  String userUploadsOf(String user) {
+    return 'Загрузки $user';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => 'Открытый HTTP-эндпоинт';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'Этот эндпоинт не https и находится не на этом устройстве. Ваш ключ API и каждый переводимый текст идут по сети без шифрования.';
 }
