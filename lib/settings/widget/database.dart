@@ -294,6 +294,10 @@ class DatabaseExportTile extends StatelessWidget {
         }
         await tempFile.delete();
         tempFile = null;
+        if (outputFile == null) {
+          navigator.pop();
+          return;
+        }
       } else if (!streamToFile && password.isNotEmpty) {
         final encryptedPath = join(
           await getTemporaryAppDirectory(),

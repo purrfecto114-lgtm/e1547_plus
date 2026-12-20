@@ -160,11 +160,17 @@ bool allowsCookieCaptureNavigation(String host, NavigationRequest request) {
   if (!request.isMainFrame) {
     final Uri? target = Uri.tryParse(request.url);
     if (target == null) return false;
-    final String allowedHost =
-        Uri.tryParse(normalizeHostUrl(host))?.host ?? host;
-    return target.host == allowedHost ||
-        target.host == 'challenges.cloudflare.com' ||
-        target.host.endsWith('.cloudflare.com');
+    if (target.scheme != 'http' && target.scheme != 'https') return false;
+    final Uri? allowed = Uri.tryParse(normalizeHostUrl(host));
+    final String allowedHost = (allowed?.host ?? host).toLowerCase();
+    final String targetHost = target.host.toLowerCase();
+    if (targetHost == allowedHost) {
+      if (allowed?.scheme == 'https' && target.scheme != 'https') return false;
+      return true;
+    }
+    if (target.scheme != 'https') return false;
+    return targetHost == 'challenges.cloudflare.com' ||
+        targetHost.endsWith('.cloudflare.com');
   }
   Uri? allowed = Uri.tryParse(normalizeHostUrl(host));
   Uri? target = Uri.tryParse(request.url);

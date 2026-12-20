@@ -91,30 +91,114 @@ class UpdateInstaller {
 
     final request = CancelToken();
     _downloads.add(request);
-    Directory? staging;
+    final normalizedDigest = expectedDigest.toLowerCase();
+    File? partial;
+    File? metaFile;
+    var discardPartial = false;
     try {
       final target = File(await _platform.downloadTarget(asset.name));
       await target.parent.create(recursive: true);
-      staging = await target.parent.createTemp('.download-');
-      final partial = File('${staging.path}${Platform.pathSeparator}asset');
-      final verifier = Sha256().newHashSink();
-      final output = await partial.open(mode: FileMode.write);
-      var received = 0;
-      try {
-        final response = await _dio.get<ResponseBody>(
-          asset.url,
-          options: Options(responseType: ResponseType.stream),
+      partial = File('${target.path}.part');
+      metaFile = File('${target.path}.part.json');
+
+      var offset = _resumableOffset(
+        partial: partial,
+        metaFile: metaFile,
+        url: asset.url,
+        digest: normalizedDigest,
+        size: asset.size,
+      );
+
+      if (offset == asset.size) {
+        onProgress(offset, asset.size);
+        final matches = await Isolate.run(
+          () => _fileMatchesDigest(partial!.path, normalizedDigest),
+        );
+        if (matches) {
+          if (request.cancelError case final error?) throw error;
+          await partial.rename(target.path);
+          await _deleteQuietly(metaFile);
+          return target.path;
+        }
+        await _deleteQuietly(partial);
+        await _deleteQuietly(metaFile);
+        offset = 0;
+      }
+
+      if (offset == 0) {
+        await metaFile.writeAsString(
+          jsonEncode({
+            'url': asset.url,
+            'digest': normalizedDigest,
+            'size': asset.size,
+          }),
+          flush: true,
+        );
+      }
+
+      Response<ResponseBody> response = await _openAssetStream(
+        url: asset.url,
+        offset: offset,
+        cancelToken: request,
+      );
+      if (offset > 0 &&
+          response.statusCode == HttpStatus.requestedRangeNotSatisfiable) {
+        await _deleteQuietly(partial);
+        await _deleteQuietly(metaFile);
+        offset = 0;
+        await metaFile.writeAsString(
+          jsonEncode({
+            'url': asset.url,
+            'digest': normalizedDigest,
+            'size': asset.size,
+          }),
+          flush: true,
+        );
+        response = await _openAssetStream(
+          url: asset.url,
+          offset: 0,
           cancelToken: request,
         );
+      }
+
+      final int? statusCode = response.statusCode;
+      final String? contentRange = response.headers.value(
+        HttpHeaders.contentRangeHeader,
+      );
+      final bool appending =
+          offset > 0 &&
+          statusCode == HttpStatus.partialContent &&
+          _contentRangeStartsAt(contentRange, offset);
+
+      var received = appending ? offset : 0;
+      if (appending) {
+        onProgress(received, asset.size);
+      } else if (offset > 0 && statusCode == HttpStatus.partialContent) {
+        // Server returned a mismatched range; restart cleanly from 0.
+        await _deleteQuietly(partial);
+        await metaFile.writeAsString(
+          jsonEncode({
+            'url': asset.url,
+            'digest': normalizedDigest,
+            'size': asset.size,
+          }),
+          flush: true,
+        );
+      }
+
+      final output = await partial.open(
+        mode: appending ? FileMode.append : FileMode.write,
+      );
+      try {
         await for (final chunk in response.data!.stream) {
           received += chunk.length;
           if (received > asset.size) {
+            discardPartial = true;
             throw const UpdateDownloadException(
               'the asset is larger than expected',
             );
           }
           await output.writeFrom(chunk);
-          verifier.add(chunk);
           onProgress(received, asset.size);
           // The release provides both an exact size and a digest. Once
           // the last byte arrives, verification can proceed even if the
@@ -131,16 +215,16 @@ class UpdateInstaller {
         await output.close();
       }
 
-      verifier.close();
-      final digest = await verifier.hash();
-      final hex = digest.bytes
-          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-          .join();
-      if (hex != expectedDigest.toLowerCase()) {
+      final matches = await Isolate.run(
+        () => _fileMatchesDigest(partial!.path, normalizedDigest),
+      );
+      if (!matches) {
+        discardPartial = true;
         throw const UpdateDownloadException('the asset digest does not match');
       }
       if (request.cancelError case final error?) throw error;
       await partial.rename(target.path);
+      await _deleteQuietly(metaFile);
       return target.path;
     } on FileSystemException catch (error) {
       throw UpdateDownloadException(error.message);
@@ -149,11 +233,69 @@ class UpdateInstaller {
       // receiving. Cancel the underlying request even on success.
       if (!request.isCancelled) request.cancel();
       _downloads.remove(request);
-      try {
-        await staging?.delete(recursive: true);
-      } on FileSystemException {
-        // Cleanup can fail if the app's storage is no longer available.
+      if (discardPartial) {
+        await _deleteQuietly(partial);
+        await _deleteQuietly(metaFile);
       }
+    }
+  }
+
+  Future<Response<ResponseBody>> _openAssetStream({
+    required String url,
+    required int offset,
+    required CancelToken cancelToken,
+  }) => _dio.get<ResponseBody>(
+    url,
+    options: Options(
+      responseType: ResponseType.stream,
+      headers: offset > 0 ? {HttpHeaders.rangeHeader: 'bytes=$offset-'} : null,
+      validateStatus: (status) =>
+          status != null &&
+          ((status >= 200 && status < 300) ||
+              status == HttpStatus.requestedRangeNotSatisfiable),
+    ),
+    cancelToken: cancelToken,
+  );
+
+  int _resumableOffset({
+    required File partial,
+    required File metaFile,
+    required String url,
+    required String digest,
+    required int size,
+  }) {
+    if (!partial.existsSync() || !metaFile.existsSync()) return 0;
+    try {
+      final decoded = jsonDecode(metaFile.readAsStringSync());
+      if (decoded is! Map<String, dynamic>) return 0;
+      if (decoded['url'] != url ||
+          decoded['digest'] != digest ||
+          decoded['size'] != size) {
+        return 0;
+      }
+      final length = partial.lengthSync();
+      if (length <= 0 || length > size) return 0;
+      return length;
+    } on Object {
+      return 0;
+    }
+  }
+
+  bool _contentRangeStartsAt(String? header, int offset) {
+    if (header == null) return false;
+    final match = RegExp(
+      r'^bytes\s+(\d+)-',
+      caseSensitive: false,
+    ).firstMatch(header.trim());
+    return match != null && int.tryParse(match.group(1)!) == offset;
+  }
+
+  Future<void> _deleteQuietly(File? file) async {
+    if (file == null) return;
+    try {
+      if (file.existsSync()) await file.delete();
+    } on FileSystemException {
+      // Cleanup can fail if the app's storage is no longer available.
     }
   }
 
@@ -196,7 +338,8 @@ class UpdateInstaller {
   /// mapped to the mtime the proof covered. A resume re-checks on
   /// every return to the foreground; an unchanged file must not pay
   /// for the same megabytes twice.
-  static final Map<String, DateTime> _provenFiles = {};
+  static final Map<String, ({DateTime modified, int size, int mode})>
+  _provenFiles = {};
 
   Future<bool> verifiesRecord(PendingInstall record) async {
     try {
@@ -207,12 +350,17 @@ class UpdateInstaller {
       }
       if (record.digest case final digest?) {
         final stat = file.statSync();
+        final fingerprint = (
+          modified: stat.modified,
+          size: stat.size,
+          mode: stat.mode,
+        );
         final key = '${record.path}::$digest';
-        if (_provenFiles[key] == stat.modified) return true;
+        if (_provenFiles[key] == fingerprint) return true;
         if (!await Isolate.run(() => _fileMatchesDigest(record.path, digest))) {
           return false;
         }
-        _provenFiles[key] = stat.modified;
+        _provenFiles[key] = fingerprint;
       }
       return true;
     } on Object {

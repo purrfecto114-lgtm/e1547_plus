@@ -1,5 +1,26 @@
 # Changelog
 
+## [22.13.2] - 2026-12-20
+
+### Added
+- update downloads resume from where they stopped: an interrupted
+  download keeps its partial file, and the next attempt continues from
+  the byte it reached instead of starting over; a full partial that
+  already proves its digest installs without any network at all
+
+### Fixed
+- cancelling the first save dialog of an encrypted desktop export no
+  longer opens a second dialog and crash on its confirmation
+- the cookie capture subframes must speak http or https: same-site
+  frames may not downgrade to plain http, and the challenge's
+  cloudflare frames must use https
+- a failed streaming export closes its file handle, so a later export
+  on windows is no longer blocked by a half-written file
+
+### Changed
+- a proven install file is remembered by its modification time, size
+  and mode together
+
 ## [22.13.1] - 2026-12-20
 
 ### Added
@@ -3668,3 +3689,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0+286
 [22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
 [22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
+[22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288

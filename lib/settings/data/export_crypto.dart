@@ -111,27 +111,30 @@ Future<void> writeEncryptedDatabaseExport({
     header.add(salt);
     header.add(nonce);
     final sink = output.openWrite();
-    sink.add(header.toBytes());
-    List<int>? macBytes;
-    // The pure-dart engine streams chunk by chunk; the platform engine
-    // has no streaming state, and its one-shot buffer is what this
-    // whole function exists to keep out of memory.
-    final cipher = AesGcm.with256bits();
-    await for (final chunk in cipher.encryptStream(
-      input.openRead(),
-      secretKey: key,
-      nonce: nonce,
-      onMac: (mac) => macBytes = mac.bytes,
-    )) {
-      sink.add(chunk);
+    try {
+      sink.add(header.toBytes());
+      List<int>? macBytes;
+      // The pure-dart engine streams chunk by chunk; the platform engine
+      // has no streaming state, and its one-shot buffer is what this
+      // whole function exists to keep out of memory.
+      final cipher = AesGcm.with256bits();
+      await for (final chunk in cipher.encryptStream(
+        input.openRead(),
+        secretKey: key,
+        nonce: nonce,
+        onMac: (mac) => macBytes = mac.bytes,
+      )) {
+        sink.add(chunk);
+      }
+      final mac = macBytes;
+      if (mac == null) {
+        throw StateError('the cipher never produced a mac');
+      }
+      sink.add(mac);
+      await sink.flush();
+    } finally {
+      await sink.close();
     }
-    final mac = macBytes;
-    if (mac == null) {
-      throw StateError('the cipher never produced a mac');
-    }
-    sink.add(mac);
-    await sink.flush();
-    await sink.close();
   });
 }
 

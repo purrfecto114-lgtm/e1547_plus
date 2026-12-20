@@ -44,6 +44,57 @@ class FakeAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Serves byte ranges like a download host that honors Range.
+class RangeAdapter implements HttpClientAdapter {
+  RangeAdapter(this.body);
+
+  final List<int> body;
+  final List<RequestOptions> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final header = options.headers[HttpHeaders.rangeHeader] as String?;
+    if (header == null || header == 'bytes=0-') {
+      return ResponseBody.fromBytes(
+        body,
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/octet-stream'],
+        },
+      );
+    }
+    final match = RegExp(r'^bytes=(\d+)-').firstMatch(header)!;
+    final start = int.parse(match.group(1)!);
+    if (start >= body.length) {
+      return ResponseBody.fromBytes(
+        body,
+        416,
+        headers: {
+          Headers.contentTypeHeader: ['application/octet-stream'],
+        },
+      );
+    }
+    return ResponseBody.fromBytes(
+      body.sublist(start),
+      206,
+      headers: {
+        Headers.contentTypeHeader: ['application/octet-stream'],
+        HttpHeaders.contentRangeHeader: [
+          'bytes $start-${body.length - 1}/${body.length}',
+        ],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 /// Sends the configured bytes and keeps the connection open.
 class NoCloseAdapter implements HttpClientAdapter {
   NoCloseAdapter(this.body);
@@ -149,7 +200,7 @@ void main() {
       installer.dispose();
     });
 
-    test('times out and removes an almost complete stalled download', () async {
+    test('times out and keeps the partial for a resume', () async {
       final body = List.filled(999, 17);
       final dio = Dio(
         BaseOptions(receiveTimeout: const Duration(milliseconds: 250)),
@@ -173,36 +224,46 @@ void main() {
           ),
         ),
       );
-      expect(await updates.list().isEmpty, isTrue);
+      // A stalled almost-complete answer is exactly the case the
+      // resume exists for: the nine hundred ninety-nine bytes stay,
+      // and the next attempt continues instead of restarting.
+      expect(File('$targetPath.part').lengthSync(), body.length);
+      expect(File('$targetPath.part.json').existsSync(), isTrue);
       installer.dispose();
     });
 
-    test('cancels the active request and cleans up on dismissal', () async {
-      final body = 'update bytes here'.codeUnits;
-      final dio = Dio();
-      final adapter = NoCloseAdapter(body);
-      dio.httpClientAdapter = adapter;
-      addTearDown(dio.close);
-      final installer = UpdateInstaller(dio: dio, platform: platform);
-      final asset = AppAsset(
-        name: 'update.apk',
-        url: 'https://github.test/update.apk',
-        size: body.length + 1,
-        digest: await _sha256Of([...body, 17]),
-      );
-      await expectLater(
-        installer.download(asset, (r, t) => installer.dispose()),
-        throwsA(
-          isA<DioException>().having(
-            (error) => error.type,
-            'type',
-            DioExceptionType.cancel,
+    test(
+      'cancels the active request and keeps the partial on dismissal',
+      () async {
+        final body = 'update bytes here'.codeUnits;
+        final dio = Dio();
+        final adapter = NoCloseAdapter(body);
+        dio.httpClientAdapter = adapter;
+        addTearDown(dio.close);
+        final installer = UpdateInstaller(dio: dio, platform: platform);
+        final asset = AppAsset(
+          name: 'update.apk',
+          url: 'https://github.test/update.apk',
+          size: body.length + 1,
+          digest: await _sha256Of([...body, 17]),
+        );
+        await expectLater(
+          installer.download(asset, (r, t) => installer.dispose()),
+          throwsA(
+            isA<DioException>().having(
+              (error) => error.type,
+              'type',
+              DioExceptionType.cancel,
+            ),
           ),
-        ),
-      );
-      await adapter.cancelled.future.timeout(const Duration(seconds: 5));
-      expect(await updates.list().isEmpty, isTrue);
-    });
+        );
+        await adapter.cancelled.future.timeout(const Duration(seconds: 5));
+        // A dismissed dialog is a pause, not a verdict on the bytes:
+        // the partial stays for the next attempt.
+        expect(File('$targetPath.part').existsSync(), isTrue);
+        expect(File('$targetPath.part.json').existsSync(), isTrue);
+      },
+    );
 
     for (final sizeDifference in [-1, 1]) {
       test(
@@ -220,7 +281,12 @@ void main() {
             installer.download(asset, (r, t) {}),
             throwsA(isA<UpdateDownloadException>()),
           );
-          expect(await updates.list().isEmpty, isTrue);
+          // Too small is an interruption the resume covers; only a
+          // too large answer or a failed proof deletes the partial.
+          expect(
+            File('$targetPath.part').existsSync(),
+            sizeDifference < 0 ? isFalse : isTrue,
+          );
           installer.dispose();
         },
       );
@@ -244,6 +310,102 @@ void main() {
         isTrue,
         reason: 'the tampered file must not stay behind',
       );
+      installer.dispose();
+    });
+
+    test('resumes an interrupted download from its partial', () async {
+      final body = List.generate(1000, (i) => i % 251);
+      final first = Dio();
+      first.httpClientAdapter = RangeAdapter(body.sublist(0, 600));
+      addTearDown(first.close);
+      final cut = UpdateInstaller(dio: first, platform: platform);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      await expectLater(
+        cut.download(asset, (r, t) {}),
+        throwsA(isA<UpdateDownloadException>()),
+      );
+      cut.dispose();
+
+      final dio = Dio();
+      final adapter = RangeAdapter(body);
+      dio.httpClientAdapter = adapter;
+      addTearDown(dio.close);
+      final installer = UpdateInstaller(dio: dio, platform: platform);
+      final path = await installer.download(asset, (r, t) {});
+      expect(path, targetPath);
+      expect(await File(path).readAsBytes(), body);
+      // The second attempt asked for the bytes it already had.
+      expect(
+        adapter.requests.single.headers[HttpHeaders.rangeHeader],
+        'bytes=600-',
+      );
+      expect(File('$targetPath.part').existsSync(), isFalse);
+      expect(File('$targetPath.part.json').existsSync(), isFalse);
+      installer.dispose();
+    });
+
+    test('a stale partial from another asset restarts from zero', () async {
+      final body = List.generate(500, (i) => i % 7);
+      final dio = Dio();
+      final adapter = RangeAdapter(body);
+      dio.httpClientAdapter = adapter;
+      addTearDown(dio.close);
+      final installer = UpdateInstaller(dio: dio, platform: platform);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      Directory(updates.path).createSync(recursive: true);
+      // A partial of the same length that belongs to an older build.
+      File('$targetPath.part').writeAsBytesSync(List.filled(500, 9));
+      File('$targetPath.part.json').writeAsStringSync(
+        '{"url":"https://github.test/update.apk",'
+        '"digest":"${await _sha256Of(List.filled(500, 9))}",'
+        '"size":500}',
+      );
+
+      final path = await installer.download(asset, (r, t) {});
+
+      expect(await File(path).readAsBytes(), body);
+      // The stale partial earned no range request: the whole asset
+      // came down again.
+      expect(adapter.requests.single.headers[HttpHeaders.rangeHeader], isNull);
+      installer.dispose();
+    });
+
+    test('a complete partial verifies without any request', () async {
+      final body = List.generate(400, (i) => i % 13);
+      final dio = Dio();
+      final adapter = RangeAdapter(body);
+      dio.httpClientAdapter = adapter;
+      addTearDown(dio.close);
+      final installer = UpdateInstaller(dio: dio, platform: platform);
+      final asset = AppAsset(
+        name: 'update.apk',
+        url: 'https://github.test/update.apk',
+        size: body.length,
+        digest: await _sha256Of(body),
+      );
+      Directory(updates.path).createSync(recursive: true);
+      File('$targetPath.part').writeAsBytesSync(body);
+      File('$targetPath.part.json').writeAsStringSync(
+        '{"url":"https://github.test/update.apk",'
+        '"digest":"${asset.digest}",'
+        '"size":${body.length}}',
+      );
+
+      final path = await installer.download(asset, (r, t) {});
+
+      expect(path, targetPath);
+      expect(await File(path).readAsBytes(), body);
+      expect(adapter.requests, isEmpty);
       installer.dispose();
     });
 
