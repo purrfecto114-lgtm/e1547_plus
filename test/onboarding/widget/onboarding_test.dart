@@ -268,4 +268,24 @@ void main() {
 
     expect(find.bySemanticsLabel(RegExp('Page 1 of ')), findsOneWidget);
   });
+  testWidgets('the system back walks a step backwards instead of leaving', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrap(const OnboardingScreen()));
+    await tester.pumpAndSettle();
+    final l10n = l10nOf(tester);
+
+    await confirmAge(tester);
+    expect(find.text('Welcome to e1547'), findsOneWidget);
+
+    // The system back: the pager answers with its previous step, not
+    // by handing the app over to the void behind its only route.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.adultGateTitle), findsOneWidget);
+    expect(find.text('Welcome to e1547'), findsNothing);
+    expect(settings.onboardingSeen.value, isFalse);
+  });
+
 }
