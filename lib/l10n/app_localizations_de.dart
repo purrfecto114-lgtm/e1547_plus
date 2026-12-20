@@ -3379,4 +3379,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'maschinell übersetzt';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Strenger Modus für alte Tastaturen';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Erzwingt eine Passwort-Tastatur für einzeilige Felder; manche alten Tastaturen ignorieren den Inkognito-Schalter';
 }

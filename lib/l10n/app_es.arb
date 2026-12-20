@@ -1025,5 +1025,7 @@
   "settingsNotificationsDenied": "Las notificaciones están desactivadas",
   "settingsNotificationsDeniedSubtitle": "Se rechazaron las notificaciones de follows y seguirán en silencio hasta que se permitan en los ajustes del sistema.",
   "settingsOpenSystemSettings": "Abrir ajustes del sistema",
-  "machineTranslatedLanguage": "traducido automáticamente"
+  "machineTranslatedLanguage": "traducido automáticamente",
+  "settingsIncognitoKeyboardStrict": "Modo estricto para teclados antiguos",
+  "settingsIncognitoKeyboardStrictHint": "Fuerza un teclado de contraseña en los campos de una línea; algunos teclados antiguos ignoran el interruptor de incógnito"
 }

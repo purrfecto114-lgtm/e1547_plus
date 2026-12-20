@@ -3232,6 +3232,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => '机翻';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '旧键盘严格模式';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '在单行输入框强制使用密码样式键盘；部分旧键盘会忽略无痕开关';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6461,4 +6468,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get machineTranslatedLanguage => '機翻';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '舊鍵盤嚴格模式';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '在單行輸入框強制使用密碼樣式鍵盤；部分舊鍵盤會忽略無痕開關';
 }

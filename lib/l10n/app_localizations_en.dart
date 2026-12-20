@@ -3341,4 +3341,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'machine translated';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => 'Old-keyboard strict mode';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Force a password-style keyboard on single-line fields; some old keyboards ignore the incognito flag';
 }

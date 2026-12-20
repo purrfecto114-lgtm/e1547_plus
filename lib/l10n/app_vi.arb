@@ -2820,5 +2820,7 @@
   "settingsNotificationsDenied": "Thông báo đang tắt",
   "settingsNotificationsDeniedSubtitle": "Thông báo theo dõi đã bị từ chối và im lặng cho đến khi được cho phép trong cài đặt hệ thống.",
   "settingsOpenSystemSettings": "Mở cài đặt hệ thống",
-  "machineTranslatedLanguage": "dịch tự động"
+  "machineTranslatedLanguage": "dịch tự động",
+  "settingsIncognitoKeyboardStrict": "Chế độ nghiêm ngặt cho bàn phím cũ",
+  "settingsIncognitoKeyboardStrictHint": "Ép bàn phím kiểu mật khẩu cho ô nhập một dòng; một số bàn phím cũ bỏ qua công tắc ẩn danh"
 }

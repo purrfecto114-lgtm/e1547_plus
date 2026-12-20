@@ -1025,5 +1025,7 @@
   "settingsNotificationsDenied": "Mitteilungen sind aus",
   "settingsNotificationsDeniedSubtitle": "Mitteilungen zu Follows wurden abgelehnt und bleiben stumm, bis sie in den Systemeinstellungen erlaubt werden.",
   "settingsOpenSystemSettings": "Systemeinstellungen öffnen",
-  "machineTranslatedLanguage": "maschinell übersetzt"
+  "machineTranslatedLanguage": "maschinell übersetzt",
+  "settingsIncognitoKeyboardStrict": "Strenger Modus für alte Tastaturen",
+  "settingsIncognitoKeyboardStrictHint": "Erzwingt eine Passwort-Tastatur für einzeilige Felder; manche alten Tastaturen ignorieren den Inkognito-Schalter"
 }

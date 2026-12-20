@@ -3152,5 +3152,7 @@
       }
     }
   },
-  "machineTranslatedLanguage": "machine translated"
+  "machineTranslatedLanguage": "machine translated",
+  "settingsIncognitoKeyboardStrict": "Old-keyboard strict mode",
+  "settingsIncognitoKeyboardStrictHint": "Force a password-style keyboard on single-line fields; some old keyboards ignore the incognito flag"
 }

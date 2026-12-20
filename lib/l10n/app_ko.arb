@@ -2820,5 +2820,7 @@
   "settingsNotificationsDenied": "알림이 꺼져 있습니다",
   "settingsNotificationsDeniedSubtitle": "팔로우 알림이 거부되어 시스템 설정에서 허용하기 전까지 표시되지 않습니다.",
   "settingsOpenSystemSettings": "시스템 설정 열기",
-  "machineTranslatedLanguage": "기계 번역"
+  "machineTranslatedLanguage": "기계 번역",
+  "settingsIncognitoKeyboardStrict": "이전 키보드용 엄격 모드",
+  "settingsIncognitoKeyboardStrictHint": "한 줄 입력란에 비밀번호 키보드를 강제합니다. 일부 이전 키보드는 시크릿 설정을 무시합니다"
 }

@@ -320,6 +320,19 @@ class Settings extends NotifiedSettings {
     key: 'incognitoKeyboard',
     initialValue: false,
   );
+
+  /// Whether the incognito keyboard also forces a password-style
+  /// keyboard on single-line fields.
+  ///
+  /// Old keyboards ignore the learning flag; the password keyboard was
+  /// the switch they all respect. But on LineageOS's LatinIME it
+  /// breaks typing altogether, and on multiline fields it costs CJK
+  /// input its candidates, so the coercion now needs the reader's own
+  /// word. Android only.
+  late final ValueNotifier<bool> incognitoKeyboardStrict = createSetting<bool>(
+    key: 'incognitoKeyboardStrict',
+    initialValue: false,
+  );
   late final ValueNotifier<String?> appPin = createSetting(
     key: 'appPin',
     initialValue: null,

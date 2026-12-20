@@ -1025,5 +1025,7 @@
   "settingsNotificationsDenied": "通知已被关闭",
   "settingsNotificationsDeniedSubtitle": "关注通知被拒绝后将保持静音，需在系统设置中重新允许。",
   "settingsOpenSystemSettings": "打开系统设置",
-  "machineTranslatedLanguage": "机翻"
+  "machineTranslatedLanguage": "机翻",
+  "settingsIncognitoKeyboardStrict": "旧键盘严格模式",
+  "settingsIncognitoKeyboardStrictHint": "在单行输入框强制使用密码样式键盘；部分旧键盘会忽略无痕开关"
 }

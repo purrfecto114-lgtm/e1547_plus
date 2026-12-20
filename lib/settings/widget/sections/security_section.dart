@@ -39,12 +39,32 @@ class SettingsSecuritySection extends StatelessWidget {
         if (Platform.isAndroid)
           ValueListenableBuilder<bool>(
             valueListenable: settings.incognitoKeyboard,
-            builder: (context, value, child) => SwitchListTile(
-              title: Text(l10n.settingsIncognitoKeyboard),
-              subtitle: Text(value ? l10n.enabled : l10n.disabled),
-              secondary: const Icon(Icons.keyboard),
-              value: value,
-              onChanged: (value) => settings.incognitoKeyboard.value = value,
+            builder: (context, value, child) => Column(
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.settingsIncognitoKeyboard),
+                  subtitle: Text(value ? l10n.enabled : l10n.disabled),
+                  secondary: const Icon(Icons.keyboard),
+                  value: value,
+                  onChanged: (value) =>
+                      settings.incognitoKeyboard.value = value,
+                ),
+                // The coercion stays behind the reader's own word: on
+                // LineageOS's LatinIME it breaks typing, so it can no
+                // longer ride along with the incognito switch.
+                if (value)
+                  ValueListenableBuilder<bool>(
+                    valueListenable: settings.incognitoKeyboardStrict,
+                    builder: (context, strict, child) => SwitchListTile(
+                      title: Text(l10n.settingsIncognitoKeyboardStrict),
+                      subtitle: Text(l10n.settingsIncognitoKeyboardStrictHint),
+                      secondary: const Icon(Icons.password),
+                      value: strict,
+                      onChanged: (value) =>
+                          settings.incognitoKeyboardStrict.value = value,
+                    ),
+                  ),
+              ],
             ),
           ),
         const SettingsPinLockTile(),

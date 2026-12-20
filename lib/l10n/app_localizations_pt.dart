@@ -3365,4 +3365,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'traduzido automaticamente';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Modo rígido para teclados antigos';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Força um teclado de senha nos campos de uma linha; alguns teclados antigos ignoram a opção anônima';
 }

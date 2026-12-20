@@ -3375,4 +3375,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'traducido automáticamente';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Modo estricto para teclados antiguos';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Fuerza un teclado de contraseña en los campos de una línea; algunos teclados antiguos ignoran el interruptor de incógnito';
 }

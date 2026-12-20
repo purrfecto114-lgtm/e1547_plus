@@ -1025,5 +1025,7 @@
   "settingsNotificationsDenied": "通知が無効です",
   "settingsNotificationsDeniedSubtitle": "フォローの通知が拒否されたため、システム設定で許可されるまで通知されません。",
   "settingsOpenSystemSettings": "システム設定を開く",
-  "machineTranslatedLanguage": "機械翻訳"
+  "machineTranslatedLanguage": "機械翻訳",
+  "settingsIncognitoKeyboardStrict": "旧キーボード向けの厳格モード",
+  "settingsIncognitoKeyboardStrictHint": "単一行の入力欄でパスワード用キーボードを強制します。古いキーボードはシークレット設定を無視することがあります"
 }

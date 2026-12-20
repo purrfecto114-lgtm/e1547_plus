@@ -2820,5 +2820,7 @@
   "settingsNotificationsDenied": "Le notifiche sono disattivate",
   "settingsNotificationsDeniedSubtitle": "Le notifiche dei follow sono state rifiutate e restano silenziose finché non vengono consentite nelle impostazioni di sistema.",
   "settingsOpenSystemSettings": "Apri impostazioni di sistema",
-  "machineTranslatedLanguage": "tradotto automaticamente"
+  "machineTranslatedLanguage": "tradotto automaticamente",
+  "settingsIncognitoKeyboardStrict": "Modalità rigida per vecchie tastiere",
+  "settingsIncognitoKeyboardStrictHint": "Forza una tastiera password sui campi a riga singola; alcune vecchie tastiere ignorano l'interruttore in incognito"
 }

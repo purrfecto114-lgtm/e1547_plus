@@ -3359,4 +3359,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'tradotto automaticamente';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Modalità rigida per vecchie tastiere';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Forza una tastiera password sui campi a riga singola; alcune vecchie tastiere ignorano l\'interruttore in incognito';
 }

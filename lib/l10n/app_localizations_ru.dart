@@ -3393,4 +3393,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'машинный перевод';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Строгий режим для старых клавиатур';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Принудительно включает клавиатуру пароля в однострочных полях; некоторые старые клавиатуры игнорируют переключатель инкогнито';
 }

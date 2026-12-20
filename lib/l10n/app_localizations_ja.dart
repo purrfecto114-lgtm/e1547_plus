@@ -3256,4 +3256,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => '機械翻訳';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '旧キーボード向けの厳格モード';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '単一行の入力欄でパスワード用キーボードを強制します。古いキーボードはシークレット設定を無視することがあります';
 }

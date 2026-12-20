@@ -2820,5 +2820,7 @@
   "settingsNotificationsDenied": "Powiadomienia są wyłączone",
   "settingsNotificationsDeniedSubtitle": "Powiadomienia o followach zostały odrzucone i milczą, dopóki nie zostaną zezwolone w ustawieniach systemowych.",
   "settingsOpenSystemSettings": "Otwórz ustawienia systemowe",
-  "machineTranslatedLanguage": "tłumaczenie maszynowe"
+  "machineTranslatedLanguage": "tłumaczenie maszynowe",
+  "settingsIncognitoKeyboardStrict": "Tryb ścisły dla starych klawiatur",
+  "settingsIncognitoKeyboardStrictHint": "Wymusza klawiaturę haseł w polach jednolinijkowych; niektóre stare klawiatury ignorują przełącznik incognito"
 }

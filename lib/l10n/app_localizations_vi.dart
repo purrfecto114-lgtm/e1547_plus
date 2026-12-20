@@ -3337,4 +3337,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'dịch tự động';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Chế độ nghiêm ngặt cho bàn phím cũ';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Ép bàn phím kiểu mật khẩu cho ô nhập một dòng; một số bàn phím cũ bỏ qua công tắc ẩn danh';
 }

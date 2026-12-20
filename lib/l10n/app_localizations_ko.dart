@@ -3272,4 +3272,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => '기계 번역';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '이전 키보드용 엄격 모드';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '한 줄 입력란에 비밀번호 키보드를 강제합니다. 일부 이전 키보드는 시크릿 설정을 무시합니다';
 }

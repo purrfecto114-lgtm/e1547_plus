@@ -3398,4 +3398,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'tłumaczenie maszynowe';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Tryb ścisły dla starych klawiatur';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Wymusza klawiaturę haseł w polach jednolinijkowych; niektóre stare klawiatury ignorują przełącznik incognito';
 }

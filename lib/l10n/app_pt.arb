@@ -1025,5 +1025,7 @@
   "settingsNotificationsDenied": "As notificações estão desativadas",
   "settingsNotificationsDeniedSubtitle": "As notificações de follows foram recusadas e ficam silenciosas até serem permitidas nas configurações do sistema.",
   "settingsOpenSystemSettings": "Abrir configurações do sistema",
-  "machineTranslatedLanguage": "traduzido automaticamente"
+  "machineTranslatedLanguage": "traduzido automaticamente",
+  "settingsIncognitoKeyboardStrict": "Modo rígido para teclados antigos",
+  "settingsIncognitoKeyboardStrictHint": "Força um teclado de senha nos campos de uma linha; alguns teclados antigos ignoram a opção anônima"
 }

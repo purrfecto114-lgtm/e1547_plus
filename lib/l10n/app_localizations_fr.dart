@@ -3380,4 +3380,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get machineTranslatedLanguage => 'traduit automatiquement';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Mode strict pour les anciens claviers';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Force un clavier de mot de passe sur les champs à une ligne ; certains anciens claviers ignorent le commutateur incognito';
 }

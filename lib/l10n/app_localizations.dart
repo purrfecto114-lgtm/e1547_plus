@@ -5848,6 +5848,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'machine translated'**
   String get machineTranslatedLanguage;
+
+  /// No description provided for @settingsIncognitoKeyboardStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Old-keyboard strict mode'**
+  String get settingsIncognitoKeyboardStrict;
+
+  /// No description provided for @settingsIncognitoKeyboardStrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Force a password-style keyboard on single-line fields; some old keyboards ignore the incognito flag'**
+  String get settingsIncognitoKeyboardStrictHint;
 }
 
 class _AppLocalizationsDelegate
