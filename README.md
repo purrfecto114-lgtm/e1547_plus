@@ -131,3 +131,5 @@ Based on [e1547](https://github.com/clynamic/e1547) by [clragon](https://github.
 Feature directions and bug reports came from this repository's issues — thanks to [icemaner](https://github.com/icemaner) for the steady feedback, and to [kirinouwu](https://github.com/kirinouwu) for the iOS 14 suggestion.
 
 This fork is maintained for Android 7 and low memory stability.
+
+This software is provided as open source, without any warranty of any kind — see the [GNU General Public License](LICENSE) for details.

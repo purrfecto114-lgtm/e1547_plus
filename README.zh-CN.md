@@ -131,3 +131,5 @@ APK、IPA、Windows 与 Linux 安装包可在 [releases](https://github.com/purr
 功能方向与问题报告来自本仓库的 issue —— 感谢 [icemaner](https://github.com/icemaner) 的持续反馈，以及 [kirinouwu](https://github.com/kirinouwu) 的 iOS 14 建议。
 
 本分支为 Android 7 与低内存稳定性而维护。
+
+本软件以开源形式提供，不附带任何形式的保证——详见[GNU 通用公共许可证](LICENSE)。

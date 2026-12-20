@@ -1,5 +1,41 @@
 # Changelog
 
+## [22.13.1] - 2026-12-20
+
+### Added
+- a settings tile explains the silence when notifications were denied,
+  with the way to the system settings
+- an optional strict mode restores the password-style keyboard for
+  readers whose old keyboards ignore the incognito flag
+- a cleartext http translation endpoint asks before it is saved, and
+  the endpoint cache keys carry their path
+
+### Fixed
+- the hot query paths carry database indexes; a batched task-queue
+  dedupe also fixes duplicate queue entries inside one batch
+- translation failures are classified — network timeouts, refused
+  credentials and spent quotas no longer retry text by text
+- a page's translations release their texts when it closes, and the
+  held answers respect a memory cap
+- encrypted database exports stream to disk instead of holding the
+  whole file in memory
+- the cookie capture page allows only subframes of the challenge's own
+  hosts
+- every post display type names an offline first page for what it is
+- a system back during onboarding walks a step backwards instead of
+  leaving the app
+- the secure display window flag rides the activity's first frame
+  (LineageOS behaviour pending real-device confirmation)
+
+### Changed
+- the remaining hand-written strings moved into the translation
+  workflow: all thirteen languages share the full interface
+- vote buttons, the anonymous favorite heart, the pin backspace and
+  the onboarding dots carry accessibility labels
+- the big decodes run on their own isolates, and the favorites
+  cleanup, the follow alias lookups and the id-list fetches run
+  through bounded pools
+
 ## [22.13.0] - 2026-12-19
 
 ### Added
@@ -3631,3 +3667,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.3+283...22.13.0-rc.4+284
 [22.13.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0+286
 [22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
+[22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
