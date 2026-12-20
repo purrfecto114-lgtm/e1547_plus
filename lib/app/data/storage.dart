@@ -70,34 +70,6 @@ class AppDatabase extends $AppDatabase {
       });
     },
     onUpgrade: (m, from, to) async {
-      if (from < 13) {
-        // The hot query paths — query-storage eviction and expiry,
-        // task queueing, deduplication and claiming, follow lookups —
-        // sort or range-filter their tables, so indexes keep them from
-        // scanning on every write. Written by hand instead of m.create,
-        // because the generated index objects are only available after
-        // the next build run.
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS query_storage_created_at '
-          'ON query_storage_table (created_at)',
-        );
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS query_storage_expires_at '
-          'ON query_storage_table (expires_at)',
-        );
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS tasks_post_action_status '
-          'ON tasks_table (post_id, action, status)',
-        );
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS tasks_status_created_at '
-          'ON tasks_table (status, created_at)',
-        );
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS follows_tags '
-          'ON follows_table (tags)',
-        );
-      }
       if (from < 12) {
         // The placeholder runes the engines mangle (issue #59: the
         // closing rune answers as the opening one, a pair answers
@@ -191,6 +163,34 @@ class AppDatabase extends $AppDatabase {
         await customStatement(
           'CREATE UNIQUE INDEX IF NOT EXISTS tag_dictionary_lookup '
           'ON tag_dictionary_table (language, tag)',
+        );
+      }
+      if (from < 13) {
+        // The hot query paths — query-storage eviction and expiry,
+        // task queueing, deduplication and claiming, follow lookups —
+        // sort or range-filter their tables, so indexes keep them from
+        // scanning on every write. Written by hand instead of m.create,
+        // because the generated index objects are only available after
+        // the next build run.
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS query_storage_created_at '
+          'ON query_storage_table (created_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS query_storage_expires_at '
+          'ON query_storage_table (expires_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS tasks_post_action_status '
+          'ON tasks_table (post_id, action, status)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS tasks_status_created_at '
+          'ON tasks_table (status, created_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS follows_tags '
+          'ON follows_table (tags)',
         );
       }
     },
