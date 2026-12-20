@@ -89,11 +89,11 @@ class LoadingPage extends StatelessWidget {
     LoadingPageState state = isBuilt ?? true
         ? LoadingPageState.done
         : LoadingPageState.loading;
-    if (isEmpty) {
+    if (isError && !isLoading) {
+      state = LoadingPageState.error;
+    } else if (isEmpty) {
       if (isLoading) {
         state = LoadingPageState.loading;
-      } else if (isError) {
-        state = LoadingPageState.error;
       } else {
         state = LoadingPageState.empty;
       }

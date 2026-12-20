@@ -50,6 +50,9 @@ const int _saltLength = 16;
 /// hash would verify any pin in release builds, where the package's
 /// own debug asserts no longer guard the derivation.
 const int _minIterations = 1000;
+// Upper bound guards against tampered local records forcing an
+// unbounded PBKDF2 run on unlock while still allowing legacy 150k hashes.
+const int _maxIterations = 300000;
 const int _minSaltLength = 8;
 const int _minHashLength = 32;
 
@@ -148,7 +151,11 @@ Future<bool> verifyPin(String pin, String stored) async {
   final parts = stored.split(r'$');
   if (parts.length != 4) return false;
   final int? iterations = int.tryParse(parts[1]);
-  if (iterations == null || iterations < _minIterations) return false;
+  if (iterations == null ||
+      iterations < _minIterations ||
+      iterations > _maxIterations) {
+    return false;
+  }
   final Uint8List salt;
   final Uint8List expected;
   try {

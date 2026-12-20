@@ -63,18 +63,9 @@ class VideoPlayer extends Player {
   VideoPlayer({super.platformPlayer}) {
     // mpv's network stack ignores the android system proxy; behind one,
     // hosts only reachable through it fail to open while every other
-    // client in the app routes through it. Players are pooled and
-    // created on demand, so each one picks up the proxy known at its
-    // creation; the next video opened after a proxy change rebuilds it.
-    final Object? platformPlayer = platform;
-    final ProxyConfig? proxy = systemProxy.value;
-    if (platformPlayer is NativePlayer && proxy != null) {
-      unawaited(
-        platformPlayer
-            .setProperty('http-proxy', 'http://${proxy.host}:${proxy.port}')
-            .catchError((Object _) {}),
-      );
-    }
+    // client in the app routes through it. Apply the current proxy on
+    // creation and re-sync it whenever a pooled player is reused.
+    applyProxy(systemProxy.value);
     _subscriptions.addAll([
       stream.videoParams.listen((event) {
         _hasParams = event.w != null && event.h != null;
@@ -122,6 +113,24 @@ class VideoPlayer extends Player {
       stream.videoParams.map(displayAspectOf).distinct();
 
   bool _rendered = false;
+  ProxyConfig? _appliedProxy;
+
+  /// Re-applies the Android system proxy when it changes so pooled
+  /// players never keep routing through a stale proxy configuration.
+  void applyProxy(ProxyConfig? proxy) {
+    if (_appliedProxy == proxy) return;
+    _appliedProxy = proxy;
+    final Object? platformPlayer = platform;
+    if (platformPlayer is NativePlayer) {
+      final String value = proxy == null
+          ? ''
+          : 'http://${proxy.host}:${proxy.port}';
+      unawaited(
+        platformPlayer.setProperty('http-proxy', value).catchError((Object _) {}),
+      );
+    }
+  }
+
   bool _hasParams = false;
   bool _failed = false;
 
@@ -390,6 +399,7 @@ class VideoService extends ChangeNotifier {
       // load for its url: the fullscreen route, an explicit quality
       // pick, or the neighbour prefetch hitting the same url.
       if (autoLoad && player.isDeferred) {
+        player.applyProxy(systemProxy.value);
         unawaited(
           player.load(
             key,
@@ -451,6 +461,7 @@ class VideoService extends ChangeNotifier {
       return null;
     }
     player = _idle.isNotEmpty ? _idle.removeAt(0) : _createPlayer();
+    player.applyProxy(systemProxy.value);
     _videos[key] = player;
     player.setPlaylistMode(PlaylistMode.single);
     player.setVolume(_muteVideos ? 0 : 100);

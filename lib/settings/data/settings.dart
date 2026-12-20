@@ -483,7 +483,7 @@ class Settings extends NotifiedSettings {
   /// Whether resuming the app checks the clipboard for e621/e926 links.
   late final ValueNotifier<bool> clipboardLinkDetection = createSetting<bool>(
     key: 'clipboardLinkDetection',
-    initialValue: true,
+    initialValue: defaultTargetPlatform != TargetPlatform.iOS,
   );
 
   /// Whether artists who posted any trigger tag are automatically blocked.

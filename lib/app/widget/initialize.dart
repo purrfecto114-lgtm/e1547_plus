@@ -88,6 +88,14 @@ class AppInitState extends State<AppInit> {
                             const SizedBox(height: 8),
                             Text(snapshot.error.toString()),
                           ],
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: reinitialize,
+                            icon: const Icon(Icons.refresh),
+                            label: Text(
+                              AppLocalizations.of(context).actionTryAgain,
+                            ),
+                          ),
                         ],
                       ],
                     ),
