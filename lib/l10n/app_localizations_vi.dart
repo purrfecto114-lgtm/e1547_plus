@@ -3334,4 +3334,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'Mở cài đặt hệ thống';
+
+  @override
+  String get machineTranslatedLanguage => 'dịch tự động';
 }

@@ -5842,6 +5842,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open system settings'**
   String get settingsOpenSystemSettings;
+
+  /// No description provided for @machineTranslatedLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'machine translated'**
+  String get machineTranslatedLanguage;
 }
 
 class _AppLocalizationsDelegate

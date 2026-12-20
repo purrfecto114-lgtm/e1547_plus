@@ -1024,5 +1024,6 @@
   "onboardingDots": "第 {page} 頁，共 {count} 頁",
   "settingsNotificationsDenied": "通知已被關閉",
   "settingsNotificationsDeniedSubtitle": "關注通知被拒絕後將保持靜音，需在系統設定中重新允許。",
-  "settingsOpenSystemSettings": "開啟系統設定"
+  "settingsOpenSystemSettings": "開啟系統設定",
+  "machineTranslatedLanguage": "機翻"
 }

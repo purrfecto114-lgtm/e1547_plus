@@ -3376,4 +3376,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'Systemeinstellungen öffnen';
+
+  @override
+  String get machineTranslatedLanguage => 'maschinell übersetzt';
 }

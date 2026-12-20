@@ -2819,5 +2819,6 @@
   "onboardingDots": "{count}페이지 중 {page}번째",
   "settingsNotificationsDenied": "알림이 꺼져 있습니다",
   "settingsNotificationsDeniedSubtitle": "팔로우 알림이 거부되어 시스템 설정에서 허용하기 전까지 표시되지 않습니다.",
-  "settingsOpenSystemSettings": "시스템 설정 열기"
+  "settingsOpenSystemSettings": "시스템 설정 열기",
+  "machineTranslatedLanguage": "기계 번역"
 }

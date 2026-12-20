@@ -273,7 +273,12 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
           options: [
             PickerOption(value: null, label: l10n.languageSystemDefault),
             for (final language in appLanguages)
-              PickerOption(value: language.value, label: language.label),
+              PickerOption(
+                value: language.value,
+                label: machineTranslatedLanguages.contains(language.value)
+                    ? '${language.label} · ${l10n.machineTranslatedLanguage}'
+                    : language.label,
+              ),
           ],
           onSelected: (language) => settings.language.value = language,
         ),

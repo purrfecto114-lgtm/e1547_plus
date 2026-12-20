@@ -3372,4 +3372,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'Abrir ajustes del sistema';
+
+  @override
+  String get machineTranslatedLanguage => 'traducido automáticamente';
 }

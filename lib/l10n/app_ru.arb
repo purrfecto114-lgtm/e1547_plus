@@ -1024,5 +1024,6 @@
   "onboardingDots": "Страница {page} из {count}",
   "settingsNotificationsDenied": "Уведомления отключены",
   "settingsNotificationsDeniedSubtitle": "Уведомления о подписках были отклонены и молчат, пока их не разрешат в системных настройках.",
-  "settingsOpenSystemSettings": "Открыть настройки системы"
+  "settingsOpenSystemSettings": "Открыть настройки системы",
+  "machineTranslatedLanguage": "машинный перевод"
 }

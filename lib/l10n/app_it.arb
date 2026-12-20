@@ -2819,5 +2819,6 @@
   "onboardingDots": "Pagina {page} di {count}",
   "settingsNotificationsDenied": "Le notifiche sono disattivate",
   "settingsNotificationsDeniedSubtitle": "Le notifiche dei follow sono state rifiutate e restano silenziose finché non vengono consentite nelle impostazioni di sistema.",
-  "settingsOpenSystemSettings": "Apri impostazioni di sistema"
+  "settingsOpenSystemSettings": "Apri impostazioni di sistema",
+  "machineTranslatedLanguage": "tradotto automaticamente"
 }

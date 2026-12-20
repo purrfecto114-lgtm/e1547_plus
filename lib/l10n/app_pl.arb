@@ -2819,5 +2819,6 @@
   "onboardingDots": "Strona {page} z {count}",
   "settingsNotificationsDenied": "Powiadomienia są wyłączone",
   "settingsNotificationsDeniedSubtitle": "Powiadomienia o followach zostały odrzucone i milczą, dopóki nie zostaną zezwolone w ustawieniach systemowych.",
-  "settingsOpenSystemSettings": "Otwórz ustawienia systemowe"
+  "settingsOpenSystemSettings": "Otwórz ustawienia systemowe",
+  "machineTranslatedLanguage": "tłumaczenie maszynowe"
 }

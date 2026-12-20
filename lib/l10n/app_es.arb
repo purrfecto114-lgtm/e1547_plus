@@ -1024,5 +1024,6 @@
   "onboardingDots": "Página {page} de {count}",
   "settingsNotificationsDenied": "Las notificaciones están desactivadas",
   "settingsNotificationsDeniedSubtitle": "Se rechazaron las notificaciones de follows y seguirán en silencio hasta que se permitan en los ajustes del sistema.",
-  "settingsOpenSystemSettings": "Abrir ajustes del sistema"
+  "settingsOpenSystemSettings": "Abrir ajustes del sistema",
+  "machineTranslatedLanguage": "traducido automáticamente"
 }

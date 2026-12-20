@@ -3395,4 +3395,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'Otwórz ustawienia systemowe';
+
+  @override
+  String get machineTranslatedLanguage => 'tłumaczenie maszynowe';
 }

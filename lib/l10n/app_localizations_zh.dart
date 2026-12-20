@@ -3229,6 +3229,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => '打开系统设置';
+
+  @override
+  String get machineTranslatedLanguage => '机翻';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6455,4 +6458,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsOpenSystemSettings => '開啟系統設定';
+
+  @override
+  String get machineTranslatedLanguage => '機翻';
 }

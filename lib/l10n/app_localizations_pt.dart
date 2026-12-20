@@ -3362,4 +3362,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'Abrir configurações do sistema';
+
+  @override
+  String get machineTranslatedLanguage => 'traduzido automaticamente';
 }

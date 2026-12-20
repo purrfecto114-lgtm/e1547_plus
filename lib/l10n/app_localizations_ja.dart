@@ -3253,4 +3253,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'システム設定を開く';
+
+  @override
+  String get machineTranslatedLanguage => '機械翻訳';
 }

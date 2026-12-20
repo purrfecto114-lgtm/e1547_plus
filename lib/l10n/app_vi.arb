@@ -2819,5 +2819,6 @@
   "onboardingDots": "Trang {page}/{count}",
   "settingsNotificationsDenied": "Thông báo đang tắt",
   "settingsNotificationsDeniedSubtitle": "Thông báo theo dõi đã bị từ chối và im lặng cho đến khi được cho phép trong cài đặt hệ thống.",
-  "settingsOpenSystemSettings": "Mở cài đặt hệ thống"
+  "settingsOpenSystemSettings": "Mở cài đặt hệ thống",
+  "machineTranslatedLanguage": "dịch tự động"
 }

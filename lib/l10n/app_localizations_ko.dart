@@ -3269,4 +3269,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => '시스템 설정 열기';
+
+  @override
+  String get machineTranslatedLanguage => '기계 번역';
 }

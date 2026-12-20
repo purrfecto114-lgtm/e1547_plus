@@ -1024,5 +1024,6 @@
   "onboardingDots": "{page}/{count} ページ",
   "settingsNotificationsDenied": "通知が無効です",
   "settingsNotificationsDeniedSubtitle": "フォローの通知が拒否されたため、システム設定で許可されるまで通知されません。",
-  "settingsOpenSystemSettings": "システム設定を開く"
+  "settingsOpenSystemSettings": "システム設定を開く",
+  "machineTranslatedLanguage": "機械翻訳"
 }

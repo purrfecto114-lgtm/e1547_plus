@@ -3390,4 +3390,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsOpenSystemSettings => 'Открыть настройки системы';
+
+  @override
+  String get machineTranslatedLanguage => 'машинный перевод';
 }

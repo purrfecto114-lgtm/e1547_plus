@@ -1024,5 +1024,6 @@
   "onboardingDots": "Seite {page} von {count}",
   "settingsNotificationsDenied": "Mitteilungen sind aus",
   "settingsNotificationsDeniedSubtitle": "Mitteilungen zu Follows wurden abgelehnt und bleiben stumm, bis sie in den Systemeinstellungen erlaubt werden.",
-  "settingsOpenSystemSettings": "Systemeinstellungen öffnen"
+  "settingsOpenSystemSettings": "Systemeinstellungen öffnen",
+  "machineTranslatedLanguage": "maschinell übersetzt"
 }
