@@ -231,14 +231,30 @@ class FollowSync {
     }
 
     if (hasLeftovers() && tagsClient != null) {
+      // The alias lookups fly through a small pool — three at a time —
+      // before the assignment walk below consumes them: the resolves
+      // no longer stack one round-trip at a time, and the walk keeps
+      // its own order and its early exit.
+      final List<Follow> needsAlias = [
+        for (final update in Map.from(updates).entries)
+          if (update.value.isEmpty) update.key,
+      ];
+      final aliasAnswers = await mapBounded<Follow, String?>(
+        needsAlias,
+        3,
+        (follow) => rateLimit(
+          tagsClient!.aliases(query: {'search[antecedent_name]': follow.tags}),
+        ),
+      );
+      if (cancelled) return [];
+      final aliases = {
+        for (final (i, follow) in needsAlias.indexed) follow: aliasAnswers[i],
+      };
       for (final update in Map.from(updates).entries) {
         Follow follow = update.key;
         List<Post> posts = update.value;
         if (posts.isNotEmpty) continue;
-        String? alias = await rateLimit(
-          tagsClient!.aliases(query: {'search[antecedent_name]': follow.tags}),
-        );
-        if (cancelled) return [];
+        String? alias = aliases[follow];
         if (alias != follow.alias) {
           Follow updated = follow.copyWith(alias: alias);
           updates[updated] = updates.remove(follow)!;

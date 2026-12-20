@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -102,7 +103,11 @@ class PostClient {
     List<dynamic> raw, {
     CancelToken? cancelToken,
   }) async {
-    final posts = raw.map<Post>((post) => E621Post.fromJson(post)).toList();
+    // A full page parses 320 posts of raw json: the map runs on its
+    // own isolate, so a big answer never owes the ui isolate a frame.
+    final posts = await Isolate.run(
+      () => raw.map<Post>((post) => E621Post.fromJson(post)).toList(),
+    );
     if (posts.isEmpty) return posts;
     // The extended shape carries a tags dict the parser already grouped
     // by; a flat list is the only shape that still needs the lookup.
@@ -144,16 +149,19 @@ class PostClient {
     // responses stay raw: pool and id-list pagination must advance on
     // what the server sent, or a slice of undisplayable posts would
     // end the list early; display filtering happens in PostFilter.
-    List<Post> found = [
-      for (final chunk in chunks)
-        await page(
-          limit: min(chunk.length, maxPageLimit),
-          query: {
-            'tags': 'id:${chunk.join(',')}${hidden ? ' status:any' : ''}',
-          },
-          cancelToken: cancelToken,
-        ),
-    ].expand((list) => list).toList();
+    // Three chunks at a time: a wide id list asks for its pages with
+    // a small pool instead of one request at a time, without opening
+    // the burst a full parallel walk would.
+    final answers = await mapBounded<List<int>, List<Post>>(
+      chunks,
+      3,
+      (chunk) => page(
+        limit: min(chunk.length, maxPageLimit),
+        query: {'tags': 'id:${chunk.join(',')}${hidden ? ' status:any' : ''}'},
+        cancelToken: cancelToken,
+      ),
+    );
+    List<Post> found = answers.expand((list) => list).toList();
     Map<int, Post> table = {for (Post e in found) e.id: e};
     return ids.map((e) => table[e]).nonNulls.toList();
   }

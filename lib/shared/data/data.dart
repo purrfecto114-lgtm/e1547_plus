@@ -13,6 +13,7 @@ export 'ghost.dart';
 export 'hosts.dart';
 export 'listenable.dart';
 export 'map.dart';
+export 'parallel.dart';
 export 'player_platform.dart';
 export 'provider.dart';
 export 'proxy.dart';

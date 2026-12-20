@@ -58,17 +58,24 @@ abstract final class InvalidFavoritesCleaner {
     Iterable<int> postIds, {
     CancelToken? cancelToken,
   }) async {
-    final removed = <int>[];
-    for (final id in postIds) {
-      if (cancelToken?.isCancelled ?? false) break;
+    // Three requests at a time: a big batch clears fast without
+    // feeding the site's rate limit the burst a full parallel walk
+    // would. One bad id costs only its own answer.
+    final ids = postIds.toList();
+    final answers = await mapBounded<int, bool>(ids, 3, (id) async {
+      if (cancelToken?.isCancelled ?? false) return false;
       try {
         await client.posts.removeFavorite(id, cancelToken: cancelToken);
-        removed.add(id);
+        return true;
       } on Object {
         // Keep going for remaining items; caller can inspect returned IDs.
+        return false;
       }
-    }
-    return removed;
+    });
+    return [
+      for (final (index, removed) in answers.indexed)
+        if (removed) ids[index],
+    ];
   }
 
   /// Restores previously removed favorites (undo support).

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:e1547/query/query.dart';
@@ -178,9 +179,13 @@ class DriftQueryStorage extends StorageInterface {
     await _writes;
     final entry = await repository.get(key);
     if (entry == null) return null;
+    // A saved page of posts carries hundreds of kilobytes of json;
+    // decoding it is parser work, and the ui isolate does not owe it
+    // a frame.
+    final data = await Isolate.run(() => jsonDecode(entry.data));
     return StoredQuery(
       key: entry.key,
-      data: jsonDecode(entry.data),
+      data: data,
       createdAt: entry.createdAt,
       storageDuration: entry.duration == null
           ? null
