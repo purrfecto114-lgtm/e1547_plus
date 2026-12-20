@@ -225,4 +225,65 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('翻译由机器生成'), findsOneWidget);
   });
+
+  Future<void> enterEndpoint(WidgetTester tester, String value) async {
+    await tester.enterText(find.widgetWithText(TextField, '端点'), value);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a plain http endpoint off the loopback asks first', (
+    tester,
+  ) async {
+    settings.translationService.value = 'openai-compatible';
+    settings.translationEndpoint.value =
+        'http://localhost:11434/v1/chat/completions';
+    await pumpSection(tester);
+
+    await enterEndpoint(tester, 'http://example.com/v1/chat/completions');
+
+    expect(
+      find.byKey(const ValueKey('translation-endpoint-insecure-dialog')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(
+      settings.translationEndpoint.value,
+      'http://localhost:11434/v1/chat/completions',
+    );
+  });
+
+  testWidgets('a confirmed plain http endpoint saves', (tester) async {
+    settings.translationService.value = 'openai-compatible';
+    settings.translationEndpoint.value =
+        'http://localhost:11434/v1/chat/completions';
+    await pumpSection(tester);
+
+    await enterEndpoint(tester, 'http://example.com/v1/chat/completions');
+    await tester.tap(find.text('继续'));
+    await tester.pumpAndSettle();
+
+    expect(
+      settings.translationEndpoint.value,
+      'http://example.com/v1/chat/completions',
+    );
+  });
+
+  testWidgets('a loopback endpoint saves without asking', (tester) async {
+    settings.translationService.value = 'libretranslate';
+    settings.translationEndpoint.value = 'http://localhost:5000/translate';
+    await pumpSection(tester);
+
+    await enterEndpoint(tester, 'http://localhost:5001/translate');
+
+    expect(
+      find.byKey(const ValueKey('translation-endpoint-insecure-dialog')),
+      findsNothing,
+    );
+    expect(
+      settings.translationEndpoint.value,
+      'http://localhost:5001/translate',
+    );
+  });
 }
