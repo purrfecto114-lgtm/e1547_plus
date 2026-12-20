@@ -613,3 +613,12 @@ class QueryStorageTableDataCompanion
         .toString();
   }
 }
+
+i0.Index get queryStorageCreatedAt => i0.Index(
+  'query_storage_created_at',
+  'CREATE INDEX query_storage_created_at ON query_storage_table (created_at)',
+);
+i0.Index get queryStorageExpiresAt => i0.Index(
+  'query_storage_expires_at',
+  'CREATE INDEX query_storage_expires_at ON query_storage_table (expires_at)',
+);

@@ -5,6 +5,9 @@ import 'package:e1547/follow/follow.dart';
 import 'package:e1547/identity/data/database.dart';
 import 'package:e1547/shared/shared.dart';
 
+// Follow lookups match a follow by its exact tags; the index keeps the
+// lookups from scanning the whole table.
+@TableIndex(name: 'follows_tags', columns: {#tags})
 @UseRowClass(Follow, generateInsertable: true)
 class FollowsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -49,12 +52,10 @@ class FollowRepository extends DatabaseAccessor<GeneratedDatabase>
   StreamFuture<Follow?> getByTags(String tags, int identity) =>
       (select(followsTable)
             ..where((tbl) => _identityQuery(tbl, identity))
-            ..where(
-              (tbl) => tbl.tags.regexp(
-                '^${RegExp.escape(tags)}\$',
-                caseSensitive: false,
-              ),
-            ))
+            // A case-insensitive full-string match: the old anchored
+            // regexp meant the same thing, but invoked the regexp engine
+            // once per row and could never use the tags index.
+            ..where((tbl) => tbl.tags.lower().equals(tags.toLowerCase())))
           .watchSingleOrNull()
           .future;
 

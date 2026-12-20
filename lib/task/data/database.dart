@@ -3,6 +3,14 @@ import 'package:e1547/identity/data/database.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/task/task.dart';
 
+// Queue dedup and duplicate-download lookups filter by post, action and
+// status; claimNext and the queue pages filter by status and sort by
+// createdAt.
+@TableIndex(
+  name: 'tasks_post_action_status',
+  columns: {#postId, #action, #status},
+)
+@TableIndex(name: 'tasks_status_created_at', columns: {#status, #createdAt})
 @UseRowClass(Task, generateInsertable: true)
 class TasksTable extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -233,8 +241,45 @@ class TaskRepository extends DatabaseAccessor<GeneratedDatabase>
     final List<Task> created = [];
     final List<Task> merged = [];
     final Set<int> reportedIds = {};
-    for (final item in items) {
-      final Task? duplicate = await _findActiveDuplicate(item, identity);
+    final List<TaskRequest> requests = items.toList();
+    // One lookup answers the whole batch: the active tasks for the
+    // batch's posts, fetched with a single WHERE IN query instead of
+    // one lookup per request.
+    final Map<int, List<Task>> activeByPost = {};
+    if (requests.isNotEmpty) {
+      final List<Task> candidates =
+          await (select(tasksTable)
+                ..where((tbl) => _identityQuery(tbl, identity))
+                ..where(
+                  (tbl) =>
+                      tbl.postId.isIn(requests.map((e) => e.postId).toSet()),
+                )
+                ..where(
+                  (tbl) => tbl.status.isIn(
+                    [TaskStatus.pending, TaskStatus.running].map((e) => e.name),
+                  ),
+                ))
+              .get();
+      for (final Task candidate in candidates) {
+        activeByPost.update(
+          candidate.postId,
+          (list) => list..add(candidate),
+          ifAbsent: () => [candidate],
+        );
+      }
+    }
+    for (final item in requests) {
+      Task? duplicate;
+      for (final Task candidate
+          in activeByPost[item.postId] ?? const <Task>[]) {
+        if (candidate.action != item.action) continue;
+        if (item.action == TaskAction.download &&
+            candidate.metadata?.fileUrl != item.metadata?.fileUrl) {
+          continue;
+        }
+        duplicate = candidate;
+        break;
+      }
       if (duplicate != null) {
         if (reportedIds.add(duplicate.id)) {
           merged.add(duplicate);
@@ -252,6 +297,14 @@ class TaskRepository extends DatabaseAccessor<GeneratedDatabase>
       );
       created.add(task);
       reportedIds.add(task.id);
+      // A task this batch just inserted is already active for the
+      // requests after it, exactly like the per-request lookup it
+      // replaces saw them.
+      activeByPost.update(
+        task.postId,
+        (list) => list..add(task),
+        ifAbsent: () => [task],
+      );
     }
     await batch((b) {
       b.insertAll(

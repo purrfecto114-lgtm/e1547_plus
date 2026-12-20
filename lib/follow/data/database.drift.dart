@@ -1512,3 +1512,8 @@ class FollowIdentityCompanion extends i0.UpdateCompanion<i2.FollowIdentity> {
         .toString();
   }
 }
+
+i0.Index get followsTags => i0.Index(
+  'follows_tags',
+  'CREATE INDEX follows_tags ON follows_table (tags)',
+);
