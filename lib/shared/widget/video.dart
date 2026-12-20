@@ -126,7 +126,9 @@ class VideoPlayer extends Player {
           ? ''
           : 'http://${proxy.host}:${proxy.port}';
       unawaited(
-        platformPlayer.setProperty('http-proxy', value).catchError((Object _) {}),
+        platformPlayer
+            .setProperty('http-proxy', value)
+            .catchError((Object _) {}),
       );
     }
   }
