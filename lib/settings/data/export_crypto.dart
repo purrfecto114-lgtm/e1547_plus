@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
@@ -83,6 +84,55 @@ Future<Uint8List> encryptDatabaseExport(
   builder.add(box.cipherText);
   builder.add(box.mac.bytes);
   return builder.toBytes();
+}
+
+/// Streams [input] through AES-256-GCM into the version 1 export
+/// format at [output], never holding the whole file in memory.
+///
+/// The header, the chunked cipher and the trailing mac all run in one
+/// background isolate: the pure-dart GCM moves megabytes a second, and
+/// a big export must not freeze the screen it reports on. The bytes on
+/// disk are exactly what [encryptDatabaseExport] would have written —
+/// the same version 1 layout, the same cipher — so the decryptor reads
+/// either.
+Future<void> writeEncryptedDatabaseExport({
+  required File input,
+  required File output,
+  required String password,
+}) async {
+  final salt = _randomBytes(_saltLength);
+  final nonce = _randomBytes(_nonceLength);
+  final keyBytes = await _deriveKey(password, salt);
+  final key = await keyBytes.extract();
+  await Isolate.run(() async {
+    final header = BytesBuilder();
+    header.add(ascii.encode(databaseExportMagic));
+    header.addByte(databaseExportFormatVersion);
+    header.add(salt);
+    header.add(nonce);
+    final sink = output.openWrite();
+    sink.add(header.toBytes());
+    List<int>? macBytes;
+    // The pure-dart engine streams chunk by chunk; the platform engine
+    // has no streaming state, and its one-shot buffer is what this
+    // whole function exists to keep out of memory.
+    final cipher = AesGcm.with256bits();
+    await for (final chunk in cipher.encryptStream(
+      input.openRead(),
+      secretKey: key,
+      nonce: nonce,
+      onMac: (mac) => macBytes = mac.bytes,
+    )) {
+      sink.add(chunk);
+    }
+    final mac = macBytes;
+    if (mac == null) {
+      throw StateError('the cipher never produced a mac');
+    }
+    sink.add(mac);
+    await sink.flush();
+    await sink.close();
+  });
 }
 
 /// Decrypts an export produced by [encryptDatabaseExport].

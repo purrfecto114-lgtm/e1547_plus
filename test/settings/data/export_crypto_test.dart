@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
@@ -208,6 +209,70 @@ void main() {
       expect(await decryptDatabaseExport(encrypted, password), plain);
       await expectLater(
         decryptDatabaseExport(encrypted, ' 密码 passphrase 🔒 '),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
+    });
+  });
+
+  group('writeEncryptedDatabaseExport', () {
+    late Directory dir;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('e1547-stream-export');
+    });
+    tearDown(() => dir.delete(recursive: true));
+
+    test('streams a database-sized file the decryptor reads back', () async {
+      final plain = _payload(1024 * 1024 + 13);
+      final input = File('${dir.path}${Platform.pathSeparator}in.db')
+        ..writeAsBytesSync(plain);
+      final output = File('${dir.path}${Platform.pathSeparator}out.db.enc');
+
+      await writeEncryptedDatabaseExport(
+        input: input,
+        output: output,
+        password: 'hunter2',
+      );
+
+      final bytes = await output.readAsBytes();
+      expect(hasDatabaseExportMagic(bytes), isTrue);
+      expect(bytes.length, _headerLength + plain.length + _tagLength);
+
+      final decrypted = await decryptDatabaseExport(bytes, 'hunter2');
+      expect(decrypted, plain);
+    });
+
+    test('an empty file round trips', () async {
+      final input = File('${dir.path}${Platform.pathSeparator}empty.db')
+        ..writeAsBytesSync(Uint8List(0));
+      final output = File('${dir.path}${Platform.pathSeparator}out.db.enc');
+
+      await writeEncryptedDatabaseExport(
+        input: input,
+        output: output,
+        password: 'hunter2',
+      );
+
+      final decrypted = await decryptDatabaseExport(
+        await output.readAsBytes(),
+        'hunter2',
+      );
+      expect(decrypted, isEmpty);
+    });
+
+    test('a wrong password still fails authentication', () async {
+      final input = File('${dir.path}${Platform.pathSeparator}in.db')
+        ..writeAsBytesSync(_payload(128));
+      final output = File('${dir.path}${Platform.pathSeparator}out.db.enc');
+
+      await writeEncryptedDatabaseExport(
+        input: input,
+        output: output,
+        password: 'hunter2',
+      );
+
+      await expectLater(
+        decryptDatabaseExport(await output.readAsBytes(), 'wrong'),
         throwsA(isA<SecretBoxAuthenticationError>()),
       );
     });
