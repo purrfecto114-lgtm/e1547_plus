@@ -146,6 +146,7 @@ class GoogleTranslationService implements TranslationService {
       // error below means the primary answered and the answer is bad.
       throw _GoogleTransportException(
         'google request failed: ${error.message}',
+        kind: translationFailureKindOf(error),
       );
     }
     final data = response.data;
@@ -187,7 +188,7 @@ class GoogleTranslationService implements TranslationService {
 /// A transport-level failure (rate limit, unreachable endpoint) — the
 /// only kind of failure the fallback endpoint is allowed to answer.
 class _GoogleTransportException extends TranslationException {
-  const _GoogleTransportException(super.message);
+  const _GoogleTransportException(super.message, {super.kind});
 }
 
 /// The answer a slot carries: the translation, or the source itself

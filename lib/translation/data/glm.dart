@@ -87,6 +87,7 @@ class GlmTranslationService implements TranslationService {
         // The allowance's refusal answers 429 and dooms the run's
         // remaining requests the same way gemini's does.
         exhaustsQuota: error.response?.statusCode == 429,
+        kind: translationFailureKindOf(error),
       );
     }
     final data = response.data;

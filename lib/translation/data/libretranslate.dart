@@ -38,7 +38,10 @@ class LibreTranslateService implements TranslationService {
     final uri = Uri.tryParse(endpoint);
     if (uri == null || uri.host.isEmpty) return 'libretranslate:invalid';
     final port = uri.hasPort ? ':${uri.port}' : '';
-    return 'libretranslate:${uri.host}$port';
+    // The path isolates providers on one host: two LibreTranslate
+    // routes on the same machine are different engines.
+    final path = uri.path.isEmpty ? '/' : uri.path;
+    return 'libretranslate:${uri.host}$port$path';
   }
 
   @override
@@ -80,7 +83,10 @@ class LibreTranslateService implements TranslationService {
         },
       );
     } on DioException catch (error) {
-      throw TranslationException('endpoint request failed: ${error.message}');
+      throw TranslationException(
+        'endpoint request failed: ${error.message}',
+        kind: translationFailureKindOf(error),
+      );
     }
     final answers = parseLibreTranslateResponse(
       response.data,

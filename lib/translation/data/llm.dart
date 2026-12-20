@@ -72,8 +72,11 @@ List<String> parseTranslationAnswer(String text, int count) {
       .where((line) => line.isNotEmpty)
       .toList();
   if (lines.length != count) {
-    throw TranslationException(
-      'the endpoint sent ${lines.length} answers for $count texts',
+    throw const TranslationException(
+      'the endpoint sent a wrong number of answers',
+      // A count mismatch is a shape failure: asking the texts one
+      // by one can still recover every one of them.
+      kind: TranslationFailureKind.structure,
     );
   }
   return lines;

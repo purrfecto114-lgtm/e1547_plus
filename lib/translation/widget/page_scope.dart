@@ -18,6 +18,8 @@ class TranslationPageController extends ChangeNotifier {
     // or language change wipes the answers this page holds on its
     // own — see [_onInvalidated].
     controller?.addListener(_onController);
+    final global = controller;
+    _lease = global == null ? null : TranslationLease(global);
     _globalEnabled = controller?.enabled ?? false;
     _invalidations = controller?.invalidations ?? 0;
   }
@@ -37,6 +39,7 @@ class TranslationPageController extends ChangeNotifier {
 
   bool? _override;
   final Set<String> _texts = {};
+  late final TranslationLease? _lease;
 
   /// Whether the global switch was on the last time it was heard.
   bool _globalEnabled = false;
@@ -70,19 +73,20 @@ class TranslationPageController extends ChangeNotifier {
     // the reader said this page shows the original, and no part
     // verdict may open a part back up behind it — the menu's part
     // switches read as off with it, so the page and its menu agree.
-    if (_override == false) return false;
-    // The page's own verdicts win in both directions, whatever the
-    // global switch says: a part this page turned on translates on
-    // its own, a part it turned off stays original on its own.
-    if (_disabledCategories.contains(category)) return false;
-    if (_enabledCategories.contains(category)) return true;
+    // The rest of the rows live in [resolveCategoryVerdict], which
+    // every caller here and every table test reads the same.
     final controller = this.controller;
-    if (controller == null) return false;
-    // Behind the page's own override the settings' defaults speak;
-    // behind no override the global switch gates the display and the
-    // settings' defaults only name the parts it translates.
-    if (_override == null && !controller.enabled) return false;
-    return controller.categoryEnabledByDefault(category);
+    return resolveCategoryVerdict(
+      pageOverride: _override,
+      globalEnabled: controller?.enabled ?? false,
+      partOverride: _disabledCategories.contains(category)
+          ? false
+          : _enabledCategories.contains(category)
+          ? true
+          : null,
+      settingsDefault:
+          controller != null && controller.categoryEnabledByDefault(category),
+    );
   }
 
   /// Flips the page's own switch for [category] over whatever it
@@ -179,6 +183,7 @@ class TranslationPageController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _lease?.release();
     controller?.removeListener(_onController);
     super.dispose();
   }
@@ -229,7 +234,7 @@ class TranslationPageController extends ChangeNotifier {
       // strand on their originals after a wipe: the refetch reached
       // only registered texts, and a page re-toggle runs nothing while
       // the global switch is on.
-      unawaited(controller.addTexts(fresh));
+      unawaited(controller.addTexts(fresh, lease: _lease));
       // The registration rides a widget's build: a synchronous run
       // notifies the scope while the building widget's element is
       // mid-build — an ancestor of the current target, which flutter
@@ -248,8 +253,58 @@ class TranslationPageController extends ChangeNotifier {
       });
       return done.future;
     }
-    unawaited(controller.addTexts(fresh));
+    unawaited(controller.addTexts(fresh, lease: _lease));
   }
+
+  /// Test-only state injection for the verdict table.
+  @visibleForTesting
+  void debugSetOverride(bool? value) {
+    _override = value;
+    notifyListeners();
+  }
+
+  /// Test-only state injection for the verdict table.
+  @visibleForTesting
+  void debugSetPart(TranslationCategory category, bool? value) {
+    if (value == false) {
+      _disabledCategories.add(category);
+      _enabledCategories.remove(category);
+    } else if (value == true) {
+      _enabledCategories.add(category);
+      _disabledCategories.remove(category);
+    } else {
+      _disabledCategories.remove(category);
+      _enabledCategories.remove(category);
+    }
+    notifyListeners();
+  }
+}
+
+/// The priority table of one page part's translation verdict.
+///
+/// The rows, in order:
+///
+/// 1. the page's own main switch off — every part of the page shows
+///    the original, whatever the global switch, the part's own
+///    verdict or the settings' default says;
+/// 2. the part's own off verdict — the original, whatever else says;
+/// 3. the part's own on verdict — translated, whatever else says;
+/// 4. behind no page override of its own, the global switch off —
+///    the original;
+/// 5. otherwise the settings' default for the part: a page that
+///    answers for itself never consults the global switch, and a page
+///    that does not follows the switch before the settings speak.
+bool resolveCategoryVerdict({
+  required bool? pageOverride,
+  required bool globalEnabled,
+  required bool? partOverride,
+  required bool settingsDefault,
+}) {
+  if (pageOverride == false) return false;
+  if (partOverride == false) return false;
+  if (partOverride == true) return true;
+  if (pageOverride == null && !globalEnabled) return false;
+  return settingsDefault;
 }
 
 /// Carries the [TranslationPageController] of one page down its tree.

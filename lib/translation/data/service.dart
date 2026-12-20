@@ -64,9 +64,31 @@ abstract class TranslationService {
   });
 }
 
+/// The classes of failure a translation run distinguishes.
+///
+/// The class decides what a failed batch costs the texts it carried:
+/// a [structure] or plain [engine] failure may be an answer a
+/// smaller request can still recover, so the batch falls back to
+/// asking text by text — but every [network], [timeout], [auth] and
+/// [quota] failure answers the same for each text of the batch, so
+/// the run stops instead of paying the same refusal once per text.
+enum TranslationFailureKind { network, timeout, auth, quota, structure, engine }
+
+extension TranslationFailureKindX on TranslationFailureKind {
+  /// Whether a failed batch of texts is worth asking again text by
+  /// text: only a shape failure can recover that way.
+  bool get perTextRetryable =>
+      this == TranslationFailureKind.structure ||
+      this == TranslationFailureKind.engine;
+}
+
 /// The failure the UI shows, whatever the engine.
 class TranslationException implements Exception {
-  const TranslationException(this.message, {this.exhaustsQuota = false});
+  const TranslationException(
+    this.message, {
+    bool exhaustsQuota = false,
+    this.kind = TranslationFailureKind.engine,
+  }) : _exhaustsQuota = exhaustsQuota;
 
   final String message;
 
@@ -75,11 +97,52 @@ class TranslationException implements Exception {
   /// A quota refusal dooms every request that follows it — the same
   /// allowance answers them all — so the caller stops the whole run
   /// instead of retrying into the same wall.
-  final bool exhaustsQuota;
+  final bool _exhaustsQuota;
+
+  /// The class of the failure, for the callers that act on it.
+  final TranslationFailureKind kind;
+
+  /// The allowance verdict, from the flag the engines set or from
+  /// the failure's own class.
+  bool get exhaustsQuota =>
+      _exhaustsQuota || kind == TranslationFailureKind.quota;
 
   @override
   String toString() => message;
 }
+
+/// Classifies a transport failure the way every engine sees it.
+TranslationFailureKind translationFailureKindOf(DioException error) {
+  final code = error.response?.statusCode;
+  if (code == 429) return TranslationFailureKind.quota;
+  if (code == 401 || code == 403) return TranslationFailureKind.auth;
+  return switch (error.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.receiveTimeout => TranslationFailureKind.timeout,
+    _ => TranslationFailureKind.network,
+  };
+}
+
+/// How many answers the controller holds in memory at most.
+///
+/// The pages keep coming and their answers never expire on their
+/// own, so the held map needs a ceiling: past it, the least recently
+/// read answer goes and the text it served asks the engine again.
+const int defaultTranslationCacheLimit = 1000;
+
+/// Whether an endpoint url may carry requests without a warning.
+///
+/// https is private wherever it points, and plain http is private on
+/// the user's own machine: anywhere else the api key and the texts
+/// travel the network unencrypted, and the settings section asks for
+/// the reader's word before it saves such an endpoint.
+bool endpointTransportIsPrivate(Uri uri) =>
+    uri.scheme == 'https' ||
+    (uri.scheme == 'http' && _isLoopbackHost(uri.host));
+
+bool _isLoopbackHost(String host) =>
+    host == 'localhost' || host == '127.0.0.1' || host == '::1';
 
 /// Shared connect timeout for all translation engines so unreachable hosts
 /// fail cleanly instead of hanging for the OS TCP timeout.

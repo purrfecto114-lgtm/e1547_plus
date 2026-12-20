@@ -83,6 +83,7 @@ class EdgeTranslationService implements TranslationService {
         // letting this private type escape past the controller's catch.
         throw const TranslationException(
           'edge auth rejected the refreshed token',
+          kind: TranslationFailureKind.auth,
         );
       }
     }
@@ -152,12 +153,16 @@ class EdgeTranslationService implements TranslationService {
       if (status == 401 || status == 403) {
         throw const _EdgeAuthExpiredException();
       }
-      throw TranslationException('edge request failed: ${error.message}');
+      throw TranslationException(
+        'edge request failed: ${error.message}',
+        kind: translationFailureKindOf(error),
+      );
     }
     final data = response.data;
     if (data == null || data.length != request.texts.length) {
-      throw TranslationException(
-        'edge sent ${data?.length ?? 0} answers for ${request.texts.length} texts',
+      throw const TranslationException(
+        'edge sent a wrong number of answers',
+        kind: TranslationFailureKind.structure,
       );
     }
     final answers = <String>[];
@@ -165,11 +170,17 @@ class EdgeTranslationService implements TranslationService {
     for (var i = 0; i < data.length; i++) {
       final entry = data[i];
       if (entry is! Map) {
-        throw const TranslationException('unexpected edge translation payload');
+        throw const TranslationException(
+          'unexpected edge translation payload',
+          kind: TranslationFailureKind.structure,
+        );
       }
       final translations = entry['translations'];
       if (translations is! List || translations.isEmpty) {
-        throw const TranslationException('edge sent no translation');
+        throw const TranslationException(
+          'edge sent no translation',
+          kind: TranslationFailureKind.structure,
+        );
       }
       final first = translations.first;
       if (first is! Map || first['text'] is! String) {

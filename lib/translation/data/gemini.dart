@@ -94,6 +94,7 @@ class GeminiTranslationService implements TranslationService {
         // (RESOURCE_EXHAUSTED): the run stops instead of feeding the
         // limit window with retries it will refuse.
         exhaustsQuota: error.response?.statusCode == 429,
+        kind: translationFailureKindOf(error),
       );
     }
     final text = parseGeminiResponse(response.data);

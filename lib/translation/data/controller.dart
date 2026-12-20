@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:dio/dio.dart';
 import 'package:e1547/query/query.dart';
@@ -23,6 +24,7 @@ class TranslationController extends ChangeNotifier {
     required this.repository,
     required this.targetLanguage,
     this.categoryEnabledByDefault = _allCategories,
+    this.cacheLimit = defaultTranslationCacheLimit,
   });
 
   /// The engine. Mutable: the user picks the engine in the settings, and
@@ -79,7 +81,16 @@ class TranslationController extends ChangeNotifier {
   final Map<int, List<CancelToken>> _tokensByEpoch = {};
 
   final Set<String> _texts = {};
-  final Map<String, String> _translations = {};
+
+  /// The live page leases, by the text they hold. A text with no
+  /// lease entry is registered for good — the widgets outside a page
+  /// scope have no owner that could release them.
+  final Map<String, int> _leaseCounts = {};
+
+  /// How many answers may be held at once; the least recently read
+  /// answer leaves first.
+  final int cacheLimit;
+  final LinkedHashMap<String, String> _translations = LinkedHashMap();
 
   /// The texts waiting for the coalescing window to close.
   ///
@@ -130,8 +141,50 @@ class TranslationController extends ChangeNotifier {
   /// The texts the pages registered.
   List<String> get texts => _texts.toList();
 
+  void _retain(String text) {
+    _leaseCounts[text] = (_leaseCounts[text] ?? 0) + 1;
+  }
+
+  void _release(String text) {
+    final count = (_leaseCounts[text] ?? 0) - 1;
+    if (count > 0) {
+      _leaseCounts[text] = count;
+      return;
+    }
+    _leaseCounts.remove(text);
+    // The answers stay: a page that comes back shows them without
+    // paying the engine again, until the cache cap evicts them.
+    _texts.remove(text);
+  }
+
+  /// Test-only state injection for the verdict tables.
+  @visibleForTesting
+  void debugSetEnabled(bool value) {
+    _enabled = value;
+    notifyListeners();
+  }
+
   /// The translation of [source], or null.
-  String? translated(String source) => _translations[source];
+  ///
+  /// A read refreshes the answer's place in the cache: what the page
+  /// keeps showing stays, and what nobody looked at goes first.
+  String? translated(String source) {
+    final answer = _translations[source];
+    if (answer != null) {
+      _translations.remove(source);
+      _translations[source] = answer;
+    }
+    return answer;
+  }
+
+  /// Holds an answer under the cache's own ceiling.
+  void _remember(String source, String answer) {
+    _translations.remove(source);
+    _translations[source] = answer;
+    while (_translations.length > cacheLimit) {
+      _translations.remove(_translations.keys.first);
+    }
+  }
 
   /// Registers the [texts].
   ///
@@ -141,12 +194,28 @@ class TranslationController extends ChangeNotifier {
   /// notification during a build marks the scope dirty while it is
   /// building, which flutter rejects. The request for the new texts
   /// therefore leaves on the next turn of the event loop.
-  Future<void> addTexts(Iterable<String> texts) async {
+  ///
+  /// A page passes its [lease]: when the page goes away, the lease
+  /// releases the texts it holds and the registry keeps only what
+  /// other live pages or the owner-less widgets still show.
+  Future<void> addTexts(
+    Iterable<String> texts, {
+    TranslationLease? lease,
+  }) async {
     final fresh = <String>[];
     for (final text in texts) {
       if (text.isNotEmpty && _texts.add(text)) fresh.add(text);
     }
-    if (fresh.isEmpty || !_enabled) return;
+    // The lease holds every text of this call, fresh or not: a text
+    // another lease already registered is still new to this one, and
+    // a page must not lose its hold because a sibling page came
+    // first.
+    lease?.retain([
+      for (final text in texts)
+        if (text.isNotEmpty) text,
+    ]);
+    if (fresh.isEmpty) return;
+    if (!_enabled) return;
     // The fresh texts wait for the frame's builds to finish: the
     // siblings still building join them, and the one run that follows
     // carries them all. A widget that asks again before the window
@@ -224,7 +293,7 @@ class TranslationController extends ChangeNotifier {
         // cache on the first page that shows the text again.
         if (cached != null && cached.trim().isNotEmpty) {
           if (epoch == _epoch) {
-            _translations[text] = cached;
+            _remember(text, cached);
           }
         } else {
           remaining.add(text);
@@ -280,7 +349,7 @@ class TranslationController extends ChangeNotifier {
           if (restored.trim().isEmpty) return;
           await repository.put(service.cacheKey, target, source, restored);
           if (epoch == _epoch) {
-            _translations[source] = restored;
+            _remember(source, restored);
           }
         }
 
@@ -308,6 +377,7 @@ class TranslationController extends ChangeNotifier {
             if (result.texts.length != batch.texts.length) {
               throw const TranslationException(
                 'the engine sent a different number of answers',
+                kind: TranslationFailureKind.structure,
               );
             }
             for (var i = 0; i < batch.texts.length; i++) {
@@ -327,8 +397,13 @@ class TranslationController extends ChangeNotifier {
             // An exhausted allowance dooms every request this run
             // would still make — retrying the batch text by text and
             // walking the later batches only spend what is left of
-            // the day on refusals the page already saw.
-            if (error.exhaustsQuota) {
+            // the day on refusals the page already saw. The same goes
+            // for every class that answers all texts alike: a
+            // timed-out, unauthorized or unreachable batch costs its
+            // texts nothing a single-text request could recover, and
+            // the per-text fallback would only pay the same failure
+            // once per text.
+            if (error.exhaustsQuota || !error.kind.perTextRetryable) {
               retired = true;
               break;
             }
@@ -358,6 +433,7 @@ class TranslationController extends ChangeNotifier {
                   if (single.texts.length != 1) {
                     throw const TranslationException(
                       'the engine sent a different number of answers',
+                      kind: TranslationFailureKind.structure,
                     );
                   }
                   await landSegment(segmentOwners[offset + i], single.texts[0]);
@@ -569,5 +645,36 @@ class TranslationController extends ChangeNotifier {
       }
     }
     _tokensByEpoch.clear();
+  }
+}
+
+/// A page's hold on the texts it registered.
+///
+/// The page creates one through its constructor and passes it to every [TranslationController.addTexts] call; when
+/// the page goes away, [release] hands its texts back, and a text no
+/// other lease or owner-less registration still holds leaves the
+/// controller's registry — so a long session of browsed pages does not
+/// grow it without end.
+class TranslationLease {
+  TranslationLease(this._controller);
+
+  final TranslationController _controller;
+  final Set<String> _retained = {};
+  bool _released = false;
+
+  void retain(Iterable<String> texts) {
+    for (final text in texts) {
+      if (_retained.add(text)) _controller._retain(text);
+    }
+  }
+
+  /// Hands the leased texts back. Releasing twice keeps its word.
+  void release() {
+    if (_released) return;
+    _released = true;
+    for (final text in _retained) {
+      _controller._release(text);
+    }
+    _retained.clear();
   }
 }

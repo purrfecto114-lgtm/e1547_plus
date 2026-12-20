@@ -76,6 +76,7 @@ class DeeplTranslationService implements TranslationService {
         // behind it answers the same, so the run stops instead of
         // walking the remaining batches into the same wall.
         exhaustsQuota: error.response?.statusCode == 456,
+        kind: translationFailureKindOf(error),
       );
     }
     final answers = parseDeeplResponse(response.data, request.texts.length);

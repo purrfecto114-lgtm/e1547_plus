@@ -139,11 +139,12 @@ class MyMemoryTranslationService implements TranslationService {
       if (error.response?.statusCode == 429) {
         throw const TranslationException(
           'mymemory daily quota exhausted (429)',
-          exhaustsQuota: true,
+          kind: TranslationFailureKind.quota,
         );
       }
       throw TranslationException(
         'mymemory request failed (${error.response?.statusCode ?? 'network'})',
+        kind: translationFailureKindOf(error),
       );
     }
     final data = response.data;

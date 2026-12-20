@@ -38,15 +38,18 @@ class OpenAiCompatibleService implements TranslationService {
   @override
   String get cacheKey {
     // Do not persist endpoint userinfo or query-string credentials in the
-    // database key; host and model are enough to isolate normal providers.
-    // The v2 marks the refusal filtering and the hardened prompt: the
-    // rows the earlier caches hold must not answer under them.
+    // database key; host, path and model isolate the providers a reader
+    // can point at. The path matters: two engines on the same host and
+    // port under different routes are different providers, and answers
+    // cached under one must not answer for the other. The v3 marks the
+    // refusal filtering, the hardened prompt and the path in the key.
     final uri = Uri.tryParse(endpoint);
     if (uri == null || uri.host.isEmpty) {
-      return 'openai-compatible:v2:invalid:$model';
+      return 'openai-compatible:v3:invalid:$model';
     }
     final port = uri.hasPort ? ':${uri.port}' : '';
-    return 'openai-compatible:v2:${uri.host}$port:$model';
+    final path = uri.path.isEmpty ? '/' : uri.path;
+    return 'openai-compatible:v3:${uri.host}$port$path:$model';
   }
 
   @override
@@ -99,19 +102,25 @@ class OpenAiCompatibleService implements TranslationService {
         'endpoint request failed: ${error.message}',
         // 429 from a rate-limited endpoint dooms the run's remaining
         // requests: the retry burst would only feed the limit window.
-        exhaustsQuota: error.response?.statusCode == 429,
+        kind: translationFailureKindOf(error),
       );
     }
     final data = response.data;
     final choices = data?['choices'];
     if (data == null || choices is! List || choices.isEmpty) {
-      throw const TranslationException('the endpoint sent no answer');
+      throw const TranslationException(
+        'the endpoint sent no answer',
+        kind: TranslationFailureKind.structure,
+      );
     }
     final message = choices.first;
     final content = message is Map ? message['message'] : null;
     final text = content is Map ? content['content'] : null;
     if (text is! String || text.isEmpty) {
-      throw const TranslationException('the endpoint sent no translation');
+      throw const TranslationException(
+        'the endpoint sent no translation',
+        kind: TranslationFailureKind.structure,
+      );
     }
     return TranslationResult(
       texts: parseTranslationAnswer(text, request.texts.length),
