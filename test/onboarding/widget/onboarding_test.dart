@@ -287,5 +287,4 @@ void main() {
     expect(find.text('Welcome to e1547'), findsNothing);
     expect(settings.onboardingSeen.value, isFalse);
   });
-
 }
