@@ -95,4 +95,20 @@ void main() {
       }
     }
   });
+
+  test(
+    'part-only override fetches late texts while global switch is off',
+    () async {
+      controller.debugSetEnabled(false);
+      page.debugSetOverride(null);
+      page.debugSetPart(TranslationCategory.comment, true);
+
+      await page.addTexts(['Such an adorable Ankha!!!']);
+
+      expect(
+        controller.translated('Such an adorable Ankha!!!'),
+        'translated:Such an adorable Ankha!!!',
+      );
+    },
+  );
 }

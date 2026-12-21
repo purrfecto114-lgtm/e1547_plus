@@ -1,5 +1,23 @@
 # Changelog
 
+## [22.13.3] - 2026-12-21
+
+### Added
+- the comments page speaks the translation switch: its own translate
+  button appears beside the reply button, and a failed translation
+  says so on the page itself instead of failing silently
+
+### Fixed
+- the file type filter counts once whichever way it was set — its
+  plain `type` tag or the group tokens it writes — so the filter
+  button and the filter panel always agree
+- a comments page that enables translation for only part of its texts
+  still fetches its late arrivals while the global switch is off
+
+### Changed
+- the adaptive icon's monochrome layer redraws to match the
+  foreground, with per-side insets so the mask no longer clips it
+
 ## [22.13.2] - 2026-12-20
 
 ### Added
@@ -3690,3 +3708,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
 [22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
+[22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289

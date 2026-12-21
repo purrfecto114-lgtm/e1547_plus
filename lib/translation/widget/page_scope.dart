@@ -226,7 +226,9 @@ class TranslationPageController extends ChangeNotifier {
     // global registration would double-send them — once through the
     // coalescing window, once through the page's own run — and the
     // page's reader already decided this page pays its own requests.
-    if (_override == true && !controller.enabled) {
+    final bool selfTranslating =
+        _override == true || _enabledCategories.isNotEmpty;
+    if (selfTranslating && !controller.enabled) {
       // The text also joins the controller's own registry: the global
       // switch is off, so the registration sends nothing — but it puts
       // the text where a later engine or language change refetches it.

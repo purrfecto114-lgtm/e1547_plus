@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 class FileTypeFilterTag extends BuilderFilterTag {
   FileTypeFilterTag()
     : super(
-        tag: 'type',
+        tag: fileTypeTag,
         name: 'File type',
         builder: (context, state) => FileTypeFilter(state: state),
       );

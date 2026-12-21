@@ -1,0 +1,1 @@
+The comments page now speaks the translation switch: its own translate button sits beside the reply button, and a failed translation says so on the page. The file type filter counts once whichever way it was set, part-only comment translations fetch their late texts with the global switch off, and the adaptive icon's monochrome layer matches the foreground again.

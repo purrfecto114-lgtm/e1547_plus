@@ -39,13 +39,11 @@ class PostsPageFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<PostParamsController>();
     final map = TagMap(controller.value.tags);
-    final active =
-        PostParams.tagsFilter.filters.whereType<FilterTag>().any(
-          (filter) => map.containsKey(filter.tag),
-        ) ||
-        // The file type filter writes its family of tags as one group
-        // token, which no plain filter tag carries.
-        hasFileTypeTokens(map);
+    final active = PostParams.tagsFilter.filters.whereType<FilterTag>().any(
+      (filter) => filter.tag == fileTypeTag
+          ? isFileTypeActive(map)
+          : map.containsKey(filter.tag),
+    );
 
     return IconButton(
       tooltip: AppLocalizations.of(context).searchFilterTitle,
@@ -116,7 +114,7 @@ class _PostsFilterPanelState extends State<PostsFilterPanel> {
     ),
     _PostsFilterSection(
       title: (l10n) => l10n.filterSectionMedia,
-      tags: {'type', 'width', 'height', 'tagcount'},
+      tags: {fileTypeTag, 'width', 'height', 'tagcount'},
     ),
     _PostsFilterSection(
       title: (l10n) => l10n.filterSectionTime,
@@ -298,11 +296,12 @@ class _PostsFilterSection {
   ///
   /// The file type filter counts once, whether it is set through its
   /// plain `type` tag or the group tokens it normally writes.
-  int activeCount(TagMap map) {
-    final owned = tags.where((tag) => tag != 'type' && map.containsKey(tag));
-    final typed = map.containsKey('type') || hasFileTypeTokens(map) ? 1 : 0;
-    return owned.length + typed;
-  }
+  int activeCount(TagMap map) => tags
+      .where(
+        (tag) =>
+            tag == fileTypeTag ? isFileTypeActive(map) : map.containsKey(tag),
+      )
+      .length;
 }
 
 /// The header of a filter section, showing its active filter count.

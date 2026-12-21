@@ -1,6 +1,9 @@
+import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+// ignore: feature_layering
+import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -49,11 +52,20 @@ class PostCommentsPage extends StatelessWidget {
               title: Text(AppLocalizations.of(context).commentsOfPost(postId)),
               actions: const [ContextDrawerButton()],
             ),
-            floatingActionButton: client.hasLogin
-                ? CommentCreateFab(postId: postId)
-                : null,
+            floatingActionButton: _buildFloatingActionButton(
+              hasLogin: client.hasLogin,
+              hasTranslation: PlatformCapabilities.hasTranslation,
+            ),
             endDrawer: const CommentListDrawer(),
-            body: const CommentList(),
+            body: const Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: TranslationErrorNotice(),
+                ),
+                Expanded(child: CommentList()),
+              ],
+            ),
           ),
         ),
       ),
@@ -63,7 +75,35 @@ class PostCommentsPage extends StatelessWidget {
       // the same way it wraps the post page itself, so its switch off
       // returns these comments to the original too.
       body = TranslationPageScope(controller: pageController!, child: body);
+    } else if (PlatformCapabilities.hasTranslation) {
+      body = TranslationPageProvider(
+        controller: TranslationScope.read(context),
+        child: body,
+      );
     }
     return body;
+  }
+
+  Widget? _buildFloatingActionButton({
+    required bool hasLogin,
+    required bool hasTranslation,
+  }) {
+    final bool showTranslation = pageController != null || hasTranslation;
+    if (!hasLogin && !showTranslation) return null;
+    if (hasLogin && !showTranslation) {
+      return CommentCreateFab(postId: postId);
+    }
+    if (!hasLogin && showTranslation) {
+      return const PostDetailTranslationFab();
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        CommentCreateFab(postId: postId),
+        const SizedBox(height: 12),
+        const PostDetailTranslationFab(),
+      ],
+    );
   }
 }

@@ -18,7 +18,8 @@ import 'package:flutter/foundation.dart';
 /// certificate chain the user might have re-rooted with a debugging
 /// proxy), then hand the verified file to the platform install flow.
 ///
-/// Every failure path leaves no partial file behind.
+/// Resumable transfer failures keep the partial file and its metadata so
+/// the next attempt can continue; completed or invalid files are cleaned up.
 class UpdateInstaller {
   UpdateInstaller({Dio? dio, InstallPlatform? platform})
     : _externalDio = dio,
@@ -76,7 +77,8 @@ class UpdateInstaller {
   /// Throws [UpdateDownloadException] when the download fails, the
   /// digest is missing (the in-app updater never installs an
   /// unverifiable file), or the bytes do not match. The partial file
-  /// is deleted on every failure.
+  /// is kept for resumable failures and deleted when digest verification
+  /// fails or the download metadata no longer matches.
   Future<String> download(
     AppAsset asset,
     void Function(int received, int total) onProgress,

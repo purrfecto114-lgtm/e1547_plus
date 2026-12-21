@@ -96,4 +96,13 @@ void main() {
     expect(hasFileTypeTokens(TagMap('-type:webm')), isTrue);
     expect(hasFileTypeTokens(TagMap(PostFileType.video.token!)), isTrue);
   });
+
+  test('isFileTypeActive matches both plain and group type tokens', () {
+    expect(fileTypeTag, 'type');
+    expect(isFileTypeActive(TagMap('')), isFalse);
+    expect(isFileTypeActive(TagMap('wolf')), isFalse);
+    expect(isFileTypeActive(TagMap('type:jpg')), isTrue);
+    expect(isFileTypeActive(TagMap('-type:webm')), isTrue);
+    expect(isFileTypeActive(TagMap(PostFileType.video.token!)), isTrue);
+  });
 }
