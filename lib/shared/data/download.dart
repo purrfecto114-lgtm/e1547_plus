@@ -372,6 +372,23 @@ abstract final class FileDownloader {
     File(location).delete().ignore();
   }
 
+  /// Deletes a downloaded file at [location] (SAF URI or plain file path).
+  /// Returns `true` when deletion completes without error, `false` otherwise.
+  static Future<bool> deleteFile(String location) async {
+    try {
+      if (location.startsWith('content:')) {
+        await SafUtil().delete(location, false);
+        return true;
+      }
+      final file = File(location);
+      if (!file.existsSync()) return false;
+      await file.delete();
+      return true;
+    } on Object catch (_) {
+      return false;
+    }
+  }
+
   static Future<T> _throwOnNull<T>(FutureOr<T?> future, String message) async {
     T? result = await future;
     if (result == null) {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -10,9 +11,10 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// Reports raw transfer progress while the download runs: [onProgress]
 /// receives the bytes received so far and the total length, or null when
-/// the response does not announce one. Canceling [cancelToken] aborts the
-/// underlying network transfer, so no further bytes are received, and the
-/// partial file is removed.
+/// the response does not announce one. Supports HTTP Range resumption via
+/// deterministic `.part` files: recoverable transfer failures and cancels
+/// keep the partial file so the next attempt continues from where it stopped;
+/// exceeding the fetch's size cap deletes the partial file immediately.
 typedef DownloadFileFetcher =
     Future<File> Function(
       String url,
@@ -22,11 +24,6 @@ typedef DownloadFileFetcher =
 
 /// Creates the credential-free transfer client the task controller keeps
 /// for the lifetime of all its downloads.
-///
-/// Downloads go to the CDN instead of the API, so the client carries only a
-/// user agent — never account credentials — and its connection pool is
-/// reused across the files of a whole batch instead of being rebuilt for
-/// every single file.
 Dio createTransferClient() {
   final Dio dio = Dio(
     BaseOptions(
@@ -36,12 +33,6 @@ Dio createTransferClient() {
       receiveTimeout: const Duration(seconds: 60),
     ),
   );
-  // Download hosts sit behind the same region blocks as the api, so
-  // the transfer honours the resolved proxy like every other client.
-  // The transfer rides the dart http stack like the media client: the
-  // cdn hosts rotate their certificate authorities under the app, and
-  // the path validates against the bundled modern roots instead of the
-  // device's frozen system store (see mediaAdapter).
   dio.httpClientAdapter = mediaAdapter(systemProxy.value);
   dio.interceptors.add(ClientExceptionInterceptor());
   return dio;
@@ -51,21 +42,24 @@ Dio createTransferClient() {
 const Duration transferProgressInterval = Duration(milliseconds: 100);
 
 /// The largest transfer [fetchFileToTemp] will accept.
-///
-/// Uploads on e621 are capped server-side, so nothing legitimate comes
-/// close; the cap only stops a hostile upload from parking an
-/// arbitrarily large file on the device.
 const int maxTransferBytes = 2 * 1024 * 1024 * 1024;
+
+/// Deterministic 64-bit FNV-1a hex key for naming resumable `.part` files
+/// without adding an extra crypto dependency.
+String _stableUrlKey(String url) {
+  var hash = BigInt.parse('cbf29ce484222325', radix: 16);
+  final prime = BigInt.parse('100000001b3', radix: 16);
+  final mask = (BigInt.one << 64) - BigInt.one;
+  for (final byte in utf8.encode(url)) {
+    hash = ((hash ^ BigInt.from(byte)) * prime) & mask;
+  }
+  return hash.toRadixString(16).padLeft(16, '0');
+}
 
 /// The default [DownloadFileFetcher] used by the task controller.
 ///
-/// Downloads go straight to a temporary file with a bare CDN request,
-/// without api credentials, and are exported to their destination once
-/// complete. Passing [client] reuses a long-lived transfer client — like
-/// the one [createTransferClient] builds — instead of creating and closing
-/// one per file; the caller keeps ownership of a shared client and closes
-/// it when its downloads end. A transfer past [maxBytes] is cancelled
-/// mid-flight; the partial file never survives it.
+/// Resumes interrupted downloads using HTTP `Range` requests against a
+/// stable `.part` file derived from [url].
 Future<File> fetchFileToTemp(
   String url,
   CancelToken cancelToken,
@@ -75,51 +69,129 @@ Future<File> fetchFileToTemp(
 }) async {
   final Dio dio = client ?? createTransferClient();
   final Directory tempDir = await getTemporaryDirectory();
-  // The url is remote, so its extension must be read from the plain
-  // path: p.fromUri rejects every scheme but file: and threw on the
-  // first download of every post.
-  final File file = File(
-    p.join(
-      tempDir.path,
-      'e1547-task-${DateTime.now().microsecondsSinceEpoch}${p.extension(Uri.parse(url).path)}',
-    ),
-  );
+  final String ext = p.extension(Uri.parse(url).path);
+  final String baseName = 'e1547-task-${_stableUrlKey(url)}$ext';
+  final File partFile = File(p.join(tempDir.path, '$baseName.part'));
+  final File finalFile = File(p.join(tempDir.path, baseName));
+
+  var discardPartial = false;
   DateTime? lastReport;
+
+  Future<Response<ResponseBody>> openStream(int offset) =>
+      dio.get<ResponseBody>(
+        url,
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: offset > 0
+              ? {HttpHeaders.rangeHeader: 'bytes=$offset-'}
+              : null,
+          validateStatus: (status) =>
+              status != null &&
+              ((status >= 200 && status < 300) ||
+                  status == HttpStatus.requestedRangeNotSatisfiable),
+        ),
+      );
+
   try {
-    await dio.download(
-      url,
-      file.path,
-      cancelToken: cancelToken,
-      onReceiveProgress: (int count, int total) {
-        // The cap cancels the transfer instead of waiting for its end:
-        // the size is attacker chosen, so every byte past the cap is
-        // bandwidth and disk the device is spending on an attack.
-        if (count > maxBytes) {
-          cancelToken.cancel('the file passed the transfer size cap');
-          return;
+    var offset = partFile.existsSync() ? partFile.lengthSync() : 0;
+    if (offset > maxBytes) {
+      discardPartial = true;
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message: 'the partial file passed the transfer size cap',
+      );
+    }
+
+    var response = await openStream(offset);
+    if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable &&
+        offset > 0) {
+      // Stale or oversized partial file: discard and restart from zero once.
+      if (partFile.existsSync()) {
+        try {
+          partFile.deleteSync();
+        } on FileSystemException {
+          // best-effort cleanup
         }
-        // Transfers report at a moderate rate: often enough for the
-        // progress to stay alive, rarely enough to skip rebuilding progress
-        // bars for every other chunk. The first and final events always go
-        // through.
-        final bool finalEvent = total > 0 && count >= total;
+      }
+      offset = 0;
+      response = await openStream(0);
+    }
+
+    final int statusCode = response.statusCode ?? 0;
+    final bool isPartial =
+        offset > 0 && statusCode == HttpStatus.partialContent;
+    if (!isPartial) {
+      offset = 0;
+    }
+
+    final ResponseBody? body = response.data;
+    if (body == null) {
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message: 'empty download response body',
+      );
+    }
+
+    final int? contentLength = int.tryParse(
+      response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+    );
+    final int? total = contentLength != null && contentLength > 0
+        ? offset + contentLength
+        : null;
+    if (total != null && total > maxBytes) {
+      discardPartial = true;
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message: 'the file passed the transfer size cap',
+      );
+    }
+
+    final IOSink sink = partFile.openWrite(
+      mode: isPartial ? FileMode.writeOnlyAppend : FileMode.writeOnly,
+    );
+    var received = offset;
+    try {
+      await for (final List<int> chunk in body.stream) {
+        received += chunk.length;
+        if (received > maxBytes) {
+          discardPartial = true;
+          cancelToken.cancel('the file passed the transfer size cap');
+          throw DioException.requestCancelled(
+            requestOptions: RequestOptions(path: url),
+            reason: 'the file passed the transfer size cap',
+          );
+        }
+        sink.add(chunk);
+        final bool finalEvent = total != null && received >= total;
         final DateTime now = DateTime.now();
         if (!finalEvent &&
             lastReport != null &&
-            now.difference(lastReport!) < transferProgressInterval) {
-          return;
+            now.difference(lastReport) < transferProgressInterval) {
+          continue;
         }
         lastReport = now;
-        onProgress?.call(count, total > 0 ? total : null);
-      },
-    );
-    return file;
-  } on Object {
-    if (file.existsSync()) {
+        onProgress?.call(received, total);
+      }
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+
+    if (finalFile.existsSync()) {
       try {
-        file.deleteSync();
+        finalFile.deleteSync();
       } on FileSystemException {
-        // best-effort cleanup of the partial download
+        // rename will overwrite on POSIX if cleanup fails
+      }
+    }
+    return await partFile.rename(finalFile.path);
+  } on Object {
+    if (discardPartial && partFile.existsSync()) {
+      try {
+        partFile.deleteSync();
+      } on FileSystemException {
+        // best-effort cleanup of oversized/invalid partial download
       }
     }
     rethrow;

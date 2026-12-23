@@ -8,8 +8,26 @@ import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 
-class FollowsSubscriptionsPage extends StatelessWidget {
+class FollowsSubscriptionsPage extends StatefulWidget {
   const FollowsSubscriptionsPage({super.key});
+
+  @override
+  State<FollowsSubscriptionsPage> createState() =>
+      _FollowsSubscriptionsPageState();
+}
+
+class _FollowsSubscriptionsPageState extends State<FollowsSubscriptionsPage> {
+  FollowCategory _category = FollowCategory.all;
+
+  String _categoryLabel(BuildContext context, FollowCategory category) {
+    final bool isZh = Localizations.localeOf(context).languageCode == 'zh';
+    return switch (category) {
+      FollowCategory.all => isZh ? '全部' : 'All',
+      FollowCategory.pool => isZh ? '追更漫画' : 'Pools',
+      FollowCategory.single => isZh ? '单项/作者' : 'Artists / Single',
+      FollowCategory.query => isZh ? '组合标签' : 'Tag queries',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,40 +103,123 @@ class FollowsSubscriptionsPage extends StatelessWidget {
                         );
                       },
                     ),
-                    body: TileLayout(
-                      child: Builder(
-                        builder: (context) => PullToRefresh(
-                          onRefresh: query.revalidate,
-                          child: PagedAlignedGridView<int, Follow>.count(
-                            primary: true,
-                            padding: defaultActionListPadding,
-                            state: state.paging,
-                            fetchNextPage: query.getNextPage,
-                            addAutomaticKeepAlives: false,
-                            builderDelegate: defaultPagedChildBuilderDelegate(
-                              onRetry: query.getNextPage,
-                              onRetryFirstPage: query.invalidate,
-                              itemBuilder: (context, item, index) => FollowTile(
-                                key: ValueKey('follow-${item.id}'),
-                                follow: item,
+                    body: Builder(
+                      builder: (context) {
+                        final allItems =
+                            state.data?.pages.expand((p) => p).toList() ??
+                            const <Follow>[];
+                        final int poolCount = allItems
+                            .where(
+                              (f) => f.followCategory == FollowCategory.pool,
+                            )
+                            .length;
+                        final int singleCount = allItems
+                            .where(
+                              (f) => f.followCategory == FollowCategory.single,
+                            )
+                            .length;
+                        final int queryCount = allItems
+                            .where(
+                              (f) => f.followCategory == FollowCategory.query,
+                            )
+                            .length;
+                        final filteredPaging = _category == FollowCategory.all
+                            ? state.paging
+                            : state.paging.copyWith(
+                                pages: state.paging.pages
+                                    ?.map(
+                                      (page) => page
+                                          .where(
+                                            (f) =>
+                                                f.followCategory == _category,
+                                          )
+                                          .toList(),
+                                    )
+                                    .toList(),
+                              );
+                        int countOf(FollowCategory c) => switch (c) {
+                          FollowCategory.all => allItems.length,
+                          FollowCategory.pool => poolCount,
+                          FollowCategory.single => singleCount,
+                          FollowCategory.query => queryCount,
+                        };
+                        return Column(
+                          children: [
+                            if (allItems.isNotEmpty)
+                              SizedBox(
+                                height: 48,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  itemCount: FollowCategory.values.length,
+                                  separatorBuilder: (context, index) =>
+                                      const SizedBox(width: 8),
+                                  itemBuilder: (context, index) {
+                                    final category =
+                                        FollowCategory.values[index];
+                                    final bool selected = _category == category;
+                                    return ChoiceChip(
+                                      selected: selected,
+                                      label: Text(
+                                        '${_categoryLabel(context, category)} (${countOf(category)})',
+                                      ),
+                                      onSelected: (_) =>
+                                          setState(() => _category = category),
+                                    );
+                                  },
+                                ),
                               ),
-                              onEmpty: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).followNoSubscriptions,
-                              ),
-                              onError: Text(
-                                AppLocalizations.of(
-                                  context,
-                                ).followFailedToLoadSubscriptions,
+                            Expanded(
+                              child: TileLayout(
+                                child: Builder(
+                                  // The grid resolves its layout from the
+                                  // context beneath the TileLayout, not
+                                  // the one above it.
+                                  builder: (gridContext) => PullToRefresh(
+                                    onRefresh: query.revalidate,
+                                    child: PagedAlignedGridView<int, Follow>.count(
+                                      primary: true,
+                                      padding: defaultActionListPadding,
+                                      state: filteredPaging,
+                                      fetchNextPage: query.getNextPage,
+                                      addAutomaticKeepAlives: false,
+                                      builderDelegate:
+                                          defaultPagedChildBuilderDelegate(
+                                            onRetry: query.getNextPage,
+                                            onRetryFirstPage: query.invalidate,
+                                            itemBuilder:
+                                                (context, item, index) =>
+                                                    FollowTile(
+                                                      key: ValueKey(
+                                                        'follow-${item.id}',
+                                                      ),
+                                                      follow: item,
+                                                    ),
+                                            onEmpty: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              ).followNoSubscriptions,
+                                            ),
+                                            onError: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              ).followFailedToLoadSubscriptions,
+                                            ),
+                                          ),
+                                      crossAxisCount: TileLayout.of(
+                                        gridContext,
+                                      ).crossAxisCount,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                            crossAxisCount: TileLayout.of(
-                              context,
-                            ).crossAxisCount,
-                          ),
-                        ),
-                      ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),

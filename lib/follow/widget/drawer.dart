@@ -58,7 +58,6 @@ class FollowFilterReadTile extends StatelessWidget {
       builder: (context, filterUnseenFollows, child) => SwitchListTile(
         value: filterUnseenFollows,
         onChanged: (value) {
-          Scaffold.of(context).closeEndDrawer();
           context.read<Settings>().filterUnseenFollows.value = value;
         },
         secondary: Icon(
@@ -83,7 +82,6 @@ class FollowHideContentTile extends StatelessWidget {
       builder: (context, hideContent, child) => SwitchListTile(
         value: hideContent,
         onChanged: (value) {
-          Scaffold.of(context).closeEndDrawer();
           context.read<Settings>().hideNotificationContent.value = value;
         },
         secondary: Icon(

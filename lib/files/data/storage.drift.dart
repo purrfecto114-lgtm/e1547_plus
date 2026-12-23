@@ -288,6 +288,7 @@ typedef $$FileCacheTableTableProcessedTableManager =
       i2.FileCacheTableData,
       i0.PrefetchHooks Function()
     >;
+
 mixin $FileCacheRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$FileCacheTableTable get fileCacheTable => i3.ReadDatabaseContainer(
     attachedDatabase,

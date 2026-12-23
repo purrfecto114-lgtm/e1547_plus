@@ -174,6 +174,38 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(notified, 1);
     });
+    test(
+      'a failed player re-leased with autoLoad reloads instead of seeking',
+      () async {
+        final player = videos.getVideo('flash-url')!;
+        videos.acquire(player);
+        addTearDown(() => videos.release(player));
+        addTearDown(() => videos.release(player));
+        await Future<void>.delayed(Duration.zero);
+
+        // The fullscreen route's session killed the pipeline.
+        final platform = player.platform! as FakePlatformPlayer;
+        platform.setDuration(const Duration(seconds: 30));
+        platform.setPosition(const Duration(seconds: 7));
+        platform.fail();
+        await Future<void>.delayed(Duration.zero);
+        expect(player.failed, isTrue);
+
+        // Returning to the detail page re-runs route dependencies with the
+        // carried position. The pool reloads the failed pipeline — which
+        // resets the failed flag before the returning surface paints —
+        // instead of seeking or playing against a dead decoder and flashing
+        // the failure card over the exit transition.
+        final again = videos.getVideo(
+          'flash-url',
+          seekTo: const Duration(seconds: 7),
+        );
+        expect(again, same(player));
+        expect(player.failed, isFalse);
+        expect((platform.opened.last as Media).uri, 'flash-url');
+        expect(platform.seeks, isEmpty);
+      },
+    );
   });
 
   group('VideoService rate', () {

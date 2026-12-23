@@ -71,7 +71,13 @@ class VideoPlayer extends Player {
         _hasParams = event.w != null && event.h != null;
         _update();
       }),
-      stream.error.listen((_) {
+      stream.error.listen((error) {
+        final String normalized = error.trim().toLowerCase();
+        if (normalized.isEmpty ||
+            normalized.contains('warn') ||
+            normalized.contains('property')) {
+          return;
+        }
         _failed = true;
         _update();
       }),
@@ -189,6 +195,7 @@ class VideoPlayer extends Player {
     bool play = false,
     Map<String, String>? headers,
   }) async {
+    applyProxy(systemProxy.value);
     _media = media;
     defer = null;
     _failed = false;
@@ -224,6 +231,25 @@ class VideoPlayer extends Player {
       return;
     }
     await super.play();
+  }
+
+  /// Resets the decoder pipeline and reloads the current media at its
+  /// last known playback position.
+  Future<void> retry() async {
+    final String? url = _media;
+    if (url == null) return;
+    final Duration lastPosition = state.position;
+    try {
+      await stop();
+    } on Object {
+      // ignore stop errors on an already failed pipeline
+    }
+    await load(
+      url,
+      position: lastPosition > Duration.zero ? lastPosition : null,
+      play: true,
+      headers: _headers,
+    );
   }
 
   Future<void> unload() async {
@@ -383,7 +409,8 @@ class VideoService extends ChangeNotifier {
   void _onRateSettingChanged() {
     final double rate = videoRate;
     for (final VideoPlayer player in _videos.values) {
-      unawaited(player.setRate(rate));
+      if (player.isDeferred || player.failed) continue;
+      unawaited(player.setRate(rate).catchError((Object _) {}));
     }
     notifyListeners();
   }
@@ -428,19 +455,37 @@ class VideoService extends ChangeNotifier {
           ),
         );
         _logger.debug('Backfilled {video}', {'video': key});
-      } else if (player.media != null && (seekTo != null || resume)) {
+      } else if (player.media != null &&
+          (player.failed ? autoLoad : (seekTo != null || resume))) {
         // Returning to an already loaded video, e.g. when switching video
         // quality back, restores the requested position and playback state.
         // A video service that notifies — a refusal answered, an eviction —
         // re-runs route dependencies with the player's own position;
         // those pass through without seeking or replaying here.
-        if (seekTo case Duration position) {
-          if (position != player.state.position) {
-            unawaited(player.seek(position));
+        if (player.failed) {
+          // The pipeline died under another route — a seek or a play
+          // would poke a dead decoder back to life while the returning
+          // surface painted the failure card over it. Reload instead:
+          // this resets the failed flag before the surface builds, so
+          // exiting the fullscreen comes back to the loading state and
+          // the card returns only if this attempt fails too.
+          unawaited(
+            player.load(
+              key,
+              position: seekTo,
+              play: resume,
+              headers: requestHeaders,
+            ),
+          );
+        } else {
+          if (seekTo case Duration position) {
+            if (position != player.state.position) {
+              unawaited(player.seek(position));
+            }
           }
-        }
-        if (resume && !player.state.playing) {
-          unawaited(player.play());
+          if (resume && !player.state.playing) {
+            unawaited(player.play());
+          }
         }
       }
       // A pooled player keeps the speed of its last video; the

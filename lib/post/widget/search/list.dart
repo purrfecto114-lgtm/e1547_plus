@@ -213,9 +213,15 @@ class PostGridSliver extends StatelessWidget {
           // sample, which cuts both traffic and memory on top of the
           // smaller decode cap. A post without a sample keeps the
           // preview either way.
-          size: layout.qualityFactor <= 1
-              ? PostImageSize.preview
-              : PostImageSize.sample,
+          size: switch (layout.qualityFactor) {
+            <= 1 => PostImageSize.preview,
+            >= 3
+                when item.ext != 'webm' &&
+                    item.ext != 'mp4' &&
+                    item.ext != 'swf' =>
+              PostImageSize.file,
+            _ => PostImageSize.sample,
+          },
         ),
       );
     }

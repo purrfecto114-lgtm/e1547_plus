@@ -1596,7 +1596,7 @@ class PostVideoWidget extends StatelessWidget {
                 icon: const Icon(Icons.error_outline),
                 title: Text(AppLocalizations.of(context).failedToLoad),
                 action: TextButton.icon(
-                  onPressed: media == null ? null : () => player.load(media),
+                  onPressed: media == null ? null : player.retry,
                   icon: const Icon(Icons.refresh),
                   label: Text(AppLocalizations.of(context).actionRetry),
                 ),
