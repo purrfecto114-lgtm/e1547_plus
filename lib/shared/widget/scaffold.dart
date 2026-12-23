@@ -3,6 +3,19 @@ import 'package:e1547/shared/shared.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+/// The edge drag band a drawer opens from when none was set.
+///
+/// Flutter's default (20dp) sits entirely inside the strip Android's
+/// gesture navigation reserves for its back swipes, so every drawer
+/// swipe from the very edge races the system. Starting the band just
+/// past the system's insets keeps the first strip the system's and
+/// gives the drawer the reach right behind it.
+double gestureAwareDrawerEdgeWidth(BuildContext context) {
+  final EdgeInsets insets = MediaQuery.systemGestureInsetsOf(context);
+  final double widest = insets.left > insets.right ? insets.left : insets.right;
+  return widest + 24;
+}
+
 class AdaptiveScaffold extends StatefulWidget {
   /// Displays Scaffold drawer and end drawer next to the body if breakpoints are met.
   const AdaptiveScaffold({
@@ -287,7 +300,9 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
           extendBody: widget.extendBody,
           extendBodyBehindAppBar: widget.extendBodyBehindAppBar,
           drawerScrimColor: widget.drawerScrimColor,
-          drawerEdgeDragWidth: widget.drawerEdgeDragWidth,
+          drawerEdgeDragWidth:
+              widget.drawerEdgeDragWidth ??
+              gestureAwareDrawerEdgeWidth(context),
           drawerEnableOpenDragGesture: widget.drawerEnableOpenDragGesture,
           endDrawerEnableOpenDragGesture: widget.endDrawerEnableOpenDragGesture,
           restorationId: widget.restorationId,

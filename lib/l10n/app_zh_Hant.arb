@@ -156,6 +156,7 @@
   "settingsVideoVolume": "影片音量",
   "videoMuted": "靜音",
   "videoWithSound": "有聲音",
+  "videoSilent": "無聲",
   "videoSeekSeconds": "{seconds} 秒",
   "videoResSource": "原始畫質",
   "videoResNote": "影片並非總有標準尺寸可選，將使用與所選檔位最接近的尺寸。",

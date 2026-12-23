@@ -156,6 +156,7 @@
   "settingsVideoVolume": "Video-Lautstärke",
   "videoMuted": "stumm",
   "videoWithSound": "mit Ton",
+  "videoSilent": "kein Ton",
   "videoSeekSeconds": "{seconds} Sekunden",
   "videoResSource": "Original",
   "videoResNote": "Videos sind nicht immer in Standardgrößen verfügbar; die Größe, die der Auswahl am nächsten kommt, wird verwendet.",

@@ -239,6 +239,7 @@
   "settingsVideoVolume": "Video volume",
   "videoMuted": "muted",
   "videoWithSound": "with sound",
+  "videoSilent": "no audio",
   "videoSeekSeconds": "{seconds} seconds",
   "videoResSource": "Source",
   "videoResNote": "Videos are not always available in standard sizes; the size closest to the selection is used.",

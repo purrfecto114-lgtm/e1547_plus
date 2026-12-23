@@ -456,6 +456,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoWithSound => '有声音';
 
   @override
+  String get videoSilent => '无声';
+
+  @override
   String videoSeekSeconds(Object seconds) {
     return '$seconds 秒';
   }
@@ -3691,6 +3694,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoWithSound => '有聲音';
+
+  @override
+  String get videoSilent => '無聲';
 
   @override
   String videoSeekSeconds(Object seconds) {

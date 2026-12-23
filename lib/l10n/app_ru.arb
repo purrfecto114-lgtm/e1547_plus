@@ -156,6 +156,7 @@
   "settingsVideoVolume": "Громкость видео",
   "videoMuted": "без звука",
   "videoWithSound": "со звуком",
+  "videoSilent": "без звука",
   "videoSeekSeconds": "{seconds} с",
   "videoResSource": "Оригинал",
   "videoResNote": "Видео доступны не во всех стандартных разрешениях; используется ближайшее к выбранному.",

@@ -97,6 +97,21 @@ class FakePlatformPlayer extends PlatformPlayer {
     completedController.add(true);
   }
 
+  /// Simulates the native player reporting the media's track list.
+  void setAudioTracks({bool present = true}) {
+    final Tracks tracks = Tracks(
+      audio: present ? const [AudioTrack('1', 'audio', null)] : const [],
+    );
+    state = state.copyWith(tracks: tracks);
+    tracksController.add(tracks);
+  }
+
+  /// Simulates the transport giving up on the media: the player's
+  /// ready flag turns true through its failure path.
+  void fail() {
+    errorController.add('the media failed');
+  }
+
   // We have no ref to a native player so we pretend it never arrives
   @override
   Future<int> get handle => Completer<int>().future;

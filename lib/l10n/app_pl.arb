@@ -216,6 +216,7 @@
   "settingsVideoVolume": "Głośność wideo",
   "videoMuted": "wyciszone",
   "videoWithSound": "z dźwiękiem",
+  "videoSilent": "bez dźwięku",
   "videoSeekSeconds": "{seconds} sekund",
   "videoResSource": "Źródłowa",
   "videoResNote": "Wideo nie zawsze są dostępne w standardowych rozmiarach; używany jest najbliższy wybranemu.",

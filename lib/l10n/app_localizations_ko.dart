@@ -463,6 +463,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoWithSound => '소리 있음';
 
   @override
+  String get videoSilent => '소리 없음';
+
+  @override
   String videoSeekSeconds(Object seconds) {
     return '$seconds초';
   }

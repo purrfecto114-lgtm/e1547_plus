@@ -459,6 +459,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoWithSound => '音声あり';
 
   @override
+  String get videoSilent => '音声なし';
+
+  @override
   String videoSeekSeconds(Object seconds) {
     return '$seconds 秒';
   }

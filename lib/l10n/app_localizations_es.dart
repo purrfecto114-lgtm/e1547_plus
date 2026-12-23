@@ -477,6 +477,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get videoWithSound => 'con sonido';
 
   @override
+  String get videoSilent => 'sin audio';
+
+  @override
   String videoSeekSeconds(Object seconds) {
     return '$seconds segundos';
   }

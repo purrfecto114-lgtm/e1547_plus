@@ -156,6 +156,7 @@
   "settingsVideoVolume": "動画の音量",
   "videoMuted": "ミュート",
   "videoWithSound": "音声あり",
+  "videoSilent": "音声なし",
   "videoSeekSeconds": "{seconds} 秒",
   "videoResSource": "オリジナル",
   "videoResNote": "動画は常に標準サイズで用意されているわけではありません。選択に最も近いサイズが使用されます。",

@@ -467,7 +467,7 @@ class _VideoBarState extends State<VideoBar> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const VideoServiceVolumeControl(),
+              VideoServiceVolumeControl(player: widget.player),
               const SizedBox(width: 4),
               _durationLabel(position),
               Expanded(child: _slider(context)),
@@ -505,7 +505,7 @@ class _VideoBarState extends State<VideoBar> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const VideoServiceVolumeControl(),
+              VideoServiceVolumeControl(player: widget.player),
               VideoPlaybackButton(post: widget.post),
               ..._trailing(context),
             ],
@@ -1046,9 +1046,20 @@ class _VideoGesturesState extends State<VideoGestures> {
     }());
   }
 
-  void _startSeekDrag() {
+  void _startSeekDrag(Offset position) {
     if (widget.player.isDeferred ||
         widget.player.state.duration <= Duration.zero) {
+      return;
+    }
+    // A drag that starts inside the system's gesture strip belongs to
+    // the system unless the app claimed the band back (the galleries
+    // and the fullscreen video do): letting a seek start there reads
+    // as a playhead that snaps back while the app navigates away.
+    final Rect free = MediaQuery.systemGestureInsetsOf(
+      context,
+    ).deflateRect(Offset.zero & MediaQuery.sizeOf(context));
+    final Rect? band = gestureExclusionBand(context);
+    if (!free.contains(position) && !(band?.contains(position) ?? false)) {
       return;
     }
     _hudClearTimer?.cancel();
@@ -1123,7 +1134,7 @@ class _VideoGesturesState extends State<VideoGestures> {
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onHorizontalDragStart: (_) => _startSeekDrag(),
+              onHorizontalDragStart: (d) => _startSeekDrag(d.globalPosition),
               onHorizontalDragUpdate: (d) =>
                   _updateSeekDrag(d.delta.dx, constraints.maxWidth),
               onHorizontalDragEnd: (_) => _endSeekDrag(),

@@ -216,6 +216,7 @@
   "settingsVideoVolume": "동영상 볼륨",
   "videoMuted": "음소거",
   "videoWithSound": "소리 있음",
+  "videoSilent": "소리 없음",
   "videoSeekSeconds": "{seconds}초",
   "videoResSource": "원본",
   "videoResNote": "동영상은 항상 표준 크기로 제공되지 않습니다; 선택에 가장 가까운 크기가 사용됩니다.",

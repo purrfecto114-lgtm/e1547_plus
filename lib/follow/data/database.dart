@@ -60,17 +60,19 @@ class FollowRepository extends DatabaseAccessor<GeneratedDatabase>
           .future;
 
   Expression<bool> _identityQuery($FollowsTableTable tbl, int? identity) {
-    final subQuery = followsIdentitiesTable.selectOnly()
-      ..addColumns([followsIdentitiesTable.follow]);
-    if (identity != null) {
-      // A plain equality lets SQLite use the association table's composite
-      // primary key, whose identity column comes first; the previous
-      // "argument null or identity equal" shape could only scan the whole
-      // table. A null identity still matches every associated follow.
-      subQuery.where(followsIdentitiesTable.identity.equals(identity));
-    }
-
-    return tbl.id.isInQuery(subQuery);
+    // A null identity matches every row: a constant spares the
+    // association table a pointless scan.
+    if (identity == null) return const Constant(true);
+    // A plain equality keeps the association table's composite primary
+    // key (identity first) in play, and a correlated EXISTS lets every
+    // outer row probe it directly; the IN form materialized the whole
+    // subquery before the scan started.
+    return existsQuery(
+      select(followsIdentitiesTable)..where(
+        (link) =>
+            link.identity.equals(identity) & link.follow.equalsExp(tbl.id),
+      ),
+    );
   }
 
   SimpleSelectStatement<FollowsTable, Follow> _querySelect({

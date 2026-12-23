@@ -96,6 +96,38 @@ void main() {
     });
   });
 
+  group('hasAudio', () {
+    testWidgets('the stream reports whether the media carries audio', (
+      tester,
+    ) async {
+      final platform = FakePlatformPlayer();
+      final player = VideoPlayer(platformPlayer: platform);
+      addTearDown(() => player.dispose());
+
+      final answers = <bool?>[];
+      final subscription = player.hasAudioStream.listen(answers.add);
+      addTearDown(subscription.cancel);
+      expect(player.hasAudio, isNull);
+
+      // The transport gave up on the media, so the player counts as
+      // ready about what it opened — and that media has no audio track
+      // at all: a silent video is a fact, not a mute choice.
+      platform.fail();
+      platform.setAudioTracks(present: false);
+      await tester.pump();
+      expect(player.hasAudio, isFalse);
+
+      platform.setAudioTracks();
+      await tester.pump();
+      expect(player.hasAudio, isTrue);
+
+      // A recycled player holds nothing: the media it answered for is
+      // gone, and its track list must not describe the next one.
+      await player.load('next-url');
+      expect(player.hasAudio, isNull);
+    });
+  });
+
   group('VideoService notifies', () {
     late VideoService videos;
 

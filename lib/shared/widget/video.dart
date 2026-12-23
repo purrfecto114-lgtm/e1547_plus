@@ -112,6 +112,23 @@ class VideoPlayer extends Player {
   Stream<double?> get displayAspectStream =>
       stream.videoParams.map(displayAspectOf).distinct();
 
+  /// Whether the media now loaded carries an audio track, or null while
+  /// the player knows too little to say.
+  ///
+  /// The demuxer does the parsing: the track list it reports after
+  /// opening a file is the answer a manual container walk would
+  /// produce, without reading the bytes a second time. A player
+  /// between medias — whose track list would still describe the file
+  /// before — answers null until it is ready about the new one.
+  bool? get hasAudio => isInitialized ? state.tracks.audio.isNotEmpty : null;
+
+  /// Emits [hasAudio] as the player reports readiness and tracks.
+  Stream<bool?> get hasAudioStream => Rx.combineLatest2<bool, Tracks, bool?>(
+    initialized,
+    stream.tracks,
+    (ready, tracks) => ready ? tracks.audio.isNotEmpty : null,
+  );
+
   bool _rendered = false;
   ProxyConfig? _appliedProxy;
 
@@ -558,12 +575,41 @@ class PostVideoQuality {
 }
 
 class VideoServiceVolumeControl extends StatelessWidget {
-  const VideoServiceVolumeControl({super.key});
+  const VideoServiceVolumeControl({super.key, this.player});
+
+  /// The player whose media the button reports on, when known. Without
+  /// one the button falls back to the plain mute toggle.
+  final VideoPlayer? player;
 
   @override
   Widget build(BuildContext context) {
     VideoService service = context.watch<VideoService>();
     bool muted = service.muteVideos;
+    final VideoPlayer? player = this.player;
+    if (player == null) return _toggle(context, muted);
+    return StreamBuilder<bool?>(
+      initialData: player.hasAudio,
+      stream: player.hasAudioStream,
+      builder: (context, hasAudio) {
+        // A video without an audio track is a fact, not a choice: the
+        // button dims into a state nothing can change, clearly apart
+        // from the mute toggle's crossed-out speaker — and its tooltip
+        // says why.
+        if (hasAudio.data == false) {
+          return Tooltip(
+            message: AppLocalizations.of(context).videoSilent,
+            child: const Padding(
+              padding: EdgeInsets.all(4),
+              child: Icon(Icons.volume_mute, size: 24, color: Colors.white38),
+            ),
+          );
+        }
+        return _toggle(context, muted);
+      },
+    );
+  }
+
+  Widget _toggle(BuildContext context, bool muted) {
     return Tooltip(
       message: muted
           ? AppLocalizations.of(context).videoWithSound

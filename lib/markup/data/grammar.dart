@@ -1244,9 +1244,18 @@ class DTextGrammar {
   Parser<String> _textileUrl() => [
     (
       char('['),
-      pattern('^]\n').plusString(),
+      // The bracket form exists for the characters a bare url cannot
+      // carry, not for schemes: a bracketed url still has to start
+      // with one the browser may open, or the fragment stays text.
+      [
+        string('http://', ignoreCase: true),
+        string('https://', ignoreCase: true),
+        char('/'),
+        char('#'),
+      ].toChoiceParser(),
+      pattern('^ \t\n\r\f\v]').plusString(),
       char(']'),
-    ).toSequenceParser().map((parts) => parts.$2),
+    ).toSequenceParser().map((parts) => '${parts.$2}${parts.$3}'),
     (
       [
         string('http://', ignoreCase: true),

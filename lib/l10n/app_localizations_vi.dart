@@ -473,6 +473,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get videoWithSound => 'có âm thanh';
 
   @override
+  String get videoSilent => 'không có âm thanh';
+
+  @override
   String videoSeekSeconds(Object seconds) {
     return '$seconds giây';
   }

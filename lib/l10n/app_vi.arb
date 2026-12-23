@@ -216,6 +216,7 @@
   "settingsVideoVolume": "Â lượng video",
   "videoMuted": "âm thanh tắt",
   "videoWithSound": "có âm thanh",
+  "videoSilent": "không có âm thanh",
   "videoSeekSeconds": "{seconds} giây",
   "videoResSource": "Nguồn",
   "videoResNote": "Video không luôn luôn có sẵn ở các kích thước tiêu chuẩn; kích thước gần nhất với lựa chọn sẽ được sử dụng.",

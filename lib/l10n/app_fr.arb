@@ -156,6 +156,7 @@
   "settingsVideoVolume": "Volume des vidéos",
   "videoMuted": "muet",
   "videoWithSound": "avec le son",
+  "videoSilent": "sans audio",
   "videoSeekSeconds": "{seconds} secondes",
   "videoResSource": "Source",
   "videoResNote": "Les vidéos ne sont pas toujours disponibles dans les tailles standard ; la taille la plus proche de la sélection est utilisée.",

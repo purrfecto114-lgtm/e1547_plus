@@ -92,6 +92,28 @@ void main() {
       expect(sw.elapsedMilliseconds, lessThan(100));
     });
 
+    test('leaves question marks that end a word alone', () {
+      expect(redactor.redactUrl('why? a?'), 'why? a?');
+    });
+
+    test('scans long text without spaces in linear time', () {
+      final String text = 'a?' * 4000;
+      final Stopwatch watch = Stopwatch()..start();
+      expect(redactor.redactUrl(text), text);
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 200)));
+    });
+
+    test('leaves question marks that end a word alone', () {
+      expect(redactor.redactUrl('why? a?'), 'why? a?');
+    });
+
+    test('scans long text without spaces in linear time', () {
+      final String text = 'a?' * 4000;
+      final Stopwatch watch = Stopwatch()..start();
+      expect(redactor.redactUrl(text), text);
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 200)));
+    });
+
     test('scrubs the error message', () {
       final LogEntry result = redactor.apply(
         LogEntry(

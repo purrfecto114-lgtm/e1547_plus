@@ -481,6 +481,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get videoWithSound => 'со звуком';
 
   @override
+  String get videoSilent => 'без звука';
+
+  @override
   String videoSeekSeconds(Object seconds) {
     return '$seconds с';
   }

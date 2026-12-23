@@ -79,14 +79,24 @@ class PostFullscreenFrame extends StatelessWidget {
                           ),
                         ),
                         if (player != null)
-                          DragToDismiss(
-                            child: Stack(
-                              fit: StackFit.passthrough,
-                              alignment: Alignment.center,
-                              children: [
-                                child,
-                                DismissFade(child: VideoButton(player: player)),
-                              ],
+                          // The fullscreen video seeks with horizontal
+                          // drags across its whole width, screen edges
+                          // included: claim the band back from the
+                          // system's edge gestures while it is open,
+                          // exactly like the galleries' page turns do.
+                          SystemGestureScroll(
+                            claimEdges: true,
+                            child: DragToDismiss(
+                              child: Stack(
+                                fit: StackFit.passthrough,
+                                alignment: Alignment.center,
+                                children: [
+                                  child,
+                                  DismissFade(
+                                    child: VideoButton(player: player),
+                                  ),
+                                ],
+                              ),
                             ),
                           )
                         else

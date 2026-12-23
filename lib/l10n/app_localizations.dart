@@ -935,6 +935,12 @@ abstract class AppLocalizations {
   /// **'with sound'**
   String get videoWithSound;
 
+  /// No description provided for @videoSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'no audio'**
+  String get videoSilent;
+
   /// No description provided for @videoSeekSeconds.
   ///
   /// In en, this message translates to:
