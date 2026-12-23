@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ (API 33+) requires POST_NOTIFICATIONS at runtime to
+         display follow alerts and download progress notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- local_auth: without USE_BIOMETRIC it reports no available biometrics
          on Android 9+, and fingerprint on older releases needs the
          deprecated USE_FINGERPRINT permission (Android 7 and below). -->

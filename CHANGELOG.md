@@ -1,5 +1,26 @@
 # Changelog
 
+## [22.14.0-rc.1] - 2026-12-23
+
+### Added
+- subscription management buckets follows into pools, artists and
+  tag queries, with a chip row that counts each bucket (issue #5)
+- downloads resume from a stable `.part` file across recoverable
+  failures and cancels, and a download can report its progress
+  through a local notification (Android 13+ shows one only once the
+  POST_NOTIFICATIONS permission is granted)
+- the thumbnail quality tiers carry more headroom, and the high tier
+  decodes grid stills from the full-size file
+
+### Fixed
+- a video that failed under the fullscreen route no longer gets its
+  dead decoder poked with seeks on the way back: the pool reloads it
+  from the carried position, so returning to the page underneath
+  comes back to the loading state instead of a flash of the failure
+  card
+- mpv property warnings no longer mark a video as failed, and the
+  failure card's retry resumes from the last playback position
+
 ## [22.13.3] - 2026-12-21
 
 ### Added
@@ -3709,3 +3730,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
+[22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
