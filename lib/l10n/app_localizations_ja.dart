@@ -2428,6 +2428,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'ダウンロード中';
+
+  @override
+  String get taskTabLocal => 'ローカル';
+
+  @override
+  String get taskGroupCanceled => 'キャンセル済み';
+
+  @override
+  String get taskLocalEmpty => '完了したダウンロードはここにコピーを残し、いつでも共有できます';
+
+  @override
+  String get taskLocalMissing => 'キャッシュファイルが見つかりません';
+
+  @override
+  String get taskClearLocal => 'ローカルキャッシュを消去';
+
+  @override
+  String get taskShareCache => '共有';
+
+  @override
+  String get taskDeleteCache => '削除';
+
+  @override
   String get taskGroupActive => '実行中';
 
   @override

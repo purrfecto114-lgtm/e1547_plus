@@ -24,6 +24,7 @@ On top of upstream, this fork ships:
 - a stability batch for Android 7 and low memory devices — sized image caches, a video player pool capped by device memory, guarded cache database access and memory-adaptive defaults
 - a security batch — database exports stripped of saved logins and optionally AES-256-GCM protected (with a password prompt on import), hardened imports, a locked-down cookie webview, database files excluded from OS backups, request timeouts, a salted PBKDF2 app pin with a persisted backoff against guessing, and a biometric lock that works on Android 7's fingerprint API
 - a recommended enhancement batch — the simplified Chinese offline tag dictionary (~4,000 entries, with custom dictionary import), on-demand translation of posts and comments (beta, with an OpenAI-compatible endpoint of your own), a 20-minute eye care blink, one-tap AI content blocking from the blacklist page, follow update dots on the home page and drawer, fullscreen videos turning the screen to their own aspect ratio, and like/favorite badges on the home grid and artist pages
+- a downloads & subscriptions batch — interrupted downloads resume from a `.part` file instead of restarting, a finished download keeps a local cache copy that the downloads page lists under a dedicated **Local** tab (share or delete the file without another transfer; on Android 13+ download progress can surface as a system notification), subscriptions group into pools, artists and tag queries behind a counted chip row ([#5](https://github.com/purrfecto114-lgtm/e1547_plus/issues/5)), a video that failed reloads at its position instead of flashing the failure card, mpv property warnings no longer mark videos failed, and the thumbnail quality tiers carry more headroom with the high tier decoding grid stills at file size
 
 The fork's changes were offered back upstream as pull requests ([#190](https://github.com/clynamic/e1547/pull/190)–[#193](https://github.com/clynamic/e1547/pull/193)); they stayed unmerged there, and this fork ships them in its own release line instead.
 
@@ -33,8 +34,8 @@ The in-app updater checks this repository for new versions; since the fork is si
 
 - Crossplatform (Android, iOS, Windows, Linux)
 - Browse, edit and comment on posts, browse pools, and read the forum: topics, replies, category filters and posting
-- Download images and videos through a task manager with mid-transfer cancellation and retryable failures; favorite and vote posts
-- Follow tags with notifications, and a local blacklist
+- Download images and videos through a task manager with mid-transfer cancellation, retryable failures and `.part` resumption across interrupted transfers; finished downloads keep a local cache copy with one-tap sharing; favorite and vote posts
+- Follow tags — grouped into pools, artists and tag queries with per-bucket counts — with notifications, and a local blacklist
 - DText parsing, and video support with a quality picker, on-demand loading, and optional prefetching of the videos next to the one you open
 - Multiple identities with per-identity data and account switching, AMOLED among the app themes, and an in-app log viewer
 - Multilingual interface — thirteen languages, plus offline tag dictionaries (around 4000 simplified chinese descriptions with a traditional rendering, around 370 japanese)

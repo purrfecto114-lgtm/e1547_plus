@@ -2374,6 +2374,14 @@
       }
     }
   },
+  "taskTabDownloading": "Pobieranie",
+  "taskTabLocal": "Lokalne",
+  "taskGroupCanceled": "Anulowano",
+  "taskLocalEmpty": "Ukończone pobrania zachowują tutaj kopię gotową do udostępnienia",
+  "taskLocalMissing": "Plik w pamięci podręcznej już nie istnieje",
+  "taskClearLocal": "Wyczyść pamięć podręczną",
+  "taskShareCache": "Udostępnij",
+  "taskDeleteCache": "Usuń",
   "taskGroupActive": "Aktywne",
   "@taskGroupActive": {
     "description": "Header of the active tasks group."

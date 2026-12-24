@@ -2443,6 +2443,30 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => '다운로드 중';
+
+  @override
+  String get taskTabLocal => '로컬';
+
+  @override
+  String get taskGroupCanceled => '취소됨';
+
+  @override
+  String get taskLocalEmpty => '완료된 다운로드는 여기에 사본을 남겨 바로 공유할 수 있습니다';
+
+  @override
+  String get taskLocalMissing => '캐시 파일이 더 이상 없습니다';
+
+  @override
+  String get taskClearLocal => '로컬 캐시 지우기';
+
+  @override
+  String get taskShareCache => '공유';
+
+  @override
+  String get taskDeleteCache => '삭제';
+
+  @override
   String get taskGroupActive => '진행 중';
 
   @override

@@ -96,7 +96,7 @@ jobs:
 
           case "$CONCL" in
             cancelled)
-              if [ "$ATTEMPT" -ge 10 ]; then
+              if [ "$ATTEMPT" -ge 20 ]; then
                 echo "::error::cancelled at attempt $ATTEMPT — give up, manual rerun required"
                 gh api -X PUT "repos/$REPO/actions/workflows/release-watch.yml/disable"
                 exit 1
@@ -122,7 +122,7 @@ jobs:
                 fi
               done
               if [ "$STARVED" -eq 1 ]; then
-                if [ "$ATTEMPT" -ge 10 ]; then
+                if [ "$ATTEMPT" -ge 20 ]; then
                   echo "::error::starved at attempt $ATTEMPT — pool window never opened, manual rerun required"
                   gh api -X PUT "repos/$REPO/actions/workflows/release-watch.yml/disable"
                   exit 1

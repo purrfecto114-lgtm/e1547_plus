@@ -56,6 +56,18 @@ String _stableUrlKey(String url) {
   return hash.toRadixString(16).padLeft(16, '0');
 }
 
+/// The local cache file a completed download keeps for [url].
+///
+/// [fetchFileToTemp] writes to this exact path, so a finished task's copy
+/// can be found again from the url alone, without extra bookkeeping. The
+/// system may clear the temporary directory under pressure; a missing
+/// file surfaces as an invalidated cache entry in the local tab.
+Future<File> cachedDownloadFile(String url) async {
+  final Directory tempDir = await getTemporaryDirectory();
+  final String ext = p.extension(Uri.parse(url).path);
+  return File(p.join(tempDir.path, 'e1547-task-${_stableUrlKey(url)}$ext'));
+}
+
 /// The default [DownloadFileFetcher] used by the task controller.
 ///
 /// Resumes interrupted downloads using HTTP `Range` requests against a

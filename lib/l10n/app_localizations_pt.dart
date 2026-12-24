@@ -2498,6 +2498,31 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'Baixando';
+
+  @override
+  String get taskTabLocal => 'Local';
+
+  @override
+  String get taskGroupCanceled => 'Cancelado';
+
+  @override
+  String get taskLocalEmpty =>
+      'Os downloads concluídos guardam aqui uma cópia pronta para compartilhar';
+
+  @override
+  String get taskLocalMissing => 'O arquivo em cache não está mais presente';
+
+  @override
+  String get taskClearLocal => 'Limpar cache local';
+
+  @override
+  String get taskShareCache => 'Compartilhar';
+
+  @override
+  String get taskDeleteCache => 'Excluir';
+
+  @override
   String get taskGroupActive => 'Ativas';
 
   @override

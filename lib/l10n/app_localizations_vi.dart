@@ -2483,6 +2483,31 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'Đang tải';
+
+  @override
+  String get taskTabLocal => 'Cục bộ';
+
+  @override
+  String get taskGroupCanceled => 'Đã hủy';
+
+  @override
+  String get taskLocalEmpty =>
+      'Tải xuống hoàn tất sẽ giữ một bản sao tại đây để chia sẻ nhanh';
+
+  @override
+  String get taskLocalMissing => 'Tệp trong bộ nhớ đệm không còn nữa';
+
+  @override
+  String get taskClearLocal => 'Xoá bộ nhớ đệm cục bộ';
+
+  @override
+  String get taskShareCache => 'Chia sẻ';
+
+  @override
+  String get taskDeleteCache => 'Xoá';
+
+  @override
   String get taskGroupActive => 'Đang hoạt động';
 
   @override

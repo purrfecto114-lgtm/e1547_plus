@@ -60,6 +60,23 @@ void main() {
     expect(file.lengthSync(), greaterThan(0));
   });
 
+  test(
+    'the cache path a finished download keeps matches the fetch target',
+    () async {
+      final fake = await FakeE621.start();
+      addTearDown(() => fake.stop());
+
+      final url = '${fake.url}/data/59/80/59806192859806192859806192859806.mp4';
+      // The fetcher writes to the cache path the url derives, so a finished
+      // download's local copy is findable without extra bookkeeping.
+      final fetched = await fetchFileToTemp(url, CancelToken(), null);
+      final cached = await cachedDownloadFile(url);
+
+      expect(cached.path, fetched.path);
+      expect(cached.existsSync(), isTrue);
+    },
+  );
+
   test('reports transfer progress of the fetched file', () async {
     final fake = await FakeE621.start();
     addTearDown(() => fake.stop());

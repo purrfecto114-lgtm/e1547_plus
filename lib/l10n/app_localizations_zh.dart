@@ -2414,6 +2414,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => '下载中';
+
+  @override
+  String get taskTabLocal => '本地';
+
+  @override
+  String get taskGroupCanceled => '已取消';
+
+  @override
+  String get taskLocalEmpty => '完成的下载会在这里留一份副本，便于随时分享';
+
+  @override
+  String get taskLocalMissing => '缓存文件已不在本地';
+
+  @override
+  String get taskClearLocal => '清空本地缓存';
+
+  @override
+  String get taskShareCache => '分享';
+
+  @override
+  String get taskDeleteCache => '删除';
+
+  @override
   String get taskGroupActive => '进行中';
 
   @override
@@ -5651,6 +5675,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get taskTabDownloading => '下載中';
+
+  @override
+  String get taskTabLocal => '本機';
+
+  @override
+  String get taskGroupCanceled => '已取消';
+
+  @override
+  String get taskLocalEmpty => '完成的下載會在這裡留一份副本，便於隨時分享';
+
+  @override
+  String get taskLocalMissing => '快取檔案已不在本機';
+
+  @override
+  String get taskClearLocal => '清空本機快取';
+
+  @override
+  String get taskShareCache => '分享';
+
+  @override
+  String get taskDeleteCache => '刪除';
 
   @override
   String get taskGroupActive => '進行中';

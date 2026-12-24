@@ -2526,6 +2526,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'Загрузка';
+
+  @override
+  String get taskTabLocal => 'Локально';
+
+  @override
+  String get taskGroupCanceled => 'Отменено';
+
+  @override
+  String get taskLocalEmpty =>
+      'Завершённые загрузки хранят здесь копию для быстрого доступа';
+
+  @override
+  String get taskLocalMissing => 'Файл в кэше больше не найден';
+
+  @override
+  String get taskClearLocal => 'Очистить локальный кэш';
+
+  @override
+  String get taskShareCache => 'Поделиться';
+
+  @override
+  String get taskDeleteCache => 'Удалить';
+
+  @override
   String get taskGroupActive => 'Активные';
 
   @override

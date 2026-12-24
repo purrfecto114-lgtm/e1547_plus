@@ -4367,6 +4367,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 task} other{{count} tasks}}'**
   String taskSelectionCount(num count);
 
+  /// The tab title for tasks that are still downloading or failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get taskTabDownloading;
+
+  /// The tab title for the local cache of finished downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get taskTabLocal;
+
+  /// The group header for tasks the user canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get taskGroupCanceled;
+
+  /// The empty state of the local cache tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished downloads keep a copy here for quick sharing'**
+  String get taskLocalEmpty;
+
+  /// Shown when the system has cleared the cached file.
+  ///
+  /// In en, this message translates to:
+  /// **'The cached file is no longer on disk'**
+  String get taskLocalMissing;
+
+  /// The tooltip for clearing the local cache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear local cache'**
+  String get taskClearLocal;
+
+  /// The menu action to share the cached file.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get taskShareCache;
+
+  /// The menu action to delete the cached file with its task.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get taskDeleteCache;
+
   /// Header of the active tasks group.
   ///
   /// In en, this message translates to:

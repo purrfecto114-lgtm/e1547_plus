@@ -2374,6 +2374,14 @@
       }
     }
   },
+  "taskTabDownloading": "다운로드 중",
+  "taskTabLocal": "로컬",
+  "taskGroupCanceled": "취소됨",
+  "taskLocalEmpty": "완료된 다운로드는 여기에 사본을 남겨 바로 공유할 수 있습니다",
+  "taskLocalMissing": "캐시 파일이 더 이상 없습니다",
+  "taskClearLocal": "로컬 캐시 지우기",
+  "taskShareCache": "공유",
+  "taskDeleteCache": "삭제",
   "taskGroupActive": "진행 중",
   "@taskGroupActive": {
     "description": "Header of the active tasks group."

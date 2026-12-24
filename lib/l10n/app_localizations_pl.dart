@@ -2534,6 +2534,31 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'Pobieranie';
+
+  @override
+  String get taskTabLocal => 'Lokalne';
+
+  @override
+  String get taskGroupCanceled => 'Anulowano';
+
+  @override
+  String get taskLocalEmpty =>
+      'Ukończone pobrania zachowują tutaj kopię gotową do udostępnienia';
+
+  @override
+  String get taskLocalMissing => 'Plik w pamięci podręcznej już nie istnieje';
+
+  @override
+  String get taskClearLocal => 'Wyczyść pamięć podręczną';
+
+  @override
+  String get taskShareCache => 'Udostępnij';
+
+  @override
+  String get taskDeleteCache => 'Usuń';
+
+  @override
   String get taskGroupActive => 'Aktywne';
 
   @override

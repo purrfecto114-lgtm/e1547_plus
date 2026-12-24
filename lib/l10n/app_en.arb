@@ -2438,6 +2438,38 @@
       }
     }
   },
+  "taskTabDownloading": "Downloading",
+  "@taskTabDownloading": {
+    "description": "The tab title for tasks that are still downloading or failed."
+  },
+  "taskTabLocal": "Local",
+  "@taskTabLocal": {
+    "description": "The tab title for the local cache of finished downloads."
+  },
+  "taskGroupCanceled": "Canceled",
+  "@taskGroupCanceled": {
+    "description": "The group header for tasks the user canceled."
+  },
+  "taskLocalEmpty": "Finished downloads keep a copy here for quick sharing",
+  "@taskLocalEmpty": {
+    "description": "The empty state of the local cache tab."
+  },
+  "taskLocalMissing": "The cached file is no longer on disk",
+  "@taskLocalMissing": {
+    "description": "Shown when the system has cleared the cached file."
+  },
+  "taskClearLocal": "Clear local cache",
+  "@taskClearLocal": {
+    "description": "The tooltip for clearing the local cache."
+  },
+  "taskShareCache": "Share",
+  "@taskShareCache": {
+    "description": "The menu action to share the cached file."
+  },
+  "taskDeleteCache": "Delete",
+  "@taskDeleteCache": {
+    "description": "The menu action to delete the cached file with its task."
+  },
   "taskGroupActive": "Active",
   "@taskGroupActive": {
     "description": "Header of the active tasks group."

@@ -726,9 +726,12 @@ class TasksController extends ChangeNotifier {
     // the controller may have been disposed while this task waited for a
     // worker; canceling right away aborts the fetch before it starts
     if (_disposed) cancelToken.cancel();
-    // A network-fetched file is a temporary artifact owned by this
-    // download; a cache hit is a shared file that must stay.
+    // A network-fetched file starts as a temporary artifact owned by this
+    // download; a cache hit is a shared file that must stay. On success the
+    // download keeps its file as the task's local cache copy, so the local
+    // tab can share or remove it without another transfer.
     File? fetched;
+    bool keepCacheFile = false;
     try {
       File file;
       // a file that is already in the cache needs no network transfer
@@ -792,6 +795,22 @@ class TasksController extends ChangeNotifier {
         // not leave the file behind
         if (await repository.readStatus(task.id) == TaskStatus.canceled) {
           FileDownloader.deleteExported(exported);
+        } else {
+          // The task keeps a copy at the cache path its url derives, so
+          // the local tab can share or remove the file without another
+          // transfer. Cache hits have no stable-path copy of their own;
+          // give them one.
+          if (fetched == null) {
+            try {
+              final File cacheFile = await cachedDownloadFile(url);
+              if (!cacheFile.existsSync()) {
+                await file.copy(cacheFile.path);
+              }
+            } on Object {
+              // the local tab degrades to a missing-file entry
+            }
+          }
+          keepCacheFile = true;
         }
       } on FileDownloadException {
         rethrow;
@@ -817,10 +836,11 @@ class TasksController extends ChangeNotifier {
       throw FileDownloadException.from(e);
     } finally {
       _cancelTokens.remove(task.id);
-      // Whether the export succeeded or threw, nothing needs the network
-      // file anymore; leaving it behind would leak disk space until the
-      // system clears its cache. Cache hits are shared and stay.
-      if (fetched != null) {
+      // A successful download keeps its file as the task's local cache
+      // copy; anything else — a failure, a cancel, a raced cancel after
+      // the export — owns its file as a temporary artifact that must not
+      // linger until the system clears its cache.
+      if (fetched != null && !keepCacheFile) {
         _deleteQuietly(fetched);
       }
     }
@@ -941,6 +961,40 @@ class TasksController extends ChangeNotifier {
     statuses: const {TaskStatus.completed, TaskStatus.canceled},
     identity: identity,
   );
+
+  /// Deletes the local cache files of completed downloads and clears their
+  /// tasks. Copies already exported to the user's gallery stay; a file that
+  /// resists deletion leaves a stray behind that the system's cache sweep
+  /// will eventually take.
+  Future<void> clearLocalCache() async {
+    final List<Task> done = await repository.all(identity: identity);
+    for (final Task task in done) {
+      await _deleteCacheFile(task);
+    }
+    await repository.clear(
+      statuses: const {TaskStatus.completed},
+      identity: identity,
+    );
+  }
+
+  /// Removes one completed task together with its local cache file.
+  Future<void> removeLocalCache(Task task) async {
+    await _deleteCacheFile(task);
+    await dismiss(task.id);
+  }
+
+  Future<void> _deleteCacheFile(Task task) async {
+    final String? url = task.metadata?.fileUrl;
+    if (url == null) return;
+    try {
+      final File file = await cachedDownloadFile(url);
+      if (file.existsSync()) {
+        file.deleteSync();
+      }
+    } on Object {
+      // the file stays behind for the system's cache sweep
+    }
+  }
 
   @override
   void dispose() {

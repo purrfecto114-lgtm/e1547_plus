@@ -2374,6 +2374,14 @@
       }
     }
   },
+  "taskTabDownloading": "Đang tải",
+  "taskTabLocal": "Cục bộ",
+  "taskGroupCanceled": "Đã hủy",
+  "taskLocalEmpty": "Tải xuống hoàn tất sẽ giữ một bản sao tại đây để chia sẻ nhanh",
+  "taskLocalMissing": "Tệp trong bộ nhớ đệm không còn nữa",
+  "taskClearLocal": "Xoá bộ nhớ đệm cục bộ",
+  "taskShareCache": "Chia sẻ",
+  "taskDeleteCache": "Xoá",
   "taskGroupActive": "Đang hoạt động",
   "@taskGroupActive": {
     "description": "Header of the active tasks group."

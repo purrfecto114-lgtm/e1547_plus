@@ -2374,6 +2374,14 @@
       }
     }
   },
+  "taskTabDownloading": "Download in corso",
+  "taskTabLocal": "Locale",
+  "taskGroupCanceled": "Annullato",
+  "taskLocalEmpty": "I download completati conservano qui una copia pronta da condividere",
+  "taskLocalMissing": "Il file in cache non è più presente",
+  "taskClearLocal": "Svuota cache locale",
+  "taskShareCache": "Condividi",
+  "taskDeleteCache": "Elimina",
   "taskGroupActive": "Attive",
   "@taskGroupActive": {
     "description": "Header of the active tasks group."
