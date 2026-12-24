@@ -121,4 +121,20 @@ void main() {
         .difference(before);
     expect(created, isEmpty);
   });
+
+  test(
+    'computeDownloadRanges splits large payloads into contiguous ranges',
+    () {
+      final ranges = computeDownloadRanges(10 * 1024 * 1024);
+      expect(ranges.length, 4);
+      expect(ranges.first.start, 0);
+      expect(ranges.last.end, 10 * 1024 * 1024 - 1);
+      for (int i = 1; i < ranges.length; i++) {
+        expect(ranges[i].start, ranges[i - 1].end + 1);
+      }
+
+      final small = computeDownloadRanges(512 * 1024);
+      expect(small, [(start: 0, end: 512 * 1024 - 1)]);
+    },
+  );
 }

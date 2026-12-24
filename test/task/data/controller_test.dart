@@ -300,6 +300,47 @@ void main() {
     expect(await repository.readStatus(canceled.id), TaskStatus.canceled);
   });
 
+  test(
+    'clearLocalCache preserves cache files of non-completed tasks',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('task-clear-completed');
+      addTearDown(() => dir.delete(recursive: true));
+      settings.downloadPath.value = dir.path;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+      );
+      addTearDown(instance.dispose);
+
+      final done = await instance.enqueue(downloadRequest('done.webm'));
+      final kept = await instance.enqueue(downloadRequest('kept.webm'));
+      await pumpEventQueue();
+      await repository.markFailed(kept.id, 'boom');
+
+      await instance.clearLocalCache();
+
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/done.webm',
+        )).existsSync(),
+        isFalse,
+      );
+      expect(await repository.readStatus(done.id), isNull);
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/kept.webm',
+        )).existsSync(),
+        isTrue,
+      );
+      expect(await repository.readStatus(kept.id), TaskStatus.failed);
+    },
+  );
+
   test('removeLocalCache removes one copy with its task', () async {
     final dir = await Directory.systemTemp.createTemp('task-remove');
     addTearDown(() => dir.delete(recursive: true));

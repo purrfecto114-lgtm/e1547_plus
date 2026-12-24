@@ -44,6 +44,41 @@ const Duration transferProgressInterval = Duration(milliseconds: 100);
 /// The largest transfer [fetchFileToTemp] will accept.
 const int maxTransferBytes = 2 * 1024 * 1024 * 1024;
 
+/// Default maximum parallel HTTP Range segments for a single file download.
+const int defaultDownloadSegments = 4;
+
+/// Minimum known file size required to enable multi-segment HTTP Range downloads.
+const int defaultMinSegmentedBytes = 4 * 1024 * 1024;
+
+/// Computes inclusive `[start, end]` byte ranges splitting [totalBytes] into
+/// at most [maxSegments] balanced chunks.
+List<({int start, int end})> computeDownloadRanges(
+  int totalBytes, {
+  int maxSegments = defaultDownloadSegments,
+  int minSegmentBytes = 1024 * 1024,
+}) {
+  if (totalBytes <= 0 || maxSegments <= 1) {
+    return totalBytes > 0 ? [(start: 0, end: totalBytes - 1)] : const [];
+  }
+  final int maxBySize = (totalBytes / minSegmentBytes).floor().clamp(
+    1,
+    maxSegments,
+  );
+  if (maxBySize <= 1) {
+    return [(start: 0, end: totalBytes - 1)];
+  }
+  final int baseSize = totalBytes ~/ maxBySize;
+  final int remainder = totalBytes % maxBySize;
+  final List<({int start, int end})> ranges = [];
+  int cursor = 0;
+  for (int i = 0; i < maxBySize; i++) {
+    final int size = baseSize + (i < remainder ? 1 : 0);
+    ranges.add((start: cursor, end: cursor + size - 1));
+    cursor += size;
+  }
+  return ranges;
+}
+
 /// Deterministic 64-bit FNV-1a hex key for naming resumable `.part` files
 /// without adding an extra crypto dependency.
 String _stableUrlKey(String url) {
@@ -78,13 +113,12 @@ Future<File> fetchFileToTemp(
   void Function(int count, int? total)? onProgress, {
   Dio? client,
   int maxBytes = maxTransferBytes,
+  int maxSegments = defaultDownloadSegments,
+  int minSegmentedBytes = defaultMinSegmentedBytes,
 }) async {
   final Dio dio = client ?? createTransferClient();
-  final Directory tempDir = await getTemporaryDirectory();
-  final String ext = p.extension(Uri.parse(url).path);
-  final String baseName = 'e1547-task-${_stableUrlKey(url)}$ext';
-  final File partFile = File(p.join(tempDir.path, '$baseName.part'));
-  final File finalFile = File(p.join(tempDir.path, baseName));
+  final File finalFile = await cachedDownloadFile(url);
+  final File partFile = File('${finalFile.path}.part');
 
   var discardPartial = false;
   DateTime? lastReport;
@@ -113,6 +147,22 @@ Future<File> fetchFileToTemp(
         requestOptions: RequestOptions(path: url),
         message: 'the partial file passed the transfer size cap',
       );
+    }
+
+    if (offset == 0 && maxSegments > 1) {
+      final File? segmented = await _trySegmentedDownload(
+        dio: dio,
+        url: url,
+        finalFile: finalFile,
+        cancelToken: cancelToken,
+        onProgress: onProgress,
+        maxBytes: maxBytes,
+        maxSegments: maxSegments,
+        minSegmentedBytes: minSegmentedBytes,
+      );
+      if (segmented != null) {
+        return segmented;
+      }
     }
 
     var response = await openStream(offset);
@@ -213,4 +263,167 @@ Future<File> fetchFileToTemp(
       dio.close();
     }
   }
+}
+
+Future<File?> _trySegmentedDownload({
+  required Dio dio,
+  required String url,
+  required File finalFile,
+  required CancelToken cancelToken,
+  required void Function(int count, int? total)? onProgress,
+  required int maxBytes,
+  required int maxSegments,
+  required int minSegmentedBytes,
+}) async {
+  int? total;
+  try {
+    final Response<void> head = await dio.head<void>(
+      url,
+      cancelToken: cancelToken,
+      options: Options(
+        validateStatus: (status) =>
+            status != null && status >= 200 && status < 300,
+      ),
+    );
+    final String acceptRanges =
+        (head.headers.value(HttpHeaders.acceptRangesHeader) ?? '')
+            .toLowerCase();
+    if (!acceptRanges.contains('bytes')) return null;
+    total = int.tryParse(
+      head.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+    );
+  } on DioException catch (e) {
+    if (CancelToken.isCancel(e)) rethrow;
+    return null;
+  } on Object {
+    return null;
+  }
+
+  if (total == null || total < minSegmentedBytes || total > maxBytes) {
+    return null;
+  }
+
+  final List<({int start, int end})> ranges = computeDownloadRanges(
+    total,
+    maxSegments: maxSegments,
+  );
+  if (ranges.length <= 1) return null;
+
+  final List<File> segFiles = [
+    for (int i = 0; i < ranges.length; i++)
+      File('${finalFile.path}.seg.$i.part'),
+  ];
+  final List<int> segReceived = [
+    for (final file in segFiles)
+      if (file.existsSync()) file.lengthSync() else 0,
+  ];
+  DateTime? lastReport;
+
+  void reportProgress({bool force = false}) {
+    final int sum = segReceived.fold<int>(0, (acc, v) => acc + v);
+    final DateTime now = DateTime.now();
+    final DateTime? previous = lastReport;
+    if (!force &&
+        previous != null &&
+        now.difference(previous) < transferProgressInterval) {
+      return;
+    }
+    lastReport = now;
+    onProgress?.call(sum, total);
+  }
+
+  Future<bool> fetchSegment(int index) async {
+    final range = ranges[index];
+    final int expected = range.end - range.start + 1;
+    final File segFile = segFiles[index];
+    var existing = segReceived[index];
+    if (existing == expected) return true;
+    if (existing > expected) {
+      existing = 0;
+      segReceived[index] = 0;
+      if (segFile.existsSync()) segFile.deleteSync();
+    }
+
+    final int requestStart = range.start + existing;
+    final Response<ResponseBody> response = await dio.get<ResponseBody>(
+      url,
+      cancelToken: cancelToken,
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {HttpHeaders.rangeHeader: 'bytes=$requestStart-${range.end}'},
+        validateStatus: (status) =>
+            status != null &&
+            (status == HttpStatus.partialContent || status == HttpStatus.ok),
+      ),
+    );
+    if (response.statusCode != HttpStatus.partialContent) {
+      // Server ignored Range mid-flight; fall back to single-stream safely.
+      return false;
+    }
+    final ResponseBody? body = response.data;
+    if (body == null) return false;
+
+    final IOSink sink = segFile.openWrite(
+      mode: existing > 0 ? FileMode.writeOnlyAppend : FileMode.writeOnly,
+    );
+    var received = existing;
+    try {
+      await for (final List<int> chunk in body.stream) {
+        received += chunk.length;
+        segReceived[index] = received;
+        sink.add(chunk);
+        reportProgress(force: received >= expected);
+      }
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+    return received == expected;
+  }
+
+  final List<bool> results = await Future.wait<bool>([
+    for (int i = 0; i < ranges.length; i++) fetchSegment(i),
+  ]);
+  if (results.any((ok) => !ok)) {
+    for (final segFile in segFiles) {
+      if (segFile.existsSync()) {
+        try {
+          segFile.deleteSync();
+        } on FileSystemException {
+          // best-effort cleanup before single-stream fallback
+        }
+      }
+    }
+    return null;
+  }
+
+  final File assembled = File('${finalFile.path}.part');
+  final IOSink out = assembled.openWrite(mode: FileMode.writeOnly);
+  try {
+    for (final segFile in segFiles) {
+      await out.addStream(segFile.openRead());
+    }
+    await out.flush();
+  } finally {
+    await out.close();
+  }
+
+  for (final segFile in segFiles) {
+    if (segFile.existsSync()) {
+      try {
+        segFile.deleteSync();
+      } on FileSystemException {
+        // best-effort cleanup after merge
+      }
+    }
+  }
+  if (finalFile.existsSync()) {
+    try {
+      finalFile.deleteSync();
+    } on FileSystemException {
+      // rename will overwrite on POSIX
+    }
+  }
+  reportProgress(force: true);
+  return assembled.rename(finalFile.path);
 }

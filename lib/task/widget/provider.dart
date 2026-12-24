@@ -25,6 +25,7 @@ class TasksControllerProvider
               cacheManager: cache,
               settings: settings,
               identity: identity.identity.id,
+              notifications: DownloadNotificationHelper(),
             ),
       );
 }

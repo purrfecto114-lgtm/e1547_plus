@@ -28,9 +28,31 @@ class DownloadNotificationHelper {
     this.minUpdateInterval = const Duration(milliseconds: 500),
   }) : _notifications = notifications;
 
-  final FlutterLocalNotificationsPlugin? _notifications;
+  FlutterLocalNotificationsPlugin? _notifications;
   final Duration minUpdateInterval;
   final Map<int, DateTime> _lastUpdate = <int, DateTime>{};
+  bool _permissionRequested = false;
+
+  /// The initialized [FlutterLocalNotificationsPlugin] to show through.
+  ///
+  /// The handler attaches its instance once the plugin is ready; downloads
+  /// that started before that degrade to no notifications.
+  FlutterLocalNotificationsPlugin? get plugin => _notifications;
+  set plugin(FlutterLocalNotificationsPlugin value) => _notifications = value;
+
+  /// Ensures notification permission is granted before showing download
+  /// progress. Prompts at most once per helper instance.
+  Future<bool> ensurePermission() async {
+    final plugin = _notifications;
+    if (plugin == null) return false;
+    final bool shouldPrompt = !_permissionRequested;
+    final bool granted = await hasSystemNotificationPermission(
+      plugin,
+      prompt: shouldPrompt,
+    );
+    if (shouldPrompt) _permissionRequested = true;
+    return granted;
+  }
 
   Future<void> showProgress({
     required int taskId,
@@ -142,4 +164,44 @@ class DownloadNotificationHelper {
     if (plugin == null) return;
     await plugin.cancel(id: taskId);
   }
+}
+
+/// Returns whether system notifications may currently be shown.
+///
+/// On Android this queries directly without prompting unless [prompt] is true.
+/// On iOS, calling [requestSystemNotificationPermission] returns the stored
+/// decision once the user has been asked.
+Future<bool> hasSystemNotificationPermission(
+  FlutterLocalNotificationsPlugin plugin, {
+  required bool prompt,
+}) async {
+  final AndroidFlutterLocalNotificationsPlugin? android = plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+  if (android == null) {
+    return prompt ? requestSystemNotificationPermission(plugin) : false;
+  }
+  final bool? enabled = await android.areNotificationsEnabled();
+  if (enabled ?? false) return true;
+  if (!prompt) return false;
+  return requestSystemNotificationPermission(plugin);
+}
+
+/// Requests the system notification permission on iOS and Android.
+Future<bool> requestSystemNotificationPermission(
+  FlutterLocalNotificationsPlugin plugin,
+) async {
+  bool? result;
+  result = await plugin
+      .resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin
+      >()
+      ?.requestPermissions(alert: true, badge: true, sound: true);
+  result = await plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
+      ?.requestNotificationsPermission();
+  return result ?? true;
 }

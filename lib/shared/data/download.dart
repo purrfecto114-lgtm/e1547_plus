@@ -363,13 +363,7 @@ abstract final class FileDownloader {
   /// must never mask the original error.
   static void deleteExported(String? location) {
     if (location == null) return;
-    if (location.startsWith('content:')) {
-      // Android gallery exports are saf documents and the reported uri
-      // points at the exact file this export wrote.
-      SafUtil().delete(location, false).ignore();
-      return;
-    }
-    File(location).delete().ignore();
+    deleteFile(location).ignore();
   }
 
   /// Deletes a downloaded file at [location] (SAF URI or plain file path).

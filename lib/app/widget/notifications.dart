@@ -12,6 +12,7 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/task/task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_sub/flutter_sub.dart';
@@ -34,6 +35,7 @@ class _NotificationHandlerState extends State<NotificationHandler>
     with WidgetsBindingObserver {
   late Future<FlutterLocalNotificationsPlugin> notifications =
       initializeNotifications(onDidReceiveNotificationResponse: handle);
+  FlutterLocalNotificationsPlugin? _plugin;
   List<Follow>? previousFollows;
   Logger logger = Logger('NotificationRouter');
 
@@ -70,7 +72,12 @@ class _NotificationHandlerState extends State<NotificationHandler>
 
   Future<void> initialize() async {
     if (!PlatformCapabilities.hasNotifications) return;
-    NotificationAppLaunchDetails? details = await (await notifications)
+    final FlutterLocalNotificationsPlugin plugin = await notifications;
+    _plugin = plugin;
+    if (mounted) {
+      context.read<TasksController>().notifications?.plugin = plugin;
+    }
+    NotificationAppLaunchDetails? details = await plugin
         .getNotificationAppLaunchDetails();
     if (details != null && details.didNotificationLaunchApp) {
       NotificationResponse? response = details.notificationResponse;
@@ -138,45 +145,12 @@ class _NotificationHandlerState extends State<NotificationHandler>
   Future<bool> hasNotificationPermission(
     FlutterLocalNotificationsPlugin plugin, {
     required bool prompt,
-  }) async {
-    final AndroidFlutterLocalNotificationsPlugin? android = plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    if (android == null) {
-      // iOS has no query without a request, but it only ever shows its
-      // permission dialog once per install: after the follow stream has
-      // asked once, every further request is answered immediately from
-      // the stored decision and doubles as the query. A bare "true"
-      // would register a background task that can never show a
-      // notification for a user who declined the prompt.
-      return requestNotificationPermissions(plugin);
-    }
-    // Android is queried directly; only an explicit prompt shows the
-    // system dialog again.
-    final bool? enabled = await android.areNotificationsEnabled();
-    if (enabled ?? false) return true;
-    if (!prompt) return false;
-    return requestNotificationPermissions(plugin);
-  }
+  }) => hasSystemNotificationPermission(plugin, prompt: prompt);
 
   /// Requests the system notification permission.
   Future<bool> requestNotificationPermissions(
     FlutterLocalNotificationsPlugin plugin,
-  ) async {
-    bool? result;
-    result = await plugin
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
-    result = await plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
-    return result ?? true;
-  }
+  ) => requestSystemNotificationPermission(plugin);
 
   /// Re-checks the notification permission after a resume.
   ///
@@ -326,6 +300,11 @@ class _NotificationHandlerState extends State<NotificationHandler>
   @override
   Widget build(BuildContext context) {
     final client = context.watch<Client>();
+    final TasksController tasks = context.watch<TasksController>();
+    final FlutterLocalNotificationsPlugin? plugin = _plugin;
+    if (plugin != null) {
+      tasks.notifications?.plugin = plugin;
+    }
     return SubStream<List<Follow>>(
       create: () => client.follows
           .all(query: FollowsQuery(types: [FollowType.notify]))

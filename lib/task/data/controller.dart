@@ -89,6 +89,7 @@ class TasksController extends ChangeNotifier {
     required this.identity,
     DownloadFileFetcher? fileFetcher,
     this.exporter = exportDownloadFile,
+    this.notifications,
   }) : _injectedFetcher = fileFetcher {
     _init();
   }
@@ -143,6 +144,9 @@ class TasksController extends ChangeNotifier {
 
   /// Exports fetched files into the user's gallery folder.
   final FileExporter exporter;
+
+  /// Optional local notification helper for download progress and outcomes.
+  final DownloadNotificationHelper? notifications;
 
   late final Logger _logger = Logger('TasksController', {'identity': identity});
 
@@ -732,6 +736,7 @@ class TasksController extends ChangeNotifier {
     // tab can share or remove it without another transfer.
     File? fetched;
     bool keepCacheFile = false;
+    int? lastTotal;
     try {
       File file;
       // a file that is already in the cache needs no network transfer
@@ -749,15 +754,35 @@ class TasksController extends ChangeNotifier {
         );
         _recomputeProgress();
       } else {
+        final DownloadNotificationHelper? startNotifier = notifications;
+        if (startNotifier != null) {
+          unawaited(
+            startNotifier.ensurePermission().catchError((Object _) => false),
+          );
+        }
         file = await fileFetcher(url, cancelToken, (int count, int? total) {
           // the controller may have been disposed while the transfer was in
           // flight; its progress notifier is gone by then
           if (_disposed) return;
+          lastTotal = total;
           progress?.value = TaskDownloadProgress(
             transferred: count,
             total: total,
           );
           _recomputeProgress();
+          final DownloadNotificationHelper? notifier = notifications;
+          if (notifier != null) {
+            unawaited(
+              notifier
+                  .showProgress(
+                    taskId: task.id,
+                    fileName: fileName,
+                    received: count,
+                    total: total,
+                  )
+                  .catchError((Object _) {}),
+            );
+          }
         });
         fetched = file;
       }
@@ -811,6 +836,19 @@ class TasksController extends ChangeNotifier {
             }
           }
           keepCacheFile = true;
+          final DownloadNotificationHelper? notifier = notifications;
+          if (notifier != null) {
+            final int? size = file.existsSync() ? file.lengthSync() : lastTotal;
+            unawaited(
+              notifier
+                  .showComplete(
+                    taskId: task.id,
+                    fileName: fileName,
+                    total: size,
+                  )
+                  .catchError((Object _) {}),
+            );
+          }
         }
       } on FileDownloadException {
         rethrow;
@@ -829,9 +867,21 @@ class TasksController extends ChangeNotifier {
         final TaskStatus? status = await repository.readStatus(task.id);
         if (status == TaskStatus.canceled) {
           // the user canceled; the terminal status is already set
+          final DownloadNotificationHelper? notifier = notifications;
+          if (notifier != null) {
+            unawaited(notifier.cancel(task.id).catchError((Object _) {}));
+          }
           return;
         }
         throw FileDownloadException('Download transfer was canceled');
+      }
+      final DownloadNotificationHelper? notifier = notifications;
+      if (notifier != null) {
+        unawaited(
+          notifier
+              .showFailed(taskId: task.id, fileName: fileName)
+              .catchError((Object _) {}),
+        );
       }
       throw FileDownloadException.from(e);
     } finally {
@@ -967,7 +1017,9 @@ class TasksController extends ChangeNotifier {
   /// resists deletion leaves a stray behind that the system's cache sweep
   /// will eventually take.
   Future<void> clearLocalCache() async {
-    final List<Task> done = await repository.all(identity: identity);
+    final List<Task> done = (await repository.all(
+      identity: identity,
+    )).where((task) => task.status == TaskStatus.completed).toList();
     for (final Task task in done) {
       await _deleteCacheFile(task);
     }
@@ -988,9 +1040,7 @@ class TasksController extends ChangeNotifier {
     if (url == null) return;
     try {
       final File file = await cachedDownloadFile(url);
-      if (file.existsSync()) {
-        file.deleteSync();
-      }
+      await FileDownloader.deleteFile(file.path);
     } on Object {
       // the file stays behind for the system's cache sweep
     }
