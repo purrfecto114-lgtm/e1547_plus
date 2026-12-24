@@ -1,5 +1,18 @@
 # Changelog
 
+## [22.14.0-rc.2] - 2026-12-24
+
+### Added
+- finished downloads keep a copy on disk: the downloads page splits
+  into a **downloading** tab — active, failed and now canceled tasks —
+  and a **local** tab that lists the kept files with their size, a
+  share that hands the file to the system, a delete that removes the
+  copy together with its task, and a one-tap clear of the whole cache
+
+### Changed
+- the release watch tolerates twenty macOS pool starvation windows
+  before giving up (the 22.14.0-rc.1 release needed eleven reruns)
+
 ## [22.14.0-rc.1] - 2026-12-23
 
 ### Added
@@ -3731,3 +3744,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
+[22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
