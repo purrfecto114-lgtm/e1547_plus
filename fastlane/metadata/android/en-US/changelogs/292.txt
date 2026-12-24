@@ -1,0 +1,4 @@
+Large downloads run as four parallel range segments with per-segment
+resume, falling back to a single stream when a server ignores ranges.
+Download progress and results now show as system notifications.
+Clearing the local cache only touches completed tasks.

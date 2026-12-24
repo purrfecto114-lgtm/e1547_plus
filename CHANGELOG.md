@@ -1,5 +1,21 @@
 # Changelog
 
+## [22.14.0-rc.3] - 2026-12-24
+
+### Added
+- large downloads now run as four parallel range segments, each resumable
+  on its own, and fall back to a single stream when a server ignores
+  ranges mid-flight
+- download progress, completion and failure surface as system
+  notifications: the ongoing progress entry is withdrawn on cancel and on
+  every terminal path, download ids live in a space apart from the follow
+  notifications so neither can replace the other, and the permission
+  prompt fires at most once per install and not at all for users who
+  already declined notifications
+
+### Changed
+- clearing the local cache now touches only completed tasks' files
+
 ## [22.14.0-rc.2] - 2026-12-24
 
 ### Added
@@ -3745,3 +3761,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
+[22.14.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.2+291...22.14.0-rc.3+292
