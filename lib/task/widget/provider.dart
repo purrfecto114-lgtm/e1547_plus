@@ -25,7 +25,12 @@ class TasksControllerProvider
               cacheManager: cache,
               settings: settings,
               identity: identity.identity.id,
-              notifications: DownloadNotificationHelper(),
+              // a user who declined follow notifications has already
+              // answered the system once; the download path must not ask
+              // again on top
+              notifications: DownloadNotificationHelper(
+                alreadyRequested: settings.deniedNotifications.value,
+              ),
             ),
       );
 }

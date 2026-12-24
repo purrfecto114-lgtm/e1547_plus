@@ -76,6 +76,7 @@ class FakeE621 {
     // The app's availability probe HEADs the post list; the server
     // dropped /status.json in its november 2026 update.
     ..head('/posts.json', _status)
+    ..head('/data/<path|.*>', _headImage)
     ..get('/data/<path|.*>', _serveImage)
     ..get('/posts.json', _listPosts)
     ..get('/favorites.json', _listFavorites)
@@ -275,10 +276,78 @@ class FakeE621 {
     'kWLoFAAAAAAElFTkSuQmCC',
   );
 
-  Response _serveImage(Request request, String path) => Response.ok(
-    _pixel,
-    headers: {HttpHeaders.contentTypeHeader: 'image/png'},
-  );
+  /// Overrides the /data payload for tests that need a big, deterministic
+  /// body (segmented downloads); null serves the default pixel.
+  Uint8List? dataPayload;
+
+  /// Answers every /data Range request with the full body, the way a
+  /// server that silently ignores ranges does.
+  bool ignoreRange = false;
+
+  /// Streams /data range bodies in 64 KiB chunks, one every [dataDrip], so
+  /// tests can cancel a segmented transfer while it is still running.
+  Duration? dataDrip;
+
+  Stream<List<int>> _drip(Uint8List slice, Duration interval) async* {
+    const int chunkSize = 64 * 1024;
+    for (int offset = 0; offset < slice.length; offset += chunkSize) {
+      final int end = (offset + chunkSize) < slice.length
+          ? offset + chunkSize
+          : slice.length;
+      yield Uint8List.sublistView(slice, offset, end);
+      await Future<void>.delayed(interval);
+    }
+  }
+
+  Map<String, String> _imageHeaders() => {
+    HttpHeaders.contentTypeHeader: 'image/png',
+    HttpHeaders.acceptRangesHeader: 'bytes',
+  };
+
+  Response _headImage(Request request, String path) {
+    final Uint8List body = dataPayload ?? _pixel;
+    return Response(
+      HttpStatus.ok,
+      headers: {
+        ..._imageHeaders(),
+        HttpHeaders.contentLengthHeader: '${body.length}',
+      },
+    );
+  }
+
+  Response _serveImage(Request request, String path) {
+    final Uint8List body = dataPayload ?? _pixel;
+    final String? range = request.headers[HttpHeaders.rangeHeader];
+    final Match? match = range == null
+        ? null
+        : RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(range.trim());
+    if (ignoreRange || match == null) {
+      return Response.ok(body, headers: _imageHeaders());
+    }
+    final int start = int.tryParse(match.group(1) ?? '') ?? 0;
+    final String? endText = match.group(2);
+    final int? end = endText == null || endText.isEmpty
+        ? null
+        : int.tryParse(endText);
+    final int last = body.length - 1;
+    if (start > last) {
+      return Response(
+        HttpStatus.requestedRangeNotSatisfiable,
+        headers: {HttpHeaders.contentRangeHeader: 'bytes */${body.length}'},
+      );
+    }
+    final int to = (end == null || end > last) ? last : end;
+    final Uint8List slice = Uint8List.sublistView(body, start, to + 1);
+    final Duration? drip = dataDrip;
+    return Response(
+      HttpStatus.partialContent,
+      body: drip == null ? slice : _drip(slice, drip),
+      headers: {
+        ..._imageHeaders(),
+        HttpHeaders.contentRangeHeader: 'bytes $start-$to/${body.length}',
+      },
+    );
+  }
 
   Map<String, String> _params(Request request) =>
       request.context['params']! as Map<String, String>;

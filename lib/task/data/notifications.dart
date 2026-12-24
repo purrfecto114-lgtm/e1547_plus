@@ -22,16 +22,26 @@ String formatTransferBytes(int bytes) {
 }
 
 /// Best-effort local notification helper for download progress and status.
+/// The app-global notification id of the download with [taskId].
+///
+/// Android notification ids are app-global and the follow notifications
+/// share that space with small autoincrement ids; download ids offset the
+/// task id into a high segment neither feature can reach, so a download
+/// can never replace a follow reminder, or the reverse.
+int downloadNotificationId(int taskId) => (1 << 20) + taskId;
+
 class DownloadNotificationHelper {
   DownloadNotificationHelper({
     FlutterLocalNotificationsPlugin? notifications,
     this.minUpdateInterval = const Duration(milliseconds: 500),
-  }) : _notifications = notifications;
+    bool alreadyRequested = false,
+  }) : _notifications = notifications,
+       _permissionRequested = alreadyRequested;
 
   FlutterLocalNotificationsPlugin? _notifications;
   final Duration minUpdateInterval;
   final Map<int, DateTime> _lastUpdate = <int, DateTime>{};
-  bool _permissionRequested = false;
+  bool _permissionRequested;
 
   /// The initialized [FlutterLocalNotificationsPlugin] to show through.
   ///
@@ -98,7 +108,7 @@ class DownloadNotificationHelper {
     );
 
     await plugin.show(
-      id: taskId,
+      id: downloadNotificationId(taskId),
       title: fileName,
       body: body,
       notificationDetails: details,
@@ -127,7 +137,7 @@ class DownloadNotificationHelper {
     );
 
     await plugin.show(
-      id: taskId,
+      id: downloadNotificationId(taskId),
       title: fileName,
       body: body,
       notificationDetails: details,
@@ -136,7 +146,8 @@ class DownloadNotificationHelper {
 
   Future<void> showFailed({
     required int taskId,
-    required String fileName,
+    // a favorite task has no file name; the notification stands without one
+    required String? fileName,
   }) async {
     _lastUpdate.remove(taskId);
     final plugin = _notifications;
@@ -151,7 +162,7 @@ class DownloadNotificationHelper {
     );
 
     await plugin.show(
-      id: taskId,
+      id: downloadNotificationId(taskId),
       title: fileName,
       body: 'Download failed',
       notificationDetails: details,
@@ -162,7 +173,7 @@ class DownloadNotificationHelper {
     _lastUpdate.remove(taskId);
     final plugin = _notifications;
     if (plugin == null) return;
-    await plugin.cancel(id: taskId);
+    await plugin.cancel(id: downloadNotificationId(taskId));
   }
 }
 

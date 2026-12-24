@@ -357,7 +357,12 @@ Future<File?> _trySegmentedDownload({
       ),
     );
     if (response.statusCode != HttpStatus.partialContent) {
-      // Server ignored Range mid-flight; fall back to single-stream safely.
+      // Server ignored Range mid-flight; drain the unwanted body so the
+      // connection is released, then fall back to single-stream safely.
+      final ResponseBody? ignored = response.data;
+      if (ignored != null) {
+        await ignored.stream.drain<void>().catchError((Object _) {});
+      }
       return false;
     }
     final ResponseBody? body = response.data;

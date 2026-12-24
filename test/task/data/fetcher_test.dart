@@ -122,6 +122,102 @@ void main() {
     expect(created, isEmpty);
   });
 
+  Uint8List sizedPayload(int bytes) =>
+      Uint8List.fromList([for (int i = 0; i < bytes; i++) i % 251]);
+
+  test('a range-capable server downloads large files in segments', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(9 * 1024 * 1024);
+    fake.dataPayload = payload;
+
+    final url = '${fake.url}/data/59/80/segmented.bin';
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    // the merged file is byte-identical to what the server serves
+    expect(file.lengthSync(), payload.length);
+    expect(file.readAsBytesSync(), payload);
+    // the segment files are merged and cleaned up
+    final base = file.path.split('/').last;
+    expect(
+      Directory(file.parent.path)
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.split('/').last.startsWith('$base.seg.'))
+          .isEmpty,
+      isTrue,
+    );
+  });
+
+  test('a server that ignores ranges still completes the download', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(9 * 1024 * 1024);
+    fake.dataPayload = payload;
+    fake.ignoreRange = true;
+
+    final url = '${fake.url}/data/59/80/ignored-ranges.bin';
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    // the single-stream fallback carries the whole file
+    expect(file.readAsBytesSync(), payload);
+    final base = file.path.split('/').last;
+    expect(
+      Directory(file.parent.path)
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.split('/').last.startsWith('$base.seg.'))
+          .isEmpty,
+      isTrue,
+    );
+  });
+
+  test('a truncated segment file resumes instead of restarting', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(9 * 1024 * 1024);
+    fake.dataPayload = payload;
+
+    final url = '${fake.url}/data/59/80/truncated-segment.bin';
+    final cached = await cachedDownloadFile(url);
+    // half of the first segment's bytes are already on disk, exactly as a
+    // canceled earlier attempt left them
+    final int firstSegmentBytes = payload.length ~/ 4;
+    File('${cached.path}.seg.0.part').createSync(recursive: true);
+    File(
+      '${cached.path}.seg.0.part',
+    ).writeAsBytesSync(payload.sublist(0, firstSegmentBytes ~/ 2));
+
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    expect(file.readAsBytesSync(), payload);
+  });
+
+  test('a canceled segmented download keeps its segment files', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(9 * 1024 * 1024);
+    fake.dataPayload = payload;
+    // localhost transfers a 9 MiB body faster than a cancel can race it;
+    // the drip holds the segments mid-stream for the cancel to land
+    fake.dataDrip = const Duration(milliseconds: 20);
+
+    final url = '${fake.url}/data/59/80/canceled-segments.bin';
+    final cached = await cachedDownloadFile(url);
+    final token = CancelToken();
+    final Future<File> done = fetchFileToTemp(url, token, null);
+    for (var i = 0; i < 500; i++) {
+      final seg = File('${cached.path}.seg.0.part');
+      if (seg.existsSync() && seg.lengthSync() > 0) break;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+
+    token.cancel();
+    await expectLater(done, throwsA(isA<DioException>()));
+    // the segments stay on disk for the next attempt to resume from
+    expect(File('${cached.path}.seg.0.part').existsSync(), isTrue);
+  });
+
   test(
     'computeDownloadRanges splits large payloads into contiguous ranges',
     () {

@@ -572,6 +572,7 @@ class TasksController extends ChangeNotifier {
     } finally {
       _runningDone++;
       _countOutcome(outcome);
+      _notifyTerminal(task, outcome);
       _runningIds.remove(task.id);
       // The task tile keeps a ValueListenableBuilder subscribed to this
       // notifier until the database stream drops the row; disposing it
@@ -587,6 +588,33 @@ class TasksController extends ChangeNotifier {
         _recomputeProgress();
         notifyListeners();
       }
+    }
+  }
+
+  /// Resolves the terminal notification of a finished task.
+  ///
+  /// A failed download says so, a canceled one drops its ongoing progress
+  /// entry, and a completed one already showed its outcome from the
+  /// download path, which knows the finished size. Centralizing the
+  /// terminal transitions here keeps the unswipeable progress notification
+  /// from surviving paths the download method does not walk, like an
+  /// export that threw or a transfer past the size cap — and it keeps a
+  /// real failure that raced a user cancel from announcing itself as a
+  /// failure for a task the user is already done with.
+  void _notifyTerminal(Task task, TaskStatus? outcome) {
+    final DownloadNotificationHelper? notifier = notifications;
+    if (notifier == null || task.action != TaskAction.download) return;
+    switch (outcome) {
+      case TaskStatus.failed:
+        unawaited(
+          notifier
+              .showFailed(taskId: task.id, fileName: task.metadata?.fileName)
+              .catchError((Object _) {}),
+        );
+      case TaskStatus.canceled:
+        unawaited(notifier.cancel(task.id).catchError((Object _) {}));
+      default:
+        break;
     }
   }
 
@@ -867,21 +895,9 @@ class TasksController extends ChangeNotifier {
         final TaskStatus? status = await repository.readStatus(task.id);
         if (status == TaskStatus.canceled) {
           // the user canceled; the terminal status is already set
-          final DownloadNotificationHelper? notifier = notifications;
-          if (notifier != null) {
-            unawaited(notifier.cancel(task.id).catchError((Object _) {}));
-          }
           return;
         }
         throw FileDownloadException('Download transfer was canceled');
-      }
-      final DownloadNotificationHelper? notifier = notifications;
-      if (notifier != null) {
-        unawaited(
-          notifier
-              .showFailed(taskId: task.id, fileName: fileName)
-              .catchError((Object _) {}),
-        );
       }
       throw FileDownloadException.from(e);
     } finally {
