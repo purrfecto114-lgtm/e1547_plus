@@ -76,5 +76,61 @@ void main() {
       expect(one.cacheKey, isNot(two.cacheKey));
       expect(one.cacheKey, contains('/translate'));
     });
+
+    test('endpoint cache keys omit credentials and normalize empty path', () {
+      final withSecret = LibreTranslateService(
+        endpoint: 'https://example.com?api_key=secret',
+        apiKey: '',
+      );
+      final bare = LibreTranslateService(
+        endpoint: 'https://example.com/',
+        apiKey: '',
+      );
+      expect(withSecret.cacheKey, bare.cacheKey);
+      expect(withSecret.cacheKey, 'libretranslate:example.com/');
+      expect(withSecret.cacheKey, isNot(endsWith('?')));
+
+      final openaiSecret = OpenAiCompatibleService(
+        endpoint: 'https://example.com/v1/chat?token=secret-token',
+        model: 'llama3',
+        apiKey: 'key',
+      );
+      final openaiBare = OpenAiCompatibleService(
+        endpoint: 'https://example.com/v1/chat',
+        model: 'llama3',
+        apiKey: 'key',
+      );
+      expect(openaiSecret.cacheKey, openaiBare.cacheKey);
+      expect(
+        openaiSecret.cacheKey,
+        'openai-compatible:v3:example.com/v1/chat:llama3',
+      );
+      expect(openaiSecret.cacheKey, isNot(endsWith('?')));
+
+      // userinfo credentials never reach the key either
+      final libreUserinfo = LibreTranslateService(
+        endpoint: 'https://user:secret@example.com',
+        apiKey: '',
+      );
+      final libreHost = LibreTranslateService(
+        endpoint: 'https://example.com',
+        apiKey: '',
+      );
+      expect(libreUserinfo.cacheKey, libreHost.cacheKey);
+      expect(libreUserinfo.cacheKey, isNot(contains('secret')));
+
+      final openaiUserinfo = OpenAiCompatibleService(
+        endpoint: 'https://user:secret@example.com/v1/chat',
+        model: 'llama3',
+        apiKey: 'key',
+      );
+      final openaiHost = OpenAiCompatibleService(
+        endpoint: 'https://example.com/v1/chat',
+        model: 'llama3',
+        apiKey: 'key',
+      );
+      expect(openaiUserinfo.cacheKey, openaiHost.cacheKey);
+      expect(openaiUserinfo.cacheKey, isNot(contains('secret')));
+    });
   });
 }

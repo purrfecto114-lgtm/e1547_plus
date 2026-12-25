@@ -1,8 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
   <background android:drawable="@drawable/ic_launcher_background"/>
-  <!-- The foreground vector carries its own safe-circle margins:
-       no inset wrapper, no per-side guessing, nothing for any
-       launcher mask to clip. -->
-  <foreground android:drawable="@drawable/ic_launcher_foreground"/>
-  <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
+  <foreground>
+      <inset
+          android:drawable="@drawable/ic_launcher_foreground"
+          android:insetLeft="10.9%"
+          android:insetTop="11.5%"
+          android:insetRight="11.1%"
+          android:insetBottom="10.5%" />
+  </foreground>
+  <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>
