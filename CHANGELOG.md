@@ -1,5 +1,11 @@
 # Changelog
 
+## [22.14.0-rc.4] - 2026-12-25
+
+### Changed
+- restored the app icons on every platform to their pre-redesign artwork,
+  from the launcher and splash screens to the store icons
+
 ## [22.14.0-rc.3] - 2026-12-24
 
 ### Added
@@ -3762,3 +3768,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
 [22.14.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.2+291...22.14.0-rc.3+292
+[22.14.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.3+292...22.14.0-rc.4+293
