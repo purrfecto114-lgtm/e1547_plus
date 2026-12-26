@@ -6,6 +6,7 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/task/task.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
 import 'package:relative_time/relative_time.dart';
 
 /// A finished download as a local cache entry.
@@ -48,7 +49,14 @@ class LocalCacheTile extends StatelessWidget {
                   context,
                   PostLinking.getPostLink(task.postId),
                 ),
-          onLongPress: () => layoutData.toggleSelection(task),
+          onLongPress: selecting
+              ? () => layoutData.toggleSelection(task)
+              : () => _showLocalCacheActions(
+                  context,
+                  task,
+                  controller,
+                  layoutData,
+                ),
           leading: TaskThumbnail(
             task: task,
             controller: controller,
@@ -64,7 +72,11 @@ class LocalCacheTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 )
               : FutureBuilder<File>(
-                  future: cachedDownloadFile(fileUrl),
+                  future: resolveCachedDownloadFile(
+                    fileUrl,
+                    preferPrivate:
+                        controller.settings.hideDownloadsFromGallery.value,
+                  ),
                   builder: (context, snapshot) {
                     final File? file = snapshot.data;
                     final bool exists = file?.existsSync() ?? false;
@@ -115,7 +127,65 @@ class LocalCacheTile extends StatelessWidget {
   }
 }
 
-enum _CacheAction { share, delete }
+Future<void> _unhideWithFeedback(
+  BuildContext context,
+  Task task,
+  TasksController controller,
+) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(context);
+  try {
+    final String? exported = await controller.unhideLocalCache(task);
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          exported != null ? l10n.taskUnhideExported : l10n.taskUnhideMissing,
+        ),
+      ),
+    );
+  } on Object {
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.taskUnhideFailed)));
+  }
+}
+
+Future<void> _showLocalCacheActions(
+  BuildContext context,
+  Task task,
+  TasksController controller,
+  SelectionLayoutData<Task> layoutData,
+) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  await showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.visibility),
+            title: Text(l10n.taskUnhideAction),
+            onTap: () async {
+              Navigator.of(sheetContext).pop();
+              if (context.mounted) {
+                await _unhideWithFeedback(context, task, controller);
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.checklist),
+            title: Text(l10n.taskSelectAction),
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              layoutData.toggleSelection(task);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+enum _CacheAction { unhide, share, delete }
 
 class _CacheMenu extends StatelessWidget {
   const _CacheMenu({required this.task, required this.controller});
@@ -129,20 +199,45 @@ class _CacheMenu extends StatelessWidget {
     return PopupMenuButton<_CacheAction>(
       onSelected: (_CacheAction action) async {
         switch (action) {
+          case _CacheAction.unhide:
+            if (context.mounted) {
+              await _unhideWithFeedback(context, task, controller);
+            }
           case _CacheAction.share:
             final String? fileUrl = task.metadata?.fileUrl;
             if (fileUrl == null) return;
-            final File file = await cachedDownloadFile(fileUrl);
-            // the menu's route is gone by the time the share sheet may
-            // still want the navigator from the original context
-            if (file.existsSync() && context.mounted) {
-              await Share.file(context, file.path);
+            final File file = await resolveCachedDownloadFile(
+              fileUrl,
+              preferPrivate: controller.settings.hideDownloadsFromGallery.value,
+            );
+            if (file.existsSync()) {
+              // A hidden copy wears the `.bin` disguise; receivers need
+              // the real name to preview what was shared.
+              String path = file.path;
+              if (p.extension(path) == '.bin') {
+                final String? name = task.metadata?.fileName;
+                if (name != null && name.isNotEmpty) {
+                  final Directory temp = await Directory.systemTemp.createTemp(
+                    'e1547-share-',
+                  );
+                  path = (await file.copy(p.join(temp.path, name))).path;
+                }
+              }
+              // the menu's route is gone by the time the share sheet may
+              // still want the navigator from the original context
+              if (context.mounted) {
+                await Share.file(context, path);
+              }
             }
           case _CacheAction.delete:
             await controller.removeLocalCache(task);
         }
       },
       itemBuilder: (context) => [
+        PopupMenuItem(
+          value: _CacheAction.unhide,
+          child: Text(l10n.taskUnhideAction),
+        ),
         PopupMenuItem(
           value: _CacheAction.share,
           child: Text(l10n.taskShareCache),

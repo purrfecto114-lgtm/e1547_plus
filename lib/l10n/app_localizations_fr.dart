@@ -3499,4 +3499,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Téléversement envoyé — il continue d\'être traité sur le serveur. Consulte la page des téléversements pour son état.';
+
+  @override
+  String get taskUnhideAction => 'Ne plus masquer (exporter vers la galerie)';
+
+  @override
+  String get taskUnhideExported => 'Non masqué et exporté vers la galerie';
+
+  @override
+  String get taskUnhideMissing => 'Fichier local en cache introuvable';
+
+  @override
+  String get taskUnhideFailed => 'Échec de l\'exportation, réessaie';
+
+  @override
+  String get taskSelectAction => 'Sélectionner';
+
+  @override
+  String get settingsHideDownloads =>
+      'Masquer les téléchargements de la galerie';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Les téléchargements restent dans le stockage privé de l\'application';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Les téléchargements sont exportés vers la galerie du système';
 }

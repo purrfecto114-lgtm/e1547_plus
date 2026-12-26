@@ -139,3 +139,6 @@ app.*.symbols
 # local credentials
 .env
 .env.*
+
+# golden test failure diffs
+test/**/failures/

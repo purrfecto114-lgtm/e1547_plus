@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "至少需要一个标签",
   "uploadErrorBadRating": "无效的评级：{rating}",
   "uploadErrorBadParentId": "父帖 ID 必须是正整数",
-"uploadProcessing": "上传已提交，将在服务端继续处理。可在上传页查看状态。"
+"uploadProcessing": "上传已提交，将在服务端继续处理。可在上传页查看状态。",
+  "taskUnhideAction": "取消隐藏（导出到相册）",
+  "taskUnhideExported": "已取消隐藏并导出到相册",
+  "taskUnhideMissing": "未找到本地缓存文件",
+  "taskUnhideFailed": "导出失败，请重试",
+  "taskSelectAction": "多选",
+  "settingsHideDownloads": "下载文件不进系统相册",
+  "settingsHideDownloadsOn": "下载文件保存在应用私有存储",
+  "settingsHideDownloadsOff": "下载文件会导出到系统相册"
 }

@@ -126,13 +126,19 @@ class VideoPlayer extends Player {
   /// produce, without reading the bytes a second time. A player
   /// between medias — whose track list would still describe the file
   /// before — answers null until it is ready about the new one.
-  bool? get hasAudio => isInitialized ? state.tracks.audio.isNotEmpty : null;
+  /// Returns whether [tracks] contains at least one real media audio stream,
+  /// ignoring media_kit's synthetic `auto` and `no` selector pseudo-tracks.
+  static bool hasRealAudioTrack(List<AudioTrack> tracks) =>
+      tracks.any((track) => track.id != 'auto' && track.id != 'no');
+
+  bool? get hasAudio =>
+      isInitialized ? hasRealAudioTrack(state.tracks.audio) : null;
 
   /// Emits [hasAudio] as the player reports readiness and tracks.
   Stream<bool?> get hasAudioStream => Rx.combineLatest2<bool, Tracks, bool?>(
     initialized,
     stream.tracks,
-    (ready, tracks) => ready ? tracks.audio.isNotEmpty : null,
+    (ready, tracks) => ready ? hasRealAudioTrack(tracks.audio) : null,
   );
 
   bool _rendered = false;

@@ -116,16 +116,108 @@ String _stableUrlKey(String url) {
   return hash.toRadixString(16).padLeft(16, '0');
 }
 
+/// Writes an empty `.nomedia` marker inside [directory] when possible so
+/// Android MediaStore and compatible gallery scanners skip the folder.
+Future<void> ensureNoMediaMarker(Directory directory) async {
+  try {
+    if (!directory.existsSync()) {
+      await directory.create(recursive: true);
+    }
+    final File marker = File(p.join(directory.path, '.nomedia'));
+    if (!marker.existsSync()) {
+      await marker.writeAsBytes(const <int>[]);
+    }
+  } on FileSystemException {
+    // Best-effort hint; ignore read-only or ephemeral test directories.
+  }
+}
+
+/// Dedicated subdirectory used when `hideDownloadsFromGallery` is enabled so
+/// `.nomedia` only applies to hidden downloads rather than the whole temp dir.
+const String privateDownloadDirectoryName = 'e1547-private';
+
 /// The local cache file a completed download keeps for [url].
 ///
 /// [fetchFileToTemp] writes to this exact path, so a finished task's copy
-/// can be found again from the url alone, without extra bookkeeping. The
-/// system may clear the temporary directory under pressure; a missing
-/// file surfaces as an invalidated cache entry in the local tab.
-Future<File> cachedDownloadFile(String url) async {
+/// can be found again from the url alone, without extra bookkeeping. With
+/// [hideFromGallery] the file lands in a private subdirectory with a
+/// `.bin` extension instead, so galleries cannot index it. The system may
+/// clear the temporary directory under pressure; a missing file surfaces as
+/// an invalidated cache entry in the local tab.
+Future<File> cachedDownloadFile(
+  String url, {
+  bool hideFromGallery = false,
+}) async {
   final Directory tempDir = await getTemporaryDirectory();
-  final String ext = p.extension(Uri.parse(url).path);
-  return File(p.join(tempDir.path, 'e1547-task-${_stableUrlKey(url)}$ext'));
+  final Directory targetDir = hideFromGallery
+      ? Directory(p.join(tempDir.path, privateDownloadDirectoryName))
+      : tempDir;
+  if (hideFromGallery) {
+    await ensureNoMediaMarker(targetDir);
+  }
+  final String ext = hideFromGallery
+      ? '.bin'
+      : p.extension(Uri.parse(url).path);
+  return File(p.join(targetDir.path, 'e1547-task-${_stableUrlKey(url)}$ext'));
+}
+
+/// Resolves the existing local cache file for [url], preferring the hidden
+/// `.bin` path when [preferPrivate] is true and falling back to the alternate
+/// path so list/share/delete remain connected across setting toggles.
+Future<File> resolveCachedDownloadFile(
+  String url, {
+  bool preferPrivate = false,
+}) async {
+  final File preferred = await cachedDownloadFile(
+    url,
+    hideFromGallery: preferPrivate,
+  );
+  if (preferred.existsSync()) {
+    return preferred;
+  }
+  final File alternate = await cachedDownloadFile(
+    url,
+    hideFromGallery: !preferPrivate,
+  );
+  if (alternate.existsSync()) {
+    return alternate;
+  }
+  return preferred;
+}
+
+String? _resumeValidatorOf(Headers headers) =>
+    _strongEtagOf(headers) ?? headers.value(HttpHeaders.lastModifiedHeader);
+
+Map<String, Object?>? _readPartMeta(File metaFile) {
+  if (!metaFile.existsSync()) return null;
+  try {
+    final Object? decoded = jsonDecode(metaFile.readAsStringSync());
+    if (decoded is Map<String, Object?>) return decoded;
+    if (decoded is Map) return Map<String, Object?>.from(decoded);
+  } on Object {
+    // Treat corrupt sidecar metadata as absent.
+  }
+  return null;
+}
+
+void _writePartMeta(File metaFile, {String? validator, int? total}) {
+  if (validator == null && total == null) return;
+  try {
+    metaFile.writeAsStringSync(
+      jsonEncode({'validator': validator, 'total': total}),
+    );
+  } on FileSystemException {
+    // Best-effort validator sidecar.
+  }
+}
+
+void _deleteIfExists(File file) {
+  if (!file.existsSync()) return;
+  try {
+    file.deleteSync();
+  } on FileSystemException {
+    // Best-effort cleanup.
+  }
 }
 
 /// The default [DownloadFileFetcher] used by the task controller.
@@ -144,25 +236,32 @@ Future<File> fetchFileToTemp(
   final Dio dio = client ?? createTransferClient();
   final File finalFile = await cachedDownloadFile(url);
   final File partFile = File('${finalFile.path}.part');
+  final File metaFile = File('${partFile.path}.meta');
 
   var discardPartial = false;
   DateTime? lastReport;
 
-  Future<Response<ResponseBody>> openStream(int offset) =>
-      dio.get<ResponseBody>(
-        url,
-        cancelToken: cancelToken,
-        options: Options(
-          responseType: ResponseType.stream,
-          headers: offset > 0
-              ? {HttpHeaders.rangeHeader: 'bytes=$offset-'}
-              : null,
-          validateStatus: (status) =>
-              status != null &&
-              ((status >= 200 && status < 300) ||
-                  status == HttpStatus.requestedRangeNotSatisfiable),
-        ),
-      );
+  Future<Response<ResponseBody>> openStream(
+    int offset, {
+    String? ifRangeValidator,
+  }) => dio.get<ResponseBody>(
+    url,
+    cancelToken: cancelToken,
+    options: Options(
+      responseType: ResponseType.stream,
+      headers: offset > 0
+          ? {
+              HttpHeaders.rangeHeader: 'bytes=$offset-',
+              if (ifRangeValidator != null && ifRangeValidator.isNotEmpty)
+                HttpHeaders.ifRangeHeader: ifRangeValidator,
+            }
+          : null,
+      validateStatus: (status) =>
+          status != null &&
+          ((status >= 200 && status < 300) ||
+              status == HttpStatus.requestedRangeNotSatisfiable),
+    ),
+  );
 
   try {
     var offset = partFile.existsSync() ? partFile.lengthSync() : 0;
@@ -190,48 +289,73 @@ Future<File> fetchFileToTemp(
       }
     }
 
-    var response = await openStream(offset);
+    final Map<String, Object?>? savedMeta = offset > 0
+        ? _readPartMeta(metaFile)
+        : null;
+    String? savedValidator = savedMeta?['validator'] as String?;
+    int? savedTotal = savedMeta?['total'] as int?;
+
+    var response = await openStream(offset, ifRangeValidator: savedValidator);
     if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable &&
         offset > 0) {
       // Stale or oversized partial file: discard and restart from zero once.
-      if (partFile.existsSync()) {
-        try {
-          partFile.deleteSync();
-        } on FileSystemException {
-          // best-effort cleanup
-        }
-      }
+      _deleteIfExists(partFile);
+      _deleteIfExists(metaFile);
       offset = 0;
+      // the discarded state is proven wrong; the restart must not adopt it
+      savedValidator = null;
+      savedTotal = null;
       response = await openStream(0);
     }
 
     int statusCode = response.statusCode ?? 0;
     bool isPartial = offset > 0 && statusCode == HttpStatus.partialContent;
+    ({int start, int end, int? total})? parsedRange;
     if (isPartial) {
-      final parsedRange = parseContentRange(
+      parsedRange = parseContentRange(
         response.headers.value(HttpHeaders.contentRangeHeader),
       );
-      if (parsedRange == null || parsedRange.start != offset) {
-        // Never append bytes when Content-Range is missing or disagrees with
-        // our requested offset; discard the partial file and restart once.
+      final String? responseValidator = _resumeValidatorOf(response.headers);
+      final int? responseLength = int.tryParse(
+        response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+      );
+      final bool validatorMismatch =
+          savedValidator != null &&
+          responseValidator != null &&
+          responseValidator != savedValidator;
+      final bool totalMismatch =
+          savedTotal != null &&
+          parsedRange?.total != null &&
+          parsedRange!.total != savedTotal;
+      final bool lengthMismatch =
+          parsedRange != null &&
+          responseLength != null &&
+          responseLength != (parsedRange.end - parsedRange.start + 1);
+      if (parsedRange == null ||
+          parsedRange.start != offset ||
+          validatorMismatch ||
+          totalMismatch ||
+          lengthMismatch) {
+        // Never append bytes when Content-Range, validator, or length disagrees
+        // with the saved partial state; discard and restart once from zero.
         final ResponseBody? mismatchBody = response.data;
         if (mismatchBody != null) {
           await mismatchBody.stream.drain<void>().catchError((Object _) {});
         }
-        if (partFile.existsSync()) {
-          try {
-            partFile.deleteSync();
-          } on FileSystemException {
-            // best-effort cleanup
-          }
-        }
+        _deleteIfExists(partFile);
+        _deleteIfExists(metaFile);
         offset = 0;
+        // the discarded state is proven wrong; the restart must not adopt it
+        savedValidator = null;
+        savedTotal = null;
         response = await openStream(0);
         statusCode = response.statusCode ?? 0;
         isPartial = false;
+        parsedRange = null;
       }
     }
     if (!isPartial) {
+      _deleteIfExists(metaFile);
       offset = 0;
     }
 
@@ -246,9 +370,16 @@ Future<File> fetchFileToTemp(
     final int? contentLength = int.tryParse(
       response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
     );
-    final int? total = contentLength != null && contentLength > 0
-        ? offset + contentLength
-        : null;
+    final int? total =
+        parsedRange?.total ??
+        (contentLength != null && contentLength > 0
+            ? offset + contentLength
+            : null);
+    _writePartMeta(
+      metaFile,
+      validator: _resumeValidatorOf(response.headers) ?? savedValidator,
+      total: total,
+    );
     if (total != null && total > maxBytes) {
       discardPartial = true;
       throw DioException(
@@ -288,6 +419,15 @@ Future<File> fetchFileToTemp(
       await sink.close();
     }
 
+    if (total != null && received != total) {
+      discardPartial = true;
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message:
+            'incomplete download response: received $received of $total bytes',
+      );
+    }
+
     if (finalFile.existsSync()) {
       try {
         finalFile.deleteSync();
@@ -295,14 +435,12 @@ Future<File> fetchFileToTemp(
         // rename will overwrite on POSIX if cleanup fails
       }
     }
+    _deleteIfExists(metaFile);
     return await partFile.rename(finalFile.path);
   } on Object {
-    if (discardPartial && partFile.existsSync()) {
-      try {
-        partFile.deleteSync();
-      } on FileSystemException {
-        // best-effort cleanup of oversized/invalid partial download
-      }
+    if (discardPartial) {
+      _deleteIfExists(partFile);
+      _deleteIfExists(metaFile);
     }
     rethrow;
   } finally {

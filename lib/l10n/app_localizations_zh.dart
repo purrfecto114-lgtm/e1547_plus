@@ -3345,6 +3345,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uploadProcessing => '上传已提交，将在服务端继续处理。可在上传页查看状态。';
+
+  @override
+  String get taskUnhideAction => '取消隐藏（导出到相册）';
+
+  @override
+  String get taskUnhideExported => '已取消隐藏并导出到相册';
+
+  @override
+  String get taskUnhideMissing => '未找到本地缓存文件';
+
+  @override
+  String get taskUnhideFailed => '导出失败，请重试';
+
+  @override
+  String get taskSelectAction => '多选';
+
+  @override
+  String get settingsHideDownloads => '下载文件不进系统相册';
+
+  @override
+  String get settingsHideDownloadsOn => '下载文件保存在应用私有存储';
+
+  @override
+  String get settingsHideDownloadsOff => '下载文件会导出到系统相册';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6687,4 +6711,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get uploadProcessing => '上傳已提交，將在伺服器繼續處理。可在上傳頁查看狀態。';
+
+  @override
+  String get taskUnhideAction => '取消隱藏（匯出到相簿）';
+
+  @override
+  String get taskUnhideExported => '已取消隱藏並匯出到相簿';
+
+  @override
+  String get taskUnhideMissing => '未找到本機快取檔案';
+
+  @override
+  String get taskUnhideFailed => '匯出失敗，請重試';
+
+  @override
+  String get taskSelectAction => '多選';
+
+  @override
+  String get settingsHideDownloads => '下載檔案不進系統相簿';
+
+  @override
+  String get settingsHideDownloadsOn => '下載檔案儲存在應用程式私有儲存空間';
+
+  @override
+  String get settingsHideDownloadsOff => '下載檔案會匯出到系統相簿';
 }

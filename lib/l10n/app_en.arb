@@ -3214,5 +3214,13 @@
   "uploadErrorBadParentId": "Parent post ID must be positive",
   "@uploadErrorBadExtension": {"placeholders": {"extension": {"type": "String"}}},
   "@uploadErrorBadRating": {"placeholders": {"rating": {"type": "String"}}},
-"uploadProcessing": "Upload submitted — it keeps processing on the server. Check the uploads page for its status."
+"uploadProcessing": "Upload submitted — it keeps processing on the server. Check the uploads page for its status.",
+  "taskUnhideAction": "Unhide (export to gallery)",
+  "taskUnhideExported": "Unhidden and exported to the gallery",
+  "taskUnhideMissing": "Local cached file not found",
+  "taskUnhideFailed": "Export failed, please retry",
+  "taskSelectAction": "Select",
+  "settingsHideDownloads": "Hide downloads from the gallery",
+  "settingsHideDownloadsOn": "Downloads stay in private app storage",
+  "settingsHideDownloadsOff": "Downloads are exported to the system gallery"
 }

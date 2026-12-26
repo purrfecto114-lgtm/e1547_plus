@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "Se requiere al menos una etiqueta",
   "uploadErrorBadRating": "Clasificación no válida: {rating}",
   "uploadErrorBadParentId": "El ID de publicación padre debe ser positivo",
-"uploadProcessing": "Subida enviada: seguirá procesándose en el servidor. Consulta su estado en la página de subidas."
+"uploadProcessing": "Subida enviada: seguirá procesándose en el servidor. Consulta su estado en la página de subidas.",
+  "taskUnhideAction": "Dejar de ocultar (exportar a la galería)",
+  "taskUnhideExported": "Se ha dejado de ocultar y se ha exportado a la galería",
+  "taskUnhideMissing": "No se encontró el archivo local en caché",
+  "taskUnhideFailed": "Error al exportar, inténtalo de nuevo",
+  "taskSelectAction": "Seleccionar",
+  "settingsHideDownloads": "Ocultar descargas de la galería",
+  "settingsHideDownloadsOn": "Las descargas se guardan en el almacenamiento privado de la app",
+  "settingsHideDownloadsOff": "Las descargas se exportan a la galería del sistema"
 }

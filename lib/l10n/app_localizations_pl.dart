@@ -3516,4 +3516,31 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Przesłano — przetwarzanie będzie kontynuowane na serwerze. Stan sprawdzisz na stronie przesyłania.';
+
+  @override
+  String get taskUnhideAction => 'Pokaż (eksportuj do galerii)';
+
+  @override
+  String get taskUnhideExported => 'Pokazano i wyeksportowano do galerii';
+
+  @override
+  String get taskUnhideMissing =>
+      'Nie znaleziono lokalnego pliku w pamięci podręcznej';
+
+  @override
+  String get taskUnhideFailed => 'Eksport nie powiódł się, spróbuj ponownie';
+
+  @override
+  String get taskSelectAction => 'Zaznacz';
+
+  @override
+  String get settingsHideDownloads => 'Ukrywaj pobrane pliki przed galerią';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Pobrane pliki pozostają w prywatnej pamięci aplikacji';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Pobrane pliki są eksportowane do galerii systemowej';
 }

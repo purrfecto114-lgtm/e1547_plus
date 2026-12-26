@@ -12,6 +12,7 @@ import 'package:e1547/task/task.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:path/path.dart' as p;
 
 enum TaskKind { none, download, favorite, unfavorite, mixed, done }
 
@@ -392,8 +393,11 @@ class TasksController extends ChangeNotifier {
       // Resolve the save directory once for the whole batch, before
       // anything is persisted: no transfer should finish only to find a
       // directory picker waiting behind it. A canceled picker aborts the
-      // enqueue without inserting a single task.
-      if (!await _preflightDownloadDirectory()) {
+      // enqueue without inserting a single task. Hidden downloads never
+      // touch the directory — unhide picks one on demand — so they must
+      // not demand a persistable grant up front.
+      if (!settings.hideDownloadsFromGallery.value &&
+          !await _preflightDownloadDirectory()) {
         return const [];
       }
     }
@@ -837,13 +841,16 @@ class TasksController extends ChangeNotifier {
         _recomputeProgress();
       }
       try {
-        final String? exported = await exporter(
-          file: file,
-          directory: settings.downloadPath.value,
-          folderName: AppInfo.instance.appName,
-          fileName: fileName,
-          onDirectoryChanged: (p) => settings.downloadPath.value = p,
-        );
+        final bool hideFromGallery = settings.hideDownloadsFromGallery.value;
+        final String? exported = hideFromGallery
+            ? null
+            : await exporter(
+                file: file,
+                directory: settings.downloadPath.value,
+                folderName: AppInfo.instance.appName,
+                fileName: fileName,
+                onDirectoryChanged: (p) => settings.downloadPath.value = p,
+              );
         // the export itself is not cancelable; a cancel that raced it must
         // not leave the file behind
         if (await repository.readStatus(task.id) == TaskStatus.canceled) {
@@ -853,11 +860,24 @@ class TasksController extends ChangeNotifier {
           // the local tab can share or remove the file without another
           // transfer. Cache hits have no stable-path copy of their own;
           // give them one.
-          if (fetched == null) {
+          if (fetched == null || hideFromGallery) {
             try {
-              final File cacheFile = await cachedDownloadFile(url);
+              final File cacheFile = await cachedDownloadFile(
+                url,
+                hideFromGallery: hideFromGallery,
+              );
               if (!cacheFile.existsSync()) {
                 await file.copy(cacheFile.path);
+              }
+              if (hideFromGallery &&
+                  fetched != null &&
+                  cacheFile.existsSync() &&
+                  fetched.path != cacheFile.path) {
+                // The private copy replaces the transfer's public working
+                // file; keeping both would double the disk a finished
+                // download holds, and no cache sweep is guaranteed to
+                // collect the stray one.
+                _deleteQuietly(fetched);
               }
             } on Object {
               // the local tab degrades to a missing-file entry
@@ -990,8 +1010,11 @@ class TasksController extends ChangeNotifier {
     if (retryable.any((task) => task.action == TaskAction.download)) {
       // one directory prompt for the whole retry batch, resolved before
       // anything is removed: a canceled picker must not cost the user
-      // their failed tasks
-      if (!await _preflightDownloadDirectory()) return const [];
+      // their failed tasks; hidden downloads skip it like above
+      if (!settings.hideDownloadsFromGallery.value &&
+          !await _preflightDownloadDirectory()) {
+        return const [];
+      }
     }
     return _insertRequests(
       retryable
@@ -1051,14 +1074,40 @@ class TasksController extends ChangeNotifier {
     await dismiss(task.id);
   }
 
+  /// Exports a hidden/cached download back to the public gallery with its
+  /// original file name and extension so system galleries can see it.
+  Future<String?> unhideLocalCache(Task task) async {
+    final String? url = task.metadata?.fileUrl;
+    if (url == null) return null;
+    final File file = await resolveCachedDownloadFile(url, preferPrivate: true);
+    if (!file.existsSync()) return null;
+    return exporter(
+      file: file,
+      directory: settings.downloadPath.value,
+      folderName: AppInfo.instance.appName,
+      // the export sorts by extension; without a recorded name, the
+      // url's basename beats sharing the .bin disguise
+      fileName: task.metadata?.fileName ?? p.basename(url),
+      onDirectoryChanged: (p) => settings.downloadPath.value = p,
+    );
+  }
+
   Future<void> _deleteCacheFile(Task task) async {
     final String? url = task.metadata?.fileUrl;
     if (url == null) return;
-    try {
-      final File file = await cachedDownloadFile(url);
-      await FileDownloader.deleteFile(file.path);
-    } on Object {
-      // the file stays behind for the system's cache sweep
+    // Both cache paths belong to this task: a setting toggle or a
+    // pre-private-storage download can leave a copy under either name,
+    // and clearing the cache must reclaim both.
+    for (final bool hidden in const [false, true]) {
+      try {
+        final File file = await cachedDownloadFile(
+          url,
+          hideFromGallery: hidden,
+        );
+        await FileDownloader.deleteFile(file.path);
+      } on Object {
+        // the file stays behind for the system's cache sweep
+      }
     }
   }
 

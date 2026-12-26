@@ -3499,4 +3499,33 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Upload übermittelt — er wird auf dem Server weiterverarbeitet. Den Status findest du auf der Uploads-Seite.';
+
+  @override
+  String get taskUnhideAction => 'Sichtbar machen (in Galerie exportieren)';
+
+  @override
+  String get taskUnhideExported =>
+      'Sichtbar gemacht und in die Galerie exportiert';
+
+  @override
+  String get taskUnhideMissing =>
+      'Lokal zwischengespeicherte Datei nicht gefunden';
+
+  @override
+  String get taskUnhideFailed =>
+      'Export fehlgeschlagen, bitte erneut versuchen';
+
+  @override
+  String get taskSelectAction => 'Auswählen';
+
+  @override
+  String get settingsHideDownloads => 'Downloads vor der Galerie verbergen';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Downloads bleiben im privaten App-Speicher';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Downloads werden in die Systemgalerie exportiert';
 }

@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "少なくとも1つのタグが必要です",
   "uploadErrorBadRating": "無効なレーティング: {rating}",
   "uploadErrorBadParentId": "親投稿IDは正の整数である必要があります",
-"uploadProcessing": "アップロードを送信しました。サーバー側で処理が続きます。アップロードページで状態を確認できます。"
+"uploadProcessing": "アップロードを送信しました。サーバー側で処理が続きます。アップロードページで状態を確認できます。",
+  "taskUnhideAction": "非表示を解除（ギャラリーへ書き出す）",
+  "taskUnhideExported": "非表示を解除してギャラリーに書き出しました",
+  "taskUnhideMissing": "ローカルのキャッシュファイルが見つかりません",
+  "taskUnhideFailed": "書き出しに失敗しました。再試行してください",
+  "taskSelectAction": "選択",
+  "settingsHideDownloads": "ダウンロードをギャラリーに表示しない",
+  "settingsHideDownloadsOn": "ダウンロードはアプリのプライベート領域に保存されます",
+  "settingsHideDownloadsOff": "ダウンロードはシステムのギャラリーに書き出されます"
 }

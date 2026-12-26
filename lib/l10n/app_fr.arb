@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "Au moins une étiquette est requise",
   "uploadErrorBadRating": "Classement invalide : {rating}",
   "uploadErrorBadParentId": "L'ID de la publication parente doit être positif",
-"uploadProcessing": "Téléversement envoyé — il continue d'être traité sur le serveur. Consulte la page des téléversements pour son état."
+"uploadProcessing": "Téléversement envoyé — il continue d'être traité sur le serveur. Consulte la page des téléversements pour son état.",
+  "taskUnhideAction": "Ne plus masquer (exporter vers la galerie)",
+  "taskUnhideExported": "Non masqué et exporté vers la galerie",
+  "taskUnhideMissing": "Fichier local en cache introuvable",
+  "taskUnhideFailed": "Échec de l'exportation, réessaie",
+  "taskSelectAction": "Sélectionner",
+  "settingsHideDownloads": "Masquer les téléchargements de la galerie",
+  "settingsHideDownloadsOn": "Les téléchargements restent dans le stockage privé de l'application",
+  "settingsHideDownloadsOff": "Les téléchargements sont exportés vers la galerie du système"
 }

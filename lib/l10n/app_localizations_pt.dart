@@ -3483,4 +3483,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Envio enviado — ele continua sendo processado no servidor. Veja o status na página de envios.';
+
+  @override
+  String get taskUnhideAction => 'Reexibir (exportar para a galeria)';
+
+  @override
+  String get taskUnhideExported => 'Reexibido e exportado para a galeria';
+
+  @override
+  String get taskUnhideMissing => 'Arquivo local em cache não encontrado';
+
+  @override
+  String get taskUnhideFailed => 'Falha ao exportar, tente novamente';
+
+  @override
+  String get taskSelectAction => 'Selecionar';
+
+  @override
+  String get settingsHideDownloads => 'Ocultar downloads da galeria';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Os downloads ficam no armazenamento privado do app';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Os downloads são exportados para a galeria do sistema';
 }

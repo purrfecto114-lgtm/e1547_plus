@@ -3370,4 +3370,28 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'アップロードを送信しました。サーバー側で処理が続きます。アップロードページで状態を確認できます。';
+
+  @override
+  String get taskUnhideAction => '非表示を解除（ギャラリーへ書き出す）';
+
+  @override
+  String get taskUnhideExported => '非表示を解除してギャラリーに書き出しました';
+
+  @override
+  String get taskUnhideMissing => 'ローカルのキャッシュファイルが見つかりません';
+
+  @override
+  String get taskUnhideFailed => '書き出しに失敗しました。再試行してください';
+
+  @override
+  String get taskSelectAction => '選択';
+
+  @override
+  String get settingsHideDownloads => 'ダウンロードをギャラリーに表示しない';
+
+  @override
+  String get settingsHideDownloadsOn => 'ダウンロードはアプリのプライベート領域に保存されます';
+
+  @override
+  String get settingsHideDownloadsOff => 'ダウンロードはシステムのギャラリーに書き出されます';
 }

@@ -587,6 +587,23 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
         builder: (context, settings) => const SettingsDownloadLocationTile(),
       ),
     _SettingsSearchEntry(
+      title: l10n.settingsHideDownloads,
+      section: l10n.sectionInteractionsDownloads,
+      icon: Icons.hide_image_outlined,
+      keywords: const [
+        'download',
+        'gallery',
+        'hide',
+        'privacy',
+        'nomedia',
+        '下载',
+        '相册',
+        '隐藏',
+        '隐私',
+      ],
+      builder: (context, settings) => const SettingsHideDownloadsTile(),
+    ),
+    _SettingsSearchEntry(
       title: l10n.settingsCacheSize,
       section: l10n.sectionStorage,
       icon: Icons.storage_outlined,

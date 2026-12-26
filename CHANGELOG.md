@@ -1,5 +1,37 @@
 # Changelog
 
+## [22.14.0-rc.5] - 2026-12-26
+
+### Added
+- signed-in users can upload local images and videos to the site from
+  the drawer's new upload section: ratings, tags, sources, parent post
+  and description fields, upload progress with cancel, and a note when
+  the server queues a video for processing instead of a post
+- collection detail pages gained a swipe reader that remembers the last
+  post you reached and offers to resume there next time
+- a "hide downloads from the gallery" setting keeps finished downloads
+  in private app storage, so system galleries cannot index them; it is
+  on by default and can be turned off under settings, interactions,
+  downloads, while the local tab's unhide action exports single files
+  back with their original names
+
+### Changed
+- single-stream downloads persist the server's ETag or Last-Modified
+  validator and resume through If-Range: content that changed under a
+  partial download is discarded instead of appended, and a response
+  that arrives shorter than its own length fails the download instead
+  of saving a truncated file
+- the log redactor replaces unknown objects with a placeholder instead
+  of printing them, so models carrying auth headers cannot leak into
+  logs
+
+### Fixed
+- the mute control no longer appears for videos whose track list only
+  carries the player's synthetic "auto" and "no" pseudo-tracks
+- the TLS context keeps the system's trusted roots alongside the
+  bundled ones, restoring certificate validation on networks that need
+  both
+
 ## [22.14.0-rc.4] - 2026-12-25
 
 ### Changed
@@ -3769,3 +3801,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
 [22.14.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.2+291...22.14.0-rc.3+292
 [22.14.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.3+292...22.14.0-rc.4+293
+[22.14.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.4+293...22.14.0-rc.5+294

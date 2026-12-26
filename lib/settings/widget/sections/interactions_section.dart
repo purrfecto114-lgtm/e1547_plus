@@ -23,6 +23,7 @@ class SettingsInteractionsSection extends StatelessWidget {
           title: l10n.sectionInteractionsDownloads,
         ),
         if (!Platform.isIOS) const SettingsDownloadLocationTile(),
+        const SettingsHideDownloadsTile(),
         ValueListenableBuilder<bool>(
           valueListenable: settings.deniedNotifications,
           builder: (context, denied, child) =>
@@ -108,6 +109,31 @@ class SettingsDownloadLocationTile extends StatelessWidget {
             settings.downloadPath.value = result;
           }
         },
+      ),
+    );
+  }
+}
+
+/// Whether finished downloads keep out of the system gallery, staying
+/// in app-private storage instead. Shared between the interactions
+/// section and the settings search index.
+class SettingsHideDownloadsTile extends StatelessWidget {
+  const SettingsHideDownloadsTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Settings settings = context.watch<Settings>();
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<bool>(
+      valueListenable: settings.hideDownloadsFromGallery,
+      builder: (context, value, child) => SwitchListTile(
+        title: Text(l10n.settingsHideDownloads),
+        subtitle: Text(
+          value ? l10n.settingsHideDownloadsOn : l10n.settingsHideDownloadsOff,
+        ),
+        secondary: const Icon(Icons.hide_image_outlined),
+        value: value,
+        onChanged: (value) => settings.hideDownloadsFromGallery.value = value,
       ),
     );
   }

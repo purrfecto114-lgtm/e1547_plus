@@ -263,6 +263,7 @@ class FakeE621 {
         path: '/${request.url.path}',
         query: request.url.queryParameters,
         body: params,
+        headers: request.headers,
       ),
     );
     try {
@@ -285,6 +286,14 @@ class FakeE621 {
   /// server that silently ignores ranges does.
   bool ignoreRange = false;
 
+  /// ETag served on every /data response; null sends no validator.
+  String? dataEtag;
+
+  /// How If-Range is treated on /data Range requests: the honest cdn
+  /// default answers a stale validator with the full body, while false
+  /// serves 206 regardless — a lying server that ignores validators.
+  bool dataHonorIfRange = true;
+
   /// Streams /data range bodies in 64 KiB chunks, one every [dataDrip], so
   /// tests can cancel a segmented transfer while it is still running.
   Duration? dataDrip;
@@ -303,6 +312,7 @@ class FakeE621 {
   Map<String, String> _imageHeaders() => {
     HttpHeaders.contentTypeHeader: 'image/png',
     HttpHeaders.acceptRangesHeader: 'bytes',
+    if (dataEtag != null) HttpHeaders.etagHeader: '"$dataEtag"',
   };
 
   Response _headImage(Request request, String path) {
@@ -323,6 +333,15 @@ class FakeE621 {
         ? null
         : RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(range.trim());
     if (ignoreRange || match == null) {
+      return Response.ok(body, headers: _imageHeaders());
+    }
+    // A resume carries If-Range; an honest cdn whose content changed
+    // since answers with the full body instead of a stale slice.
+    final String? ifRange = request.headers[HttpHeaders.ifRangeHeader];
+    if (dataEtag != null &&
+        ifRange != null &&
+        ifRange != '"$dataEtag"' &&
+        dataHonorIfRange) {
       return Response.ok(body, headers: _imageHeaders());
     }
     final int start = int.tryParse(match.group(1) ?? '') ?? 0;
@@ -1110,12 +1129,14 @@ class FakeRequest {
     required this.path,
     required this.query,
     required this.body,
+    this.headers = const {},
   });
 
   final String method;
   final String path;
   final Map<String, String> query;
   final Map<String, String> body;
+  final Map<String, String> headers;
 
   @override
   String toString() => '$method $path $query $body';

@@ -48,6 +48,7 @@ const int _headerLength =
 // one fails authentication. Files written from now on use the new count.
 @visibleForTesting
 const int kdfIterations = 600000;
+const int maxKdfIterations = 2000000;
 @visibleForTesting
 const int legacyKdfIterations = 150000;
 
@@ -203,6 +204,9 @@ Future<SecretKey> _deriveKey(
   List<int> salt, [
   int iterations = kdfIterations,
 ]) async {
+  if (iterations <= 0 || iterations > maxKdfIterations) {
+    throw RangeError.range(iterations, 1, maxKdfIterations, 'iterations');
+  }
   final bytes = await Isolate.run(() async {
     final kdf = Pbkdf2(
       macAlgorithm: Hmac.sha256(),

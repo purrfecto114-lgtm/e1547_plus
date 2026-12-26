@@ -3386,4 +3386,28 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get uploadProcessing =>
       '업로드가 제출되었습니다. 서버에서 계속 처리됩니다. 업로드 페이지에서 상태를 확인하세요.';
+
+  @override
+  String get taskUnhideAction => '숨기기 해제 (갤러리로 내보내기)';
+
+  @override
+  String get taskUnhideExported => '숨김을 해제하고 갤러리로 내보냈습니다';
+
+  @override
+  String get taskUnhideMissing => '로컬 캐시 파일을 찾을 수 없습니다';
+
+  @override
+  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도하세요';
+
+  @override
+  String get taskSelectAction => '선택';
+
+  @override
+  String get settingsHideDownloads => '다운로드를 갤러리에서 숨기기';
+
+  @override
+  String get settingsHideDownloadsOn => '다운로드는 앱의 개인 저장소에 보관됩니다';
+
+  @override
+  String get settingsHideDownloadsOff => '다운로드는 시스템 갤러리로 내보냅니다';
 }

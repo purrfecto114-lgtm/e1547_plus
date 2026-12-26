@@ -2856,5 +2856,13 @@
   "uploadErrorNoTags": "Cần ít nhất một thẻ",
   "uploadErrorBadRating": "Xếp hạng không hợp lệ: {rating}",
   "uploadErrorBadParentId": "ID bài đăng gốc phải là số dương",
-"uploadProcessing": "Đã gửi tải lên — tệp sẽ tiếp tục được xử lý trên máy chủ. Xem trạng thái trong trang tải lên."
+"uploadProcessing": "Đã gửi tải lên — tệp sẽ tiếp tục được xử lý trên máy chủ. Xem trạng thái trong trang tải lên.",
+  "taskUnhideAction": "Bỏ ẩn (xuất vào thư viện)",
+  "taskUnhideExported": "Đã bỏ ẩn và xuất vào thư viện",
+  "taskUnhideMissing": "Không tìm thấy tệp bộ nhớ đệm cục bộ",
+  "taskUnhideFailed": "Xuất không thành công, hãy thử lại",
+  "taskSelectAction": "Chọn",
+  "settingsHideDownloads": "Ẩn tệp tải xuống khỏi thư viện",
+  "settingsHideDownloadsOn": "Tệp tải xuống nằm trong bộ nhớ riêng tư của ứng dụng",
+  "settingsHideDownloadsOff": "Tệp tải xuống được xuất vào thư viện hệ thống"
 }

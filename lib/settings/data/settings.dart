@@ -505,6 +505,13 @@ class Settings extends NotifiedSettings {
     initialValue: false,
   );
 
+  /// Whether downloads stay inside app-private storage with a `.nomedia`
+  /// marker and `.bin` extension so system galleries skip indexing them.
+  late final ValueNotifier<bool> hideDownloadsFromGallery = createSetting<bool>(
+    key: 'hideDownloadsFromGallery',
+    initialValue: true,
+  );
+
   /// Tags that trigger automatic artist blocking when [artistTagBlockEnabled] is on.
   late final ValueNotifier<List<String>> artistTagBlockTriggers =
       createSetting<List<String>>(

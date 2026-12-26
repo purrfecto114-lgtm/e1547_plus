@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "Pelo menos uma tag é necessária",
   "uploadErrorBadRating": "Classificação inválida: {rating}",
   "uploadErrorBadParentId": "O ID do post pai deve ser positivo",
-"uploadProcessing": "Envio enviado — ele continua sendo processado no servidor. Veja o status na página de envios."
+"uploadProcessing": "Envio enviado — ele continua sendo processado no servidor. Veja o status na página de envios.",
+  "taskUnhideAction": "Reexibir (exportar para a galeria)",
+  "taskUnhideExported": "Reexibido e exportado para a galeria",
+  "taskUnhideMissing": "Arquivo local em cache não encontrado",
+  "taskUnhideFailed": "Falha ao exportar, tente novamente",
+  "taskSelectAction": "Selecionar",
+  "settingsHideDownloads": "Ocultar downloads da galeria",
+  "settingsHideDownloadsOn": "Os downloads ficam no armazenamento privado do app",
+  "settingsHideDownloadsOff": "Os downloads são exportados para a galeria do sistema"
 }

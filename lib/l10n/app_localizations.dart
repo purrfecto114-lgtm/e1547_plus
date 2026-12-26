@@ -6064,6 +6064,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload submitted — it keeps processing on the server. Check the uploads page for its status.'**
   String get uploadProcessing;
+
+  /// No description provided for @taskUnhideAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhide (export to gallery)'**
+  String get taskUnhideAction;
+
+  /// No description provided for @taskUnhideExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhidden and exported to the gallery'**
+  String get taskUnhideExported;
+
+  /// No description provided for @taskUnhideMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Local cached file not found'**
+  String get taskUnhideMissing;
+
+  /// No description provided for @taskUnhideFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed, please retry'**
+  String get taskUnhideFailed;
+
+  /// No description provided for @taskSelectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get taskSelectAction;
+
+  /// No description provided for @settingsHideDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide downloads from the gallery'**
+  String get settingsHideDownloads;
+
+  /// No description provided for @settingsHideDownloadsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads stay in private app storage'**
+  String get settingsHideDownloadsOn;
+
+  /// No description provided for @settingsHideDownloadsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads are exported to the system gallery'**
+  String get settingsHideDownloadsOff;
 }
 
 class _AppLocalizationsDelegate

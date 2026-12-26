@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "Mindestens ein Tag ist erforderlich",
   "uploadErrorBadRating": "Ungültige Einstufung: {rating}",
   "uploadErrorBadParentId": "Die übergeordnete Beitrags-ID muss positiv sein",
-"uploadProcessing": "Upload übermittelt — er wird auf dem Server weiterverarbeitet. Den Status findest du auf der Uploads-Seite."
+"uploadProcessing": "Upload übermittelt — er wird auf dem Server weiterverarbeitet. Den Status findest du auf der Uploads-Seite.",
+  "taskUnhideAction": "Sichtbar machen (in Galerie exportieren)",
+  "taskUnhideExported": "Sichtbar gemacht und in die Galerie exportiert",
+  "taskUnhideMissing": "Lokal zwischengespeicherte Datei nicht gefunden",
+  "taskUnhideFailed": "Export fehlgeschlagen, bitte erneut versuchen",
+  "taskSelectAction": "Auswählen",
+  "settingsHideDownloads": "Downloads vor der Galerie verbergen",
+  "settingsHideDownloadsOn": "Downloads bleiben im privaten App-Speicher",
+  "settingsHideDownloadsOff": "Downloads werden in die Systemgalerie exportiert"
 }

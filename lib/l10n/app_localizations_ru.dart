@@ -3513,4 +3513,31 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Загрузка отправлена — она продолжает обрабатываться на сервере. Статус можно посмотреть на странице загрузок.';
+
+  @override
+  String get taskUnhideAction => 'Показать (экспортировать в галерею)';
+
+  @override
+  String get taskUnhideExported => 'Показано и экспортировано в галерею';
+
+  @override
+  String get taskUnhideMissing => 'Локальный кэшированный файл не найден';
+
+  @override
+  String get taskUnhideFailed =>
+      'Не удалось экспортировать, попробуйте ещё раз';
+
+  @override
+  String get taskSelectAction => 'Выбрать';
+
+  @override
+  String get settingsHideDownloads => 'Скрывать загрузки из галереи';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Загрузки остаются в приватном хранилище приложения';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Загрузки экспортируются в системную галерею';
 }

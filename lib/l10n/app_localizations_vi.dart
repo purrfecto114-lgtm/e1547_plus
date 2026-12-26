@@ -3455,4 +3455,30 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Đã gửi tải lên — tệp sẽ tiếp tục được xử lý trên máy chủ. Xem trạng thái trong trang tải lên.';
+
+  @override
+  String get taskUnhideAction => 'Bỏ ẩn (xuất vào thư viện)';
+
+  @override
+  String get taskUnhideExported => 'Đã bỏ ẩn và xuất vào thư viện';
+
+  @override
+  String get taskUnhideMissing => 'Không tìm thấy tệp bộ nhớ đệm cục bộ';
+
+  @override
+  String get taskUnhideFailed => 'Xuất không thành công, hãy thử lại';
+
+  @override
+  String get taskSelectAction => 'Chọn';
+
+  @override
+  String get settingsHideDownloads => 'Ẩn tệp tải xuống khỏi thư viện';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Tệp tải xuống nằm trong bộ nhớ riêng tư của ứng dụng';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Tệp tải xuống được xuất vào thư viện hệ thống';
 }

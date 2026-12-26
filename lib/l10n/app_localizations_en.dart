@@ -3457,4 +3457,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uploadProcessing =>
       'Upload submitted — it keeps processing on the server. Check the uploads page for its status.';
+
+  @override
+  String get taskUnhideAction => 'Unhide (export to gallery)';
+
+  @override
+  String get taskUnhideExported => 'Unhidden and exported to the gallery';
+
+  @override
+  String get taskUnhideMissing => 'Local cached file not found';
+
+  @override
+  String get taskUnhideFailed => 'Export failed, please retry';
+
+  @override
+  String get taskSelectAction => 'Select';
+
+  @override
+  String get settingsHideDownloads => 'Hide downloads from the gallery';
+
+  @override
+  String get settingsHideDownloadsOn => 'Downloads stay in private app storage';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Downloads are exported to the system gallery';
 }

@@ -204,6 +204,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-keep');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final instance = controller(
       fileFetcher: (url, token, onProgress) async {
@@ -228,6 +230,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-fail');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final instance = controller(
       fileFetcher: (url, token, onProgress) async {
@@ -265,6 +269,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-clear');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final instance = controller(
       fileFetcher: (url, token, onProgress) async {
@@ -306,6 +312,8 @@ void main() {
       final dir = await Directory.systemTemp.createTemp('task-clear-completed');
       addTearDown(() => dir.delete(recursive: true));
       settings.downloadPath.value = dir.path;
+      // this test exercises the visible, gallery-exporting flow
+      settings.hideDownloadsFromGallery.value = false;
 
       final instance = controller(
         fileFetcher: (url, token, onProgress) async {
@@ -345,6 +353,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-remove');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final instance = controller(
       fileFetcher: (url, token, onProgress) async {
@@ -496,6 +506,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-export-race');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final source = fetchableFile('${dir.path}/source.bin');
     final exportStarted = Completer<void>();
@@ -550,6 +562,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-export-overwrite');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     // A previous download left a file under the same name.
     final oldFile = File('${dir.path}/keep.webm')..writeAsBytesSync([9, 9, 9]);
@@ -763,6 +777,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-complete');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final source = fetchableFile('${dir.path}/source.bin');
 
@@ -792,6 +808,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-cached');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final source = const LocalFileSystem().file('${dir.path}/source.bin');
     source.createSync(recursive: true);
@@ -1073,5 +1091,119 @@ void main() {
 
     systemProxy.value = null;
     expect(identical(instance.transferClient, second), isFalse);
+  });
+
+  group('hidden downloads', () {
+    test('a hidden download keeps its copy in private storage', () async {
+      settings.hideDownloadsFromGallery.value = true;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+        exporter:
+            ({
+              required file,
+              required directory,
+              folderName,
+              fileName,
+              onDirectoryChanged,
+            }) => throw Exception('hidden downloads must not export'),
+      );
+      addTearDown(instance.dispose);
+
+      final task = await instance.enqueue(downloadRequest('hidden.webm'));
+      await pumpEventQueue();
+
+      expect(await repository.readStatus(task.id), TaskStatus.completed);
+      final private = await cachedDownloadFile(
+        'https://example.com/hidden.webm',
+        hideFromGallery: true,
+      );
+      expect(private.path.endsWith('.bin'), isTrue);
+      expect(private.existsSync(), isTrue);
+      // the transfer's public working file was replaced, not doubled
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/hidden.webm',
+        )).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('clearLocalCache removes the private copies', () async {
+      settings.hideDownloadsFromGallery.value = true;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+      );
+      addTearDown(instance.dispose);
+
+      final first = await instance.enqueue(downloadRequest('first.webm'));
+      await pumpEventQueue();
+
+      await instance.clearLocalCache();
+
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/first.webm',
+          hideFromGallery: true,
+        )).existsSync(),
+        isFalse,
+      );
+      expect(await repository.readStatus(first.id), isNull);
+    });
+
+    test(
+      'unhideLocalCache exports the private copy back to the gallery',
+      () async {
+        settings.hideDownloadsFromGallery.value = true;
+        final dir = await Directory.systemTemp.createTemp('task-unhide');
+        addTearDown(() => dir.delete(recursive: true));
+        settings.downloadPath.value = dir.path;
+
+        File? seenFile;
+        String? seenName;
+        final instance = controller(
+          fileFetcher: (url, token, onProgress) async {
+            final file = await cachedDownloadFile(url);
+            await file.parent.create(recursive: true);
+            file.writeAsBytesSync([1, 2, 3]);
+            return file;
+          },
+          exporter:
+              ({
+                required file,
+                required directory,
+                folderName,
+                fileName,
+                onDirectoryChanged,
+              }) async {
+                seenFile = file;
+                seenName = fileName;
+                return '${dir.path}/${fileName ?? 'exported.bin'}';
+              },
+        );
+        addTearDown(instance.dispose);
+
+        final task = await instance.enqueue(downloadRequest('unhide.webm'));
+        await pumpEventQueue();
+        expect(await repository.readStatus(task.id), TaskStatus.completed);
+
+        final exported = await instance.unhideLocalCache(task);
+
+        expect(exported, isNotNull);
+        expect(seenFile!.path.endsWith('.bin'), isTrue);
+        expect(seenName, 'unhide.webm');
+      },
+    );
   });
 }

@@ -1061,5 +1061,13 @@
   "uploadErrorNoTags": "至少需要一個標籤",
   "uploadErrorBadRating": "無效的分級：{rating}",
   "uploadErrorBadParentId": "父帖 ID 必須是正整數",
-"uploadProcessing": "上傳已提交，將在伺服器繼續處理。可在上傳頁查看狀態。"
+"uploadProcessing": "上傳已提交，將在伺服器繼續處理。可在上傳頁查看狀態。",
+  "taskUnhideAction": "取消隱藏（匯出到相簿）",
+  "taskUnhideExported": "已取消隱藏並匯出到相簿",
+  "taskUnhideMissing": "未找到本機快取檔案",
+  "taskUnhideFailed": "匯出失敗，請重試",
+  "taskSelectAction": "多選",
+  "settingsHideDownloads": "下載檔案不進系統相簿",
+  "settingsHideDownloadsOn": "下載檔案儲存在應用程式私有儲存空間",
+  "settingsHideDownloadsOff": "下載檔案會匯出到系統相簿"
 }
