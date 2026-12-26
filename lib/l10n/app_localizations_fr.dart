@@ -3416,4 +3416,87 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Force un clavier de mot de passe sur les champs à une ligne ; certains anciens claviers ignorent le commutateur incognito';
+
+  @override
+  String get navUpload => 'Téléverser';
+
+  @override
+  String get uploadPageTitle => 'Téléverser une publication';
+
+  @override
+  String get uploadSignInRequired =>
+      'Connecte-toi avec un compte doté d\'une clé d\'API pour téléverser des publications';
+
+  @override
+  String get uploadSelectFile => 'Sélectionner une image ou une vidéo';
+
+  @override
+  String get uploadClearFile => 'Effacer le fichier';
+
+  @override
+  String get uploadRatingSafe => 'Sûr (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Questionnable (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Explicite (e)';
+
+  @override
+  String get uploadTagsLabel => 'Étiquettes (séparées par des espaces)';
+
+  @override
+  String get uploadSourcesLabel => 'Sources (une par ligne)';
+
+  @override
+  String get uploadParentIdLabel => 'ID de la publication parente (facultatif)';
+
+  @override
+  String get uploadDescriptionLabel => 'Description (facultatif)';
+
+  @override
+  String get uploadAsPending => 'Soumettre en attente';
+
+  @override
+  String get uploadCancelAction => 'Annuler le téléversement';
+
+  @override
+  String get uploadSubmitAction => 'Téléverser';
+
+  @override
+  String get uploadCanceled => 'Téléversement annulé';
+
+  @override
+  String get uploadErrorNoFile => 'Aucun fichier sélectionné';
+
+  @override
+  String get uploadErrorFileMissing => 'Le fichier sélectionné n\'existe pas';
+
+  @override
+  String get uploadErrorFileEmpty => 'Le fichier sélectionné est vide';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'Le fichier sélectionné dépasse la limite de taille';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Extension de fichier non prise en charge : .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Au moins une étiquette est requise';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Classement invalide : $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId =>
+      'L\'ID de la publication parente doit être positif';
+
+  @override
+  String get uploadProcessing =>
+      'Téléversement envoyé — il continue d\'être traité sur le serveur. Consulte la page des téléversements pour son état.';
 }

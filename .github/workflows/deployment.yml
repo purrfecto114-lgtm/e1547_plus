@@ -514,15 +514,20 @@ jobs:
 
       - name: compute test tag
         # A test release must stay unpromotable on every client, beta
-        # users included: the run number goes into the prerelease segment,
-        # so the tag's version never outranks the version it was cut
-        # from, and no rc or stable is minted along the way.
+        # users included, and no rc or stable is minted along the way.
+        # Suffixing the pubspec version only stays below it when that
+        # version is a stable: semver ranks a longer prerelease list
+        # above a shorter one, so cutting "22.14.0-rc.4-test.48" from
+        # "22.14.0-rc.4" would outrank that very rc, and every beta
+        # install would be offered the test build. Pinning the main
+        # version to 0.0.0 keeps the tag below every released 22.x
+        # version unconditionally; the build number stays in the
+        # metadata for traceability.
         if: ${{ github.event.inputs.test_release == 'true' }}
         run: |
           VERSION=${{ env.VERSION }}
-          MAIN=${VERSION%+*}
           BUILD=${VERSION#*+}
-          echo "TEST_TAG=${MAIN}-test.${{ github.run_number }}+${BUILD}" >> $GITHUB_ENV
+          echo "TEST_TAG=0.0.0-test.${{ github.run_number }}+${BUILD}" >> $GITHUB_ENV
 
       - name: write test release notes
         if: ${{ github.event.inputs.test_release == 'true' }}

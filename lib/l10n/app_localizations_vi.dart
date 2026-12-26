@@ -3373,4 +3373,86 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Ép bàn phím kiểu mật khẩu cho ô nhập một dòng; một số bàn phím cũ bỏ qua công tắc ẩn danh';
+
+  @override
+  String get navUpload => 'Tải lên';
+
+  @override
+  String get uploadPageTitle => 'Tải lên bài đăng';
+
+  @override
+  String get uploadSignInRequired =>
+      'Đăng nhập bằng tài khoản có khóa API để tải lên bài đăng';
+
+  @override
+  String get uploadSelectFile => 'Chọn ảnh hoặc video';
+
+  @override
+  String get uploadClearFile => 'Xóa tệp';
+
+  @override
+  String get uploadRatingSafe => 'An toàn (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Nghi vấn (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Rõ ràng (e)';
+
+  @override
+  String get uploadTagsLabel => 'Thẻ (phân tách bằng dấu cách)';
+
+  @override
+  String get uploadSourcesLabel => 'Nguồn (mỗi dòng một nguồn)';
+
+  @override
+  String get uploadParentIdLabel => 'ID bài đăng gốc (không bắt buộc)';
+
+  @override
+  String get uploadDescriptionLabel => 'Mô tả (không bắt buộc)';
+
+  @override
+  String get uploadAsPending => 'Gửi ở trạng thái chờ';
+
+  @override
+  String get uploadCancelAction => 'Hủy tải lên';
+
+  @override
+  String get uploadSubmitAction => 'Tải lên';
+
+  @override
+  String get uploadCanceled => 'Đã hủy tải lên';
+
+  @override
+  String get uploadErrorNoFile => 'Chưa chọn tệp nào';
+
+  @override
+  String get uploadErrorFileMissing => 'Tệp đã chọn không tồn tại';
+
+  @override
+  String get uploadErrorFileEmpty => 'Tệp đã chọn trống';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'Tệp đã chọn vượt quá giới hạn kích thước';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Phần mở rộng tệp không được hỗ trợ: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Cần ít nhất một thẻ';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Xếp hạng không hợp lệ: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => 'ID bài đăng gốc phải là số dương';
+
+  @override
+  String get uploadProcessing =>
+      'Đã gửi tải lên — tệp sẽ tiếp tục được xử lý trên máy chủ. Xem trạng thái trong trang tải lên.';
 }

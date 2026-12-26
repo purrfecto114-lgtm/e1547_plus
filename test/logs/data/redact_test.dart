@@ -148,6 +148,15 @@ void main() {
       expect(result.attributes['nothing'], isNull);
     });
 
+    test('replaces unknown objects with placeholder instead of toString', () {
+      final LogEntry result = redactor.apply(
+        entryWith({'identity': _FakeIdentityWithHeaders()}),
+      );
+      expect(result.attributes['identity'], '[redacted]');
+      expect('${result.attributes['identity']}', isNot(contains('secret-key')));
+      expect('${result.attributes['identity']}', isNot(contains('sess-token')));
+    });
+
     test('leaves strings that are not urls alone', () {
       final LogEntry result = redactor.apply(
         entryWith({'note': 'no url here'}),
@@ -155,4 +164,10 @@ void main() {
       expect(result.attributes['note'], 'no url here');
     });
   });
+}
+
+class _FakeIdentityWithHeaders {
+  @override
+  String toString() =>
+      'Identity(id: 1, headers: {Authorization: Basic secret-key, Cookie: sess-token})';
 }

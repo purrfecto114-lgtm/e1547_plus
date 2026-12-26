@@ -5914,6 +5914,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Force a password-style keyboard on single-line fields; some old keyboards ignore the incognito flag'**
   String get settingsIncognitoKeyboardStrictHint;
+
+  /// No description provided for @navUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get navUpload;
+
+  /// No description provided for @uploadPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Post'**
+  String get uploadPageTitle;
+
+  /// No description provided for @uploadSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with an API key account to upload posts'**
+  String get uploadSignInRequired;
+
+  /// No description provided for @uploadSelectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select image or video'**
+  String get uploadSelectFile;
+
+  /// No description provided for @uploadClearFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear file'**
+  String get uploadClearFile;
+
+  /// No description provided for @uploadRatingSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe (s)'**
+  String get uploadRatingSafe;
+
+  /// No description provided for @uploadRatingQuestionable.
+  ///
+  /// In en, this message translates to:
+  /// **'Questionable (q)'**
+  String get uploadRatingQuestionable;
+
+  /// No description provided for @uploadRatingExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit (e)'**
+  String get uploadRatingExplicit;
+
+  /// No description provided for @uploadTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (space separated)'**
+  String get uploadTagsLabel;
+
+  /// No description provided for @uploadSourcesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources (one per line)'**
+  String get uploadSourcesLabel;
+
+  /// No description provided for @uploadParentIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent post ID (optional)'**
+  String get uploadParentIdLabel;
+
+  /// No description provided for @uploadDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get uploadDescriptionLabel;
+
+  /// No description provided for @uploadAsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit as pending'**
+  String get uploadAsPending;
+
+  /// No description provided for @uploadCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel upload'**
+  String get uploadCancelAction;
+
+  /// No description provided for @uploadSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadSubmitAction;
+
+  /// No description provided for @uploadCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload canceled'**
+  String get uploadCanceled;
+
+  /// No description provided for @uploadErrorNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'No file selected'**
+  String get uploadErrorNoFile;
+
+  /// No description provided for @uploadErrorFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file does not exist'**
+  String get uploadErrorFileMissing;
+
+  /// No description provided for @uploadErrorFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file is empty'**
+  String get uploadErrorFileEmpty;
+
+  /// No description provided for @uploadErrorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file exceeds size limit'**
+  String get uploadErrorFileTooLarge;
+
+  /// No description provided for @uploadErrorBadExtension.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file extension: .{extension}'**
+  String uploadErrorBadExtension(String extension);
+
+  /// No description provided for @uploadErrorNoTags.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one tag is required'**
+  String get uploadErrorNoTags;
+
+  /// No description provided for @uploadErrorBadRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid rating: {rating}'**
+  String uploadErrorBadRating(String rating);
+
+  /// No description provided for @uploadErrorBadParentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent post ID must be positive'**
+  String get uploadErrorBadParentId;
+
+  /// No description provided for @uploadProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload submitted — it keeps processing on the server. Check the uploads page for its status.'**
+  String get uploadProcessing;
 }
 
 class _AppLocalizationsDelegate

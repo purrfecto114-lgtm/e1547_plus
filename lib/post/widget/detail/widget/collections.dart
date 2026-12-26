@@ -289,8 +289,23 @@ class PostCollectionDetailPage extends StatelessWidget {
             ),
           );
         }
+        final int resumeIndex = store.resumeIndexFor(col);
         return Scaffold(
           appBar: DefaultAppBar(title: Text(col.name)),
+          floatingActionButton: col.postIds.isEmpty
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => PostCollectionReaderPage(
+                        collectionId: col.id,
+                        initialIndex: resumeIndex,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text('${resumeIndex + 1}/${col.postIds.length}'),
+                ),
           body: LimitedWidthLayout(
             child: col.postIds.isEmpty
                 ? IconMessage(
@@ -304,11 +319,17 @@ class PostCollectionDetailPage extends StatelessWidget {
                         const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final postId = col.postIds[index];
+                      final bool isLastRead = col.lastPostId == postId;
                       final note = PostNoteStore.forPreferences(
                         settings.preferences,
                       ).noteFor(postId);
                       return ListTile(
-                        leading: const Icon(Icons.image_outlined),
+                        leading: Icon(
+                          isLastRead ? Icons.bookmark : Icons.image_outlined,
+                          color: isLastRead
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
                         title: Text('#$postId'),
                         subtitle: note != null && note.isNotEmpty
                             ? Text(
@@ -324,13 +345,135 @@ class PostCollectionDetailPage extends StatelessWidget {
                         ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => PostLoadingPage(postId),
+                            builder: (context) => PostCollectionReaderPage(
+                              collectionId: col.id,
+                              initialIndex: index,
+                            ),
                           ),
                         ),
                       );
                     },
                   ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Continuous horizontal swipe reader for a local [PostCollection] (issue #67).
+///
+/// Follows the collection's own [PostCollection.postIds] order, displays a
+/// compact position pill (`current/total`), and persists the last viewed post
+/// so reading resumes cleanly on return.
+class PostCollectionReaderPage extends StatefulWidget {
+  const PostCollectionReaderPage({
+    super.key,
+    required this.collectionId,
+    this.initialIndex = 0,
+  });
+
+  final String collectionId;
+  final int initialIndex;
+
+  @override
+  State<PostCollectionReaderPage> createState() =>
+      _PostCollectionReaderPageState();
+}
+
+class _PostCollectionReaderPageState extends State<PostCollectionReaderPage> {
+  late final PageController _pageController = PageController(
+    initialPage: widget.initialIndex < 0 ? 0 : widget.initialIndex,
+  );
+  late int _currentIndex = widget.initialIndex < 0 ? 0 : widget.initialIndex;
+  bool _recordedInitial = false;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _recordPosition(PostCollectionStore store, List<int> ids, int index) {
+    if (index < 0 || index >= ids.length) return;
+    store.setLastPostId(widget.collectionId, ids[index]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<Settings>();
+    final store = PostCollectionStore.forPreferences(settings.preferences);
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, child) {
+        final col = store.byId(widget.collectionId);
+        if (col == null || col.postIds.isEmpty) {
+          return Scaffold(
+            appBar: DefaultAppBar(title: Text(l10n.collectionsTitle)),
+            body: IconMessage(
+              icon: const Icon(Icons.collections_bookmark_outlined),
+              title: Text(l10n.collectionsEmptyPosts),
+            ),
+          );
+        }
+
+        final ids = col.postIds;
+        final int safeIndex = _currentIndex.clamp(0, ids.length - 1);
+        if (!_recordedInitial) {
+          _recordedInitial = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _recordPosition(store, ids, safeIndex);
+            }
+          });
+        }
+
+        return Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: ids.length,
+              onPageChanged: (index) {
+                setState(() => _currentIndex = index);
+                _recordPosition(store, ids, index);
+              },
+              itemBuilder: (context, index) => PostLoadingPage(
+                ids[index],
+                key: ValueKey('collection-post-${ids[index]}'),
+              ),
+            ),
+            IgnorePointer(
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest.withValues(
+                          alpha: 0.85,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          '${safeIndex + 1}/${ids.length}',
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

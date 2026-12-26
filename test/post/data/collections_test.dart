@@ -30,5 +30,39 @@ void main() {
         expect(reloaded.all, isEmpty);
       },
     );
+
+    test(
+      'persists lastPostId, resumes safely, and clears when removed',
+      () async {
+        final prefs = await SharedPreferences.getInstance();
+        final store = PostCollectionStore(prefs);
+
+        final col = await store.createCollection('Series');
+        await store.addPosts(col.id, [101, 102, 103]);
+        expect(store.resumeIndexFor(store.byId(col.id)!), 0);
+
+        await store.setLastPostId(col.id, 102);
+        final reloaded = PostCollectionStore(prefs);
+        final reloadedCol = reloaded.byId(col.id)!;
+        expect(reloadedCol.lastPostId, 102);
+        expect(reloaded.resumeIndexFor(reloadedCol), 1);
+
+        // Removing the bookmarked post clears lastPostId cleanly.
+        await reloaded.removePost(col.id, 102);
+        final afterRemove = reloaded.byId(col.id)!;
+        expect(afterRemove.lastPostId, isNull);
+        expect(reloaded.resumeIndexFor(afterRemove), 0);
+
+        // Legacy JSON without lastPostId remains readable.
+        final parsed = PostCollection.fromJson({
+          'id': 'legacy',
+          'name': 'Legacy',
+          'postIds': [1, 2],
+          'createdAt': '2026-01-01T00:00:00.000',
+        });
+        expect(parsed, isNotNull);
+        expect(parsed!.lastPostId, isNull);
+      },
+    );
   });
 }

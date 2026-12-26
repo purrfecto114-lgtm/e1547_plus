@@ -3411,4 +3411,87 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Fuerza un teclado de contraseña en los campos de una línea; algunos teclados antiguos ignoran el interruptor de incógnito';
+
+  @override
+  String get navUpload => 'Subir';
+
+  @override
+  String get uploadPageTitle => 'Subir publicación';
+
+  @override
+  String get uploadSignInRequired =>
+      'Inicia sesión con una cuenta con clave de API para subir publicaciones';
+
+  @override
+  String get uploadSelectFile => 'Seleccionar imagen o vídeo';
+
+  @override
+  String get uploadClearFile => 'Quitar archivo';
+
+  @override
+  String get uploadRatingSafe => 'Seguro (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Cuestionable (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Explícito (e)';
+
+  @override
+  String get uploadTagsLabel => 'Etiquetas (separadas por espacios)';
+
+  @override
+  String get uploadSourcesLabel => 'Fuentes (una por línea)';
+
+  @override
+  String get uploadParentIdLabel => 'ID de publicación padre (opcional)';
+
+  @override
+  String get uploadDescriptionLabel => 'Descripción (opcional)';
+
+  @override
+  String get uploadAsPending => 'Enviar como pendiente';
+
+  @override
+  String get uploadCancelAction => 'Cancelar subida';
+
+  @override
+  String get uploadSubmitAction => 'Subir';
+
+  @override
+  String get uploadCanceled => 'Subida cancelada';
+
+  @override
+  String get uploadErrorNoFile => 'No se ha seleccionado ningún archivo';
+
+  @override
+  String get uploadErrorFileMissing => 'El archivo seleccionado no existe';
+
+  @override
+  String get uploadErrorFileEmpty => 'El archivo seleccionado está vacío';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'El archivo seleccionado supera el límite de tamaño';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Extensión de archivo no compatible: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Se requiere al menos una etiqueta';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Clasificación no válida: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId =>
+      'El ID de publicación padre debe ser positivo';
+
+  @override
+  String get uploadProcessing =>
+      'Subida enviada: seguirá procesándose en el servidor. Consulta su estado en la página de subidas.';
 }

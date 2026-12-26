@@ -79,6 +79,7 @@ class _CountingAdapter implements HttpClientAdapter {
         'assets': [
           {'name': 'app.apk', 'size': 1024, 'browser_download_url': 'x'},
           {'name': 'app.deb', 'size': 1024, 'browser_download_url': 'x'},
+          {'name': 'app.exe', 'size': 1024, 'browser_download_url': 'x'},
         ],
       },
     ]);

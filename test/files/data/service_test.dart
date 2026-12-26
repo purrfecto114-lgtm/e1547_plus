@@ -115,7 +115,13 @@ void main() {
 
       final response = await DioFileService(dio).get(url('/a.jpg'));
 
-      expect(response.validTill.difference(DateTime.now()).inDays, 6);
+      expect(
+        response.validTill.difference(DateTime.now()),
+        allOf(
+          greaterThanOrEqualTo(const Duration(days: 6)),
+          lessThanOrEqualTo(const Duration(days: 7)),
+        ),
+      );
     });
 
     test('fetches through the given dio', () async {

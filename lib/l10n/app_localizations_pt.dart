@@ -3401,4 +3401,86 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Força um teclado de senha nos campos de uma linha; alguns teclados antigos ignoram a opção anônima';
+
+  @override
+  String get navUpload => 'Publicar';
+
+  @override
+  String get uploadPageTitle => 'Publicar post';
+
+  @override
+  String get uploadSignInRequired =>
+      'Entre com uma conta com chave de API para publicar posts';
+
+  @override
+  String get uploadSelectFile => 'Selecionar imagem ou vídeo';
+
+  @override
+  String get uploadClearFile => 'Limpar arquivo';
+
+  @override
+  String get uploadRatingSafe => 'Seguro (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Questionável (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Explícito (e)';
+
+  @override
+  String get uploadTagsLabel => 'Tags (separadas por espaço)';
+
+  @override
+  String get uploadSourcesLabel => 'Fontes (uma por linha)';
+
+  @override
+  String get uploadParentIdLabel => 'ID do post pai (opcional)';
+
+  @override
+  String get uploadDescriptionLabel => 'Descrição (opcional)';
+
+  @override
+  String get uploadAsPending => 'Enviar como pendente';
+
+  @override
+  String get uploadCancelAction => 'Cancelar envio';
+
+  @override
+  String get uploadSubmitAction => 'Enviar';
+
+  @override
+  String get uploadCanceled => 'Envio cancelado';
+
+  @override
+  String get uploadErrorNoFile => 'Nenhum arquivo selecionado';
+
+  @override
+  String get uploadErrorFileMissing => 'O arquivo selecionado não existe';
+
+  @override
+  String get uploadErrorFileEmpty => 'O arquivo selecionado está vazio';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'O arquivo selecionado excede o limite de tamanho';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Extensão de arquivo não suportada: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Pelo menos uma tag é necessária';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Classificação inválida: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => 'O ID do post pai deve ser positivo';
+
+  @override
+  String get uploadProcessing =>
+      'Envio enviado — ele continua sendo processado no servidor. Veja o status na página de envios.';
 }

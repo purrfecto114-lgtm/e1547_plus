@@ -3416,4 +3416,87 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Erzwingt eine Passwort-Tastatur für einzeilige Felder; manche alten Tastaturen ignorieren den Inkognito-Schalter';
+
+  @override
+  String get navUpload => 'Hochladen';
+
+  @override
+  String get uploadPageTitle => 'Beitrag hochladen';
+
+  @override
+  String get uploadSignInRequired =>
+      'Zum Hochladen musst du dich mit einem Konto mit API-Key anmelden';
+
+  @override
+  String get uploadSelectFile => 'Bild oder Video auswählen';
+
+  @override
+  String get uploadClearFile => 'Datei entfernen';
+
+  @override
+  String get uploadRatingSafe => 'Sicher (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Fraglich (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Explizit (e)';
+
+  @override
+  String get uploadTagsLabel => 'Tags (durch Leerzeichen getrennt)';
+
+  @override
+  String get uploadSourcesLabel => 'Quellen (eine pro Zeile)';
+
+  @override
+  String get uploadParentIdLabel => 'Übergeordnete Beitrags-ID (optional)';
+
+  @override
+  String get uploadDescriptionLabel => 'Beschreibung (optional)';
+
+  @override
+  String get uploadAsPending => 'Als ausstehend einreichen';
+
+  @override
+  String get uploadCancelAction => 'Upload abbrechen';
+
+  @override
+  String get uploadSubmitAction => 'Hochladen';
+
+  @override
+  String get uploadCanceled => 'Upload abgebrochen';
+
+  @override
+  String get uploadErrorNoFile => 'Keine Datei ausgewählt';
+
+  @override
+  String get uploadErrorFileMissing => 'Ausgewählte Datei existiert nicht';
+
+  @override
+  String get uploadErrorFileEmpty => 'Ausgewählte Datei ist leer';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'Ausgewählte Datei überschreitet die Größenbeschränkung';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Nicht unterstützte Dateiendung: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Mindestens ein Tag ist erforderlich';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Ungültige Einstufung: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId =>
+      'Die übergeordnete Beitrags-ID muss positiv sein';
+
+  @override
+  String get uploadProcessing =>
+      'Upload übermittelt — er wird auf dem Server weiterverarbeitet. Den Status findest du auf der Uploads-Seite.';
 }

@@ -3266,6 +3266,85 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       '在单行输入框强制使用密码样式键盘；部分旧键盘会忽略无痕开关';
+
+  @override
+  String get navUpload => '上传';
+
+  @override
+  String get uploadPageTitle => '上传作品';
+
+  @override
+  String get uploadSignInRequired => '请先登录包含 API Key 的账号后再上传';
+
+  @override
+  String get uploadSelectFile => '选择图片或视频';
+
+  @override
+  String get uploadClearFile => '清除文件';
+
+  @override
+  String get uploadRatingSafe => '安全 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '可疑 (q)';
+
+  @override
+  String get uploadRatingExplicit => '限制 (e)';
+
+  @override
+  String get uploadTagsLabel => '标签（空格分隔）';
+
+  @override
+  String get uploadSourcesLabel => '来源链接（每行一条）';
+
+  @override
+  String get uploadParentIdLabel => '父帖 ID（可选）';
+
+  @override
+  String get uploadDescriptionLabel => '描述（可选）';
+
+  @override
+  String get uploadAsPending => '提交为待审核';
+
+  @override
+  String get uploadCancelAction => '取消上传';
+
+  @override
+  String get uploadSubmitAction => '开始上传';
+
+  @override
+  String get uploadCanceled => '上传已取消';
+
+  @override
+  String get uploadErrorNoFile => '未选择文件';
+
+  @override
+  String get uploadErrorFileMissing => '选择的文件不存在';
+
+  @override
+  String get uploadErrorFileEmpty => '选择的文件为空';
+
+  @override
+  String get uploadErrorFileTooLarge => '选择的文件超出大小限制';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return '不支持的文件类型：.$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '至少需要一个标签';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '无效的评级：$rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '父帖 ID 必须是正整数';
+
+  @override
+  String get uploadProcessing => '上传已提交，将在服务端继续处理。可在上传页查看状态。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6529,4 +6608,83 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       '在單行輸入框強制使用密碼樣式鍵盤；部分舊鍵盤會忽略無痕開關';
+
+  @override
+  String get navUpload => '上傳';
+
+  @override
+  String get uploadPageTitle => '上傳作品';
+
+  @override
+  String get uploadSignInRequired => '請先登入包含 API Key 的帳號後再上傳';
+
+  @override
+  String get uploadSelectFile => '選擇圖片或影片';
+
+  @override
+  String get uploadClearFile => '清除檔案';
+
+  @override
+  String get uploadRatingSafe => '安全 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '可疑 (q)';
+
+  @override
+  String get uploadRatingExplicit => '限制 (e)';
+
+  @override
+  String get uploadTagsLabel => '標籤（以空格分隔）';
+
+  @override
+  String get uploadSourcesLabel => '來源連結（每行一條）';
+
+  @override
+  String get uploadParentIdLabel => '父帖 ID（可選）';
+
+  @override
+  String get uploadDescriptionLabel => '描述（可選）';
+
+  @override
+  String get uploadAsPending => '提交為待審核';
+
+  @override
+  String get uploadCancelAction => '取消上傳';
+
+  @override
+  String get uploadSubmitAction => '開始上傳';
+
+  @override
+  String get uploadCanceled => '上傳已取消';
+
+  @override
+  String get uploadErrorNoFile => '未選擇檔案';
+
+  @override
+  String get uploadErrorFileMissing => '選擇的檔案不存在';
+
+  @override
+  String get uploadErrorFileEmpty => '選擇的檔案為空';
+
+  @override
+  String get uploadErrorFileTooLarge => '選擇的檔案超出大小限制';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return '不支援的檔案類型：.$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '至少需要一個標籤';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '無效的分級：$rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '父帖 ID 必須是正整數';
+
+  @override
+  String get uploadProcessing => '上傳已提交，將在伺服器繼續處理。可在上傳頁查看狀態。';
 }

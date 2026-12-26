@@ -14,3 +14,4 @@ export 'params.dart';
 export 'post.dart';
 export 'query.dart';
 export 'recommendations.dart';
+export 'upload.dart';

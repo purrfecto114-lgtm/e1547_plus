@@ -123,6 +123,7 @@ class FakeE621 {
     ..get('/wiki_pages/<lookup>.json', _showWiki)
     ..get('/post_flags.json', _listFlags)
     ..post('/post_flags.json', _createFlag)
+    ..post('/uploads.json', _createUpload)
     ..post('/tickets', _createTicket);
 
   Response _list(List<Map<String, Object?>> items, Request request) =>
@@ -869,6 +870,20 @@ class FakeE621 {
     return _json(reply);
   }
 
+  Future<Response> _createUpload(Request request) async {
+    // The routing middleware has already consumed the whole multipart
+    // body while extracting the text fields; shelf allows reading a
+    // request only once, so do not touch the stream again here.
+    // The shape mirrors e621's synchronous answer: images come back
+    // with a post_id, while queued videos answer with upload_id only.
+    return _json({
+      'success': true,
+      'post_id': 9999,
+      'upload_id': 4242,
+      'location': '/posts/9999',
+    });
+  }
+
   Response _createTicket(Request request) {
     final fields = _permit(_params(request), 'ticket', [
       'qtype',
@@ -1045,8 +1060,18 @@ class FakeE621 {
       await for (final part in parts) {
         final disposition = part.headers['content-disposition'] ?? '';
         final name = RegExp('name="([^"]*)"').firstMatch(disposition);
-        final value = await utf8.decodeStream(part);
-        if (name != null) fields[name.group(1)!] = value;
+        if (name == null) {
+          await part.drain<void>();
+          continue;
+        }
+        // File parts carry arbitrary bytes that no decoder accepts;
+        // only text fields can become params. Draining keeps the
+        // multipart stream consumable for the parts that follow.
+        if (RegExp('filename="[^"]*"').hasMatch(disposition)) {
+          await part.drain<void>();
+          continue;
+        }
+        fields[name.group(1)!] = await utf8.decodeStream(part);
       }
       return fields;
     }

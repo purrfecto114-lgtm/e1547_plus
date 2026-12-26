@@ -298,6 +298,7 @@ String localizedDestinationName(BuildContext context, String name) =>
       'Timeline' => AppLocalizations.of(context).navTimeline,
       'Subscriptions' => AppLocalizations.of(context).navSubscriptions,
       'Bookmarks' => AppLocalizations.of(context).navBookmarks,
+      'Upload' => AppLocalizations.of(context).navUpload,
       'Pools' => AppLocalizations.of(context).navPools,
       'Forum' => AppLocalizations.of(context).navForum,
       'History' => AppLocalizations.of(context).navHistory,

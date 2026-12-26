@@ -11,7 +11,7 @@ import re
 import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-pubspec = (root / "pubspec.yaml").read_text()
+pubspec = (root / "pubspec.yaml").read_text(encoding="utf-8")
 match = re.search(r"^version:\s*(.+)$", pubspec, re.M)
 if match is None:
     print("::error::pubspec.yaml has no version")
@@ -21,7 +21,7 @@ version = match.group(1).strip()
 # the link references and the fastlane changelog carry the full one.
 base = version.split("+")[0]
 build = version.split("+")[-1]
-changelog = (root / "CHANGELOG.md").read_text()
+changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
 
 errors = []
 if f"## [{base}]" not in changelog:
@@ -32,7 +32,7 @@ lane = root / "fastlane/metadata/android/en-US/changelogs" / f"{build}.txt"
 if not lane.exists():
     errors.append(f"changelogs/{build}.txt is missing (build {build})")
 else:
-    text = lane.read_text()
+    text = lane.read_text(encoding="utf-8")
     if len(text) > 500:
         errors.append(f"changelogs/{build}.txt is {len(text)} chars; the store caps it at 500")
 

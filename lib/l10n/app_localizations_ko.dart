@@ -3306,4 +3306,84 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       '한 줄 입력란에 비밀번호 키보드를 강제합니다. 일부 이전 키보드는 시크릿 설정을 무시합니다';
+
+  @override
+  String get navUpload => '업로드';
+
+  @override
+  String get uploadPageTitle => '게시물 업로드';
+
+  @override
+  String get uploadSignInRequired => '게시물을 업로드하려면 API 키가 있는 계정으로 로그인하세요';
+
+  @override
+  String get uploadSelectFile => '이미지 또는 동영상 선택';
+
+  @override
+  String get uploadClearFile => '파일 지우기';
+
+  @override
+  String get uploadRatingSafe => '세이프 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '퀘스쳐너블 (q)';
+
+  @override
+  String get uploadRatingExplicit => '익스플리시트 (e)';
+
+  @override
+  String get uploadTagsLabel => '태그 (공백으로 구분)';
+
+  @override
+  String get uploadSourcesLabel => '출처 (한 줄에 하나)';
+
+  @override
+  String get uploadParentIdLabel => '부모 게시물 ID (선택)';
+
+  @override
+  String get uploadDescriptionLabel => '설명 (선택)';
+
+  @override
+  String get uploadAsPending => '대기 중으로 제출';
+
+  @override
+  String get uploadCancelAction => '업로드 취소';
+
+  @override
+  String get uploadSubmitAction => '업로드';
+
+  @override
+  String get uploadCanceled => '업로드가 취소되었습니다';
+
+  @override
+  String get uploadErrorNoFile => '선택된 파일이 없습니다';
+
+  @override
+  String get uploadErrorFileMissing => '선택한 파일이 존재하지 않습니다';
+
+  @override
+  String get uploadErrorFileEmpty => '선택한 파일이 비어 있습니다';
+
+  @override
+  String get uploadErrorFileTooLarge => '선택한 파일이 크기 제한을 초과합니다';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return '지원되지 않는 파일 확장자: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '태그가 최소 하나 필요합니다';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '잘못된 등급: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '부모 게시물 ID는 양수여야 합니다';
+
+  @override
+  String get uploadProcessing =>
+      '업로드가 제출되었습니다. 서버에서 계속 처리됩니다. 업로드 페이지에서 상태를 확인하세요.';
 }

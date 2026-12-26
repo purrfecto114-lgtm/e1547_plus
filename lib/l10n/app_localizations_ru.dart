@@ -3429,4 +3429,88 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Принудительно включает клавиатуру пароля в однострочных полях; некоторые старые клавиатуры игнорируют переключатель инкогнито';
+
+  @override
+  String get navUpload => 'Загрузить';
+
+  @override
+  String get uploadPageTitle => 'Загрузить публикацию';
+
+  @override
+  String get uploadSignInRequired =>
+      'Войдите с аккаунтом с API-ключом, чтобы загружать публикации';
+
+  @override
+  String get uploadSelectFile => 'Выбрать изображение или видео';
+
+  @override
+  String get uploadClearFile => 'Убрать файл';
+
+  @override
+  String get uploadRatingSafe => 'Безопасно (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Сомнительно (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Откровенно (e)';
+
+  @override
+  String get uploadTagsLabel => 'Теги (через пробел)';
+
+  @override
+  String get uploadSourcesLabel => 'Источники (по одному в строке)';
+
+  @override
+  String get uploadParentIdLabel =>
+      'ID родительской публикации (необязательно)';
+
+  @override
+  String get uploadDescriptionLabel => 'Описание (необязательно)';
+
+  @override
+  String get uploadAsPending => 'Отправить как ожидающую';
+
+  @override
+  String get uploadCancelAction => 'Отменить загрузку';
+
+  @override
+  String get uploadSubmitAction => 'Загрузить';
+
+  @override
+  String get uploadCanceled => 'Загрузка отменена';
+
+  @override
+  String get uploadErrorNoFile => 'Файл не выбран';
+
+  @override
+  String get uploadErrorFileMissing => 'Выбранный файл не существует';
+
+  @override
+  String get uploadErrorFileEmpty => 'Выбранный файл пуст';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'Выбранный файл превышает ограничение размера';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Неподдерживаемое расширение файла: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Требуется хотя бы один тег';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Неверный рейтинг: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId =>
+      'ID родительской публикации должен быть положительным';
+
+  @override
+  String get uploadProcessing =>
+      'Загрузка отправлена — она продолжает обрабатываться на сервере. Статус можно посмотреть на странице загрузок.';
 }

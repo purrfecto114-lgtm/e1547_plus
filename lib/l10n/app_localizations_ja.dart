@@ -3290,4 +3290,84 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       '単一行の入力欄でパスワード用キーボードを強制します。古いキーボードはシークレット設定を無視することがあります';
+
+  @override
+  String get navUpload => 'アップロード';
+
+  @override
+  String get uploadPageTitle => '投稿をアップロード';
+
+  @override
+  String get uploadSignInRequired => '投稿をアップロードするには API キー付きのアカウントでログインしてください';
+
+  @override
+  String get uploadSelectFile => '画像または動画を選択';
+
+  @override
+  String get uploadClearFile => 'ファイルを削除';
+
+  @override
+  String get uploadRatingSafe => '安全 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '疑わしい (q)';
+
+  @override
+  String get uploadRatingExplicit => '露骨 (e)';
+
+  @override
+  String get uploadTagsLabel => 'タグ（スペース区切り）';
+
+  @override
+  String get uploadSourcesLabel => '出典（1行に1つ）';
+
+  @override
+  String get uploadParentIdLabel => '親投稿ID（任意）';
+
+  @override
+  String get uploadDescriptionLabel => '説明（任意）';
+
+  @override
+  String get uploadAsPending => '承認待ちとして送信';
+
+  @override
+  String get uploadCancelAction => 'アップロードをキャンセル';
+
+  @override
+  String get uploadSubmitAction => 'アップロード';
+
+  @override
+  String get uploadCanceled => 'アップロードをキャンセルしました';
+
+  @override
+  String get uploadErrorNoFile => 'ファイルが選択されていません';
+
+  @override
+  String get uploadErrorFileMissing => '選択されたファイルは存在しません';
+
+  @override
+  String get uploadErrorFileEmpty => '選択されたファイルは空です';
+
+  @override
+  String get uploadErrorFileTooLarge => '選択されたファイルがサイズ上限を超えています';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'サポートされていないファイル拡張子: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '少なくとも1つのタグが必要です';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '無効なレーティング: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '親投稿IDは正の整数である必要があります';
+
+  @override
+  String get uploadProcessing =>
+      'アップロードを送信しました。サーバー側で処理が続きます。アップロードページで状態を確認できます。';
 }

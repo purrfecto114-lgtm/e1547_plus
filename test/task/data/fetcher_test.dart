@@ -233,4 +233,21 @@ void main() {
       expect(small, [(start: 0, end: 512 * 1024 - 1)]);
     },
   );
+
+  test('parseContentRange accepts valid ranges and rejects mismatches', () {
+    expect(parseContentRange('bytes 0-99/100'), (
+      start: 0,
+      end: 99,
+      total: 100,
+    ));
+    expect(parseContentRange('bytes 10-19/*'), (
+      start: 10,
+      end: 19,
+      total: null,
+    ));
+    expect(parseContentRange(null), isNull);
+    expect(parseContentRange('items 0-99/100'), isNull);
+    expect(parseContentRange('bytes 50-10/100'), isNull);
+    expect(parseContentRange('bytes 0-100/100'), isNull);
+  });
 }

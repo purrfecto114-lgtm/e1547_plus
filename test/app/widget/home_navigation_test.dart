@@ -57,6 +57,7 @@ void main() {
       'Timeline',
       'Subscriptions',
       'Bookmarks',
+      'Upload',
       'Pools',
       'Forum',
       'History',

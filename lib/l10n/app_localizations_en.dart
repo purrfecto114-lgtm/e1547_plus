@@ -3376,4 +3376,85 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsIncognitoKeyboardStrictHint =>
       'Force a password-style keyboard on single-line fields; some old keyboards ignore the incognito flag';
+
+  @override
+  String get navUpload => 'Upload';
+
+  @override
+  String get uploadPageTitle => 'Upload Post';
+
+  @override
+  String get uploadSignInRequired =>
+      'Sign in with an API key account to upload posts';
+
+  @override
+  String get uploadSelectFile => 'Select image or video';
+
+  @override
+  String get uploadClearFile => 'Clear file';
+
+  @override
+  String get uploadRatingSafe => 'Safe (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Questionable (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Explicit (e)';
+
+  @override
+  String get uploadTagsLabel => 'Tags (space separated)';
+
+  @override
+  String get uploadSourcesLabel => 'Sources (one per line)';
+
+  @override
+  String get uploadParentIdLabel => 'Parent post ID (optional)';
+
+  @override
+  String get uploadDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get uploadAsPending => 'Submit as pending';
+
+  @override
+  String get uploadCancelAction => 'Cancel upload';
+
+  @override
+  String get uploadSubmitAction => 'Upload';
+
+  @override
+  String get uploadCanceled => 'Upload canceled';
+
+  @override
+  String get uploadErrorNoFile => 'No file selected';
+
+  @override
+  String get uploadErrorFileMissing => 'Selected file does not exist';
+
+  @override
+  String get uploadErrorFileEmpty => 'Selected file is empty';
+
+  @override
+  String get uploadErrorFileTooLarge => 'Selected file exceeds size limit';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Unsupported file extension: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'At least one tag is required';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Invalid rating: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => 'Parent post ID must be positive';
+
+  @override
+  String get uploadProcessing =>
+      'Upload submitted — it keeps processing on the server. Check the uploads page for its status.';
 }

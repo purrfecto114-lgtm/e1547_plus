@@ -48,7 +48,10 @@ class LogRedactor {
     Map() => _redactMap(value.map((k, v) => MapEntry(k.toString(), v))),
     List() => value.map(_redactValue).toList(),
     String() => redactUrl(value),
-    _ => redactUrl(value.toString()),
+    Uri() => redactUrl(value.toString()),
+    // Unknown objects (e.g. models whose toString() prints auth headers)
+    // must not leak raw fields into logs; replace them with the placeholder.
+    _ => placeholder,
   };
 
   // The scan visits each whitespace delimited token exactly once. The

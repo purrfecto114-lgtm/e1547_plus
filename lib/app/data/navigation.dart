@@ -77,6 +77,14 @@ final List<RouterDrawerDestination> rootDestintations = [
     group: _drawerFollowsGroup,
   ),
   NamedRouterDrawerDestination(
+    path: '/upload',
+    name: 'Upload',
+    icon: const Icon(Icons.upload),
+    builder: (context) => const PostUploadPage(),
+    unique: true,
+    group: _drawerFollowsGroup,
+  ),
+  NamedRouterDrawerDestination(
     path: '/pools',
     name: 'Pools',
     icon: const Icon(Icons.collections),

@@ -50,6 +50,31 @@ const int defaultDownloadSegments = 4;
 /// Minimum known file size required to enable multi-segment HTTP Range downloads.
 const int defaultMinSegmentedBytes = 4 * 1024 * 1024;
 
+/// Parses an HTTP `Content-Range: bytes <start>-<end>/<total|*>` header.
+///
+/// Returns `null` when missing, malformed, or semantically invalid.
+({int start, int end, int? total})? parseContentRange(String? header) {
+  if (header == null) return null;
+  final Match? match = RegExp(
+    r'^bytes\s+(\d+)-(\d+)/(\d+|\*)$',
+    caseSensitive: false,
+  ).firstMatch(header.trim());
+  if (match == null) return null;
+  final int? start = int.tryParse(match.group(1)!);
+  final int? end = int.tryParse(match.group(2)!);
+  final String totalRaw = match.group(3)!;
+  final int? total = totalRaw == '*' ? null : int.tryParse(totalRaw);
+  if (start == null || end == null || end < start) return null;
+  if (totalRaw != '*' && (total == null || end >= total)) return null;
+  return (start: start, end: end, total: total);
+}
+
+String? _strongEtagOf(Headers headers) {
+  final String? etag = headers.value(HttpHeaders.etagHeader)?.trim();
+  if (etag == null || etag.isEmpty || etag.startsWith('W/')) return null;
+  return etag;
+}
+
 /// Computes inclusive `[start, end]` byte ranges splitting [totalBytes] into
 /// at most [maxSegments] balanced chunks.
 List<({int start, int end})> computeDownloadRanges(
@@ -180,9 +205,32 @@ Future<File> fetchFileToTemp(
       response = await openStream(0);
     }
 
-    final int statusCode = response.statusCode ?? 0;
-    final bool isPartial =
-        offset > 0 && statusCode == HttpStatus.partialContent;
+    int statusCode = response.statusCode ?? 0;
+    bool isPartial = offset > 0 && statusCode == HttpStatus.partialContent;
+    if (isPartial) {
+      final parsedRange = parseContentRange(
+        response.headers.value(HttpHeaders.contentRangeHeader),
+      );
+      if (parsedRange == null || parsedRange.start != offset) {
+        // Never append bytes when Content-Range is missing or disagrees with
+        // our requested offset; discard the partial file and restart once.
+        final ResponseBody? mismatchBody = response.data;
+        if (mismatchBody != null) {
+          await mismatchBody.stream.drain<void>().catchError((Object _) {});
+        }
+        if (partFile.existsSync()) {
+          try {
+            partFile.deleteSync();
+          } on FileSystemException {
+            // best-effort cleanup
+          }
+        }
+        offset = 0;
+        response = await openStream(0);
+        statusCode = response.statusCode ?? 0;
+        isPartial = false;
+      }
+    }
     if (!isPartial) {
       offset = 0;
     }
@@ -276,6 +324,8 @@ Future<File?> _trySegmentedDownload({
   required int minSegmentedBytes,
 }) async {
   int? total;
+  String? strongEtag;
+  String? ifRangeValidator;
   try {
     final Response<void> head = await dio.head<void>(
       url,
@@ -292,6 +342,10 @@ Future<File?> _trySegmentedDownload({
     total = int.tryParse(
       head.headers.value(HttpHeaders.contentLengthHeader) ?? '',
     );
+    strongEtag = _strongEtagOf(head.headers);
+    ifRangeValidator =
+        strongEtag ??
+        head.headers.value(HttpHeaders.lastModifiedHeader)?.trim();
   } on DioException catch (e) {
     if (CancelToken.isCancel(e)) rethrow;
     return null;
@@ -345,12 +399,17 @@ Future<File?> _trySegmentedDownload({
     }
 
     final int requestStart = range.start + existing;
+    final Map<String, Object> reqHeaders = {
+      HttpHeaders.rangeHeader: 'bytes=$requestStart-${range.end}',
+      if (ifRangeValidator != null && ifRangeValidator.isNotEmpty)
+        HttpHeaders.ifRangeHeader: ifRangeValidator,
+    };
     final Response<ResponseBody> response = await dio.get<ResponseBody>(
       url,
       cancelToken: cancelToken,
       options: Options(
         responseType: ResponseType.stream,
-        headers: {HttpHeaders.rangeHeader: 'bytes=$requestStart-${range.end}'},
+        headers: reqHeaders,
         validateStatus: (status) =>
             status != null &&
             (status == HttpStatus.partialContent || status == HttpStatus.ok),
@@ -362,6 +421,24 @@ Future<File?> _trySegmentedDownload({
       final ResponseBody? ignored = response.data;
       if (ignored != null) {
         await ignored.stream.drain<void>().catchError((Object _) {});
+      }
+      return false;
+    }
+    final parsedRange = parseContentRange(
+      response.headers.value(HttpHeaders.contentRangeHeader),
+    );
+    final String? segEtag = _strongEtagOf(response.headers);
+    final bool badRange =
+        parsedRange == null ||
+        parsedRange.start != requestStart ||
+        parsedRange.end != range.end ||
+        (parsedRange.total != null && parsedRange.total != total);
+    final bool badEtag =
+        strongEtag != null && segEtag != null && segEtag != strongEtag;
+    if (badRange || badEtag) {
+      final ResponseBody? invalidBody = response.data;
+      if (invalidBody != null) {
+        await invalidBody.stream.drain<void>().catchError((Object _) {});
       }
       return false;
     }
