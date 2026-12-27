@@ -50,8 +50,10 @@ class _ParentEditDisplayState extends State<ParentEditDisplay> {
 
       try {
         await context.read<Client>().posts.get(id: parentId);
+        if (!mounted) return;
         setState(() => _errorText = null);
       } on ClientException {
+        if (!mounted) return;
         setState(() => _errorText = l10n.editInvalidParent);
       }
     }

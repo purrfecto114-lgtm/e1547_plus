@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notified_preferences/notified_preferences.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import '../../_support/harness.dart';
 import '../../_support/posts.dart';
@@ -98,6 +99,16 @@ class FakeTransfer {
   };
 }
 
+/// The cache path helper resolves against the platform's temp directory;
+/// tests pin it to a scratch directory they own.
+class _TempPathProvider extends PathProviderPlatform {
+  String? _path;
+
+  @override
+  Future<String?> getTemporaryPath() async => _path ??=
+      (await Directory.systemTemp.createTemp('e1547-controller-test')).path;
+}
+
 void main() {
   late AppDatabase sqlite;
   late TaskRepository repository;
@@ -105,6 +116,10 @@ void main() {
   late Client client;
   late Settings settings;
   late int identity;
+
+  setUpAll(() {
+    PathProviderPlatform.instance = _TempPathProvider();
+  });
 
   setUp(() async {
     await initializeTestApp();
@@ -184,6 +199,192 @@ void main() {
     file.writeAsBytesSync([1, 2, 3]);
     return file;
   }
+
+  test('a finished download keeps its file as the local cache copy', () async {
+    final dir = await Directory.systemTemp.createTemp('task-keep');
+    addTearDown(() => dir.delete(recursive: true));
+    settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
+
+    final instance = controller(
+      fileFetcher: (url, token, onProgress) async {
+        final file = await cachedDownloadFile(url);
+        await file.parent.create(recursive: true);
+        file.writeAsBytesSync([1, 2, 3]);
+        return file;
+      },
+    );
+    addTearDown(instance.dispose);
+
+    final task = await instance.enqueue(downloadRequest('kept.webm'));
+    await pumpEventQueue();
+
+    expect(await repository.readStatus(task.id), TaskStatus.completed);
+    // the local cache copy survives the export: the local tab lists it
+    final cacheFile = await cachedDownloadFile('https://example.com/kept.webm');
+    expect(cacheFile.existsSync(), isTrue);
+  });
+
+  test('a failed export leaves no cache copy behind', () async {
+    final dir = await Directory.systemTemp.createTemp('task-fail');
+    addTearDown(() => dir.delete(recursive: true));
+    settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
+
+    final instance = controller(
+      fileFetcher: (url, token, onProgress) async {
+        final file = await cachedDownloadFile(url);
+        await file.parent.create(recursive: true);
+        file.writeAsBytesSync([1, 2, 3]);
+        return file;
+      },
+      exporter:
+          ({
+            required file,
+            required directory,
+            folderName,
+            fileName,
+            onDirectoryChanged,
+          }) => throw Exception('saving to the gallery failed'),
+    );
+    addTearDown(instance.dispose);
+
+    final task = await instance.enqueue(downloadRequest('failed.webm'));
+    await pumpEventQueue();
+
+    expect(await repository.readStatus(task.id), TaskStatus.failed);
+    final cacheFile = await cachedDownloadFile(
+      'https://example.com/failed.webm',
+    );
+    // the delete rides the finally as an unawaited future; wait it out
+    for (var i = 0; i < 50 && cacheFile.existsSync(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(cacheFile.existsSync(), isFalse);
+  });
+
+  test('clearLocalCache removes the copies and the completed tasks', () async {
+    final dir = await Directory.systemTemp.createTemp('task-clear');
+    addTearDown(() => dir.delete(recursive: true));
+    settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
+
+    final instance = controller(
+      fileFetcher: (url, token, onProgress) async {
+        final file = await cachedDownloadFile(url);
+        await file.parent.create(recursive: true);
+        file.writeAsBytesSync([1, 2, 3]);
+        return file;
+      },
+    );
+    addTearDown(instance.dispose);
+
+    final first = await instance.enqueue(downloadRequest('first.webm'));
+    final second = await instance.enqueue(downloadRequest('second.webm'));
+    final canceled = await instance.enqueue(downloadRequest('gone.webm'));
+    await instance.cancel(canceled.id);
+    await pumpEventQueue();
+
+    await instance.clearLocalCache();
+
+    expect(
+      (await cachedDownloadFile('https://example.com/first.webm')).existsSync(),
+      isFalse,
+    );
+    expect(
+      (await cachedDownloadFile(
+        'https://example.com/second.webm',
+      )).existsSync(),
+      isFalse,
+    );
+    expect(await repository.readStatus(first.id), isNull);
+    expect(await repository.readStatus(second.id), isNull);
+    // canceled tasks are not local entries; they stay until dismissed
+    expect(await repository.readStatus(canceled.id), TaskStatus.canceled);
+  });
+
+  test(
+    'clearLocalCache preserves cache files of non-completed tasks',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('task-clear-completed');
+      addTearDown(() => dir.delete(recursive: true));
+      settings.downloadPath.value = dir.path;
+      // this test exercises the visible, gallery-exporting flow
+      settings.hideDownloadsFromGallery.value = false;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+      );
+      addTearDown(instance.dispose);
+
+      final done = await instance.enqueue(downloadRequest('done.webm'));
+      final kept = await instance.enqueue(downloadRequest('kept.webm'));
+      await pumpEventQueue();
+      await repository.markFailed(kept.id, 'boom');
+
+      await instance.clearLocalCache();
+
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/done.webm',
+        )).existsSync(),
+        isFalse,
+      );
+      expect(await repository.readStatus(done.id), isNull);
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/kept.webm',
+        )).existsSync(),
+        isTrue,
+      );
+      expect(await repository.readStatus(kept.id), TaskStatus.failed);
+    },
+  );
+
+  test('removeLocalCache removes one copy with its task', () async {
+    final dir = await Directory.systemTemp.createTemp('task-remove');
+    addTearDown(() => dir.delete(recursive: true));
+    settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
+
+    final instance = controller(
+      fileFetcher: (url, token, onProgress) async {
+        final file = await cachedDownloadFile(url);
+        await file.parent.create(recursive: true);
+        file.writeAsBytesSync([1, 2, 3]);
+        return file;
+      },
+    );
+    addTearDown(instance.dispose);
+
+    final first = await instance.enqueue(downloadRequest('first.webm'));
+    final second = await instance.enqueue(downloadRequest('second.webm'));
+    await pumpEventQueue();
+
+    await instance.removeLocalCache(first);
+
+    expect(
+      (await cachedDownloadFile('https://example.com/first.webm')).existsSync(),
+      isFalse,
+    );
+    expect(await repository.readStatus(first.id), isNull);
+    expect(
+      (await cachedDownloadFile(
+        'https://example.com/second.webm',
+      )).existsSync(),
+      isTrue,
+    );
+    expect(await repository.readStatus(second.id), TaskStatus.completed);
+  });
 
   test('does not revive its active watch when disposed during init', () async {
     final instance = controller();
@@ -305,6 +506,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-export-race');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final source = fetchableFile('${dir.path}/source.bin');
     final exportStarted = Completer<void>();
@@ -359,6 +562,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-export-overwrite');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     // A previous download left a file under the same name.
     final oldFile = File('${dir.path}/keep.webm')..writeAsBytesSync([9, 9, 9]);
@@ -572,6 +777,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-complete');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final source = fetchableFile('${dir.path}/source.bin');
 
@@ -590,9 +797,9 @@ void main() {
 
     expect(await repository.readStatus(task.id), TaskStatus.completed);
     expect(File('${dir.path}/completed.webm').existsSync(), isTrue);
-    // the temporary source file has a single owner and does not survive
-    // the completed download
-    expect(source.existsSync(), isFalse);
+    // the fetched file now belongs to the task: it stays on disk as the
+    // local cache copy the local tab stands for
+    expect(source.existsSync(), isTrue);
 
     instance.dispose();
   });
@@ -601,6 +808,8 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('task-cached');
     addTearDown(() => dir.delete(recursive: true));
     settings.downloadPath.value = dir.path;
+    // this test exercises the visible, gallery-exporting flow
+    settings.hideDownloadsFromGallery.value = false;
 
     final source = const LocalFileSystem().file('${dir.path}/source.bin');
     source.createSync(recursive: true);
@@ -882,5 +1091,119 @@ void main() {
 
     systemProxy.value = null;
     expect(identical(instance.transferClient, second), isFalse);
+  });
+
+  group('hidden downloads', () {
+    test('a hidden download keeps its copy in private storage', () async {
+      settings.hideDownloadsFromGallery.value = true;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+        exporter:
+            ({
+              required file,
+              required directory,
+              folderName,
+              fileName,
+              onDirectoryChanged,
+            }) => throw Exception('hidden downloads must not export'),
+      );
+      addTearDown(instance.dispose);
+
+      final task = await instance.enqueue(downloadRequest('hidden.webm'));
+      await pumpEventQueue();
+
+      expect(await repository.readStatus(task.id), TaskStatus.completed);
+      final private = await cachedDownloadFile(
+        'https://example.com/hidden.webm',
+        hideFromGallery: true,
+      );
+      expect(private.path.endsWith('.bin'), isTrue);
+      expect(private.existsSync(), isTrue);
+      // the transfer's public working file was replaced, not doubled
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/hidden.webm',
+        )).existsSync(),
+        isFalse,
+      );
+    });
+
+    test('clearLocalCache removes the private copies', () async {
+      settings.hideDownloadsFromGallery.value = true;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+      );
+      addTearDown(instance.dispose);
+
+      final first = await instance.enqueue(downloadRequest('first.webm'));
+      await pumpEventQueue();
+
+      await instance.clearLocalCache();
+
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/first.webm',
+          hideFromGallery: true,
+        )).existsSync(),
+        isFalse,
+      );
+      expect(await repository.readStatus(first.id), isNull);
+    });
+
+    test(
+      'unhideLocalCache exports the private copy back to the gallery',
+      () async {
+        settings.hideDownloadsFromGallery.value = true;
+        final dir = await Directory.systemTemp.createTemp('task-unhide');
+        addTearDown(() => dir.delete(recursive: true));
+        settings.downloadPath.value = dir.path;
+
+        File? seenFile;
+        String? seenName;
+        final instance = controller(
+          fileFetcher: (url, token, onProgress) async {
+            final file = await cachedDownloadFile(url);
+            await file.parent.create(recursive: true);
+            file.writeAsBytesSync([1, 2, 3]);
+            return file;
+          },
+          exporter:
+              ({
+                required file,
+                required directory,
+                folderName,
+                fileName,
+                onDirectoryChanged,
+              }) async {
+                seenFile = file;
+                seenName = fileName;
+                return '${dir.path}/${fileName ?? 'exported.bin'}';
+              },
+        );
+        addTearDown(instance.dispose);
+
+        final task = await instance.enqueue(downloadRequest('unhide.webm'));
+        await pumpEventQueue();
+        expect(await repository.readStatus(task.id), TaskStatus.completed);
+
+        final exported = await instance.unhideLocalCache(task);
+
+        expect(exported, isNotNull);
+        expect(seenFile!.path.endsWith('.bin'), isTrue);
+        expect(seenName, 'unhide.webm');
+      },
+    );
   });
 }

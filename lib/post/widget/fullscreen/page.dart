@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:e1547/post/post.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class PostFullscreen extends StatefulWidget {
   const PostFullscreen({super.key, required this.post});
@@ -14,6 +19,20 @@ class PostFullscreen extends StatefulWidget {
 class PostFullscreenState extends State<PostFullscreen> {
   String? _videoQuality;
 
+  // The video's own display aspect, as the player reports it. The
+  // post's metadata serves until the player knows the video's shape —
+  // and its shape is not always what the metadata filed: a clip
+  // recorded sideways is stored wide and plays upright.
+  double? _videoAspect;
+  VideoPlayer? _aspectPlayer;
+  StreamSubscription<double?>? _aspectSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyVideoRotation();
+  }
+
   @override
   void didUpdateWidget(covariant PostFullscreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -21,7 +40,104 @@ class PostFullscreenState extends State<PostFullscreen> {
     // of a previous post must not leak into theirs.
     if (oldWidget.post.id != widget.post.id) {
       _videoQuality = null;
+      _forgetVideoAspect();
+      _applyVideoRotation();
     }
+  }
+
+  /// Follows the player of this page's video, as its shape arrives.
+  ///
+  /// The subscription re-arms whenever a different player takes the
+  /// page — a quality switch replaces the player under the same post —
+  /// and re-locks the rotation with the answer the player already
+  /// holds, so the shape a player knew before this page asked still
+  /// turns the screen the right way round at once.
+  void _trackVideoAspect(VideoPlayer player) {
+    if (_aspectPlayer == player) return;
+    _aspectPlayer = player;
+    _aspectSubscription?.cancel();
+    _aspectSubscription = player.displayAspectStream.listen((aspect) {
+      if (aspect == null) return;
+      _applyVideoRotation(aspect);
+      if (aspect != _videoAspect) setState(() => _videoAspect = aspect);
+    });
+    _videoAspect = player.displayAspect;
+    if (_videoAspect != null) _applyVideoRotation(_videoAspect);
+  }
+
+  void _forgetVideoAspect() {
+    _aspectSubscription?.cancel();
+    _aspectSubscription = null;
+    _aspectPlayer = null;
+    _videoAspect = null;
+  }
+
+  /// The orientations this page has already asked the platform for,
+  /// or null when it has asked for none.
+  List<DeviceOrientation>? _appliedOrientations;
+  Timer? _unlockOrientationTimer;
+
+  /// Turns the screen to a fullscreen video's own shape: a landscape
+  /// video goes sideways, a portrait one stays upright. Images and the
+  /// setting's off state leave the platform default untouched, and
+  /// leaving the fullscreen always returns it.
+  ///
+  /// An unchanged lock is never re-sent, and an ask raised during a
+  /// build lands after the frame instead: a re-sent lock arriving in
+  /// the middle of the system's own rotation wedges the orientation on
+  /// some devices — the picture freezes in its old shape and further
+  /// sensor rotations go unanswered.
+  void _applyVideoRotation([double? aspect]) {
+    if (widget.post.type != PostType.video) return;
+    if (!context.read<Settings>().rotateVideosToAspect.value) return;
+    final List<DeviceOrientation> orientations = rotationsForVideo(
+      aspect ?? widget.post.aspectRatio,
+    );
+    if (identical(orientations, _appliedOrientations) ||
+        listEquals(orientations, _appliedOrientations)) {
+      return;
+    }
+    _appliedOrientations = orientations;
+    _unlockOrientationTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // A page disposed before its ask flew must not turn the screen
+      // behind its own restore.
+      if (!mounted) return;
+      SystemChrome.setPreferredOrientations(orientations);
+      // Release the orientation lock once the initial rotation settles so
+      // system auto-rotate / sensor rotation still works while watching.
+      _unlockOrientationTimer = Timer(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+        SystemChrome.setPreferredOrientations(const []);
+      });
+    });
+  }
+
+  /// The orientations a fullscreen video of [aspectRatio] locks the
+  /// screen to: wider than square goes sideways, anything else — the
+  /// square video and the missing-dimensions fallback alike — stays
+  /// upright.
+  @visibleForTesting
+  static List<DeviceOrientation> rotationsForVideo(double aspectRatio) {
+    return aspectRatio > 1
+        ? const [
+            DeviceOrientation.landscapeLeft,
+            DeviceOrientation.landscapeRight,
+          ]
+        : const [DeviceOrientation.portraitUp];
+  }
+
+  @override
+  void dispose() {
+    _unlockOrientationTimer?.cancel();
+    _unlockOrientationTimer = null;
+    _forgetVideoAspect();
+    // Only a page that actually turned the screen hands it back; the
+    // image fullscreen and the aspect-lock-off path never did.
+    if (_appliedOrientations != null) {
+      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    }
+    super.dispose();
   }
 
   /// Overrides which video url plays in this fullscreen.
@@ -56,12 +172,17 @@ class PostFullscreenState extends State<PostFullscreen> {
                       context,
                       autoLoad: true,
                     );
+                    if (player != null) _trackVideoAspect(player);
                     return Center(
                       child: ContentHero(
                         tag: widget.post.link,
+                        // The player's own shape answers once it knows
+                        // the video — a clip recorded sideways is
+                        // upright here before anything else learns it,
+                        // and the post's metadata serves until then.
                         content: FittedContent(
                           fit: BoxFit.contain,
-                          aspectRatio: widget.post.width / widget.post.height,
+                          aspectRatio: _videoAspect ?? widget.post.aspectRatio,
                         ),
                         child: player != null
                             ? VideoGestures(
@@ -119,7 +240,10 @@ class _PostFullscreenImageState extends State<_PostFullscreenImage> {
   @override
   Widget build(BuildContext context) {
     final Post post = widget.post;
-    final Size content = Size(post.width.toDouble(), post.height.toDouble());
+    // The zoom math only cares about proportions, so the pixel sizes are
+    // normalized away — a post without dimensions would feed it a zero
+    // or NaN ratio, and a 10×1000 strip an unbounded one.
+    final Size content = Size(post.aspectRatio, 1);
     return Stack(
       fit: StackFit.expand,
       children: [

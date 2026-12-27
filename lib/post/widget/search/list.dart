@@ -108,22 +108,42 @@ class SliverPostList extends StatelessWidget {
       BuildContext context,
       PostPageState state,
       PostPageQuery query,
-    ) => switch (displayType ??
-        context.watch<PostDisplayController?>()?.value ??
-        PostDisplayType.grid) {
-      PostDisplayType.grid => PostGridSliver(
-        state: state.paging,
-        fetchNextPage: query.getNextPage,
-      ),
-      PostDisplayType.comic => PostComicSliver(
-        state: state.paging,
-        fetchNextPage: query.getNextPage,
-      ),
-      PostDisplayType.timeline => PostTimelineSliver(
-        state: state.paging,
-        fetchNextPage: query.getNextPage,
-      ),
-    };
+    ) {
+      // The paged mapping defaults hasNextPage to true on every
+      // non-success state, so a search that ended naturally (an empty
+      // last page) and then failed a refresh showed the load-failed
+      // footer — whose retry is getNextPage, which the ended search
+      // answers with nothing at all: the indicator never cleared and
+      // the retry never worked. The query's own next-arg verdict is
+      // the truth for the non-success states; a fetch that really did
+      // fail mid-sequence still has a next arg, still shows the
+      // indicator, and its retry still works.
+      final paging = state.paging.copyWith(
+        hasNextPage: switch (state) {
+          InfiniteQuerySuccess e => e.hasNextPage,
+          _ => query.hasNextPage(),
+        },
+      );
+      return switch (displayType ??
+          context.watch<PostDisplayController?>()?.value ??
+          PostDisplayType.grid) {
+        PostDisplayType.grid => PostGridSliver(
+          state: paging,
+          fetchNextPage: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
+        ),
+        PostDisplayType.comic => PostComicSliver(
+          state: paging,
+          fetchNextPage: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
+        ),
+        PostDisplayType.timeline => PostTimelineSliver(
+          state: paging,
+          fetchNextPage: query.getNextPage,
+          onRetryFirstPage: query.invalidate,
+        ),
+      };
+    }
 
     final PostPageState? state = this.state;
     final PostPageQuery? query = this.query;
@@ -136,15 +156,28 @@ class SliverPostList extends StatelessWidget {
   }
 }
 
+/// The error message of a post list's first page.
+///
+/// Every display type answers the same: an offline reader hears about
+/// the connection, everyone else about the load.
+Text postListError(BuildContext context, Object? error) => switch (error) {
+  final connectionError when isConnectionError(connectionError) => Text(
+    AppLocalizations.of(context).offlineNoData,
+  ),
+  _ => Text(AppLocalizations.of(context).failedToLoadPosts),
+};
+
 class PostGridSliver extends StatelessWidget {
   const PostGridSliver({
     super.key,
     required this.state,
     required this.fetchNextPage,
+    this.onRetryFirstPage,
   });
 
   final PagingState<Object, Post> state;
   final VoidCallback fetchNextPage;
+  final VoidCallback? onRetryFirstPage;
 
   @override
   Widget build(BuildContext context) {
@@ -152,13 +185,9 @@ class PostGridSliver extends StatelessWidget {
       ItemWidgetBuilder<Post> itemBuilder,
     ) => defaultPagedChildBuilderDelegate<Post>(
       onRetry: fetchNextPage,
+      onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
       onEmpty: Text(AppLocalizations.of(context).noPosts),
-      onError: switch (state.error) {
-        final error? when isConnectionError(error) => Text(
-          AppLocalizations.of(context).offlineNoData,
-        ),
-        _ => Text(AppLocalizations.of(context).failedToLoadPosts),
-      },
+      onError: postListError(context, state.error),
       itemBuilder: itemBuilder,
     );
 
@@ -184,9 +213,15 @@ class PostGridSliver extends StatelessWidget {
           // sample, which cuts both traffic and memory on top of the
           // smaller decode cap. A post without a sample keeps the
           // preview either way.
-          size: layout.qualityFactor <= 1
-              ? PostImageSize.preview
-              : PostImageSize.sample,
+          size: switch (layout.qualityFactor) {
+            <= 1 => PostImageSize.preview,
+            >= 3
+                when item.ext != 'webm' &&
+                    item.ext != 'mp4' &&
+                    item.ext != 'swf' =>
+              PostImageSize.file,
+            _ => PostImageSize.sample,
+          },
         ),
       );
     }
@@ -212,7 +247,13 @@ class PostGridSliver extends StatelessWidget {
         fetchNextPage: fetchNextPage,
         builderDelegate: buildBuilderDelegate(
           (context, item, index) => AspectRatio(
-            aspectRatio: 1 / (item.height / item.width),
+            // The masonry tile keeps its true proportions, but a post
+            // with extreme ones (a 10×1000 strip is a 16,000 pixel
+            // column card at 160 pixels wide) or missing ones (0×0 is
+            // a NaN ratio that kills the whole grid) gets clamped;
+            // wider than the square grid's 0.5-2.0 band, because
+            // staggered heights are the point of this layout.
+            aspectRatio: item.aspectRatio.clamp(0.25, 4.0),
             child: itemBuilder(context, item, index),
           ),
         ),
@@ -227,10 +268,12 @@ class PostComicSliver extends StatelessWidget {
     super.key,
     required this.state,
     required this.fetchNextPage,
+    this.onRetryFirstPage,
   });
 
   final PagingState<Object, Post> state;
   final VoidCallback fetchNextPage;
+  final VoidCallback? onRetryFirstPage;
 
   @override
   Widget build(BuildContext context) {
@@ -239,8 +282,9 @@ class PostComicSliver extends StatelessWidget {
       fetchNextPage: fetchNextPage,
       builderDelegate: defaultPagedChildBuilderDelegate<Post>(
         onRetry: fetchNextPage,
+        onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
         onEmpty: Text(AppLocalizations.of(context).noPosts),
-        onError: Text(AppLocalizations.of(context).failedToLoadPosts),
+        onError: postListError(context, state.error),
         itemBuilder: (context, item, index) => Padding(
           padding:
               LimitedWidthLayout.maybeOf(context)?.padding ?? EdgeInsets.zero,
@@ -259,10 +303,12 @@ class PostTimelineSliver extends StatelessWidget {
     super.key,
     required this.state,
     required this.fetchNextPage,
+    this.onRetryFirstPage,
   });
 
   final PagingState<Object, Post> state;
   final VoidCallback fetchNextPage;
+  final VoidCallback? onRetryFirstPage;
 
   @override
   Widget build(BuildContext context) {
@@ -271,8 +317,9 @@ class PostTimelineSliver extends StatelessWidget {
       fetchNextPage: fetchNextPage,
       builderDelegate: defaultPagedChildBuilderDelegate<Post>(
         onRetry: fetchNextPage,
+        onRetryFirstPage: onRetryFirstPage ?? fetchNextPage,
         onEmpty: Text(AppLocalizations.of(context).noPosts),
-        onError: Text(AppLocalizations.of(context).failedToLoadPosts),
+        onError: postListError(context, state.error),
         itemBuilder: (context, item, index) => Padding(
           padding:
               LimitedWidthLayout.maybeOf(context)?.padding ?? EdgeInsets.zero,

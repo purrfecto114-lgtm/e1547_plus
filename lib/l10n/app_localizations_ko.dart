@@ -30,6 +30,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionCancel => '취소';
 
   @override
+  String get actionContinue => '계속';
+
+  @override
   String get actionOk => '확인';
 
   @override
@@ -116,6 +119,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get navHot => '인기';
 
   @override
+  String get navRecommended => '추천';
+
+  @override
   String get navSearch => '검색';
 
   @override
@@ -158,12 +164,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sectionUser => '사용자';
 
   @override
-  String get sectionAppearance => '외관';
-
-  @override
-  String get sectionInteractions => '상호작용';
-
-  @override
   String get sectionSecurity => '보안';
 
   @override
@@ -174,6 +174,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsBlacklist => '블랙리스트';
+
+  @override
+  String get blacklistEnable => '블랙리스트 사용';
+
+  @override
+  String get blacklistEnableHint => '끄면 게시물이 블랙리스트로 숨겨지지 않습니다';
+
+  @override
+  String get updaterPendingTitle => '다운로드한 업데이트가 아직 설치되지 않았습니다';
+
+  @override
+  String get updaterPendingAction => '계속 설치';
+
+  @override
+  String get translationQuotaExhausted =>
+      '번역 엔진의 일일 한도를 모두 사용했습니다. 한도는 자동으로 초기화되며, 다른 엔진으로 전환할 수도 있습니다.';
 
   @override
   String tagsBlocked(num count) {
@@ -269,6 +285,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPostInfo => '게시물 정보';
 
   @override
+  String get settingsEyeCare => '눈 건강 알림';
+
+  @override
+  String get settingsEyeCareSubtitle => '20분마다 어두운 마스크를 깜빡입니다';
+
+  @override
+  String get settingsRotateVideos => '동영상을 화면 비율에 맞게 회전';
+
+  @override
+  String get settingsRotateVideosOnHint => '가로형 동영상은 전체 화면 재생 시 화면을 가로로 돌립니다';
+
+  @override
+  String get settingsRotateVideosOffHint => '동영상은 기기 방향에 따라 재생됩니다';
+
+  @override
   String get postInfoShown => '타일에 정보 표시';
 
   @override
@@ -284,6 +315,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationEnabled => '게시물과 댓글 번역';
 
   @override
+  String get translationDisclaimer =>
+      '번역은 기계로 생성되어 부정확하거나 어색할 수 있습니다. 원문을 대신하지 않습니다.';
+
+  @override
   String get translationEnabledHint => '설명과 댓글을 앱 언어로 표시';
 
   @override
@@ -296,6 +331,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationServiceCustom => '자체 엔진(OpenAI 호환)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceMyMemory => 'MyMemory (무료)';
+
+  @override
+  String get translationContactEmail => '연락처 이메일 (선택)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      '익명 사용은 하루 5000자까지입니다. 이메일을 입력하면 5만 자로 늘어납니다';
+
+  @override
+  String get translationServiceGlm => 'GLM (무료)';
+
+  @override
+  String get translationTranslatePost => '이 게시물 번역';
+
+  @override
+  String get translationShowOriginal => '원문 표시';
+
+  @override
   String get translationEndpoint => '엔드포인트';
 
   @override
@@ -303,6 +369,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get translationApiKey => 'API 키';
+
+  @override
+  String get translationCategoryDescription => '설명';
+
+  @override
+  String get translationCategoryComment => '댓글';
+
+  @override
+  String get translationCategoryLabel => '태그 라벨';
+
+  @override
+  String get translationGlmKeyHint => 'Zhipu 무료 계정 키 — open.bigmodel.cn에서 등록';
+
+  @override
+  String get menuSeeAll => '모두 보기';
+
+  @override
+  String get translationApiKeyOptional => 'API 키 (선택 사항)';
+
+  @override
+  String get translationRegion => '리전';
 
   @override
   String get translationFailed => '번역 실패';
@@ -320,6 +407,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translationImportEmpty => '파일에 읽을 수 있는 설명이 없습니다.';
 
   @override
+  String get translationImportTooLarge => '파일이 너무 커서 가져올 수 없습니다';
+
+  @override
   String translationImportDone(int count) {
     return '설명 $count개를 가져왔습니다.';
   }
@@ -328,20 +418,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsCacheSize => '캐시 크기';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      '자동은 휴대폰에서 256 MB, 데스크톱에서 1 GB를 유지합니다. 더 작은 용량으로 설정하면 초과분이 즉시 해제됩니다.';
+      '기본값은 휴대폰과 태블릿 256 MiB, 데스크톱 1 GiB입니다. 아래에서 크기를 선택해 직접 조정할 수 있으며, 한도를 낮추면 초과 항목이 즉시 정리됩니다.';
 
   @override
   String get settingsClearCache => '캐시 지우기';
@@ -371,6 +461,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get videoWithSound => '소리 있음';
+
+  @override
+  String get videoSilent => '소리 없음';
 
   @override
   String videoSeekSeconds(Object seconds) {
@@ -409,7 +502,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '동영상을 열면 그 옆의 동영상도 완전히 다운로드합니다. 종량제 연결에서는 많은 데이터를 사용할 수 있습니다.';
 
   @override
-  String get videoQuality => '동영상 품질';
+  String get videoQuality => '동영상 화질';
+
+  @override
+  String get videoSpeed => '재생 속도';
+
+  @override
+  String get videoPlayback => '재생 속도 및 화질';
 
   @override
   String get settingsSecureDisplay => '보안 디스플레이';
@@ -584,6 +683,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updaterNewerHeader => '새 버전이 있습니다: ';
 
   @override
+  String get updaterInstallAction => '설치';
+
+  @override
+  String get updaterInstallRetry => '설치 재시도';
+
+  @override
+  String get updaterDownloadDone => '다운로드가 확인되었습니다. 지금 설치할까요?';
+
+  @override
+  String get updaterDownloading => '새 버전을 다운로드하는 중…';
+
+  @override
+  String get updaterDownloadTitle => '업데이트 다운로드 중';
+
+  @override
   String get aboutExperimentalPlatform => '실험적 플랫폼';
 
   @override
@@ -663,10 +777,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이것은 현재 데이터베이스를 교체합니다. \n모든 데이터가 손실됩니다. 이는 취소할 수 없습니다!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      '내보낸 파일에는 로그인 정보나 API 키가 포함되지 않습니다.\n계정, 호스트, 기록, 팔로우 및 작업을 포함한 모든 다른 데이터가 포함됩니다.';
-
-  @override
   String get databaseImportNewerFile => '이 파일은 더 새 버전의 앱에서 생성되어 가져올 수 없습니다.';
 
   @override
@@ -699,15 +809,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get orderId => 'ID 순서';
-
-  @override
-  String get postStateDeleted => '삭제됨';
-
-  @override
-  String get postStateUnsupported => '지원되지 않음';
-
-  @override
-  String get postStateUnavailable => '사용 불가';
 
   @override
   String get menuShare => '공유';
@@ -767,6 +868,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionSubtract => '제외';
 
   @override
+  String get upvoted => '이 게시물에 좋게 투표했습니다';
+
+  @override
+  String get favorited => '이 게시물을 즐겨찾기했습니다';
+
+  @override
+  String get tileFollowedArtist => '팔로우한 화가';
+
+  @override
   String selectionPost(num id) {
     return '게시물 #$id';
   }
@@ -819,18 +929,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get postDeletedOverlay => '게시물이 삭제되었습니다';
+  String get loginRequiredVote => '투표하려면 로그인해야 합니다!';
 
   @override
-  String get postUnavailableOverlay => '글을 사용할 수 없습니다';
-
-  @override
-  String get postBlacklistedOverlay => '글이 차단 목록에 있습니다';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '$ext 파일은 지원되지 않습니다';
-  }
+  String get loginRequiredFavorite => '즐겨찾기하려면 로그인해야 합니다!';
 
   @override
   String get loginRequiredEdit => '글을 편집하려면 로그인해야 합니다!';
@@ -866,6 +968,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get denylistEntryDeleted => '차단 항목 제거됨';
+
+  @override
+  String get denylistPresetAi => 'AI 콘텐츠 차단';
+
+  @override
+  String get denylistPresetAiAdded => 'AI 생성 콘텐츠를 차단했습니다';
+
+  @override
+  String get denylistPresetAiExisting => '블랙리스트에 이미 AI 관련 태그가 있습니다';
 
   @override
   String get blacklistEmpty => '차단 목록이 비어 있습니다';
@@ -1163,12 +1274,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get replyOrder => '답글 순서';
 
   @override
-  String get noReplies => '답글 없음';
-
-  @override
-  String get failedToLoadReplies => '답글 불러오기 실패';
-
-  @override
   String replyTitle(num id) {
     return '답글 #$id';
   }
@@ -1272,6 +1377,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get wikiInfoNo => '아니오';
 
   @override
+  String get userSectionAbout => '소개';
+
+  @override
+  String get userSectionInfo => '정보';
+
+  @override
   String userTitle(String idOrName) {
     return '사용자 $idOrName';
   }
@@ -1281,12 +1392,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userNotFound => '사용자를 찾을 수 없음';
-
-  @override
-  String get userUploads => '업로드';
-
-  @override
-  String get userLoginRequiredReport => '신고하려면 로그인해야 합니다!';
 
   @override
   String get userComission => '커미션';
@@ -1305,6 +1410,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userEdits => '편집';
+
+  @override
+  String get userStatus => '상태';
+
+  @override
+  String get userPermissions => '권한';
+
+  @override
+  String get userFeedback => '피드백';
+
+  @override
+  String get userUploadSlots => '업로드 슬롯';
+
+  @override
+  String get userUploadKarma => '업로드 카르마';
+
+  @override
+  String get userNoteEdits => '노트 편집';
+
+  @override
+  String get userWikiEdits => '위키 편집';
+
+  @override
+  String get userArtistEdits => '아티스트 편집';
+
+  @override
+  String get userPoolEdits => '풀 편집';
 
   @override
   String get userFavorites => '즐겨찾기';
@@ -1482,6 +1614,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get identityHostHint => '계정과 게시물을 호스팅하는 사이트.';
+
+  @override
+  String get identityInsecureHostBody =>
+      '이 주소는 http://를 사용해 사용자 이름과 API 키가 암호화되지 않은 채 네트워크를 통과합니다. 같은 네트워크의 누구나 읽을 수 있습니다. 신뢰하는 네트워크에서만 계속하세요.';
+
+  @override
+  String get identityInsecureHostTitle => '안전하지 않은 사이트로 계속할까요?';
 
   @override
   String get identitySignIn => '로그인';
@@ -2304,6 +2443,30 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => '다운로드 중';
+
+  @override
+  String get taskTabLocal => '로컬';
+
+  @override
+  String get taskGroupCanceled => '취소됨';
+
+  @override
+  String get taskLocalEmpty => '완료된 다운로드는 여기에 사본을 남겨 바로 공유할 수 있습니다';
+
+  @override
+  String get taskLocalMissing => '캐시 파일이 더 이상 없습니다';
+
+  @override
+  String get taskClearLocal => '로컬 캐시 지우기';
+
+  @override
+  String get taskShareCache => '공유';
+
+  @override
+  String get taskDeleteCache => '삭제';
+
+  @override
   String get taskGroupActive => '진행 중';
 
   @override
@@ -2577,9 +2740,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postUnavailable => '게시물을 사용할 수 없습니다';
 
   @override
-  String get postBlacklisted => '게시물이 블랙리스트에 등록되어 있습니다';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return '$ext 파일은 지원되지 않습니다';
   }
@@ -2649,5 +2809,662 @@ class AppLocalizationsKo extends AppLocalizations {
   String get databaseExportLoginsNeedPassword => '로그인 정보에는 암호화 비밀번호가 필요합니다';
 
   @override
+  String get databaseExportPasswordTooShort => '비밀번호는 4자 이상이어야 합니다';
+
+  @override
   String get poolsTitle => '풀';
+
+  @override
+  String get translationTranslating => '번역 중…';
+
+  @override
+  String get updaterInstalling => '설치 관리자를 시작하는 중…';
+
+  @override
+  String get updaterDownloadRetry => '다시 시도';
+
+  @override
+  String get updaterDownloadConnecting => '연결 중…';
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total ($percent)';
+  }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return '다운로드 크기: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      '시스템 설치 관리자가 이어받았습니다. 그쪽에서 업데이트를 완료하세요.';
+
+  @override
+  String get updaterErrorDigest =>
+      '다운로드가 체크섬과 일치하지 않습니다. 전송 중 손상되었을 수 있으니 다시 시도하세요.';
+
+  @override
+  String get updaterErrorDownload => '다운로드에 실패했습니다.';
+
+  @override
+  String get updaterErrorNetwork => '네트워크에 실패했습니다.';
+
+  @override
+  String get updaterErrorSignature =>
+      '다운로드한 패키지가 다른 키로 서명되어 이 앱 위에 설치할 수 없습니다.';
+
+  @override
+  String get updaterErrorNoInstaller => '이 기기에서는 패키지 설치 관리자를 사용할 수 없습니다.';
+
+  @override
+  String get updaterErrorFileMissing => '다운로드한 파일이 사라졌습니다. 다시 다운로드하세요.';
+
+  @override
+  String get updaterErrorInstall => '설치에 실패했습니다.';
+
+  @override
+  String get sectionRecommendations => '추천';
+
+  @override
+  String get sectionDisplay => '화면 및 언어';
+
+  @override
+  String get sectionMedia => '그리드 및 미디어';
+
+  @override
+  String get sectionInteractionsDownloads => '상호작용 및 다운로드';
+
+  @override
+  String get userUploads => '업로드';
+
+  @override
+  String get loginRequiredReportUser => '사용자를 신고하려면 로그인해야 합니다!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user님은 즐겨찾기를 비공개로 유지합니다';
+  }
+
+  @override
+  String get userSectionFavorites => '즐겨찾기';
+
+  @override
+  String get settingsClipboardLinkDetection => '클립보드 링크 감지';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      '앱으로 돌아올 때 클립보드의 e621 링크를 감지하고 열도록 제안';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => '클립보드 링크 감지 비활성화됨';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return '링크 감지됨: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return '이 게시물만 차단 ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '선택한 게시물 $count개를 차단할까요?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '게시물 $count개 차단됨';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '선택한 게시물 차단 실패';
+
+  @override
+  String get artistTagBlockTitle => '태그로 아티스트 자동 차단';
+
+  @override
+  String get artistTagBlockEnableTitle => '태그 기반 아티스트 자동 차단 사용';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '트리거 태그가 포함된 게시물을 올린 아티스트의 모든 게시물을 자동으로 차단';
+
+  @override
+  String get artistTagBlockTriggersTitle => '트리거 태그';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '예: ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => '트리거 태그 추가';
+
+  @override
+  String get artistTagBlockAddHint => '태그 입력, 예: ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '자동 차단된 아티스트 ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '유효하지 않은 즐겨찾기 정리';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '삭제되었거나 유효하지 않은 즐겨찾기를 검색해 제거';
+
+  @override
+  String get cleanupScanFailed => '검색 실패';
+
+  @override
+  String get cleanupScanningTitle => '즐겨찾기 검색 중';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '$pages페이지 검색, 무효 게시물 $found개 발견…';
+  }
+
+  @override
+  String get cleanupDoneTitle => '검색 완료';
+
+  @override
+  String get cleanupNoneFound => '삭제되었거나 유효하지 않은 즐겨찾기가 없습니다.';
+
+  @override
+  String get cleanupConfirmTitle => '무효 즐겨찾기 발견';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '삭제되었거나 유효하지 않은 즐겨찾기 $count개를 발견했습니다. 지금 제거할까요?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '제거 ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '무효 즐겨찾기 $count개 제거됨';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '이 중 $count개는 삭제되어 다시 즐겨찾기할 수 없습니다.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '최근 $pages페이지만 확인했습니다.';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '눈 보호 카운트다운';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '다음 눈 보호 알림까지 남은 시간 표시';
+
+  @override
+  String get settingsEyeCareInterval => '알림 간격';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '$minutes분마다';
+  }
+
+  @override
+  String get eyeCareCardTitle => '눈을 쉬게 할 시간입니다';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '$minutes분 동안 계속 사용 중입니다. 20초간 먼 곳을 바라보고 천천히 눈을 깜빡이세요.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5분 후 알림';
+
+  @override
+  String get eyeCareCardDone => '확인';
+
+  @override
+  String get postNoteTitle => '메모';
+
+  @override
+  String get postNoteHint => '상기 사항, 버그 확인 노트, 코멘트 추가...';
+
+  @override
+  String get postNoteSave => '메모 저장';
+
+  @override
+  String get postNoteDelete => '메모 삭제';
+
+  @override
+  String get postNoteSaved => '메모 저장됨';
+
+  @override
+  String get postNoteDeleted => '메모 삭제됨';
+
+  @override
+  String get collectionsTitle => '컬렉션';
+
+  @override
+  String get collectionsSubtitle => '게시물을 로컬 그룹으로 정리';
+
+  @override
+  String get collectionsCreate => '새 컬렉션';
+
+  @override
+  String get collectionsRename => '컬렉션 이름 바꾸기';
+
+  @override
+  String get collectionsDelete => '컬렉션 삭제';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '컬렉션 \"$name\"을(를) 삭제할까요? 사이트 즐겨찾기는 유지됩니다.';
+  }
+
+  @override
+  String get collectionsNameHint => '예: 버그 확인, 즐겨찾기';
+
+  @override
+  String get collectionsEmpty => '아직 컬렉션이 없습니다';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count개';
+  }
+
+  @override
+  String get collectionsAddTo => '컬렉션에 추가';
+
+  @override
+  String get collectionsUpdated => '컬렉션 업데이트됨';
+
+  @override
+  String get collectionsRemoveFrom => '컬렉션에서 제거';
+
+  @override
+  String get collectionsEmptyPosts => '이 컬렉션은 비어 있습니다';
+
+  @override
+  String get settingsSearchTooltip => '설정 검색';
+
+  @override
+  String get settingsSearchHint => '설정 검색...';
+
+  @override
+  String get settingsSearchEmpty => '일치하는 설정이 없습니다';
+
+  @override
+  String get settingsRecommendationMode => '추천 모드';
+
+  @override
+  String get recommendationModeFocused => '집중';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '약 70% 익숙한 취향과 팔로우 아티스트 (페이지당 아티스트별 최대 4개)';
+
+  @override
+  String get recommendationModeBalanced => '균형';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '약 50% 개인 취향 + 50% 새로운 발견 (페이지당 아티스트별 최대 2개)';
+
+  @override
+  String get recommendationModeExplore => '탐색';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '약 70% 미팔로우 발견 (페이지당 아티스트별 최대 1개)';
+
+  @override
+  String get settingsRecommendationFilterSeen => '본 게시물 숨기기';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => '로컬 검색 기록에 있는 게시물을 숨깁니다';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '이전에 본 게시물이 다시 나타날 수 있습니다';
+
+  @override
+  String get translationTempSwitchTitle => '엔진 임시 전환';
+
+  @override
+  String get translationTempSwitchHint => '전역 설정을 바꾸지 않고 이 세션에만 적용됩니다';
+
+  @override
+  String get translationDefaultBadge => '기본';
+
+  @override
+  String get translationTempActive => '임시';
+
+  @override
+  String get translationRestoreDefault => '재설정';
+
+  @override
+  String get diagTitle => '진단 정보';
+
+  @override
+  String get diagCopyAll => '진단 정보 모두 복사';
+
+  @override
+  String get diagSectionApp => '앱 정보';
+
+  @override
+  String get diagSectionSystem => '시스템 및 런타임';
+
+  @override
+  String get diagSectionDisplay => '화면 및 표시';
+
+  @override
+  String get diagSectionPreferences => '주요 설정';
+
+  @override
+  String get diagAppName => '앱 이름';
+
+  @override
+  String get diagVersion => '버전';
+
+  @override
+  String get diagPackageName => '패키지 이름';
+
+  @override
+  String get diagBuildMode => '빌드 모드';
+
+  @override
+  String get diagInstallSource => '설치 출처';
+
+  @override
+  String get diagDeveloper => '개발자';
+
+  @override
+  String get diagOS => '운영체제';
+
+  @override
+  String get diagOSVersion => '시스템 버전';
+
+  @override
+  String get diagLocale => '시스템 로캘';
+
+  @override
+  String get diagProcessors => 'CPU 코어';
+
+  @override
+  String get diagDartVersion => 'Dart 런타임';
+
+  @override
+  String get diagScreenSize => '논리 해상도';
+
+  @override
+  String get diagPixelRatio => '픽셀 밀도';
+
+  @override
+  String get diagTextScale => '텍스트 배율';
+
+  @override
+  String get diagBrightness => '플랫폼 밝기';
+
+  @override
+  String get diagPrivacyNote => '이 보고서에는 계정 토큰, PIN 해시, 번역 API 키가 포함되지 않습니다.';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge (무료, 키 불필요)';
+
+  @override
+  String get translationDisclaimerTitle => '번역 기능 고지';
+
+  @override
+  String get translationDisclaimerBody =>
+      '사용 설정하면 현재 페이지의 텍스트가 선택한 제3자 번역 서비스로 전송됩니다. 기계 번역은 참고용이며 부정확할 수 있습니다. 민감한 개인 정보는 번역하지 마세요.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '다시 표시하지 않음';
+
+  @override
+  String get translationDisclaimerAccept => '사용';
+
+  @override
+  String get topicCreateTitle => '새 토픽';
+
+  @override
+  String get topicCreateFieldTitle => '제목';
+
+  @override
+  String get topicCreateFieldCategory => '분류';
+
+  @override
+  String get topicCreateFieldBody => '본문';
+
+  @override
+  String get topicCreateTitleRequired => '제목이 필요합니다';
+
+  @override
+  String get topicCreateBodyRequired => '본문이 필요합니다';
+
+  @override
+  String get topicCreateSuccess => '토픽이 생성되었습니다';
+
+  @override
+  String get topicCreateFailed => '토픽 생성 실패';
+
+  @override
+  String get showMore => '더 보기';
+
+  @override
+  String get showLess => '접기';
+
+  @override
+  String get edited => '(편집됨)';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user님의 업로드';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '평문 HTTP 엔드포인트';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      '이 엔드포인트는 https도 아니고 이 기기에 있는 것도 아닙니다. API 키와 번역되는 모든 텍스트가 암호화 없이 네트워크를 통과합니다.';
+
+  @override
+  String get voteUp => '추천';
+
+  @override
+  String get voteDown => '비추천';
+
+  @override
+  String get actionBackspace => '지우기';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '$count페이지 중 $page번째';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '알림이 꺼져 있습니다';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      '팔로우 알림이 거부되어 시스템 설정에서 허용하기 전까지 표시되지 않습니다.';
+
+  @override
+  String get settingsOpenSystemSettings => '시스템 설정 열기';
+
+  @override
+  String get machineTranslatedLanguage => '기계 번역';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '이전 키보드용 엄격 모드';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '한 줄 입력란에 비밀번호 키보드를 강제합니다. 일부 이전 키보드는 시크릿 설정을 무시합니다';
+
+  @override
+  String get navUpload => '업로드';
+
+  @override
+  String get uploadPageTitle => '게시물 업로드';
+
+  @override
+  String get uploadSignInRequired => '게시물을 업로드하려면 API 키가 있는 계정으로 로그인하세요';
+
+  @override
+  String get uploadSelectFile => '이미지 또는 동영상 선택';
+
+  @override
+  String get uploadClearFile => '파일 지우기';
+
+  @override
+  String get uploadRatingSafe => '세이프 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '퀘스쳐너블 (q)';
+
+  @override
+  String get uploadRatingExplicit => '익스플리시트 (e)';
+
+  @override
+  String get uploadTagsLabel => '태그 (공백으로 구분)';
+
+  @override
+  String get uploadSourcesLabel => '출처 (한 줄에 하나)';
+
+  @override
+  String get uploadParentIdLabel => '부모 게시물 ID (선택)';
+
+  @override
+  String get uploadDescriptionLabel => '설명 (선택)';
+
+  @override
+  String get uploadAsPending => '대기 중으로 제출';
+
+  @override
+  String get uploadCancelAction => '업로드 취소';
+
+  @override
+  String get uploadSubmitAction => '업로드';
+
+  @override
+  String get uploadCanceled => '업로드가 취소되었습니다';
+
+  @override
+  String get uploadErrorNoFile => '선택된 파일이 없습니다';
+
+  @override
+  String get uploadErrorFileMissing => '선택한 파일이 존재하지 않습니다';
+
+  @override
+  String get uploadErrorFileEmpty => '선택한 파일이 비어 있습니다';
+
+  @override
+  String get uploadErrorFileTooLarge => '선택한 파일이 크기 제한을 초과합니다';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return '지원되지 않는 파일 확장자: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '태그가 최소 하나 필요합니다';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '잘못된 등급: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '부모 게시물 ID는 양수여야 합니다';
+
+  @override
+  String get uploadProcessing =>
+      '업로드가 제출되었습니다. 서버에서 계속 처리됩니다. 업로드 페이지에서 상태를 확인하세요.';
+
+  @override
+  String get taskUnhideAction => '숨기기 해제 (갤러리로 내보내기)';
+
+  @override
+  String get taskUnhideExported => '숨김을 해제하고 갤러리로 내보냈습니다';
+
+  @override
+  String get taskUnhideMissing => '로컬 캐시 파일을 찾을 수 없습니다';
+
+  @override
+  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도하세요';
+
+  @override
+  String get taskSelectAction => '선택';
+
+  @override
+  String get settingsHideDownloads => '다운로드를 갤러리에서 숨기기';
+
+  @override
+  String get settingsHideDownloadsOn => '다운로드는 앱의 개인 저장소에 보관됩니다';
+
+  @override
+  String get settingsHideDownloadsOff => '다운로드는 시스템 갤러리로 내보냅니다';
+
+  @override
+  String get taskDeleteCacheTitle => '다운로드 제거';
+
+  @override
+  String get taskDeleteLocalFile => '로컬 파일도 삭제';
+
+  @override
+  String get taskUnhideExport => '숨김 해제(갤러리로 내보내기)';
+
+  @override
+  String get taskUnhideExported => '숨김 해제 및 갤러리 내보내기 완료';
+
+  @override
+  String get taskUnhideMissing => '로컬 캐시 파일을 찾을 수 없습니다';
+
+  @override
+  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도해 주세요';
+
+  @override
+  String get taskSelectAction => '선택';
+
+  @override
+  String get followCategoryAll => '전체';
+
+  @override
+  String get followCategoryPool => '풀';
+
+  @override
+  String get followCategorySingle => '작가 / 단일';
+
+  @override
+  String get followCategoryQuery => '태그 검색';
+
+  @override
+  String get downloadNotificationChannel => '다운로드';
+
+  @override
+  String get downloadNotificationCompleted => '완료';
+
+  @override
+  String get downloadNotificationFailed => '다운로드 실패';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '전체화면 동영상 스와이프 전환 끄기';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => '다른 게시물로 실수로 넘어가는 것을 방지합니다';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '좌우로 스와이프하여 게시물을 전환합니다';
+
+  @override
+  String get videoLockTooltip => '동영상 제어 잠금';
+
+  @override
+  String get videoUnlockTooltip => '동영상 제어 잠금 해제';
 }

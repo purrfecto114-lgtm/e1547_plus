@@ -100,3 +100,23 @@ extension Updating on Follow {
     return updated.withTimestamp();
   }
 }
+
+/// Synchronous category bucket for subscription management (issue #5).
+///
+/// The local follows table does not store e621's tag category metadata
+/// (artist vs general), so single tags are grouped separately from pool
+/// series and multi-token/metatag queries without requiring a DB migration.
+enum FollowCategory { all, pool, single, query }
+
+final RegExp _poolFollowPattern = RegExp(r'^pool:\d+$');
+
+extension FollowCategorization on Follow {
+  /// Whether this follow tracks a specific pool/comic series (`pool:<id>`).
+  bool get isPool => _poolFollowPattern.hasMatch(tags.trim());
+
+  /// Classifies this follow into its tab bucket for quick browsing.
+  FollowCategory get followCategory {
+    if (isPool) return FollowCategory.pool;
+    return isSingle ? FollowCategory.single : FollowCategory.query;
+  }
+}

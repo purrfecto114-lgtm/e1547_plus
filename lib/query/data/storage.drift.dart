@@ -219,6 +219,7 @@ typedef $$QueryStorageTableTableProcessedTableManager =
       i2.QueryStorageTableData,
       i0.PrefetchHooks Function()
     >;
+
 mixin $QueryStorageRepositoryMixin
     on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$QueryStorageTableTable get queryStorageTable => i3.ReadDatabaseContainer(
@@ -613,3 +614,12 @@ class QueryStorageTableDataCompanion
         .toString();
   }
 }
+
+i0.Index get queryStorageCreatedAt => i0.Index(
+  'query_storage_created_at',
+  'CREATE INDEX query_storage_created_at ON query_storage_table (created_at)',
+);
+i0.Index get queryStorageExpiresAt => i0.Index(
+  'query_storage_expires_at',
+  'CREATE INDEX query_storage_expires_at ON query_storage_table (expires_at)',
+);

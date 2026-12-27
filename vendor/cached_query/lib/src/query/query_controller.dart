@@ -109,12 +109,23 @@ final class QueryController<T> {
   Timer? _deleteQueryTimer;
   Future<void>? _f;
 
+  /// Whether an invalidation arrived while a fetch was in flight.
+  ///
+  /// A trip that started before the mark must not clear it on
+  /// completion — the mark names data the trip never fetched — so a
+  /// mark made mid-trip survives this completion and the next fetch
+  /// answers it.
+  bool _staleDuringTrip = false;
+
   Future<void>? get _currentFuture => _f;
 
   set _currentFuture(Future<void>? future) {
     _f = future?.whenComplete(() {
       _currentFuture = null;
-      _invalidated = false;
+      if (!_staleDuringTrip) {
+        _invalidated = false;
+      }
+      _staleDuringTrip = false;
     });
   }
 
@@ -167,6 +178,9 @@ final class QueryController<T> {
 
   void markAsStale() {
     _invalidated = true;
+    if (_currentFuture != null) {
+      _staleDuringTrip = true;
+    }
   }
 
   Future<void> invalidate({
@@ -176,7 +190,18 @@ final class QueryController<T> {
   }) async {
     markAsStale();
     if ((isActive && refetchActive) || refetchInactive) {
-      return fetch(options: options);
+      // Joining a trip in flight waits for data the mark postdates:
+      // the trip cannot answer it, and a joined trip no longer clears
+      // the flag on its own — so a flag that survives the wait names a
+      // round trip still owed, and this fetch runs it. (A mark landing
+      // on an idle query rides the ordinary fetch below, and a second
+      // invalidation during that fetch marks its own trip the same
+      // way.)
+      await fetch(options: options);
+      if (_invalidated) {
+        return fetch(options: options);
+      }
+      return Future.value();
     }
 
     return Future.value();

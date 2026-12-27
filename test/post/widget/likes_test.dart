@@ -84,6 +84,28 @@ void main() {
     expect(colorOf(tester, Icons.arrow_upward), isNotNull);
   });
 
+  displayTest('a detail favorite is beside the vote controls', (tester) async {
+    // LikeDisplay also carries the favorite-count icon, so the tap
+    // targets the button's heart specifically.
+    await tester.pumpWidget(
+      env.app(Scaffold(body: LikeDisplay(post: samplePost(id: 1000)))),
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FavoriteButton),
+        matching: find.byIcon(Icons.favorite),
+      ),
+    );
+    await env.settle(tester);
+
+    expect(
+      env.fake.requests
+          .where((e) => e.path == '/favorites.json' && e.method == 'POST')
+          .map((e) => e.query['post_id']),
+      ['1000'],
+    );
+  });
+
   displayTest('a downvote the site accepts lands and shows', (tester) async {
     await tapOn(
       tester,

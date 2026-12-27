@@ -77,15 +77,15 @@ enum ThumbnailQuality {
   high;
 
   double get factor => switch (this) {
-    ThumbnailQuality.low => 1,
-    ThumbnailQuality.medium => 2,
+    ThumbnailQuality.low => 0.75,
+    ThumbnailQuality.medium => 1.5,
     ThumbnailQuality.high => 3,
   };
 
   int get cap => switch (this) {
-    ThumbnailQuality.low => 540,
-    ThumbnailQuality.medium => 1080,
-    ThumbnailQuality.high => 1620,
+    ThumbnailQuality.low => 320,
+    ThumbnailQuality.medium => 850,
+    ThumbnailQuality.high => 2048,
   };
 
   /// Localized display name for pickers.

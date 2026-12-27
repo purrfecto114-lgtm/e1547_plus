@@ -22,6 +22,23 @@ Widget aboutIcon(FaIconData icon, {bool compact = false}) => SizedBox(
   child: Center(child: FaIcon(icon, size: compact ? 20 : 22)),
 );
 
+/// Re-runs the about page's own queries and reports their outcomes:
+/// a null return tells the header nothing, so an offline refresh
+/// completed as if it had succeeded. The queries' own outcomes are the
+/// refresh's outcome.
+Future<bool> _revalidateAll({
+  Query<List<AppVersion>>? versions,
+  Query<List<Donor>>? bundledDonors,
+  Query<List<Donor>>? donors,
+}) async {
+  final results = await Future.wait([
+    ?versions?.revalidate(),
+    ?bundledDonors?.revalidate(),
+    ?donors?.revalidate(),
+  ]);
+  return results.every((success) => success);
+}
+
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
@@ -39,16 +56,18 @@ class AboutPage extends StatelessWidget {
       body: LimitedWidthLayout.builder(
         builder: (context) => PullToRefresh(
           onRefresh: () async {
-            final results = await Future.wait([
-              ?versions?.revalidate(),
-              ?bundledDonors?.revalidate(),
-              ?donors?.revalidate(),
-            ]);
-            // The verdict must leave this callback: a null return tells
-            // the header nothing, so an offline refresh completed as if
-            // it had succeeded. The queries' own outcomes are the
-            // refresh's outcome.
-            return results.every((success) => success);
+            // The pull is an explicit ask: the debug guard's silent
+            // skip must not read as a completed check.
+            explicitVersionCheck.value = true;
+            try {
+              return await _revalidateAll(
+                versions: versions,
+                bundledDonors: bundledDonors,
+                donors: donors,
+              );
+            } finally {
+              explicitVersionCheck.value = false;
+            }
           },
           child: ListView(
             padding: LimitedWidthLayout.of(context).padding,
@@ -154,7 +173,33 @@ class AboutLogo extends StatelessWidget {
                 style: const TextStyle(fontSize: 22),
               ),
             ),
-            Text(appInfo.version, style: const TextStyle(fontSize: 16)),
+            // Tapping the version opens a diagnostics page with system and
+            // app parameters for bug reports, plus a quick copy button.
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const DiagnosticsPage(),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Balance the trailing chevron (4 + 18) so the version
+                    // label stays optically centered beneath the app name.
+                    const SizedBox(width: 22),
+                    Text(appInfo.version, style: const TextStyle(fontSize: 16)),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right, size: 18),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -183,19 +228,24 @@ class AboutExperimental extends StatelessWidget {
   }
 }
 
-class AboutVersion extends StatelessWidget {
+class AboutVersion extends StatefulWidget {
   const AboutVersion({super.key, required this.newVersions});
 
   final Query<List<AppVersion>>? newVersions;
 
   @override
-  Widget build(BuildContext context) {
-    void openGithub() {
-      AppInfoClient? updater = context.read<AppInfoClient?>();
-      if (updater == null) return;
-      launch(updater.latestReleaseUrl());
-    }
+  State<AboutVersion> createState() => _AboutVersionState();
+}
 
+class _AboutVersionState extends State<AboutVersion> {
+  void openGithub() {
+    AppInfoClient? updater = context.read<AppInfoClient?>();
+    if (updater == null) return;
+    launch(updater.latestReleaseUrl());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     Widget changesDialog(
       BuildContext dialogContext,
       List<AppVersion> versions,
@@ -231,6 +281,29 @@ class AboutVersion extends StatelessWidget {
                       ],
                     )
                     .reduce((a, b) => [...a, ...b]),
+                // The package's size names what the download button
+                // costs: the universal apk is twice the arm64 one, and
+                // a reader on a metered connection deserves to know
+                // before the button starts spending it.
+                Builder(
+                  builder: (context) {
+                    final installer = UpdateInstaller();
+                    final asset = installer.pickAsset(versions.first.assets);
+                    installer.dispose();
+                    if (asset == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        AppLocalizations.of(
+                          dialogContext,
+                        ).updaterDownloadSize(formatByteSize(asset.size)),
+                        style: TextStyle(
+                          color: dimTextColor(dialogContext, 0.5),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -241,7 +314,30 @@ class AboutVersion extends StatelessWidget {
             child: Text(AppLocalizations.of(dialogContext).actionCancel),
           ),
           TextButton(
-            onPressed: openGithub,
+            onPressed: () {
+              final installer = UpdateInstaller();
+              final asset = installer.pickAsset(versions.first.assets);
+              if (!installer.canInstallInApp ||
+                  asset == null ||
+                  asset.digest?.isNotEmpty != true ||
+                  asset.url.isEmpty ||
+                  asset.size <= 0) {
+                installer.dispose();
+                openGithub();
+                return;
+              }
+              // The page's context outlives this dialog; the dialog's
+              // own context dies with the pop below, and opening the
+              // next dialog through it races the route's teardown.
+              final pageContext = context;
+              popDialog(dialogContext);
+              showDialog(
+                context: pageContext,
+                barrierDismissible: false,
+                builder: (_) =>
+                    UpdateFlowDialog(installer: installer, asset: asset),
+              );
+            },
             child: Text(AppLocalizations.of(dialogContext).actionDownload),
           ),
         ],
@@ -257,11 +353,30 @@ class AboutVersion extends StatelessWidget {
         message = AppLocalizations.of(context).updaterFetching;
         icon = aboutIcon(FontAwesomeIcons.clockRotateLeft);
       } else if (data == null) {
+        // A failed check stays on its own tile: the reader taps again
+        // to retry, and only the tile's own subtitle explains the
+        // failure — jumping straight to the browser hides whether the
+        // next attempt would have worked.
         message = AppLocalizations.of(context).updaterCheckFailed;
-        onTap = openGithub;
+        onTap = () async {
+          explicitVersionCheck.value = true;
+          try {
+            await widget.newVersions?.revalidate();
+          } finally {
+            explicitVersionCheck.value = false;
+          }
+        };
         icon = aboutIcon(FontAwesomeIcons.circleExclamation);
       } else if (data.isEmpty) {
         message = AppLocalizations.of(context).updaterNewest;
+        onTap = () async {
+          explicitVersionCheck.value = true;
+          try {
+            await widget.newVersions?.revalidate();
+          } finally {
+            explicitVersionCheck.value = false;
+          }
+        };
         icon = aboutIcon(FontAwesomeIcons.clockRotateLeft);
       } else {
         message = AppLocalizations.of(
@@ -305,7 +420,7 @@ class AboutVersion extends StatelessWidget {
       );
     }
 
-    final query = newVersions;
+    final query = widget.newVersions;
     if (query == null) return tile(null);
     return QueryBuilder(query: query, builder: (context, state) => tile(state));
   }
@@ -538,4 +653,317 @@ List<Widget> _changelogEntries(BuildContext context, AppVersion release) {
         ),
       ),
   ];
+}
+
+/// Walks an in-app update from download to install.
+///
+/// Shows the download progress, reports a failed or tampered download
+/// (the sha256 never matches what GitHub served), and hands the
+/// verified file to the platform install flow when the user presses
+/// install. iOS and store installs never reach this dialog — their
+/// update button keeps opening the browser or the store page.
+class UpdateFlowDialog extends StatefulWidget {
+  const UpdateFlowDialog({
+    super.key,
+    required this.installer,
+    required this.asset,
+  });
+
+  final UpdateInstaller installer;
+  final AppAsset asset;
+
+  @override
+  State<UpdateFlowDialog> createState() => _UpdateFlowDialogState();
+}
+
+class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
+  double? _progress;
+  int _received = 0;
+  int _speed = 0;
+  String? _error;
+  String? _errorDetail;
+  String? _downloaded;
+  bool _installing = false;
+
+  /// Whether the error on screen came from the install step, not the
+  /// download: the downloaded file survives an install failure, so
+  /// that state offers a retry of the install itself alongside the
+  /// plain re-download, whose first act is deleting the file.
+  bool _installFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _download();
+  }
+
+  @override
+  void dispose() {
+    // The dialog owns its installer: the dio it holds must not
+    // outlive the route it was built for.
+    widget.installer.dispose();
+    super.dispose();
+  }
+
+  /// Maps an exception of the download or install path onto a message
+  /// a reader can act on, with the technical detail kept for the
+  /// tooltip.
+  ///
+  /// The raw errors name their cause in English developer terms
+  /// ("the asset digest does not match"); the interface speaks the
+  /// reader's language and says what to do about it.
+  (String, String?) _describeError(Object error) {
+    final l10n = AppLocalizations.of(context);
+    switch (error) {
+      case UpdateDownloadException _:
+        if (error.message.contains('digest')) {
+          return (l10n.updaterErrorDigest, null);
+        }
+        return (l10n.updaterErrorDownload, error.message);
+      case InstallException _:
+        final detail = error.cause?.toString();
+        // The android channel's codes name what the platform refused;
+        // the platform's own exception carries them.
+        if (detail?.contains('signature_mismatch') ?? false) {
+          return (l10n.updaterErrorSignature, null);
+        }
+        if (detail?.contains('no_installer') ?? false) {
+          return (l10n.updaterErrorNoInstaller, null);
+        }
+        if (detail?.contains('file_missing') ?? false) {
+          return (l10n.updaterErrorFileMissing, null);
+        }
+        return (l10n.updaterErrorInstall, detail ?? error.message);
+      default:
+        return (l10n.updaterErrorNetwork, error.toString());
+    }
+  }
+
+  Future<void> _download() async {
+    setState(() {
+      _error = null;
+      _errorDetail = null;
+      _downloaded = null;
+      _progress = null;
+      _received = 0;
+      _speed = 0;
+    });
+    var windowStart = DateTime.now();
+    var windowReceived = 0;
+    try {
+      // The install may have died half-done last time and left the
+      // verified file on disk. When its bytes still prove themselves,
+      // the expensive part — the download — is already paid for.
+      final reused = await widget.installer.reuseExisting(widget.asset);
+      if (reused != null) {
+        if (mounted) setState(() => _downloaded = reused);
+        return;
+      }
+      final path = await widget.installer.download(widget.asset, (
+        received,
+        total,
+      ) {
+        if (!mounted || total <= 0) return;
+        // The speed rides a one-second window: a per-chunk division
+        // jumps with every packet, and a whole-download average says
+        // nothing about a connection that just recovered.
+        final now = DateTime.now();
+        if (now.difference(windowStart).inMilliseconds >= 1000) {
+          setState(() {
+            _speed =
+                ((received - windowReceived) *
+                        1000 /
+                        now.difference(windowStart).inMilliseconds)
+                    .round();
+          });
+          windowStart = now;
+          windowReceived = received;
+        }
+        setState(() {
+          // Show completion only after the installer has verified the file.
+          _progress = (received / total).clamp(0.0, 0.99);
+          _received = received;
+        });
+      });
+      if (mounted) setState(() => _downloaded = path);
+    } on Object catch (e) {
+      if (mounted) {
+        final (message, detail) = _describeError(e);
+        setState(() {
+          _error = message;
+          _errorDetail = detail;
+        });
+      }
+    }
+  }
+
+  Future<void> _install() async {
+    setState(() {
+      _installFailed = false;
+      _installing = true;
+    });
+    try {
+      // The install handoff is where an update can die half-done: the
+      // system installer is its own surface the user can dismiss. The
+      // record is what lets the app notice, remind and offer the
+      // install again without touching the network.
+      context.read<Settings>().pendingInstall.value = PendingInstall(
+        path: _downloaded!,
+        build: int.parse(AppInfo.instance.buildNumber),
+        digest: widget.asset.digest,
+        size: widget.asset.size,
+      ).encode();
+      await widget.installer.install(_downloaded!);
+      // The platform flow took over: android shows its own package
+      // installer, the desktop its own handler. The dialog says so
+      // and closes on its own — a dialog that sits silent while the
+      // system installer waits behind it reads as if nothing happened.
+      if (mounted) {
+        final messenger = ScaffoldMessenger.of(context);
+        final l10n = AppLocalizations.of(context);
+        popDialog(context);
+        messenger.clearSnackBars();
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.updaterInstallHandedOver)),
+        );
+      }
+    } on Object catch (e) {
+      if (mounted) {
+        // The platform refused the file: a record left behind would
+        // re-offer the same refusal on every resume. The dialog's own
+        // error state offers its retry, which re-proves the download.
+        context.read<Settings>().pendingInstall.value = null;
+        final (message, detail) = _describeError(e);
+        setState(() {
+          _installing = false;
+          _installFailed = true;
+          _error = message;
+          _errorDetail = detail;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.updaterDownloadTitle),
+      content: SingleChildScrollView(
+        // A network error's technical detail can run lines long; the
+        // dialog scrolls instead of stretching past the screen.
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_error != null) ...[
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              if (_errorDetail != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    _errorDetail!,
+                    style: TextStyle(
+                      color: dimTextColor(context, 0.5),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ] else if (_installing) ...[
+              // The installer hands over to the system flow, which the
+              // app cannot observe: an indeterminate line is the honest
+              // signal that the app is doing its part and the rest is
+              // out of its hands.
+              Text(l10n.updaterInstalling),
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(minHeight: 6, color: primarySwatch),
+            ] else if (_downloaded != null) ...[
+              Text(l10n.updaterDownloadDone),
+            ] else ...[
+              Text(l10n.updaterDownloading),
+              const SizedBox(height: 12),
+              // The bar wears the brand amber on a track the theme's
+              // own surface keeps visible: on the dark themes the
+              // material default paired the amber with a track so
+              // close to the dialog behind it that the line read as
+              // one grey smear, and a reader on a metered connection
+              // could not tell 30% from 80%.
+              LinearProgressIndicator(
+                value: _progress,
+                minHeight: 6,
+                color: primarySwatch,
+                backgroundColor: dimTextColor(context, 0.2),
+              ),
+              const SizedBox(height: 8),
+              // A bare percentage hides what it costs: the received
+              // count against the asset's size, and the speed the
+              // connection is actually giving, tell a reader whether
+              // the bar is minutes or seconds from done. The count and
+              // the speed sit on their own lines: one long run wraps
+              // at the widest word on a scaled font and pushed the
+              // cancel row far below the bar, which read as the dialog
+              // coming apart.
+              if (_progress == null)
+                Text(
+                  l10n.updaterDownloadConnecting,
+                  style: TextStyle(color: dimTextColor(context, 0.5)),
+                )
+              else ...[
+                // The count line rides the count-only key: a single
+                // run holding bytes, total and percent wrapped at the
+                // widest word on a scaled font and pushed the cancel
+                // row far below the bar, which read as the dialog
+                // coming apart. The speed sits on its own short line
+                // under it.
+                Text(
+                  l10n.updaterDownloadCount(
+                    formatByteSize(_received),
+                    formatByteSize(widget.asset.size),
+                    '${(_progress! * 100).floor()}%',
+                  ),
+                  style: TextStyle(color: dimTextColor(context, 0.5)),
+                ),
+                Text(
+                  '${_speed > 0 ? formatByteSize(_speed) : '—'}/s',
+                  style: TextStyle(color: dimTextColor(context, 0.5)),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _installing ? null : () => popDialog(context),
+          child: Text(l10n.actionCancel),
+        ),
+        if (_error != null && !_installFailed)
+          TextButton(
+            onPressed: _installing ? null : _download,
+            child: Text(l10n.updaterDownloadRetry),
+          ),
+        // An install failure keeps the file: the install itself can be
+        // retried where it failed, and the re-download that throws the
+        // bytes away sits next to it as the second choice.
+        if (_error != null && _installFailed) ...[
+          TextButton(
+            onPressed: _installing ? null : _install,
+            child: Text(l10n.updaterInstallRetry),
+          ),
+          TextButton(
+            onPressed: _installing ? null : _download,
+            child: Text(l10n.updaterDownloadRetry),
+          ),
+        ],
+        if (_downloaded != null && _error == null)
+          TextButton(
+            onPressed: _installing ? null : _install,
+            child: Text(l10n.updaterInstallAction),
+          ),
+      ],
+    );
+  }
 }

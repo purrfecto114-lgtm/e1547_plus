@@ -36,15 +36,13 @@ void main() {
             value: pending ?? watcher,
           ),
         ],
-        child: MaterialApp(
+        child: const MaterialApp(
           locale: Locale('zh'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           // The probe's auto prompt reports plugin failures through the
           // messenger, which needs a scaffold like the real lock sits in.
-          home: Scaffold(
-            body: LockScreen(child: Text('unlocked content')),
-          ),
+          home: Scaffold(body: LockScreen(child: Text('unlocked content'))),
         ),
       ),
     );
@@ -69,6 +67,50 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(seconds: 2));
   }
+
+  testWidgets('the lock closes the dialogs and toasts it finds open', (
+    tester,
+  ) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [Provider<Settings>.value(value: settings)],
+        child: MaterialApp(
+          navigatorKey: navigatorKey,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: TextButton(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('stale toast')),
+                    );
+                    showDialog(
+                      context: context,
+                      builder: (context) =>
+                          const AlertDialog(title: Text('stale dialog')),
+                    );
+                  },
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('stale dialog'), findsOneWidget);
+    expect(find.text('stale toast'), findsOneWidget);
+
+    dismissTransientPrompts(navigatorKey, tester.element(find.text('open')));
+    await tester.pumpAndSettle();
+    expect(find.text('stale dialog'), findsNothing);
+    expect(find.text('stale toast'), findsNothing);
+  });
 
   testWidgets('consecutive failures feed the persisted backoff', (
     tester,
@@ -343,7 +385,7 @@ void main() {
         return false;
       }
 
-      await pumpPad(tester, verify: verdict, autoBiometrics: false);
+      await pumpPad(tester, verify: verdict);
 
       // The cold-start availability probe answers after the first frame;
       // the rebuild that carries the ready flag must re-prompt through
@@ -380,7 +422,7 @@ void main() {
         return false;
       }
 
-      await pumpPad(tester, verify: verdict, autoBiometrics: false);
+      await pumpPad(tester, verify: verdict);
 
       await tapKey(tester, '1');
       // The sensor turns ready mid entry: the prompt stands down instead

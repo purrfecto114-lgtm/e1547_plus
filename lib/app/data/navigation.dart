@@ -61,7 +61,9 @@ final List<RouterDrawerDestination> rootDestintations = [
   NamedRouterDrawerDestination(
     path: '/subscriptions',
     name: 'Subscriptions',
-    icon: const Icon(Icons.person_add),
+    // The dot stays lit while any follow has unseen posts — the same
+    // verdict the drawer button on the home page carries.
+    icon: const FollowUnseenDot(child: Icon(Icons.person_add)),
     builder: (context) => const FollowsSubscriptionsPage(),
     unique: true,
     group: _drawerFollowsGroup,
@@ -71,6 +73,14 @@ final List<RouterDrawerDestination> rootDestintations = [
     name: 'Bookmarks',
     icon: const Icon(Icons.bookmark),
     builder: (context) => const FollowsBookmarkPage(),
+    unique: true,
+    group: _drawerFollowsGroup,
+  ),
+  NamedRouterDrawerDestination(
+    path: '/upload',
+    name: 'Upload',
+    icon: const Icon(Icons.upload),
+    builder: (context) => const PostUploadPage(),
     unique: true,
     group: _drawerFollowsGroup,
   ),

@@ -1,0 +1,8 @@
+fixed:
+- the in-app update no longer sticks at 100%: a download whose connection drops its close event now finishes the moment its last byte arrives, the digest check still the arbiter of what installs
+- the update dialog's progress bar wears the brand amber on a track the dark themes keep visible
+- a failed refresh after a search reached its end no longer shows a "load failed" footer whose retry never worked
+- a simplified-chinese reader's translations come back simplified: the bundled engine's bare zh left the script to the server, which answered traditional
+- translations no longer show html escapes where the character belonged (it&apos;s reads as it's)
+added:
+- a comment longer than the engine's byte limit is translated in segments and joined back into one answer

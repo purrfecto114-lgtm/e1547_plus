@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
@@ -22,6 +24,7 @@ class DText extends StatefulWidget {
     this.textAlign = TextAlign.start,
     this.softWrap = true,
     this.translate = true,
+    this.translationCategory = TranslationCategory.description,
   });
 
   final TextStyle? style;
@@ -37,6 +40,15 @@ class DText extends StatefulWidget {
   /// translating that would rewrite what they are typing. They pass
   /// false; the read-only content passes true.
   final bool translate;
+
+  /// Which part of the page this text belongs to.
+  ///
+  /// The page's toggle menu offers each part its own switch, and a
+  /// part switched off renders its originals whatever the page's main
+  /// switch says. The comment sections pass [TranslationCategory.comment]
+  /// so their readers can keep the descriptions translated while the
+  /// comments stay as they were written.
+  final TranslationCategory translationCategory;
 
   @override
   State<DText> createState() => _DTextState();
@@ -54,13 +66,31 @@ class _DTextState extends State<DText> {
   /// original otherwise.
   ///
   /// The editors opt out through [DText.translate], so what the user
-  /// is typing is never rewritten.
+  /// is typing is never rewritten. A page that shows the original
+  /// wins over every translation as well: the reader flipped the
+  /// page's own switch, so the source stays.
   String get _value {
     if (!widget.translate) return widget.value;
     // watch() registers the dependency the scope needs to rebuild this
     // widget when a translation arrives. It is legal here because the
     // getter runs from build().
+    final page = TranslationPageScope.watch(context);
+    if (page?.forcedOriginal ?? false) {
+      return widget.value;
+    }
     final TranslationController? controller = TranslationScope.watch(context);
+    if (page != null) {
+      if (!page.categoryEnabled(widget.translationCategory)) {
+        return widget.value;
+      }
+    } else if (!(controller != null &&
+        controller.enabled &&
+        controller.categoryEnabledByDefault(widget.translationCategory))) {
+      // No page of its own: the global switch gates the text, and
+      // the settings' defaults name the parts it translates — the
+      // same verdict the page-scoped texts follow one scope above.
+      return widget.value;
+    }
     return controller?.translated(widget.value) ?? widget.value;
   }
 
@@ -98,6 +128,22 @@ class _DTextState extends State<DText> {
 
   @override
   Widget build(BuildContext context) {
+    // The text registers itself: every read-only DText — a
+    // description, a comment, a wiki page — joins the switch it sits
+    // under, a page's own one where there is one, the global one
+    // otherwise. The editors' DTexts never reach this: they pass
+    // translate: false, and what the user is typing is never asked
+    // about.
+    if (widget.translate) {
+      // The page's own switch answers for a DText under it, the
+      // global one for a DText on its own route.
+      final page = TranslationPageScope.read(context);
+      final controller = TranslationScope.read(context);
+      final holder = page != null ? page.addTexts : controller?.addTexts;
+      if (holder != null) {
+        unawaited(holder([widget.value]));
+      }
+    }
     // A translation arriving does not change widget.value, so the
     // update path does not run; the scope's notification rebuilds this
     // widget, and the value is compared here.

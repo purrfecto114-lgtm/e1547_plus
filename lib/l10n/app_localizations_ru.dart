@@ -32,6 +32,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionCancel => 'ОТМЕНА';
 
   @override
+  String get actionContinue => 'Продолжить';
+
+  @override
   String get actionOk => 'ОК';
 
   @override
@@ -120,6 +123,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get navHot => 'Популярное';
 
   @override
+  String get navRecommended => 'Рекомендации';
+
+  @override
   String get navSearch => 'Поиск';
 
   @override
@@ -162,12 +168,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sectionUser => 'Пользователь';
 
   @override
-  String get sectionAppearance => 'Оформление';
-
-  @override
-  String get sectionInteractions => 'Взаимодействие';
-
-  @override
   String get sectionSecurity => 'Безопасность';
 
   @override
@@ -178,6 +178,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsBlacklist => 'Чёрный список';
+
+  @override
+  String get blacklistEnable => 'Включить чёрный список';
+
+  @override
+  String get blacklistEnableHint =>
+      'Когда выключено, чёрный список не скрывает ничего';
+
+  @override
+  String get updaterPendingTitle => 'Загруженное обновление ещё не установлено';
+
+  @override
+  String get updaterPendingAction => 'Установить';
+
+  @override
+  String get translationQuotaExhausted =>
+      'Дневная квота движка перевода исчерпана. Она восстановится сама, или выберите другой движок.';
 
   @override
   String tagsBlocked(num count) {
@@ -280,6 +297,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsPostInfo => 'Информация о постах';
 
   @override
+  String get settingsEyeCare => 'Напоминание об отдыхе для глаз';
+
+  @override
+  String get settingsEyeCareSubtitle => 'Раз в 20 минут мигает тёмной маской';
+
+  @override
+  String get settingsRotateVideos => 'Поворачивать видео по их формату';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Горизонтальное видео поворачивает экран при полноэкранном воспроизведении';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Видео воспроизводится в ориентации устройства';
+
+  @override
   String get postInfoShown => 'информация на плитках';
 
   @override
@@ -295,6 +329,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationEnabled => 'Переводить посты и комментарии';
 
   @override
+  String get translationDisclaimer =>
+      'Переводы созданы машиной и могут быть неточными или неестественными. Они не заменяют оригинальный текст.';
+
+  @override
   String get translationEnabledHint =>
       'Показывать описание и комментарии на языке приложения';
 
@@ -308,6 +346,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationServiceCustom => 'Свой движок (совместим с OpenAI)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceMyMemory => 'MyMemory (бесплатно)';
+
+  @override
+  String get translationContactEmail => 'Контактный e-mail (необязательно)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      'Анонимное использование ограничено 5000 символами в день; e-mail поднимает лимит до 50000';
+
+  @override
+  String get translationServiceGlm => 'GLM (бесплатно)';
+
+  @override
+  String get translationTranslatePost => 'Перевести этот пост';
+
+  @override
+  String get translationShowOriginal => 'Показать оригинал';
+
+  @override
   String get translationEndpoint => 'Эндпоинт';
 
   @override
@@ -315,6 +384,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get translationApiKey => 'Ключ API';
+
+  @override
+  String get translationCategoryDescription => 'Описания';
+
+  @override
+  String get translationCategoryComment => 'Комментарии';
+
+  @override
+  String get translationCategoryLabel => 'Метки тегов';
+
+  @override
+  String get translationGlmKeyHint =>
+      'Бесплатный ключ аккаунта Zhipu — регистрация на open.bigmodel.cn';
+
+  @override
+  String get menuSeeAll => 'Показать все';
+
+  @override
+  String get translationApiKeyOptional => 'API-ключ (необязательно)';
+
+  @override
+  String get translationRegion => 'Регион';
 
   @override
   String get translationFailed => 'Не удалось перевести';
@@ -333,6 +424,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translationImportEmpty => 'В файле не было читаемых описаний.';
 
   @override
+  String get translationImportTooLarge => 'Файл слишком большой для импорта';
+
+  @override
   String translationImportDone(int count) {
     return 'Импортировано описаний: $count.';
   }
@@ -341,20 +435,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsCacheSize => 'Размер кэша';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      '«Автоматически» хранит 256 МБ на телефонах и 1 ГБ на компьютерах. При уменьшении лимита лишние записи освобождаются сразу.';
+      'По умолчанию: 256 MiB на телефонах и планшетах, 1 GiB на компьютерах. Выберите размер ниже, чтобы настроить его вручную; уменьшение лимита сразу освобождает лишние записи.';
 
   @override
   String get settingsClearCache => 'Очистить кэш';
@@ -385,6 +479,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get videoWithSound => 'со звуком';
+
+  @override
+  String get videoSilent => 'без звука';
 
   @override
   String videoSeekSeconds(Object seconds) {
@@ -425,6 +522,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get videoQuality => 'Качество видео';
+
+  @override
+  String get videoSpeed => 'Скорость воспроизведения';
+
+  @override
+  String get videoPlayback => 'Скорость и качество воспроизведения';
 
   @override
   String get settingsSecureDisplay => 'Защита экрана';
@@ -605,6 +708,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updaterNewerHeader => 'Доступна новая версия: ';
 
   @override
+  String get updaterInstallAction => 'Установить';
+
+  @override
+  String get updaterInstallRetry => 'Повторить установку';
+
+  @override
+  String get updaterDownloadDone => 'Загрузка проверена. Установить сейчас?';
+
+  @override
+  String get updaterDownloading => 'Загрузка новой версии…';
+
+  @override
+  String get updaterDownloadTitle => 'Загрузка обновления';
+
+  @override
   String get aboutExperimentalPlatform => 'Экспериментальная платформа';
 
   @override
@@ -686,10 +804,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Текущая база данных будет заменена.\nВсе данные будут потеряны. Это действие нельзя отменить!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'В экспортируемом файле не будет ваших логинов и API-ключей.\nВсе остальные данные, включая аккаунты, сайты, историю, подписки и задачи, будут сохранены.';
-
-  @override
   String get databaseImportNewerFile =>
       'Этот файл создан более новой версией приложения и не может быть импортирован.';
 
@@ -725,15 +839,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get orderId => 'по порядку ID';
-
-  @override
-  String get postStateDeleted => 'удалён';
-
-  @override
-  String get postStateUnsupported => 'не поддерживается';
-
-  @override
-  String get postStateUnavailable => 'недоступен';
 
   @override
   String get menuShare => 'Поделиться';
@@ -791,6 +896,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get actionSubtract => 'Исключить';
+
+  @override
+  String get upvoted => 'вы проголосовали за этот пост';
+
+  @override
+  String get favorited => 'вы добавили этот пост в избранное';
+
+  @override
+  String get tileFollowedArtist => 'Отслеживаемый художник';
 
   @override
   String selectionPost(num id) {
@@ -851,18 +965,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get postDeletedOverlay => 'Пост удалён';
+  String get loginRequiredVote => 'Вы должны войти, чтобы голосовать!';
 
   @override
-  String get postUnavailableOverlay => 'Пост недоступен';
-
-  @override
-  String get postBlacklistedOverlay => 'Пост в чёрном списке';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return 'Файлы $ext не поддерживаются';
-  }
+  String get loginRequiredFavorite =>
+      'Вы должны войти, чтобы добавлять в избранное!';
 
   @override
   String get loginRequiredEdit =>
@@ -903,6 +1010,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get denylistEntryDeleted => 'Запись чёрного списка удалена';
+
+  @override
+  String get denylistPresetAi => 'Заблокировать ИИ-контент';
+
+  @override
+  String get denylistPresetAiAdded => 'ИИ-контент заблокирован';
+
+  @override
+  String get denylistPresetAiExisting => 'В чёрном списке уже есть ИИ-теги';
 
   @override
   String get blacklistEmpty => 'Ваш чёрный список пуст';
@@ -1206,12 +1322,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get replyOrder => 'Порядок ответов';
 
   @override
-  String get noReplies => 'Нет ответов';
-
-  @override
-  String get failedToLoadReplies => 'Не удалось загрузить ответы';
-
-  @override
   String replyTitle(num id) {
     return 'Ответ #$id';
   }
@@ -1317,6 +1427,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wikiInfoNo => 'нет';
 
   @override
+  String get userSectionAbout => 'Обзор';
+
+  @override
+  String get userSectionInfo => 'Информация';
+
+  @override
   String userTitle(String idOrName) {
     return 'Пользователь $idOrName';
   }
@@ -1326,13 +1442,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get userNotFound => 'Пользователь не найден';
-
-  @override
-  String get userUploads => 'Загрузки';
-
-  @override
-  String get userLoginRequiredReport =>
-      'Чтобы жаловаться на пользователей, необходимо войти!';
 
   @override
   String get userComission => 'Коммишены';
@@ -1351,6 +1460,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get userEdits => 'правки';
+
+  @override
+  String get userStatus => 'статус';
+
+  @override
+  String get userPermissions => 'права';
+
+  @override
+  String get userFeedback => 'отзывы';
+
+  @override
+  String get userUploadSlots => 'слоты загрузки';
+
+  @override
+  String get userUploadKarma => 'карма загрузок';
+
+  @override
+  String get userNoteEdits => 'правки заметок';
+
+  @override
+  String get userWikiEdits => 'правки вики';
+
+  @override
+  String get userArtistEdits => 'правки артистов';
+
+  @override
+  String get userPoolEdits => 'правки пулов';
 
   @override
   String get userFavorites => 'избранное';
@@ -1541,6 +1677,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get identityHostHint =>
       'Сайт, на котором находятся ваш аккаунт и посты.';
+
+  @override
+  String get identityInsecureHostBody =>
+      'Этот адрес использует http://, поэтому имя пользователя и ключ API идут по сети без шифрования. Любой в той же сети сможет их прочитать. Продолжайте только в доверенных сетях.';
+
+  @override
+  String get identityInsecureHostTitle => 'Продолжить с незащищённым сайтом?';
 
   @override
   String get identitySignIn => 'Войти';
@@ -2383,6 +2526,31 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'Загрузка';
+
+  @override
+  String get taskTabLocal => 'Локально';
+
+  @override
+  String get taskGroupCanceled => 'Отменено';
+
+  @override
+  String get taskLocalEmpty =>
+      'Завершённые загрузки хранят здесь копию для быстрого доступа';
+
+  @override
+  String get taskLocalMissing => 'Файл в кэше больше не найден';
+
+  @override
+  String get taskClearLocal => 'Очистить локальный кэш';
+
+  @override
+  String get taskShareCache => 'Поделиться';
+
+  @override
+  String get taskDeleteCache => 'Удалить';
+
+  @override
   String get taskGroupActive => 'Активные';
 
   @override
@@ -2669,9 +2837,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get postUnavailable => 'Пост недоступен';
 
   @override
-  String get postBlacklisted => 'Пост в чёрном списке';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return 'Файлы $ext не поддерживаются';
   }
@@ -2749,5 +2914,687 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для данных входа нужен пароль шифрования';
 
   @override
+  String get databaseExportPasswordTooShort =>
+      'Пароль должен содержать минимум 4 символа';
+
+  @override
   String get poolsTitle => 'Пулы';
+
+  @override
+  String get translationTranslating => 'Перевод…';
+
+  @override
+  String get updaterInstalling => 'Запуск установщика…';
+
+  @override
+  String get updaterDownloadRetry => 'Повторить';
+
+  @override
+  String get updaterDownloadConnecting => 'Подключение…';
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received из $total ($percent)';
+  }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Размер загрузки: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'Системный установщик принял эстафету — завершите обновление там.';
+
+  @override
+  String get updaterErrorDigest =>
+      'Загрузка не совпадает с контрольной суммой. Она могла повредиться в пути — попробуйте ещё раз.';
+
+  @override
+  String get updaterErrorDownload => 'Не удалось скачать.';
+
+  @override
+  String get updaterErrorNetwork => 'Сеть не работает.';
+
+  @override
+  String get updaterErrorSignature =>
+      'Скачанный пакет подписан другим ключом и не может заменить это приложение.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'На этом устройстве нет установщика пакетов.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'Скачанный файл исчез. Скачайте его заново.';
+
+  @override
+  String get updaterErrorInstall => 'Не удалось установить.';
+
+  @override
+  String get sectionRecommendations => 'Рекомендации';
+
+  @override
+  String get sectionDisplay => 'Экран и язык';
+
+  @override
+  String get sectionMedia => 'Сетка и медиа';
+
+  @override
+  String get sectionInteractionsDownloads => 'Взаимодействия и загрузки';
+
+  @override
+  String get userUploads => 'Загрузки';
+
+  @override
+  String get loginRequiredReportUser =>
+      'Чтобы жаловаться на пользователей, необходимо войти!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user скрывает свои избранные';
+  }
+
+  @override
+  String get userSectionFavorites => 'Избранное';
+
+  @override
+  String get settingsClipboardLinkDetection =>
+      'Обнаружение ссылок в буфере обмена';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'При возвращении в приложение находить ссылки e621 в буфере обмена и предлагать их открыть';
+
+  @override
+  String get settingsClipboardLinkDetectionOff =>
+      'Обнаружение ссылок в буфере обмена отключено';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'Обнаружена ссылка: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'Заблокировать только этот пост ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return 'Заблокировать выбранные посты ($count)?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return 'Заблокировано постов: $count';
+  }
+
+  @override
+  String get blockSelectedPostsFailed =>
+      'Не удалось заблокировать выбранные посты';
+
+  @override
+  String get artistTagBlockTitle => 'Автоблокировка художников по тегу';
+
+  @override
+  String get artistTagBlockEnableTitle =>
+      'Включить автоблокировку художников по тегу';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      'Автоматически скрывать все посты художника, опубликовавшего любой из тегов-триггеров';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'Теги-триггеры';
+
+  @override
+  String get artistTagBlockTriggersSubtitle =>
+      'например ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'Добавить тег-триггер';
+
+  @override
+  String get artistTagBlockAddHint => 'Введите тег, например ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return 'Автоблокированные художники ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => 'Очистить нерабочие избранное';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle =>
+      'Найти и удалить удалённые или нерабочие избранное';
+
+  @override
+  String get cleanupScanFailed => 'Ошибка сканирования';
+
+  @override
+  String get cleanupScanningTitle => 'Сканирование избранного';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return 'Просканировано страниц: $pages, найдено нерабочих постов: $found...';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'Сканирование завершено';
+
+  @override
+  String get cleanupNoneFound =>
+      'Удалённых или нерабочих избранное не найдено.';
+
+  @override
+  String get cleanupConfirmTitle => 'Найдены нерабочие избранное';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return 'Найдено удалённых или нерабочих избранного: $count. Убрать их сейчас?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return 'Убрать ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return 'Убрано нерабочих избранного: $count';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '$count из них удалены и не могут быть снова добавлены в избранное.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return 'Проверены только последние $pages страниц.';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => 'Обратный отсчёт перерыва для глаз';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle =>
+      'Показывать время до следующего перерыва для глаз';
+
+  @override
+  String get settingsEyeCareInterval => 'Интервал напоминаний';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return 'Каждые $minutes мин';
+  }
+
+  @override
+  String get eyeCareCardTitle => 'Время дать глазам отдохнуть';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return 'Вы читаете уже $minutes мин. Посмотрите вдаль 20 секунд и мягко поморгайте.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => 'Напомнить через 5 мин';
+
+  @override
+  String get eyeCareCardDone => 'Понятно';
+
+  @override
+  String get postNoteTitle => 'Заметка';
+
+  @override
+  String get postNoteHint =>
+      'Добавить напоминание, заметку о баге или комментарий...';
+
+  @override
+  String get postNoteSave => 'Сохранить заметку';
+
+  @override
+  String get postNoteDelete => 'Удалить заметку';
+
+  @override
+  String get postNoteSaved => 'Заметка сохранена';
+
+  @override
+  String get postNoteDeleted => 'Заметка удалена';
+
+  @override
+  String get collectionsTitle => 'Коллекции';
+
+  @override
+  String get collectionsSubtitle => 'Группировать посты в локальные коллекции';
+
+  @override
+  String get collectionsCreate => 'Новая коллекция';
+
+  @override
+  String get collectionsRename => 'Переименовать коллекцию';
+
+  @override
+  String get collectionsDelete => 'Удалить коллекцию';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return 'Удалить коллекцию «$name»? Избранное на сайте не изменится.';
+  }
+
+  @override
+  String get collectionsNameHint => 'например проверки багов, избранное';
+
+  @override
+  String get collectionsEmpty => 'Коллекций пока нет';
+
+  @override
+  String collectionsCount(int count) {
+    return 'постов: $count';
+  }
+
+  @override
+  String get collectionsAddTo => 'Добавить в коллекцию';
+
+  @override
+  String get collectionsUpdated => 'Коллекции обновлены';
+
+  @override
+  String get collectionsRemoveFrom => 'Убрать из коллекции';
+
+  @override
+  String get collectionsEmptyPosts => 'Эта коллекция пуста';
+
+  @override
+  String get settingsSearchTooltip => 'Поиск по настройкам';
+
+  @override
+  String get settingsSearchHint => 'Поиск по настройкам...';
+
+  @override
+  String get settingsSearchEmpty => 'Нет подходящих настроек';
+
+  @override
+  String get settingsRecommendationMode => 'Режим рекомендаций';
+
+  @override
+  String get recommendationModeFocused => 'Сфокусированный';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '~70% знакомых тем и отслеживаемых художников (до 4 на художника/страницу)';
+
+  @override
+  String get recommendationModeBalanced => 'Сбалансированный';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '~50% личных предпочтений + 50% нового (до 2 на художника/страницу)';
+
+  @override
+  String get recommendationModeExplore => 'Исследовать';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '~70% неотслеживаемого нового (до 1 на художника/страницу)';
+
+  @override
+  String get settingsRecommendationFilterSeen => 'Скрывать просмотренные посты';
+
+  @override
+  String get settingsRecommendationFilterSeenOn =>
+      'Скрывать посты, уже имеющиеся в локальной истории';
+
+  @override
+  String get settingsRecommendationFilterSeenOff =>
+      'Ранее просмотренные посты могут появляться снова';
+
+  @override
+  String get translationTempSwitchTitle => 'Сменить движок временно';
+
+  @override
+  String get translationTempSwitchHint =>
+      'Действует только для этой сессии, не меняя глобальные настройки';
+
+  @override
+  String get translationDefaultBadge => 'По умолчанию';
+
+  @override
+  String get translationTempActive => 'врем.';
+
+  @override
+  String get translationRestoreDefault => 'Сбросить';
+
+  @override
+  String get diagTitle => 'Диагностика';
+
+  @override
+  String get diagCopyAll => 'Скопировать всю диагностику';
+
+  @override
+  String get diagSectionApp => 'Приложение';
+
+  @override
+  String get diagSectionSystem => 'Система и среда';
+
+  @override
+  String get diagSectionDisplay => 'Экран';
+
+  @override
+  String get diagSectionPreferences => 'Ключевые настройки';
+
+  @override
+  String get diagAppName => 'Название приложения';
+
+  @override
+  String get diagVersion => 'Версия';
+
+  @override
+  String get diagPackageName => 'Имя пакета';
+
+  @override
+  String get diagBuildMode => 'Режим сборки';
+
+  @override
+  String get diagInstallSource => 'Источник установки';
+
+  @override
+  String get diagDeveloper => 'Разработчик';
+
+  @override
+  String get diagOS => 'Операционная система';
+
+  @override
+  String get diagOSVersion => 'Версия системы';
+
+  @override
+  String get diagLocale => 'Регион системы';
+
+  @override
+  String get diagProcessors => 'Ядра CPU';
+
+  @override
+  String get diagDartVersion => 'Среда Dart';
+
+  @override
+  String get diagScreenSize => 'Логическое разрешение';
+
+  @override
+  String get diagPixelRatio => 'Плотность пикселей';
+
+  @override
+  String get diagTextScale => 'Масштаб текста';
+
+  @override
+  String get diagBrightness => 'Режим яркости системы';
+
+  @override
+  String get diagPrivacyNote =>
+      'Отчёт не содержит токенов аккаунта, хэшей PIN и ключей API перевода.';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge (бесплатно, без ключа)';
+
+  @override
+  String get translationDisclaimerTitle => 'Уведомление о переводе';
+
+  @override
+  String get translationDisclaimerBody =>
+      'При включении текст текущей страницы отправляется выбранному стороннему сервису перевода. Машинный перевод носит справочный характер и может содержать неточности. Не переводите конфиденциальные личные данные.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => 'Больше не показывать';
+
+  @override
+  String get translationDisclaimerAccept => 'Включить';
+
+  @override
+  String get topicCreateTitle => 'Новая тема';
+
+  @override
+  String get topicCreateFieldTitle => 'Заголовок';
+
+  @override
+  String get topicCreateFieldCategory => 'Категория';
+
+  @override
+  String get topicCreateFieldBody => 'Текст';
+
+  @override
+  String get topicCreateTitleRequired => 'Укажите заголовок';
+
+  @override
+  String get topicCreateBodyRequired => 'Введите текст';
+
+  @override
+  String get topicCreateSuccess => 'Тема создана';
+
+  @override
+  String get topicCreateFailed => 'Не удалось создать тему';
+
+  @override
+  String get showMore => 'Показать ещё';
+
+  @override
+  String get showLess => 'Свернуть';
+
+  @override
+  String get edited => '(изменено)';
+
+  @override
+  String userUploadsOf(String user) {
+    return 'Загрузки $user';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => 'Открытый HTTP-эндпоинт';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'Этот эндпоинт не https и находится не на этом устройстве. Ваш ключ API и каждый переводимый текст идут по сети без шифрования.';
+
+  @override
+  String get voteUp => 'За';
+
+  @override
+  String get voteDown => 'Против';
+
+  @override
+  String get actionBackspace => 'Backspace';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return 'Страница $page из $count';
+  }
+
+  @override
+  String get settingsNotificationsDenied => 'Уведомления отключены';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'Уведомления о подписках были отклонены и молчат, пока их не разрешат в системных настройках.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Открыть настройки системы';
+
+  @override
+  String get machineTranslatedLanguage => 'машинный перевод';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Строгий режим для старых клавиатур';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Принудительно включает клавиатуру пароля в однострочных полях; некоторые старые клавиатуры игнорируют переключатель инкогнито';
+
+  @override
+  String get navUpload => 'Загрузить';
+
+  @override
+  String get uploadPageTitle => 'Загрузить публикацию';
+
+  @override
+  String get uploadSignInRequired =>
+      'Войдите с аккаунтом с API-ключом, чтобы загружать публикации';
+
+  @override
+  String get uploadSelectFile => 'Выбрать изображение или видео';
+
+  @override
+  String get uploadClearFile => 'Убрать файл';
+
+  @override
+  String get uploadRatingSafe => 'Безопасно (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Сомнительно (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Откровенно (e)';
+
+  @override
+  String get uploadTagsLabel => 'Теги (через пробел)';
+
+  @override
+  String get uploadSourcesLabel => 'Источники (по одному в строке)';
+
+  @override
+  String get uploadParentIdLabel =>
+      'ID родительской публикации (необязательно)';
+
+  @override
+  String get uploadDescriptionLabel => 'Описание (необязательно)';
+
+  @override
+  String get uploadAsPending => 'Отправить как ожидающую';
+
+  @override
+  String get uploadCancelAction => 'Отменить загрузку';
+
+  @override
+  String get uploadSubmitAction => 'Загрузить';
+
+  @override
+  String get uploadCanceled => 'Загрузка отменена';
+
+  @override
+  String get uploadErrorNoFile => 'Файл не выбран';
+
+  @override
+  String get uploadErrorFileMissing => 'Выбранный файл не существует';
+
+  @override
+  String get uploadErrorFileEmpty => 'Выбранный файл пуст';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'Выбранный файл превышает ограничение размера';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Неподдерживаемое расширение файла: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Требуется хотя бы один тег';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Неверный рейтинг: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId =>
+      'ID родительской публикации должен быть положительным';
+
+  @override
+  String get uploadProcessing =>
+      'Загрузка отправлена — она продолжает обрабатываться на сервере. Статус можно посмотреть на странице загрузок.';
+
+  @override
+  String get taskUnhideAction => 'Показать (экспортировать в галерею)';
+
+  @override
+  String get taskUnhideExported => 'Показано и экспортировано в галерею';
+
+  @override
+  String get taskUnhideMissing => 'Локальный кэшированный файл не найден';
+
+  @override
+  String get taskUnhideFailed =>
+      'Не удалось экспортировать, попробуйте ещё раз';
+
+  @override
+  String get taskSelectAction => 'Выбрать';
+
+  @override
+  String get settingsHideDownloads => 'Скрывать загрузки из галереи';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Загрузки остаются в приватном хранилище приложения';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Загрузки экспортируются в системную галерею';
+
+  @override
+  String get taskDeleteCacheTitle => 'Удалить загрузку';
+
+  @override
+  String get taskDeleteLocalFile => 'Также удалить локальный файл';
+
+  @override
+  String get taskUnhideExport => 'Показать (экспорт в галерею)';
+
+  @override
+  String get taskUnhideExported => 'Показано и экспортировано в галерею';
+
+  @override
+  String get taskUnhideMissing => 'Локальный файл кэша не найден';
+
+  @override
+  String get taskUnhideFailed => 'Ошибка экспорта, повторите попытку';
+
+  @override
+  String get taskSelectAction => 'Выбрать';
+
+  @override
+  String get followCategoryAll => 'Все';
+
+  @override
+  String get followCategoryPool => 'Пулы';
+
+  @override
+  String get followCategorySingle => 'Авторы / Одиночные';
+
+  @override
+  String get followCategoryQuery => 'Запросы тегов';
+
+  @override
+  String get downloadNotificationChannel => 'Загрузки';
+
+  @override
+  String get downloadNotificationCompleted => 'Завершено';
+
+  @override
+  String get downloadNotificationFailed => 'Ошибка загрузки';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => 'Отключить свайп в полноэкранном видео';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => 'Предотвращает случайное переключение постов';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => 'Свайпайте для переключения постов';
+
+  @override
+  String get videoLockTooltip => 'Заблокировать управление видео';
+
+  @override
+  String get videoUnlockTooltip => 'Разблокировать управление видео';
 }

@@ -262,4 +262,43 @@ void main() {
     expect(find.byType(OnboardingScreen), findsNothing);
     expect(find.text('app shell'), findsOneWidget);
   });
+  testWidgets('the page dots announce the page they sit on', (tester) async {
+    await tester.pumpWidget(wrap(const OnboardingScreen()));
+    await tester.pump();
+
+    expect(find.bySemanticsLabel(RegExp('Page 1 of ')), findsOneWidget);
+  });
+  testWidgets('the system back walks a step backwards instead of leaving', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrap(const OnboardingScreen()));
+    await tester.pumpAndSettle();
+    final l10n = l10nOf(tester);
+
+    await confirmAge(tester);
+    expect(find.text('Welcome to e1547'), findsOneWidget);
+
+    // The system back: the pager answers with its previous step, not
+    // by handing the app over to the void behind its only route.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.adultGateTitle), findsOneWidget);
+    expect(find.text('Welcome to e1547'), findsNothing);
+    expect(settings.onboardingSeen.value, isFalse);
+  });
+  testWidgets('the machine translated languages say so', (tester) async {
+    await tester.pumpWidget(wrap(const OnboardingScreen()));
+    await tester.pumpAndSettle();
+    await confirmAge(tester);
+    final l10n = l10nOf(tester);
+
+    expect(
+      find.text('한국어 · ${l10n.machineTranslatedLanguage}'),
+      findsOneWidget,
+    );
+    // The reviewed languages stay plain.
+    expect(find.text('Deutsch'), findsOneWidget);
+    expect(find.text('日本語'), findsOneWidget);
+  });
 }

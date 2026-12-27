@@ -5,6 +5,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
 import 'package:e1547/traits/traits.dart';
@@ -29,7 +30,8 @@ class UserPage extends StatelessWidget {
     return UserHistoryConnector(
       user: user,
       child: FilterControllerProvider<PostFilter, Post>(
-        create: (_) => PostFilter(client),
+        create: (context) =>
+            PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: Scaffold(
           drawer: const RouterDrawer(),
@@ -62,19 +64,23 @@ class UserPage extends StatelessWidget {
                                 children: [
                                   const SizedBox(height: 8),
                                   UserPostRow(
-                                    title: 'Uploads',
+                                    title: AppLocalizations.of(
+                                      context,
+                                    ).userUploads,
                                     count: stats?.postUploadCount,
                                     params: uploads,
                                     onAll: () => open(uploads),
                                   ),
                                   UserPostRow(
-                                    title: 'Favorites',
+                                    title: AppLocalizations.of(
+                                      context,
+                                    ).userSectionFavorites,
                                     count: stats?.favoriteCount,
                                     params: favorites,
                                     onAll: () => open(favorites),
-                                    hidden:
-                                        '${user.name} keeps their favorites '
-                                        'private',
+                                    hidden: AppLocalizations.of(
+                                      context,
+                                    ).userFavoritesPrivate(user.name),
                                   ),
                                 ],
                               ),
@@ -272,17 +278,18 @@ class _UserProfileActions extends StatelessWidget {
     ValueNotifier<Traits> traits = context.watch<Client>().traits;
     String userTag = 'user:${user.id}';
     bool blocked = traits.value.denylist.contains(userTag);
+    final l10n = AppLocalizations.of(context);
     return PopupMenuButton<VoidCallback>(
       icon: const Icon(Icons.more_vert),
       onSelected: (value) => value(),
       itemBuilder: (context) => [
         PopupMenuTile(
-          title: 'Browse',
+          title: l10n.menuBrowse,
           icon: Icons.open_in_browser,
           value: () async => launch(context.read<Client>().withHost(user.link)),
         ),
         PopupMenuTile(
-          title: 'Report',
+          title: l10n.menuReport,
           icon: Icons.report,
           value: () => guardWithLogin(
             context: context,
@@ -293,11 +300,11 @@ class _UserProfileActions extends StatelessWidget {
                 ),
               );
             },
-            error: 'You must be logged in to report users!',
+            error: l10n.loginRequiredReportUser,
           ),
         ),
         PopupMenuTile(
-          title: blocked ? 'Unblock' : 'Block',
+          title: blocked ? l10n.actionUnblock : l10n.actionBlock,
           icon: blocked ? Icons.check : Icons.block,
           value: () {
             if (blocked) {
@@ -349,9 +356,13 @@ class UserInfo extends StatelessWidget {
               Card(
                 child: ExpandablePanel(
                   controller: Expandables.of(context, 'about'),
-                  header: const ListTile(
-                    leading: Icon(Icons.person),
-                    title: Text('About'),
+                  header: Builder(
+                    builder: (context) => ListTile(
+                      leading: const Icon(Icons.person),
+                      title: Text(
+                        AppLocalizations.of(context).userSectionAbout,
+                      ),
+                    ),
                   ),
                   collapsed: const SizedBox.shrink(),
                   expanded: Padding(
@@ -368,9 +379,11 @@ class UserInfo extends StatelessWidget {
               Card(
                 child: ExpandablePanel(
                   controller: Expandables.of(context, 'comission'),
-                  header: const ListTile(
-                    leading: Icon(Icons.attach_money),
-                    title: Text('Comission'),
+                  header: Builder(
+                    builder: (context) => ListTile(
+                      leading: const Icon(Icons.attach_money),
+                      title: Text(AppLocalizations.of(context).userComission),
+                    ),
                   ),
                   collapsed: const SizedBox.shrink(),
                   expanded: Padding(
@@ -385,9 +398,11 @@ class UserInfo extends StatelessWidget {
             Card(
               child: ExpandablePanel(
                 controller: Expandables.of(context, 'info', expanded: false),
-                header: const ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text('Info'),
+                header: Builder(
+                  builder: (context) => ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(AppLocalizations.of(context).userSectionInfo),
+                  ),
                 ),
                 collapsed: const SizedBox.shrink(),
                 expanded: Padding(
@@ -396,7 +411,7 @@ class UserInfo extends StatelessWidget {
                     children: [
                       info(
                         Icons.tag,
-                        'id',
+                        l10n.userId,
                         user.id.toString(),
                         onLongPress: () {
                           Share.clipboard(
@@ -409,41 +424,53 @@ class UserInfo extends StatelessWidget {
                       if (user.stats case final stats?) ...[
                         info(
                           Icons.calendar_today,
-                          'joined',
+                          l10n.userJoined,
                           stats.createdAt != null
                               ? DateFormatting.named(stats.createdAt!)
                               : null,
                         ),
                         info(
                           Icons.shield,
-                          'rank',
+                          l10n.userRank,
                           stats.levelString?.toLowerCase(),
                         ),
-                        info(Icons.upload, 'posts', stats.postUploadCount),
-                        info(Icons.edit, 'edits', stats.postUpdateCount),
-                        info(Icons.favorite, 'favorites', stats.favoriteCount),
-                        info(Icons.comment, 'comments', stats.commentCount),
-                        info(Icons.forum, 'forum', stats.forumPostCount),
+                        info(
+                          Icons.upload,
+                          l10n.userPosts,
+                          stats.postUploadCount,
+                        ),
+                        info(Icons.edit, l10n.userEdits, stats.postUpdateCount),
+                        info(
+                          Icons.favorite,
+                          l10n.userFavorites,
+                          stats.favoriteCount,
+                        ),
+                        info(
+                          Icons.comment,
+                          l10n.userComments,
+                          stats.commentCount,
+                        ),
+                        info(Icons.forum, l10n.userForum, stats.forumPostCount),
                         if (stats.poolUpdateCount case final count?
                             when count != 0)
-                          info(Icons.collections, 'pool edits', count),
+                          info(Icons.collections, l10n.userPoolEdits, count),
                         if (stats.artistUpdateCount case final count?
                             when count != 0)
-                          info(Icons.brush, 'artist edits', count),
+                          info(Icons.brush, l10n.userArtistEdits, count),
                         if (stats.wikiUpdateCount case final count?
                             when count != 0)
-                          info(Icons.menu_book, 'wiki edits', count),
+                          info(Icons.menu_book, l10n.userWikiEdits, count),
                         if (stats.noteUpdateCount case final count?
                             when count != 0)
-                          info(Icons.sticky_note_2, 'note edits', count),
+                          info(Icons.sticky_note_2, l10n.userNoteEdits, count),
                         info(
                           Icons.trending_up,
-                          'upload karma',
+                          l10n.userUploadKarma,
                           stats.uploadKarma,
                         ),
                         info(
                           Icons.hourglass_empty,
-                          'upload slots',
+                          l10n.userUploadSlots,
                           stats.canUploadFree ? null : stats.uploadSlots,
                         ),
                         if ((
@@ -455,9 +482,9 @@ class UserInfo extends StatelessWidget {
                             when positive + neutral + negative > 0)
                           info(
                             Icons.thumbs_up_down,
-                            'feedback',
+                            l10n.userFeedback,
                             '$positive positive, $neutral neutral, '
-                                '$negative negative',
+                            '$negative negative',
                           ),
                         if ([
                               if (stats.canApprovePosts) 'approve posts',
@@ -466,7 +493,7 @@ class UserInfo extends StatelessWidget {
                             case final permissions when permissions.isNotEmpty)
                           info(
                             Icons.verified_user,
-                            'permissions',
+                            l10n.userPermissions,
                             permissions.join(', '),
                           ),
                         if ([
@@ -474,7 +501,7 @@ class UserInfo extends StatelessWidget {
                               if (!stats.isVerified) 'unactivated',
                             ]
                             case final status when status.isNotEmpty)
-                          info(Icons.gavel, 'status', status.join(', ')),
+                          info(Icons.gavel, l10n.userStatus, status.join(', ')),
                       ],
                     ],
                   ),

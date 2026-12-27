@@ -1,0 +1,3 @@
+Finished downloads keep a local cache copy: the downloads page
+gains a Local tab with size, sharing and deletion, plus a one-tap
+cache clear. Canceled tasks get their own group.

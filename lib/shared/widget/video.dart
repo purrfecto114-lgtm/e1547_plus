@@ -40,28 +40,44 @@ class VideoWakelock {
   }
 }
 
+/// The aspect the reported [params] display at, or null before the
+/// player knows the video's shape.
+double? displayAspectOf(VideoParams params) {
+  int? width = params.dw ?? params.w;
+  int? height = params.dh ?? params.h;
+  // The dimensions arrive as the file is stored, not as it plays: a
+  // clip recorded sideways is stored wide and the rotation flag
+  // names the turn, so the storage shape flips with it.
+  if (params.rotate == 90 || params.rotate == 270) {
+    final int? swap = width;
+    width = height;
+    height = swap;
+  }
+  if (width == null || height == null || width <= 0 || height <= 0) {
+    return null;
+  }
+  return width / height;
+}
+
 class VideoPlayer extends Player {
   VideoPlayer({super.platformPlayer}) {
     // mpv's network stack ignores the android system proxy; behind one,
     // hosts only reachable through it fail to open while every other
-    // client in the app routes through it. Players are pooled and
-    // created on demand, so each one picks up the proxy known at its
-    // creation; the next video opened after a proxy change rebuilds it.
-    final Object? platformPlayer = platform;
-    final ProxyConfig? proxy = systemProxy.value;
-    if (platformPlayer is NativePlayer && proxy != null) {
-      unawaited(
-        platformPlayer
-            .setProperty('http-proxy', 'http://${proxy.host}:${proxy.port}')
-            .catchError((Object _) {}),
-      );
-    }
+    // client in the app routes through it. Apply the current proxy on
+    // creation and re-sync it whenever a pooled player is reused.
+    applyProxy(systemProxy.value);
     _subscriptions.addAll([
       stream.videoParams.listen((event) {
         _hasParams = event.w != null && event.h != null;
         _update();
       }),
-      stream.error.listen((_) {
+      stream.error.listen((error) {
+        final String normalized = error.trim().toLowerCase();
+        if (normalized.isEmpty ||
+            normalized.contains('warn') ||
+            normalized.contains('property')) {
+          return;
+        }
         _failed = true;
         _update();
       }),
@@ -86,9 +102,72 @@ class VideoPlayer extends Player {
 
   bool get isInitialized => _initialized.value;
 
+  /// The aspect a video actually displays at, as the player reports it.
+  ///
+  /// The display dimensions carry any rotation the file was recorded
+  /// with, so a clip stored sideways still answers its upright shape
+  /// here — the post's own metadata cannot, which is why the fullscreen
+  /// rotation and the video surface both ask the player once it has
+  /// these. A recycled player holds the shape of the video before the
+  /// one now loading, so the answer stays empty until the new one
+  /// arrives.
+  double? get displayAspect =>
+      _hasParams ? displayAspectOf(state.videoParams) : null;
+
+  /// Emits [displayAspect] as the player reports it.
+  Stream<double?> get displayAspectStream =>
+      stream.videoParams.map(displayAspectOf).distinct();
+
+  /// Whether the media now loaded carries an audio track, or null while
+  /// the player knows too little to say.
+  ///
+  /// The demuxer does the parsing: the track list it reports after
+  /// opening a file is the answer a manual container walk would
+  /// produce, without reading the bytes a second time. A player
+  /// between medias — whose track list would still describe the file
+  /// before — answers null until it is ready about the new one.
+  /// Returns whether [tracks] contains at least one real media audio stream,
+  /// ignoring media_kit's synthetic `auto` and `no` selector pseudo-tracks.
+  static bool hasRealAudioTrack(List<AudioTrack> tracks) =>
+      tracks.any((track) => track.id != 'auto' && track.id != 'no');
+
+  bool? get hasAudio =>
+      isInitialized ? hasRealAudioTrack(state.tracks.audio) : null;
+
+  /// Emits [hasAudio] as the player reports readiness and tracks.
+  Stream<bool?> get hasAudioStream => Rx.combineLatest2<bool, Tracks, bool?>(
+    initialized,
+    stream.tracks,
+    (ready, tracks) => ready ? hasRealAudioTrack(tracks.audio) : null,
+  );
+
   bool _rendered = false;
+  ProxyConfig? _appliedProxy;
+
+  /// Re-applies the Android system proxy when it changes so pooled
+  /// players never keep routing through a stale proxy configuration.
+  void applyProxy(ProxyConfig? proxy) {
+    if (_appliedProxy == proxy) return;
+    _appliedProxy = proxy;
+    final Object? platformPlayer = platform;
+    if (platformPlayer is NativePlayer) {
+      final String value = proxy == null
+          ? ''
+          : 'http://${proxy.host}:${proxy.port}';
+      unawaited(
+        platformPlayer
+            .setProperty('http-proxy', value)
+            .catchError((Object _) {}),
+      );
+    }
+  }
+
   bool _hasParams = false;
   bool _failed = false;
+
+  /// Whether the transport gave up on the current media: the load
+  /// errored and no frame will arrive until a retry opens it again.
+  bool get failed => _failed;
 
   String? _media;
   String? get media => _media;
@@ -122,10 +201,12 @@ class VideoPlayer extends Player {
     bool play = false,
     Map<String, String>? headers,
   }) async {
+    applyProxy(systemProxy.value);
     _media = media;
     defer = null;
     _failed = false;
     _hasParams = false;
+    _rendered = false;
     _update();
     // The headers of the last load are reused when a deferred player is
     // started through [play], which has no headers of its own.
@@ -133,6 +214,19 @@ class VideoPlayer extends Player {
     await open(
       Media(media, start: position, httpHeaders: _headers),
       play: play,
+    );
+    // The constructor's first-frame answer named the video this pooled
+    // player played before: without a re-arm per open, `initialized`
+    // flipped true the moment the new media's params arrived — the
+    // sample image dropped for a transparent surface and the play
+    // arrow replaced the hexagon for the whole pre-first-frame window.
+    unawaited(
+      controller.waitUntilFirstFrameRendered
+          .then((_) {
+            _rendered = true;
+            _update();
+          })
+          .catchError((_) {}),
     );
   }
 
@@ -143,6 +237,25 @@ class VideoPlayer extends Player {
       return;
     }
     await super.play();
+  }
+
+  /// Resets the decoder pipeline and reloads the current media at its
+  /// last known playback position.
+  Future<void> retry() async {
+    final String? url = _media;
+    if (url == null) return;
+    final Duration lastPosition = state.position;
+    try {
+      await stop();
+    } on Object {
+      // ignore stop errors on an already failed pipeline
+    }
+    await load(
+      url,
+      position: lastPosition > Duration.zero ? lastPosition : null,
+      play: true,
+      headers: _headers,
+    );
   }
 
   Future<void> unload() async {
@@ -169,14 +282,21 @@ class VideoService extends ChangeNotifier {
     bool muteVideos = false,
     VideoPlayer Function()? createPlayer,
     ValueListenable<bool>? muteSetting,
+    ValueListenable<double>? rateSetting,
+    ValueListenable<bool>? resumeSetting,
+    VideoProgressStore? progressStore,
     Map<String, String> Function()? headers,
     int? maxLoaded,
   }) : _muteVideos = muteVideos,
        _createPlayer = createPlayer ?? VideoPlayer.new,
        _muteSetting = muteSetting,
+       _rateSetting = rateSetting,
+       _resumeSetting = resumeSetting,
+       _progressStore = progressStore,
        _headers = headers,
        maxLoaded = maxLoaded ?? _defaultMaxLoaded {
     _muteSetting?.addListener(_onMuteSettingChanged);
+    _rateSetting?.addListener(_onRateSettingChanged);
   }
 
   static void ensureInitialized() => MediaKit.ensureInitialized();
@@ -241,11 +361,65 @@ class VideoService extends ChangeNotifier {
 
   final ValueListenable<bool>? _muteSetting;
 
+  final ValueListenable<double>? _rateSetting;
+
+  final ValueListenable<bool>? _resumeSetting;
+
+  final VideoProgressStore? _progressStore;
+
+  /// Returns the saved resume position for [postId] when resume is enabled.
+  Duration? savedPositionFor(int postId) {
+    if (!(_resumeSetting?.value ?? true)) return null;
+    return _progressStore?.get(postId);
+  }
+
+  /// Persists the playback position for [postId] (or clears it when finished).
+  Future<void> saveProgress(
+    int postId, {
+    required Duration position,
+    required Duration duration,
+  }) async {
+    if (!(_resumeSetting?.value ?? true)) return;
+    await _progressStore?.save(postId, position: position, duration: duration);
+  }
+
   /// Resolves the headers video requests are sent with, e.g. the app's
   /// user agent. Evaluated per load, so identity switches apply.
   final Map<String, String> Function()? _headers;
 
   bool _muteVideos;
+
+  /// The urls a getVideo call could not answer because the pool was
+  /// full of leased players. Only their widgets wait for the notify
+  /// a release owes them — nobody else's page changes with a lease.
+  final Set<String> _refused = {};
+
+  bool _disposed = false;
+
+  /// Announces a change the callers still building must not hear.
+  ///
+  /// The notify leaves with the next microtask, which can outlive the
+  /// service itself; a listener gone with it is owed nothing.
+  void _deferredNotify() {
+    if (_disposed) return;
+    notifyListeners();
+  }
+
+  /// The playback speed videos play at, as the settings hold it.
+  ///
+  /// Every player the pool hands out takes this speed, and a change
+  /// reaches the ones already playing — the same hand-off the mute
+  /// toggle rides.
+  double get videoRate => _rateSetting?.value ?? 1;
+
+  void _onRateSettingChanged() {
+    final double rate = videoRate;
+    for (final VideoPlayer player in _videos.values) {
+      if (player.isDeferred || player.failed) continue;
+      unawaited(player.setRate(rate).catchError((Object _) {}));
+    }
+    notifyListeners();
+  }
 
   void _onMuteSettingChanged() {
     if (_muteSetting case ValueListenable<bool> setting) {
@@ -277,6 +451,7 @@ class VideoService extends ChangeNotifier {
       // load for its url: the fullscreen route, an explicit quality
       // pick, or the neighbour prefetch hitting the same url.
       if (autoLoad && player.isDeferred) {
+        player.applyProxy(systemProxy.value);
         unawaited(
           player.load(
             key,
@@ -286,21 +461,45 @@ class VideoService extends ChangeNotifier {
           ),
         );
         _logger.debug('Backfilled {video}', {'video': key});
-      } else if (player.media != null && (seekTo != null || resume)) {
+      } else if (player.media != null &&
+          (player.failed ? autoLoad : (seekTo != null || resume))) {
         // Returning to an already loaded video, e.g. when switching video
         // quality back, restores the requested position and playback state.
-        // VideoService notifies on every lease release, which re-runs route
-        // dependencies with the player's own position; those pass through
-        // without seeking or replaying here.
-        if (seekTo case Duration position) {
-          if (position != player.state.position) {
-            unawaited(player.seek(position));
+        // A video service that notifies — a refusal answered, an eviction —
+        // re-runs route dependencies with the player's own position;
+        // those pass through without seeking or replaying here.
+        if (player.failed) {
+          // The pipeline died under another route — a seek or a play
+          // would poke a dead decoder back to life while the returning
+          // surface painted the failure card over it. Reload instead:
+          // this resets the failed flag before the surface builds, so
+          // exiting the fullscreen comes back to the loading state and
+          // the card returns only if this attempt fails too.
+          unawaited(
+            player.load(
+              key,
+              position: seekTo,
+              play: resume,
+              headers: requestHeaders,
+            ),
+          );
+        } else {
+          if (seekTo case Duration position) {
+            if (position != player.state.position) {
+              unawaited(player.seek(position));
+            }
+          }
+          if (resume && !player.state.playing) {
+            unawaited(player.play());
           }
         }
-        if (resume && !player.state.playing) {
-          unawaited(player.play());
-        }
       }
+      // A pooled player keeps the speed of its last video; the
+      // setting speaks for every one of them.
+      if (player.state.rate != videoRate) {
+        unawaited(player.setRate(videoRate));
+      }
+      _refused.remove(key);
       return _videos[key] = player;
     }
     while (_videos.length >= maxLoaded) {
@@ -328,9 +527,11 @@ class VideoService extends ChangeNotifier {
         'video': key,
         'max': maxLoaded,
       });
+      _refused.add(key);
       return null;
     }
     player = _idle.isNotEmpty ? _idle.removeAt(0) : _createPlayer();
+    player.applyProxy(systemProxy.value);
     _videos[key] = player;
     player.setPlaylistMode(PlaylistMode.single);
     player.setVolume(_muteVideos ? 0 : 100);
@@ -350,6 +551,9 @@ class VideoService extends ChangeNotifier {
       player.defer = key;
       _logger.debug('Deferred {video}', {'video': key});
     }
+    if (player.state.rate != videoRate) {
+      unawaited(player.setRate(videoRate));
+    }
     return player;
   }
 
@@ -361,9 +565,14 @@ class VideoService extends ChangeNotifier {
     player._leases--;
     // Lets widgets that were refused a player in getVideo retry once
     // this build is over, now that this player can be evicted for them.
+    // They are the only ones waiting: a lease change alone changes no
+    // page, and notifying every watcher on every one of them rebuilt
+    // each fullscreen frame of the gallery on every page turn.
+    if (_refused.isEmpty) return;
+    _refused.clear();
     // Deferred: notifyListeners here could mark a widget that is
     // currently building as needing rebuild, which asserts.
-    scheduleMicrotask(notifyListeners);
+    scheduleMicrotask(_deferredNotify);
   }
 
   void unloadVideo(String key) {
@@ -372,11 +581,17 @@ class VideoService extends ChangeNotifier {
     _idle.add(player);
     player.unload();
     _logger.debug('Unloaded {video}', {'video': key});
+    // A page that watched this key still holds the player it lost;
+    // the next notify re-runs its getVideo. Deferred for the same
+    // build-phase reason as release.
+    scheduleMicrotask(_deferredNotify);
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _muteSetting?.removeListener(_onMuteSettingChanged);
+    _rateSetting?.removeListener(_onRateSettingChanged);
     super.dispose();
   }
 }
@@ -388,6 +603,9 @@ class VideoServiceProvider
         create: (context, settings) => VideoService(
           muteVideos: settings.muteVideos.value,
           muteSetting: settings.muteVideos,
+          rateSetting: settings.videoPlaybackSpeed,
+          resumeSetting: settings.resumeVideoPlayback,
+          progressStore: VideoProgressStore(settings.preferences),
           headers: () => {
             HttpHeaders.userAgentHeader: AppInfo.instance.userAgent,
           },
@@ -408,12 +626,41 @@ class PostVideoQuality {
 }
 
 class VideoServiceVolumeControl extends StatelessWidget {
-  const VideoServiceVolumeControl({super.key});
+  const VideoServiceVolumeControl({super.key, this.player});
+
+  /// The player whose media the button reports on, when known. Without
+  /// one the button falls back to the plain mute toggle.
+  final VideoPlayer? player;
 
   @override
   Widget build(BuildContext context) {
     VideoService service = context.watch<VideoService>();
     bool muted = service.muteVideos;
+    final VideoPlayer? player = this.player;
+    if (player == null) return _toggle(context, muted);
+    return StreamBuilder<bool?>(
+      initialData: player.hasAudio,
+      stream: player.hasAudioStream,
+      builder: (context, hasAudio) {
+        // A video without an audio track is a fact, not a choice: the
+        // button dims into a state nothing can change, clearly apart
+        // from the mute toggle's crossed-out speaker — and its tooltip
+        // says why.
+        if (hasAudio.data == false) {
+          return Tooltip(
+            message: AppLocalizations.of(context).videoSilent,
+            child: const Padding(
+              padding: EdgeInsets.all(4),
+              child: Icon(Icons.volume_mute, size: 24, color: Colors.white38),
+            ),
+          );
+        }
+        return _toggle(context, muted);
+      },
+    );
+  }
+
+  Widget _toggle(BuildContext context, bool muted) {
     return Tooltip(
       message: muted
           ? AppLocalizations.of(context).videoWithSound

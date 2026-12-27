@@ -58,8 +58,15 @@ class AppInfoClient {
   ///
   /// Does nothing in debug mode, unless [beta] is set, which lets
   /// developers exercise the updater from debug builds.
-  Future<List<AppVersion>> getVersions({bool beta = false}) async {
-    if (kDebugMode && !beta) {
+  Future<List<AppVersion>> getVersions({
+    bool beta = false,
+    bool force = false,
+  }) async {
+    // The passive entry check stays quiet in debug builds: the local
+    // version never matches releases, and development needs no prompts.
+    // An explicit re-check — the pull, the tile tap — asked for its
+    // verdict, so it goes out regardless.
+    if (kDebugMode && !beta && !force) {
       return []; // Do not check for updates in debug mode
     }
     return fetchVersions();
@@ -108,6 +115,24 @@ class AppInfoClient {
                       date: e('published_at').asDateTimeOrThrow(),
                       binaries: e('assets').asListOrEmpty(
                         (e) => e('name').asStringOrThrow().split('.').last,
+                      ),
+                      // An asset without a download url or size (an
+                      // old API response, a handcrafted fixture) is
+                      // still listed; it just never becomes an in-app
+                      // download, whose gate needs the digest anyway.
+                      assets: e('assets').asListOrEmpty(
+                        (e) => AppAsset(
+                          name: e('name').asStringOrThrow(),
+                          url: e('browser_download_url').asStringOrNull() ?? '',
+                          size: e('size').asIntOrNull() ?? 0,
+                          // GitHub's own digest of the uploaded file,
+                          // computed at upload time and immutable since.
+                          // "sha256:<hex>" or null for assets that
+                          // predate the field.
+                          digest: e(
+                            'digest',
+                          ).asStringOrNull()?.replaceFirst('sha256:', ''),
+                        ),
                       ),
                     ),
                   ),
@@ -186,8 +211,11 @@ class AppInfoClient {
   /// versions newer than 7 days will be ignored.
   ///
   /// This is because we give the store a chance to automatically update the app.
-  Future<List<AppVersion>> getNewVersions({bool beta = false}) async {
-    List<AppVersion> versions = await getVersions(beta: beta);
+  Future<List<AppVersion>> getNewVersions({
+    bool beta = false,
+    bool force = false,
+  }) async {
+    List<AppVersion> versions = await getVersions(beta: beta, force: force);
     AppVersion current = AppVersion(
       version: Version.parse('${info.version}+${info.buildNumber}'),
     );
@@ -224,12 +252,6 @@ class AppInfoClient {
   }
 
   /// Whether this build belongs to the iOS 14 support line.
-  ///
-  /// The support line ships its own releases under tags whose prerelease
-  /// segment carries `ios14` (22.12.1-ios14+263), and its pubspec is the
-  /// only source that knows which line a build came from: the main iOS
-  /// build offers no iOS 14 IPA at all, so a device on the support line
-  /// must never hear about a release it cannot install.
   bool get isIOS14Line => info.version.contains('-ios14');
 
   /// Removes versions which should not be offered to a user.
@@ -239,10 +261,6 @@ class AppInfoClient {
   ///   keeping versions with unknown assets
   /// * for store installs, removes versions younger than 7 days,
   ///   giving the store a chance to deliver its own update
-  /// * on the [ios14Line], removes every release that is not an
-  ///   iOS 14 line release, and vice versa on iOS: the two lines'
-  ///   releases are mutually uninstallable, so each must ignore the
-  ///   other's updates entirely
   @visibleForTesting
   static List<AppVersion> filterNewVersions(
     List<AppVersion> versions, {
@@ -259,7 +277,15 @@ class AppInfoClient {
       if (!beta && Version.prioritize(e.version, current) < 1) {
         return false;
       }
-      if (binary != null && e.binaries?.contains(binary) == false) {
+      // A release whose binaries are known must ship this platform's
+      // package. One whose asset list is unknown (the Atom fallback
+      // carries none) is kept instead of dropped: dropping it made the
+      // tile claim "up to date" while a newer version existed — the
+      // download button already falls back to the release page when
+      // it cannot find a matching asset.
+      if (binary != null &&
+          e.binaries != null &&
+          !e.binaries!.contains(binary)) {
         return false;
       }
       if (fromStore &&
@@ -268,10 +294,6 @@ class AppInfoClient {
         return false;
       }
       if (binary == 'ipa') {
-        // The iOS 14 support line tags its releases with an `ios14`
-        // prerelease segment; the main line's iOS releases never carry
-        // one. Only matching releases may reach the picker — anything
-        // else offers an IPA the device cannot launch.
         final isIOS14Release = e.version.preRelease.contains('ios14');
         if (isIOS14Release != ios14Line) return false;
       }
@@ -340,6 +362,7 @@ class AppVersion {
     this.description,
     this.date,
     this.binaries,
+    this.assets,
   });
 
   /// The GitHub release page for this version.
@@ -364,6 +387,38 @@ class AppVersion {
 
   /// List of file extensions of available binaries.
   final List<String>? binaries;
+
+  /// The release's downloadable assets, with their digests.
+  ///
+  /// Only the GitHub API path fills this; the Atom fallback carries no
+  /// asset list at all, which is why [binaries] null means the whole
+  /// release is unverifiable and never offered as an update.
+  final List<AppAsset>? assets;
 }
 
 typedef AppUpdaterException = DioException;
+
+/// One downloadable file of a release.
+class AppAsset {
+  const AppAsset({
+    required this.name,
+    required this.url,
+    required this.size,
+    this.digest,
+  });
+
+  /// The asset's file name, e.g. `e1547-arm64.apk`.
+  final String name;
+
+  /// The browser download url GitHub serves the asset from.
+  final String url;
+
+  /// The asset's size in bytes.
+  final int size;
+
+  /// The asset's sha256 hex digest, as GitHub computed it at upload
+  /// time. Null for assets uploaded before the field existed — those
+  /// cannot be verified against their origin and are not downloaded
+  /// by the in-app updater.
+  final String? digest;
+}

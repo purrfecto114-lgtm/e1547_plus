@@ -128,8 +128,8 @@ void main() {
     displayTest('follows the tile quality tier when laid out', (tester) async {
       // Inside a tile layout the cover decode must track the thumbnail
       // quality tier like the post grid does, not a fixed bound: the low
-      // tier caps a 180px tile at min(180 * 1 * 3, 540) = 540 pixels of
-      // source width, where the old fixed bound decoded 1080.
+      // tier caps a 180px tile at min(180 * 0.75 * 3, 320) = 320 pixels
+      // of source width, where the old fixed bound decoded 1080.
       settings.thumbnailQuality.value = ThumbnailQuality.low;
       await tester.pumpWidget(
         MultiProvider(
@@ -164,8 +164,8 @@ void main() {
       );
       // The test surface reports a device pixel ratio of 3.0, the default
       // tile tier is medium (180px) and the quality tier is low
-      // (factor 1, cap 540): 180 * 1 * 3 = 540 fits under the cap.
-      expect(image.memCacheWidth, 540);
+      // (factor 0.75, cap 320): 180 * 0.75 * 3 = 405 clamps to the cap.
+      expect(image.memCacheWidth, 320);
       expect(image.memCacheHeight, isNull);
     });
   });

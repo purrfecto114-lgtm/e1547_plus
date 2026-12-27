@@ -161,6 +161,12 @@ abstract class AppLocalizations {
   /// **'CANCEL'**
   String get actionCancel;
 
+  /// No description provided for @actionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get actionContinue;
+
   /// No description provided for @actionOk.
   ///
   /// In en, this message translates to:
@@ -305,6 +311,12 @@ abstract class AppLocalizations {
   /// **'Hot'**
   String get navHot;
 
+  /// No description provided for @navRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get navRecommended;
+
   /// No description provided for @navSearch.
   ///
   /// In en, this message translates to:
@@ -389,18 +401,6 @@ abstract class AppLocalizations {
   /// **'User'**
   String get sectionUser;
 
-  /// No description provided for @sectionAppearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get sectionAppearance;
-
-  /// No description provided for @sectionInteractions.
-  ///
-  /// In en, this message translates to:
-  /// **'Interactions'**
-  String get sectionInteractions;
-
   /// No description provided for @sectionSecurity.
   ///
   /// In en, this message translates to:
@@ -424,6 +424,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blacklist'**
   String get settingsBlacklist;
+
+  /// No description provided for @blacklistEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable blacklist'**
+  String get blacklistEnable;
+
+  /// No description provided for @blacklistEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, nothing is hidden by the blacklist'**
+  String get blacklistEnableHint;
+
+  /// No description provided for @updaterPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded update was not installed yet'**
+  String get updaterPendingTitle;
+
+  /// No description provided for @updaterPendingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updaterPendingAction;
+
+  /// No description provided for @translationQuotaExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'The translation engine\'s daily allowance is used up. Another engine skips the cap entirely; the allowance resets on its own.'**
+  String get translationQuotaExhausted;
 
   /// No description provided for @tagsBlocked.
   ///
@@ -563,6 +593,36 @@ abstract class AppLocalizations {
   /// **'Post info'**
   String get settingsPostInfo;
 
+  /// Title of the setting that periodically blinks a dark mask over the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye care reminder'**
+  String get settingsEyeCare;
+
+  /// Description of the eye care reminder setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Blinks a dark mask every 20 minutes'**
+  String get settingsEyeCareSubtitle;
+
+  /// Title of the setting that rotates the screen to a fullscreen video's aspect ratio.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate videos to their shape'**
+  String get settingsRotateVideos;
+
+  /// Subtitle while the rotation setting is on.
+  ///
+  /// In en, this message translates to:
+  /// **'A landscape video turns the screen sideways while it plays fullscreen'**
+  String get settingsRotateVideosOnHint;
+
+  /// Subtitle while the rotation setting is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos play at whatever the device is held at'**
+  String get settingsRotateVideosOffHint;
+
   /// No description provided for @postInfoShown.
   ///
   /// In en, this message translates to:
@@ -593,6 +653,12 @@ abstract class AppLocalizations {
   /// **'Translate posts and comments'**
   String get translationEnabled;
 
+  /// No description provided for @translationDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations are machine-generated and may be inaccurate or awkward. They are not a substitute for the original text.'**
+  String get translationDisclaimer;
+
   /// No description provided for @translationEnabledHint.
   ///
   /// In en, this message translates to:
@@ -617,6 +683,66 @@ abstract class AppLocalizations {
   /// **'Own engine (OpenAI compatible)'**
   String get translationServiceCustom;
 
+  /// No description provided for @translationServiceDeepl.
+  ///
+  /// In en, this message translates to:
+  /// **'DeepL'**
+  String get translationServiceDeepl;
+
+  /// No description provided for @translationServiceLibreTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'LibreTranslate'**
+  String get translationServiceLibreTranslate;
+
+  /// No description provided for @translationServiceGemini.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get translationServiceGemini;
+
+  /// No description provided for @translationServiceMicrosoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft Translator'**
+  String get translationServiceMicrosoft;
+
+  /// No description provided for @translationServiceMyMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'MyMemory (free)'**
+  String get translationServiceMyMemory;
+
+  /// No description provided for @translationContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact email (optional)'**
+  String get translationContactEmail;
+
+  /// No description provided for @translationMymemoryQuotaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous use is capped at 5,000 characters a day; an email lifts it to 50,000'**
+  String get translationMymemoryQuotaHint;
+
+  /// No description provided for @translationServiceGlm.
+  ///
+  /// In en, this message translates to:
+  /// **'GLM (free)'**
+  String get translationServiceGlm;
+
+  /// No description provided for @translationTranslatePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate this post'**
+  String get translationTranslatePost;
+
+  /// No description provided for @translationShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original'**
+  String get translationShowOriginal;
+
   /// No description provided for @translationEndpoint.
   ///
   /// In en, this message translates to:
@@ -634,6 +760,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'API key'**
   String get translationApiKey;
+
+  /// No description provided for @translationCategoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptions'**
+  String get translationCategoryDescription;
+
+  /// No description provided for @translationCategoryComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get translationCategoryComment;
+
+  /// No description provided for @translationCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag labels'**
+  String get translationCategoryLabel;
+
+  /// No description provided for @translationGlmKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A free Zhipu account key — register at open.bigmodel.cn'**
+  String get translationGlmKeyHint;
+
+  /// No description provided for @menuSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get menuSeeAll;
+
+  /// No description provided for @translationApiKeyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'API key (optional)'**
+  String get translationApiKeyOptional;
+
+  /// No description provided for @translationRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get translationRegion;
 
   /// No description provided for @translationFailed.
   ///
@@ -665,6 +833,12 @@ abstract class AppLocalizations {
   /// **'The file held no readable descriptions.'**
   String get translationImportEmpty;
 
+  /// No description provided for @translationImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is too large to import'**
+  String get translationImportTooLarge;
+
   /// Shown after a tag description file was imported.
   ///
   /// In en, this message translates to:
@@ -680,31 +854,31 @@ abstract class AppLocalizations {
   /// No description provided for @cacheSizeSmall.
   ///
   /// In en, this message translates to:
-  /// **'128 MB'**
+  /// **'128 MiB'**
   String get cacheSizeSmall;
 
   /// No description provided for @cacheSizeMedium.
   ///
   /// In en, this message translates to:
-  /// **'256 MB'**
+  /// **'256 MiB'**
   String get cacheSizeMedium;
 
   /// No description provided for @cacheSizeHuge.
   ///
   /// In en, this message translates to:
-  /// **'512 MB'**
+  /// **'512 MiB'**
   String get cacheSizeHuge;
 
   /// No description provided for @cacheSizeLarge.
   ///
   /// In en, this message translates to:
-  /// **'1 GB'**
+  /// **'1 GiB'**
   String get cacheSizeLarge;
 
   /// No description provided for @cacheSizeNote.
   ///
   /// In en, this message translates to:
-  /// **'Automatic holds 256 MB on phones and 1 GB on desktops. A smaller budget frees the entries over it at once.'**
+  /// **'Default: 256 MiB on phones and tablets, and 1 GiB on desktops. Choose a size below to adjust it manually; reducing the budget frees excess entries immediately.'**
   String get cacheSizeNote;
 
   /// No description provided for @settingsClearCache.
@@ -760,6 +934,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'with sound'**
   String get videoWithSound;
+
+  /// No description provided for @videoSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'no audio'**
+  String get videoSilent;
 
   /// No description provided for @videoSeekSeconds.
   ///
@@ -832,6 +1012,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Video quality'**
   String get videoQuality;
+
+  /// No description provided for @videoSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get videoSpeed;
+
+  /// No description provided for @videoPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed & quality'**
+  String get videoPlayback;
 
   /// No description provided for @settingsSecureDisplay.
   ///
@@ -1145,6 +1337,36 @@ abstract class AppLocalizations {
   /// **'A newer version is available: '**
   String get updaterNewerHeader;
 
+  /// No description provided for @updaterInstallAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get updaterInstallAction;
+
+  /// Label of the button that retries the install itself after an install failure, while the downloaded file is still on disk.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry installation'**
+  String get updaterInstallRetry;
+
+  /// No description provided for @updaterDownloadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Download verified. Install it now?'**
+  String get updaterDownloadDone;
+
+  /// No description provided for @updaterDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the new version…'**
+  String get updaterDownloading;
+
+  /// No description provided for @updaterDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update'**
+  String get updaterDownloadTitle;
+
   /// No description provided for @aboutExperimentalPlatform.
   ///
   /// In en, this message translates to:
@@ -1295,12 +1517,6 @@ abstract class AppLocalizations {
   /// **'This will replace your current database. \nAll data will be lost. This cannot be undone!'**
   String get databaseImportWarning;
 
-  /// No description provided for @databaseExportSanitizedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The exported file will not contain your logins or API keys.\nEverything else, including accounts, hosts, history, follows and tasks, is included.'**
-  String get databaseExportSanitizedBody;
-
   /// No description provided for @databaseImportNewerFile.
   ///
   /// In en, this message translates to:
@@ -1360,24 +1576,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'id order'**
   String get orderId;
-
-  /// No description provided for @postStateDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'deleted'**
-  String get postStateDeleted;
-
-  /// No description provided for @postStateUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'unsupported'**
-  String get postStateUnsupported;
-
-  /// No description provided for @postStateUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'unavailable'**
-  String get postStateUnavailable;
 
   /// No description provided for @menuShare.
   ///
@@ -1493,6 +1691,24 @@ abstract class AppLocalizations {
   /// **'Subtract'**
   String get actionSubtract;
 
+  /// The semantics label the tile badge carries for a post the reader upvoted.
+  ///
+  /// In en, this message translates to:
+  /// **'you upvoted this post'**
+  String get upvoted;
+
+  /// The semantics label the tile badge carries for a post the reader favorited.
+  ///
+  /// In en, this message translates to:
+  /// **'you favorited this post'**
+  String get favorited;
+
+  /// Semantics label of the star shown on post tiles whose artist is on the follow list.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed artist'**
+  String get tileFollowedArtist;
+
   /// No description provided for @selectionPost.
   ///
   /// In en, this message translates to:
@@ -1559,29 +1775,17 @@ abstract class AppLocalizations {
   /// **'Enter a page number between 1 and {max}'**
   String postListJumpPageRange(Object max);
 
-  /// No description provided for @postDeletedOverlay.
+  /// No description provided for @loginRequiredVote.
   ///
   /// In en, this message translates to:
-  /// **'Post was deleted'**
-  String get postDeletedOverlay;
+  /// **'You must be logged in to vote!'**
+  String get loginRequiredVote;
 
-  /// No description provided for @postUnavailableOverlay.
+  /// No description provided for @loginRequiredFavorite.
   ///
   /// In en, this message translates to:
-  /// **'Post is unavailable'**
-  String get postUnavailableOverlay;
-
-  /// No description provided for @postBlacklistedOverlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Post is blacklisted'**
-  String get postBlacklistedOverlay;
-
-  /// No description provided for @unsupportedFileType.
-  ///
-  /// In en, this message translates to:
-  /// **'{ext} files are not supported'**
-  String unsupportedFileType(String ext);
+  /// **'You must be logged in to favorite!'**
+  String get loginRequiredFavorite;
 
   /// No description provided for @loginRequiredEdit.
   ///
@@ -1636,6 +1840,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blacklist entry removed'**
   String get denylistEntryDeleted;
+
+  /// Tooltip of the toolbar button that adds the AI preset tags to the denylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Block AI content'**
+  String get denylistPresetAi;
+
+  /// Confirmation after the AI preset tags joined the denylist.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked AI-generated content'**
+  String get denylistPresetAiAdded;
+
+  /// Notice that the AI preset is already fully on the denylist.
+  ///
+  /// In en, this message translates to:
+  /// **'The blacklist already covers AI content'**
+  String get denylistPresetAiExisting;
 
   /// Message shown when the blacklist contains no entries.
   ///
@@ -2195,18 +2417,6 @@ abstract class AppLocalizations {
   /// **'Reply order'**
   String get replyOrder;
 
-  /// Message shown when there are no replies.
-  ///
-  /// In en, this message translates to:
-  /// **'No replies'**
-  String get noReplies;
-
-  /// Error shown when replies failed to load.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load replies'**
-  String get failedToLoadReplies;
-
   /// Title of the reply loading page.
   ///
   /// In en, this message translates to:
@@ -2393,6 +2603,18 @@ abstract class AppLocalizations {
   /// **'no'**
   String get wikiInfoNo;
 
+  /// No description provided for @userSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get userSectionAbout;
+
+  /// No description provided for @userSectionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get userSectionInfo;
+
   /// Title of the user loading page. The placeholder is an id reference like '#123' or a username.
   ///
   /// In en, this message translates to:
@@ -2410,18 +2632,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User not found'**
   String get userNotFound;
-
-  /// Label of the uploads tab on the user page.
-  ///
-  /// In en, this message translates to:
-  /// **'Uploads'**
-  String get userUploads;
-
-  /// Error shown when reporting a user requires a login.
-  ///
-  /// In en, this message translates to:
-  /// **'You must be logged in to report users!'**
-  String get userLoginRequiredReport;
 
   /// Header of the commission info section on the user page.
   ///
@@ -2458,6 +2668,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'edits'**
   String get userEdits;
+
+  /// No description provided for @userStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get userStatus;
+
+  /// No description provided for @userPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'permissions'**
+  String get userPermissions;
+
+  /// No description provided for @userFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'feedback'**
+  String get userFeedback;
+
+  /// No description provided for @userUploadSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'upload slots'**
+  String get userUploadSlots;
+
+  /// No description provided for @userUploadKarma.
+  ///
+  /// In en, this message translates to:
+  /// **'upload karma'**
+  String get userUploadKarma;
+
+  /// No description provided for @userNoteEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'note edits'**
+  String get userNoteEdits;
+
+  /// No description provided for @userWikiEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'wiki edits'**
+  String get userWikiEdits;
+
+  /// No description provided for @userArtistEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'artist edits'**
+  String get userArtistEdits;
+
+  /// No description provided for @userPoolEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'pool edits'**
+  String get userPoolEdits;
 
   /// Label of the user favorite count info row.
   ///
@@ -2740,6 +3004,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The site that hosts your account and posts.'**
   String get identityHostHint;
+
+  /// No description provided for @identityInsecureHostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This address uses http://, so your username and API key travel the network unencrypted. Anyone on the same network could read them. Continue only on networks you trust.'**
+  String get identityInsecureHostBody;
+
+  /// No description provided for @identityInsecureHostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with an insecure site?'**
+  String get identityInsecureHostTitle;
 
   /// Segment that selects the sign-in mode of the account form.
   ///
@@ -4091,6 +4367,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 task} other{{count} tasks}}'**
   String taskSelectionCount(num count);
 
+  /// The tab title for tasks that are still downloading or failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get taskTabDownloading;
+
+  /// The tab title for the local cache of finished downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get taskTabLocal;
+
+  /// The group header for tasks the user canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get taskGroupCanceled;
+
+  /// The empty state of the local cache tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished downloads keep a copy here for quick sharing'**
+  String get taskLocalEmpty;
+
+  /// Shown when the system has cleared the cached file.
+  ///
+  /// In en, this message translates to:
+  /// **'The cached file is no longer on disk'**
+  String get taskLocalMissing;
+
+  /// The tooltip for clearing the local cache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear local cache'**
+  String get taskClearLocal;
+
+  /// The menu action to share the cached file.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get taskShareCache;
+
+  /// The menu action to delete the cached file with its task.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get taskDeleteCache;
+
   /// Header of the active tasks group.
   ///
   /// In en, this message translates to:
@@ -4571,12 +4895,6 @@ abstract class AppLocalizations {
   /// **'Post is unavailable'**
   String get postUnavailable;
 
-  /// No description provided for @postBlacklisted.
-  ///
-  /// In en, this message translates to:
-  /// **'Post is blacklisted'**
-  String get postBlacklisted;
-
   /// No description provided for @postUnsupportedFiles.
   ///
   /// In en, this message translates to:
@@ -4703,11 +5021,1173 @@ abstract class AppLocalizations {
   /// **'Logins need an encryption password'**
   String get databaseExportLoginsNeedPassword;
 
+  /// No description provided for @databaseExportPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 4 characters'**
+  String get databaseExportPasswordTooShort;
+
   /// No description provided for @poolsTitle.
   ///
   /// In en, this message translates to:
   /// **'Pools'**
   String get poolsTitle;
+
+  /// No description provided for @translationTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get translationTranslating;
+
+  /// No description provided for @updaterInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the installer…'**
+  String get updaterInstalling;
+
+  /// No description provided for @updaterDownloadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get updaterDownloadRetry;
+
+  /// No description provided for @updaterDownloadConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get updaterDownloadConnecting;
+
+  /// No description provided for @updaterDownloadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total} ({percent})'**
+  String updaterDownloadCount(String received, String total, String percent);
+
+  /// No description provided for @updaterDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download size: {size}'**
+  String updaterDownloadSize(String size);
+
+  /// No description provided for @updaterInstallHandedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The system installer has taken over — finish the update there.'**
+  String get updaterInstallHandedOver;
+
+  /// No description provided for @updaterErrorDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not match the checksum. It may have been corrupted on the way — try again.'**
+  String get updaterErrorDigest;
+
+  /// No description provided for @updaterErrorDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed.'**
+  String get updaterErrorDownload;
+
+  /// No description provided for @updaterErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The network failed.'**
+  String get updaterErrorNetwork;
+
+  /// No description provided for @updaterErrorSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded package is signed by a different key and cannot be installed over this app.'**
+  String get updaterErrorSignature;
+
+  /// No description provided for @updaterErrorNoInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'No package installer is available on this device.'**
+  String get updaterErrorNoInstaller;
+
+  /// No description provided for @updaterErrorFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is gone. Download it again.'**
+  String get updaterErrorFileMissing;
+
+  /// No description provided for @updaterErrorInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The install failed.'**
+  String get updaterErrorInstall;
+
+  /// No description provided for @sectionRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get sectionRecommendations;
+
+  /// No description provided for @sectionDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display & Language'**
+  String get sectionDisplay;
+
+  /// No description provided for @sectionMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid & Media'**
+  String get sectionMedia;
+
+  /// No description provided for @sectionInteractionsDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactions & Downloads'**
+  String get sectionInteractionsDownloads;
+
+  /// No description provided for @userUploads.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploads'**
+  String get userUploads;
+
+  /// No description provided for @loginRequiredReportUser.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be logged in to report users!'**
+  String get loginRequiredReportUser;
+
+  /// No description provided for @userFavoritesPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'{user} keeps their favorites private'**
+  String userFavoritesPrivate(String user);
+
+  /// No description provided for @userSectionFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get userSectionFavorites;
+
+  /// No description provided for @settingsClipboardLinkDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard link detection'**
+  String get settingsClipboardLinkDetection;
+
+  /// No description provided for @settingsClipboardLinkDetectionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect e621 links in clipboard on resume and offer to open'**
+  String get settingsClipboardLinkDetectionOn;
+
+  /// No description provided for @settingsClipboardLinkDetectionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard link detection disabled'**
+  String get settingsClipboardLinkDetectionOff;
+
+  /// No description provided for @clipboardLinkDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Link detected: {link}'**
+  String clipboardLinkDetected(String link);
+
+  /// No description provided for @blockSinglePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this post ({entry})'**
+  String blockSinglePost(String entry);
+
+  /// No description provided for @blockSelectedPostsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {count} selected post(s)?'**
+  String blockSelectedPostsConfirm(int count);
+
+  /// No description provided for @blockedPostsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked {count} post(s)'**
+  String blockedPostsCount(int count);
+
+  /// No description provided for @blockSelectedPostsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocking the selected posts failed'**
+  String get blockSelectedPostsFailed;
+
+  /// No description provided for @artistTagBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-block artists by tag'**
+  String get artistTagBlockTitle;
+
+  /// No description provided for @artistTagBlockEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable auto-blocking artists by tag'**
+  String get artistTagBlockEnableTitle;
+
+  /// No description provided for @artistTagBlockEnableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically block all posts from an artist who has posted any trigger tag'**
+  String get artistTagBlockEnableSubtitle;
+
+  /// No description provided for @artistTagBlockTriggersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger tags'**
+  String get artistTagBlockTriggersTitle;
+
+  /// No description provided for @artistTagBlockTriggersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ai_generated, ai_assisted'**
+  String get artistTagBlockTriggersSubtitle;
+
+  /// No description provided for @artistTagBlockAddLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trigger tag'**
+  String get artistTagBlockAddLabel;
+
+  /// No description provided for @artistTagBlockAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter tag, e.g. ai_generated'**
+  String get artistTagBlockAddHint;
+
+  /// No description provided for @artistTagBlockArtistsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-blocked artists ({count})'**
+  String artistTagBlockArtistsHeader(int count);
+
+  /// No description provided for @cleanupInvalidFavoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean invalid favorites'**
+  String get cleanupInvalidFavoritesTitle;
+
+  /// No description provided for @cleanupInvalidFavoritesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan and remove deleted or invalid favorites'**
+  String get cleanupInvalidFavoritesSubtitle;
+
+  /// No description provided for @cleanupScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan failed'**
+  String get cleanupScanFailed;
+
+  /// No description provided for @cleanupScanningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning favorites'**
+  String get cleanupScanningTitle;
+
+  /// No description provided for @cleanupScanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {pages} page(s), found {found} invalid post(s)...'**
+  String cleanupScanProgress(int pages, int found);
+
+  /// No description provided for @cleanupDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan complete'**
+  String get cleanupDoneTitle;
+
+  /// No description provided for @cleanupNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No deleted or invalid favorites found.'**
+  String get cleanupNoneFound;
+
+  /// No description provided for @cleanupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid favorites found'**
+  String get cleanupConfirmTitle;
+
+  /// No description provided for @cleanupConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {count} deleted or invalid favorite(s). Remove them now?'**
+  String cleanupConfirmBody(int count);
+
+  /// No description provided for @cleanupActionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ({count})'**
+  String cleanupActionButton(int count);
+
+  /// No description provided for @cleanupRemovedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count} invalid favorite(s)'**
+  String cleanupRemovedSnack(int count);
+
+  /// No description provided for @cleanupDeletedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of them are deleted and cannot be re-favorited.'**
+  String cleanupDeletedNote(int count);
+
+  /// No description provided for @cleanupScanPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the most recent {pages} page(s) were checked.'**
+  String cleanupScanPartial(int pages);
+
+  /// No description provided for @settingsEyeCareCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye care countdown'**
+  String get settingsEyeCareCountdown;
+
+  /// No description provided for @settingsEyeCareCountdownSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show remaining time until the next eye care reminder'**
+  String get settingsEyeCareCountdownSubtitle;
+
+  /// No description provided for @settingsEyeCareInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder interval'**
+  String get settingsEyeCareInterval;
+
+  /// No description provided for @settingsEyeCareIntervalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {minutes} min'**
+  String settingsEyeCareIntervalValue(int minutes);
+
+  /// No description provided for @eyeCareCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to rest your eyes'**
+  String get eyeCareCardTitle;
+
+  /// No description provided for @eyeCareCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been browsing for {minutes} min. Look 20 feet away for 20 seconds and blink gently.'**
+  String eyeCareCardBody(int minutes);
+
+  /// No description provided for @eyeCareCardSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 5 min'**
+  String get eyeCareCardSnooze;
+
+  /// No description provided for @eyeCareCardDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get eyeCareCardDone;
+
+  /// No description provided for @postNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post note'**
+  String get postNoteTitle;
+
+  /// No description provided for @postNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder, bug verification note, or comment...'**
+  String get postNoteHint;
+
+  /// No description provided for @postNoteSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get postNoteSave;
+
+  /// No description provided for @postNoteDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get postNoteDelete;
+
+  /// No description provided for @postNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved'**
+  String get postNoteSaved;
+
+  /// No description provided for @postNoteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get postNoteDeleted;
+
+  /// No description provided for @collectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get collectionsTitle;
+
+  /// No description provided for @collectionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize posts into local groups'**
+  String get collectionsSubtitle;
+
+  /// No description provided for @collectionsCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New collection'**
+  String get collectionsCreate;
+
+  /// No description provided for @collectionsRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename collection'**
+  String get collectionsRename;
+
+  /// No description provided for @collectionsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection'**
+  String get collectionsDelete;
+
+  /// No description provided for @collectionsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete collection \"{name}\"? Your site favorites stay intact.'**
+  String collectionsDeleteConfirm(String name);
+
+  /// No description provided for @collectionsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bug checks, Favorites'**
+  String get collectionsNameHint;
+
+  /// No description provided for @collectionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No collections yet'**
+  String get collectionsEmpty;
+
+  /// No description provided for @collectionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} post(s)'**
+  String collectionsCount(int count);
+
+  /// No description provided for @collectionsAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to collection'**
+  String get collectionsAddTo;
+
+  /// No description provided for @collectionsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections updated'**
+  String get collectionsUpdated;
+
+  /// No description provided for @collectionsRemoveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from collection'**
+  String get collectionsRemoveFrom;
+
+  /// No description provided for @collectionsEmptyPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection is empty'**
+  String get collectionsEmptyPosts;
+
+  /// No description provided for @settingsSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchTooltip;
+
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings...'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get settingsSearchEmpty;
+
+  /// No description provided for @settingsRecommendationMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation mode'**
+  String get settingsRecommendationMode;
+
+  /// No description provided for @recommendationModeFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get recommendationModeFocused;
+
+  /// No description provided for @recommendationModeFocusedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'~70% familiar taste & followed artists (up to 4 per artist/page)'**
+  String get recommendationModeFocusedDesc;
+
+  /// No description provided for @recommendationModeBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get recommendationModeBalanced;
+
+  /// No description provided for @recommendationModeBalancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'~50% personal taste + 50% discovery (up to 2 per artist/page)'**
+  String get recommendationModeBalancedDesc;
+
+  /// No description provided for @recommendationModeExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get recommendationModeExplore;
+
+  /// No description provided for @recommendationModeExploreDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'~70% unfollowed discovery (up to 1 per artist/page)'**
+  String get recommendationModeExploreDesc;
+
+  /// No description provided for @settingsRecommendationFilterSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide viewed posts'**
+  String get settingsRecommendationFilterSeen;
+
+  /// No description provided for @settingsRecommendationFilterSeenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide posts already present in local browsing history'**
+  String get settingsRecommendationFilterSeenOn;
+
+  /// No description provided for @settingsRecommendationFilterSeenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously viewed posts may reappear in recommendations'**
+  String get settingsRecommendationFilterSeenOff;
+
+  /// No description provided for @translationTempSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch engine temporarily'**
+  String get translationTempSwitchTitle;
+
+  /// No description provided for @translationTempSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to this session only without changing global settings'**
+  String get translationTempSwitchHint;
+
+  /// No description provided for @translationDefaultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get translationDefaultBadge;
+
+  /// No description provided for @translationTempActive.
+  ///
+  /// In en, this message translates to:
+  /// **'temp'**
+  String get translationTempActive;
+
+  /// No description provided for @translationRestoreDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get translationRestoreDefault;
+
+  /// No description provided for @diagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagTitle;
+
+  /// No description provided for @diagCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all diagnostics'**
+  String get diagCopyAll;
+
+  /// No description provided for @diagSectionApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get diagSectionApp;
+
+  /// No description provided for @diagSectionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System & Runtime'**
+  String get diagSectionSystem;
+
+  /// No description provided for @diagSectionDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get diagSectionDisplay;
+
+  /// No description provided for @diagSectionPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get diagSectionPreferences;
+
+  /// No description provided for @diagAppName.
+  ///
+  /// In en, this message translates to:
+  /// **'App name'**
+  String get diagAppName;
+
+  /// No description provided for @diagVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get diagVersion;
+
+  /// No description provided for @diagPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Package name'**
+  String get diagPackageName;
+
+  /// No description provided for @diagBuildMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Build mode'**
+  String get diagBuildMode;
+
+  /// No description provided for @diagInstallSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Install source'**
+  String get diagInstallSource;
+
+  /// No description provided for @diagDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get diagDeveloper;
+
+  /// No description provided for @diagOS.
+  ///
+  /// In en, this message translates to:
+  /// **'OS'**
+  String get diagOS;
+
+  /// No description provided for @diagOSVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'OS version'**
+  String get diagOSVersion;
+
+  /// No description provided for @diagLocale.
+  ///
+  /// In en, this message translates to:
+  /// **'System locale'**
+  String get diagLocale;
+
+  /// No description provided for @diagProcessors.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU cores'**
+  String get diagProcessors;
+
+  /// No description provided for @diagDartVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Dart runtime'**
+  String get diagDartVersion;
+
+  /// No description provided for @diagScreenSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen size'**
+  String get diagScreenSize;
+
+  /// No description provided for @diagPixelRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Pixel ratio'**
+  String get diagPixelRatio;
+
+  /// No description provided for @diagTextScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Text scale'**
+  String get diagTextScale;
+
+  /// No description provided for @diagBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform brightness'**
+  String get diagBrightness;
+
+  /// No description provided for @diagPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This report excludes account tokens, PIN hashes, and translation API keys.'**
+  String get diagPrivacyNote;
+
+  /// No description provided for @translationServiceEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft Edge (Free, no key)'**
+  String get translationServiceEdge;
+
+  /// No description provided for @translationDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation Disclaimer'**
+  String get translationDisclaimerTitle;
+
+  /// No description provided for @translationDisclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When enabled, text on the current page is sent to your selected third-party translation service. Machine translations are for reference only and may contain inaccuracies. Please avoid translating sensitive personal information.'**
+  String get translationDisclaimerBody;
+
+  /// No description provided for @translationDisclaimerDontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get translationDisclaimerDontShowAgain;
+
+  /// No description provided for @translationDisclaimerAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get translationDisclaimerAccept;
+
+  /// No description provided for @topicCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get topicCreateTitle;
+
+  /// No description provided for @topicCreateFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get topicCreateFieldTitle;
+
+  /// No description provided for @topicCreateFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get topicCreateFieldCategory;
+
+  /// No description provided for @topicCreateFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get topicCreateFieldBody;
+
+  /// No description provided for @topicCreateTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get topicCreateTitleRequired;
+
+  /// No description provided for @topicCreateBodyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Body is required'**
+  String get topicCreateBodyRequired;
+
+  /// No description provided for @topicCreateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic created'**
+  String get topicCreateSuccess;
+
+  /// No description provided for @topicCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create topic'**
+  String get topicCreateFailed;
+
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get showMore;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'(edited)'**
+  String get edited;
+
+  /// No description provided for @userUploadsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{user}\'s Uploads'**
+  String userUploadsOf(String user);
+
+  /// No description provided for @translationEndpointInsecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain HTTP endpoint'**
+  String get translationEndpointInsecureTitle;
+
+  /// No description provided for @translationEndpointInsecureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This endpoint is neither https nor on this device. Your API key and every text you translate travel the network unencrypted.'**
+  String get translationEndpointInsecureBody;
+
+  /// No description provided for @voteUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Upvote'**
+  String get voteUp;
+
+  /// No description provided for @voteDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Downvote'**
+  String get voteDown;
+
+  /// No description provided for @actionBackspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Backspace'**
+  String get actionBackspace;
+
+  /// No description provided for @onboardingDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String onboardingDots(int page, int count);
+
+  /// No description provided for @settingsNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off'**
+  String get settingsNotificationsDenied;
+
+  /// No description provided for @settingsNotificationsDeniedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow notifications were denied and stay silent until they are allowed in the system settings.'**
+  String get settingsNotificationsDeniedSubtitle;
+
+  /// No description provided for @settingsOpenSystemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get settingsOpenSystemSettings;
+
+  /// No description provided for @machineTranslatedLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'machine translated'**
+  String get machineTranslatedLanguage;
+
+  /// No description provided for @settingsIncognitoKeyboardStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Old-keyboard strict mode'**
+  String get settingsIncognitoKeyboardStrict;
+
+  /// No description provided for @settingsIncognitoKeyboardStrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Force a password-style keyboard on single-line fields; some old keyboards ignore the incognito flag'**
+  String get settingsIncognitoKeyboardStrictHint;
+
+  /// No description provided for @navUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get navUpload;
+
+  /// No description provided for @uploadPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Post'**
+  String get uploadPageTitle;
+
+  /// No description provided for @uploadSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with an API key account to upload posts'**
+  String get uploadSignInRequired;
+
+  /// No description provided for @uploadSelectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select image or video'**
+  String get uploadSelectFile;
+
+  /// No description provided for @uploadClearFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear file'**
+  String get uploadClearFile;
+
+  /// No description provided for @uploadRatingSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe (s)'**
+  String get uploadRatingSafe;
+
+  /// No description provided for @uploadRatingQuestionable.
+  ///
+  /// In en, this message translates to:
+  /// **'Questionable (q)'**
+  String get uploadRatingQuestionable;
+
+  /// No description provided for @uploadRatingExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit (e)'**
+  String get uploadRatingExplicit;
+
+  /// No description provided for @uploadTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (space separated)'**
+  String get uploadTagsLabel;
+
+  /// No description provided for @uploadSourcesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources (one per line)'**
+  String get uploadSourcesLabel;
+
+  /// No description provided for @uploadParentIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent post ID (optional)'**
+  String get uploadParentIdLabel;
+
+  /// No description provided for @uploadDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get uploadDescriptionLabel;
+
+  /// No description provided for @uploadAsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit as pending'**
+  String get uploadAsPending;
+
+  /// No description provided for @uploadCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel upload'**
+  String get uploadCancelAction;
+
+  /// No description provided for @uploadSubmitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadSubmitAction;
+
+  /// No description provided for @uploadCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload canceled'**
+  String get uploadCanceled;
+
+  /// No description provided for @uploadErrorNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'No file selected'**
+  String get uploadErrorNoFile;
+
+  /// No description provided for @uploadErrorFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file does not exist'**
+  String get uploadErrorFileMissing;
+
+  /// No description provided for @uploadErrorFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file is empty'**
+  String get uploadErrorFileEmpty;
+
+  /// No description provided for @uploadErrorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file exceeds size limit'**
+  String get uploadErrorFileTooLarge;
+
+  /// No description provided for @uploadErrorBadExtension.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file extension: .{extension}'**
+  String uploadErrorBadExtension(String extension);
+
+  /// No description provided for @uploadErrorNoTags.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one tag is required'**
+  String get uploadErrorNoTags;
+
+  /// No description provided for @uploadErrorBadRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid rating: {rating}'**
+  String uploadErrorBadRating(String rating);
+
+  /// No description provided for @uploadErrorBadParentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent post ID must be positive'**
+  String get uploadErrorBadParentId;
+
+  /// No description provided for @uploadProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload submitted — it keeps processing on the server. Check the uploads page for its status.'**
+  String get uploadProcessing;
+
+  /// No description provided for @taskUnhideAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhide (export to gallery)'**
+  String get taskUnhideAction;
+
+  /// No description provided for @taskUnhideExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhidden and exported to the gallery'**
+  String get taskUnhideExported;
+
+  /// No description provided for @taskUnhideMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Local cached file not found'**
+  String get taskUnhideMissing;
+
+  /// No description provided for @taskUnhideFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed, please retry'**
+  String get taskUnhideFailed;
+
+  /// No description provided for @taskSelectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get taskSelectAction;
+
+  /// No description provided for @settingsHideDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide downloads from the gallery'**
+  String get settingsHideDownloads;
+
+  /// No description provided for @settingsHideDownloadsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads stay in private app storage'**
+  String get settingsHideDownloadsOn;
+
+  /// No description provided for @settingsHideDownloadsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads are exported to the system gallery'**
+  String get settingsHideDownloadsOff;
+
+  /// In en, this message translates to:
+  /// **Remove download**
+  String get taskDeleteCacheTitle;
+
+  /// In en, this message translates to:
+  /// **Also delete local file**
+  String get taskDeleteLocalFile;
+
+  /// In en, this message translates to:
+  /// **Unhide (export to gallery)**
+  String get taskUnhideExport;
+
+  /// In en, this message translates to:
+  /// **Unhidden and exported to gallery**
+  String get taskUnhideExported;
+
+  /// In en, this message translates to:
+  /// **Local cached file not found**
+  String get taskUnhideMissing;
+
+  /// In en, this message translates to:
+  /// **Export failed, please retry**
+  String get taskUnhideFailed;
+
+  /// In en, this message translates to:
+  /// **Select**
+  String get taskSelectAction;
+
+  /// In en, this message translates to:
+  /// **All**
+  String get followCategoryAll;
+
+  /// In en, this message translates to:
+  /// **Pools**
+  String get followCategoryPool;
+
+  /// In en, this message translates to:
+  /// **Artists / Single**
+  String get followCategorySingle;
+
+  /// In en, this message translates to:
+  /// **Tag queries**
+  String get followCategoryQuery;
+
+  /// In en, this message translates to:
+  /// **Downloads**
+  String get downloadNotificationChannel;
+
+  /// In en, this message translates to:
+  /// **Completed**
+  String get downloadNotificationCompleted;
+
+  /// In en, this message translates to:
+  /// **Download failed**
+  String get downloadNotificationFailed;
+
+  /// In en, this message translates to:
+  /// **Disable swipe in fullscreen video**
+  String get settingsDisableFullscreenVideoSwipe;
+
+  /// In en, this message translates to:
+  /// **Prevents accidental swiping to other posts**
+  String get settingsDisableFullscreenVideoSwipeOn;
+
+  /// In en, this message translates to:
+  /// **Swipe left or right to switch posts**
+  String get settingsDisableFullscreenVideoSwipeOff;
+
+  /// In en, this message translates to:
+  /// **Lock video controls**
+  String get videoLockTooltip;
+
+  /// In en, this message translates to:
+  /// **Unlock video controls**
+  String get videoUnlockTooltip;
 }
 
 class _AppLocalizationsDelegate

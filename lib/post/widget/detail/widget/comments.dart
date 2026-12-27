@@ -3,7 +3,9 @@ import 'package:e1547/comment/comment.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class CommentDisplay extends StatelessWidget {
@@ -22,7 +24,14 @@ class CommentDisplay extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => PostCommentsPage(postId: post.id),
+                    // The comments route follows this page's own
+                    // translation switch: its controller rides along,
+                    // so a switch off covers the comments the reader
+                    // opens from here too.
+                    builder: (context) => PostCommentsPage(
+                      postId: post.id,
+                      pageController: TranslationPageScope.read(context),
+                    ),
                   ),
                 ),
                 style: ButtonStyle(
@@ -57,7 +66,8 @@ class SliverPostCommentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final client = context.watch<Client>();
     return FilterControllerProvider(
-      create: (_) => CommentFilter(client),
+      create: (context) =>
+          CommentFilter(client, settings: context.read<Settings>()),
       keys: (_) => [client],
       child: ChangeNotifierProvider(
         create: (_) => CommentParamsController(

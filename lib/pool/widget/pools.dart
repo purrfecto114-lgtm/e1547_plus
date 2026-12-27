@@ -3,6 +3,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
@@ -24,7 +25,8 @@ class _PoolsPageState extends State<PoolsPage> with RouterDrawerEntryWidget {
     return ChangeNotifierProvider(
       create: (_) => PoolParamsController(widget.search),
       child: FilterControllerProvider<PostFilter, Post>(
-        create: (_) => PostFilter(client),
+        create: (context) =>
+            PostFilter(client, settings: context.read<Settings>()),
         keys: (_) => [client],
         child: PoolsHistoryConnector(
           child: PoolPageQueryBuilder(
@@ -41,7 +43,7 @@ class _PoolsPageState extends State<PoolsPage> with RouterDrawerEntryWidget {
               return AdaptiveScaffold(
                 appBar: DefaultAppBar(
                   title: Text(AppLocalizations.of(context).poolsTitle),
-                  actions: const [ContextDrawerButton()],
+                  actions: const [PostsContextDrawerButton()],
                 ),
                 floatingActionButton: const PoolsPageFab(),
                 drawer: const RouterDrawer(),
@@ -74,6 +76,24 @@ class PoolGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final postFilter = context.watch<PostFilter?>();
+    final filteredPaging = (postFilter == null || !postFilter.denying)
+        ? state.paging
+        : state.paging.copyWith(
+            pages: state.paging.pages
+                ?.map(
+                  (page) => page
+                      .where(
+                        (pool) => !isPoolDenied(
+                          pool,
+                          denylist: postFilter.denylist,
+                          postFilter: postFilter,
+                        ),
+                      )
+                      .toList(),
+                )
+                .toList(),
+          );
     return PullToRefresh(
       onRefresh: query.invalidate,
       child: CustomScrollView(
@@ -82,7 +102,7 @@ class PoolGrid extends StatelessWidget {
           SliverPadding(
             padding: defaultListPadding,
             sliver: SliverSkeletonPaging<Pool>(
-              state: state.paging,
+              state: filteredPaging,
               fetchNextPage: query.getNextPage,
               ghost: PoolGhost.new,
               builder: (context, paging, fetchNextPage) =>
@@ -99,6 +119,7 @@ class PoolGrid extends StatelessWidget {
                     crossAxisSpacing: 8,
                     builderDelegate: defaultPagedChildBuilderDelegate<Pool>(
                       onRetry: query.getNextPage,
+                      onRetryFirstPage: query.invalidate,
                       itemBuilder: (context, item, index) =>
                           ImageCacheSizeProvider(
                             size: TileLayout.of(context).tileSize * 2,

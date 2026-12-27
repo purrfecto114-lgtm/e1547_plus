@@ -99,28 +99,11 @@ jobs:
           cache: true
 
       - name: cache pub dependencies
-        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: '~/.pub-cache'
           key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
           restore-keys: pub-${{ runner.os }}-
-
-
-      - name: cache pub dependencies
-        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
-        with:
-          path: '~/.pub-cache'
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-
-
-
-      - name: cache pub dependencies
-        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
-        with:
-          path: '~/.pub-cache'
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: pub-${{ runner.os }}-
-
 
       - name: get flutter dependencies
         run: flutter pub get --enforce-lockfile
@@ -240,57 +223,6 @@ jobs:
           retention-days: 1
           path: Runner.ipa
 
-  ios14-build:
-    # The iOS 14 support line (ios14-support branch) pins flutter below
-    # 3.47, whose engine raised its minimum OS to iOS 15 — the main IPA
-    # above can no longer launch on iOS 14 devices. Ship that branch's
-    # build as an extra release asset so the old floor stays installable.
-    # Only master releases need it: the branch's own test builds already
-    # are iOS 14 IPAs, and its pubspec keeps its own version (the asset
-    # name carries no version, matching every other asset).
-    if: ${{ github.ref == 'refs/heads/master' }}
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - name: setup actions
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ios14-support
-
-      - name: parse flutter version
-        # Reads the branch's own pubspec, so the checkout builds with the
-        # support line's pin (3.44.9) without hardcoding it here.
-        run: |
-          export FLUTTER_VERSION=$(./.github/workflows/get_flutter_version.sh)
-          echo "FLUTTER_VERSION=$FLUTTER_VERSION" >> $GITHUB_ENV
-
-      - name: setup flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: get flutter dependencies
-        run: flutter pub get --enforce-lockfile
-
-      - name: build IPA
-        run: flutter build ios --no-codesign
-
-      - name: package release
-        run: |
-          cd build/ios/iphoneos
-          mkdir Payload
-          mv Runner.app Payload/Runner.app
-          zip -9 -r Runner.zip Payload
-          mv Runner.zip ../../../Runner-ios14.ipa
-
-      - name: upload IPA to artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: release-ios14
-          retention-days: 1
-          path: Runner-ios14.ipa
-
   windows-build:
     runs-on: windows-latest
     timeout-minutes: 45
@@ -304,6 +236,16 @@ jobs:
           export FLUTTER_VERSION=$(./.github/workflows/get_flutter_version.sh)
           echo "FLUTTER_VERSION=$FLUTTER_VERSION" >> $GITHUB_ENV
 
+      - name: ensure unzip
+        # The runner image's bash lost unzip on 2026-12-15; the flutter
+        # setup's own extraction depends on it. Installing it ourselves
+        # keeps the job independent of the image's toolbox.
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then
+            choco install unzip -y --no-progress
+          fi
+
       - name: setup flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
@@ -311,7 +253,7 @@ jobs:
           cache: true
 
       - name: cache pub dependencies
-        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: '~\\AppData\\Local\\Pub\\Cache'
           key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
@@ -362,7 +304,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config \
-            libgtk-3-dev liblzma-dev libmpv-dev mpv
+            libgtk-3-dev liblzma-dev libmpv-dev mpv \
+            libsecret-1-dev libjsoncpp-dev
 
       - name: parse flutter version
         run: |
@@ -421,8 +364,11 @@ jobs:
           path: e1547.tar.gz
 
   release:
-    needs: [validate, android-build, ios-build, ios14-build, windows-build, linux-build]
-    if: ${{ github.ref == 'refs/heads/master' }}
+    needs: [validate, android-build, ios-build, windows-build, linux-build]
+    # Stable patches cut from a release/* branch publish from there
+    # too: the branch's own checkout names the tag's commit, and the
+    # manual assembly the 22.12.4 branch needed stays a one-off.
+    if: ${{ github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -457,7 +403,7 @@ jobs:
         uses: dart-lang/setup-dart@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1
 
       - name: cache pub dependencies
-        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.pub-cache
           key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
@@ -531,11 +477,6 @@ jobs:
         with:
           name: release-ios
 
-      - name: download iOS 14 IPA from artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: release-ios14
-
       - name: download EXE from artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -559,7 +500,6 @@ jobs:
           mv app-arm64-v8a-release.apk e1547-arm64.apk
           mv app-armeabi-v7a-release.apk e1547-armv7.apk
           mv Runner.ipa e1547.ipa
-          mv Runner-ios14.ipa e1547-ios14.ipa
 
       - name: configure playstore keys
         env:
@@ -574,15 +514,20 @@ jobs:
 
       - name: compute test tag
         # A test release must stay unpromotable on every client, beta
-        # users included: the run number goes into the prerelease segment,
-        # so the tag's version never outranks the version it was cut
-        # from, and no rc or stable is minted along the way.
+        # users included, and no rc or stable is minted along the way.
+        # Suffixing the pubspec version only stays below it when that
+        # version is a stable: semver ranks a longer prerelease list
+        # above a shorter one, so cutting "22.14.0-rc.4-test.48" from
+        # "22.14.0-rc.4" would outrank that very rc, and every beta
+        # install would be offered the test build. Pinning the main
+        # version to 0.0.0 keeps the tag below every released 22.x
+        # version unconditionally; the build number stays in the
+        # metadata for traceability.
         if: ${{ github.event.inputs.test_release == 'true' }}
         run: |
           VERSION=${{ env.VERSION }}
-          MAIN=${VERSION%+*}
           BUILD=${VERSION#*+}
-          echo "TEST_TAG=${MAIN}-test.${{ github.run_number }}+${BUILD}" >> $GITHUB_ENV
+          echo "TEST_TAG=0.0.0-test.${{ github.run_number }}+${BUILD}" >> $GITHUB_ENV
 
       - name: write test release notes
         if: ${{ github.event.inputs.test_release == 'true' }}
@@ -612,7 +557,6 @@ jobs:
             e1547-arm64.apk
             e1547-armv7.apk
             e1547.ipa
-            e1547-ios14.ipa
             e1547-setup.exe
             e1547.deb
             e1547.tar.gz
@@ -632,7 +576,6 @@ jobs:
             e1547-arm64.apk
             e1547-armv7.apk
             e1547.ipa
-            e1547-ios14.ipa
             e1547-setup.exe
             e1547.deb
             e1547.tar.gz
@@ -687,7 +630,13 @@ jobs:
 
       - name: extract version changelog markdown
         run: |
-          cider describe --only-body "${{ steps.meta.outputs.version }}" \
+          # cider describe looks a version up in the changelog by its
+          # semantic version alone; pubspec versions carry a build
+          # number (+262) that no changelog heading ever has, and the
+          # lookup dies on it. Hand describe the bare semantic version.
+          SEMVER="${{ steps.meta.outputs.version }}"
+          SEMVER="${SEMVER%%+*}"
+          cider describe --only-body "$SEMVER" \
             > version_changelog.md
 
       - name: verify changelog body is non-empty

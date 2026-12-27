@@ -840,6 +840,7 @@ typedef $$TasksIdentitiesTableTableProcessedTableManager =
       i2.TaskIdentity,
       i0.PrefetchHooks Function({bool identity, bool task})
     >;
+
 mixin $TaskRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$TasksTableTable get tasksTable => i3.ReadDatabaseContainer(
     attachedDatabase,
@@ -1463,3 +1464,12 @@ class TaskIdentityCompanion extends i0.UpdateCompanion<i2.TaskIdentity> {
         .toString();
   }
 }
+
+i0.Index get tasksPostActionStatus => i0.Index(
+  'tasks_post_action_status',
+  'CREATE INDEX tasks_post_action_status ON tasks_table (post_id, "action", status)',
+);
+i0.Index get tasksStatusCreatedAt => i0.Index(
+  'tasks_status_created_at',
+  'CREATE INDEX tasks_status_created_at ON tasks_table (status, created_at)',
+);

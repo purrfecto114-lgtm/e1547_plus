@@ -1,0 +1,144 @@
+name: Bug report / Bug 反馈
+description: Report a reproducible crash, incorrect behavior, or regression.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读 [提交前必读 / READ THIS FIRST](https://github.com/purrfecto114-lgtm/e1547_plus/issues/30)，并搜索现有（包括已关闭的）Issue。
+        仅报告一个具体问题。不要在这里提交功能愿望或一般使用咨询。
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认 / Pre-submission checklist
+      options:
+        - label: 我已搜索现有 Issue，并确认这不是重复报告。
+          required: true
+        - label: 我已检查使用的应用版本；如无法使用最新版，会在下方说明。
+          required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题摘要 / Summary
+      description: 用一两句话描述哪里出了问题、影响了什么操作。
+      placeholder: 例如：打开某个图集后，向下翻页时加载状态一直转圈，重试也没有反应。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 按顺序列出操作步骤；请提供可复现的搜索条件、页面类型或非敏感示例链接。
+      placeholder: |
+        1. 打开……
+        2. 进入……
+        3. 点击/滚动……
+        4. 观察到……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected behavior
+      description: 你原本期望应用如何表现？
+      placeholder: 应当……
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果 / Actual behavior
+      description: 实际发生了什么？是否出现错误提示、闪退、卡死或数据丢失？
+      placeholder: 实际上……
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 发生频率 / Reproducibility
+      options:
+        - 每次都发生 / Every time
+        - 经常发生 / Often
+        - 偶尔发生 / Sometimes
+        - 只发生过一次 / Once
+        - 无法再次测试 / Cannot retest
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台 / Platform
+      options:
+        - Android
+        - iOS
+        - Windows
+        - Linux
+        - 多个平台 / Multiple platforms
+        - 其他 / Other
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: 应用版本 / App version
+      description: 请填写完整版本号；测试版请同时提供 rc/build 标识。可在应用关于页面查看。
+      placeholder: 例如 22.x.x、rc 版本；若未知请填写 Unknown
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: 系统版本 / OS version
+      description: Android/iOS/Windows/Linux 的具体版本。
+      placeholder: 例如 Android 7.1.2 / Windows 11
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: 设备与内存 / Device and memory
+      description: 设备型号、RAM、32/64 位架构（如知道）。低内存或视频问题尤其重要。
+      placeholder: 例如 Redmi 4X, 2 GB RAM, arm64
+    validations:
+      required: false
+  - type: dropdown
+    id: site
+    attributes:
+      label: 涉及的网站 / Site
+      options:
+        - e621
+        - e926
+        - 两者都有 / Both
+        - 不涉及网站请求 / Not applicable
+        - 其他 / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: 是否在上游官方版本复现？/ Reproduced on upstream?
+      description: 若未测试或无法比较，请选择相应选项，不要猜测。
+      options:
+        - 未测试 / Not tested
+        - 仅 e1547_plus 复现 / Only e1547_plus
+        - 上游版本也能复现 / Also on upstream
+        - 不确定 / Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与截图 / Logs and screenshots
+      description: 仅附与问题相关的片段。先删除 Cookies、Token、API Key、个人账号信息和其他隐私内容；不要上传数据库备份。
+      placeholder: 可粘贴已脱敏日志，或说明附件中包含什么。
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其他信息 / Additional context
+      description: 最近是否升级、是否只在特定网络/账号/媒体类型下出现？请区分已确认事实与猜测。
+    validations:
+      required: false

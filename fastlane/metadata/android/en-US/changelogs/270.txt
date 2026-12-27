@@ -1,0 +1,2 @@
+fixed:
+- the in-app updater installs its own download again: the signature pre-check read no signer from the downloaded apk on most android versions and refused the update it had verified (rc.6 and rc.7 are affected; the signing key never changed)

@@ -33,11 +33,20 @@ class PullToRefresh extends StatelessWidget {
       dispose: (value) => value.dispose(),
       builder: (context, note) => SubValue(
         create: () => RefreshController(),
+        dispose: (controller) => controller.dispose(),
         builder: (context, refreshController) => SubEffect(
           effect: () {
             bool handler(KeyEvent event) {
               if (event is KeyDownEvent &&
                   event.logicalKey == LogicalKeyboardKey.f5) {
+                // The navigator keeps the routes below the top mounted,
+                // and their handlers stay registered: without the route
+                // check one F5 refreshed every list under the page on
+                // top — offscreen animations and duplicate requests for
+                // lists nobody is looking at.
+                if (ModalRoute.of(context)?.isCurrent != true) {
+                  return false;
+                }
                 refreshController.requestRefresh(
                   duration: const Duration(milliseconds: 100),
                 );

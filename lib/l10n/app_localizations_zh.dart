@@ -30,6 +30,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCancel => '取消';
 
   @override
+  String get actionContinue => '继续';
+
+  @override
   String get actionOk => '确定';
 
   @override
@@ -115,6 +118,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navHot => '热门';
 
   @override
+  String get navRecommended => '推荐';
+
+  @override
   String get navSearch => '搜索';
 
   @override
@@ -157,12 +163,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionUser => '用户';
 
   @override
-  String get sectionAppearance => '外观';
-
-  @override
-  String get sectionInteractions => '交互';
-
-  @override
   String get sectionSecurity => '安全';
 
   @override
@@ -173,6 +173,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsBlacklist => '黑名单';
+
+  @override
+  String get blacklistEnable => '启用黑名单';
+
+  @override
+  String get blacklistEnableHint => '关闭后，帖子不再按黑名单隐藏';
+
+  @override
+  String get updaterPendingTitle => '已下载的更新尚未安装';
+
+  @override
+  String get updaterPendingAction => '继续安装';
+
+  @override
+  String get translationQuotaExhausted => '翻译引擎的每日配额已用尽。配额会自动重置，或改用其他引擎。';
 
   @override
   String tagsBlocked(num count) {
@@ -265,6 +280,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPostInfo => '帖子信息';
 
   @override
+  String get settingsEyeCare => '护眼提醒';
+
+  @override
+  String get settingsEyeCareSubtitle => '每 20 分钟眨一次暗色遮罩';
+
+  @override
+  String get settingsRotateVideos => '视频按画幅旋转屏幕';
+
+  @override
+  String get settingsRotateVideosOnHint => '横版视频全屏播放时自动转为横屏';
+
+  @override
+  String get settingsRotateVideosOffHint => '视频按设备当前方向播放';
+
+  @override
   String get postInfoShown => '在缩略图上显示信息';
 
   @override
@@ -280,6 +310,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationEnabled => '翻译帖子和评论';
 
   @override
+  String get translationDisclaimer => '翻译由机器生成，可能不准确或生硬，不能替代原文。';
+
+  @override
   String get translationEnabledHint => '按应用语言显示帖子描述和评论';
 
   @override
@@ -292,6 +325,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationServiceCustom => '自有引擎（兼容 OpenAI）';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceMyMemory => 'MyMemory（免费）';
+
+  @override
+  String get translationContactEmail => '联系邮箱（可选）';
+
+  @override
+  String get translationMymemoryQuotaHint => '匿名使用每日上限 5000 字符；填写邮箱可提升至 50000';
+
+  @override
+  String get translationServiceGlm => 'GLM（免费）';
+
+  @override
+  String get translationTranslatePost => '翻译本帖';
+
+  @override
+  String get translationShowOriginal => '显示原文';
+
+  @override
   String get translationEndpoint => '端点';
 
   @override
@@ -299,6 +362,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get translationApiKey => 'API 密钥';
+
+  @override
+  String get translationCategoryDescription => '描述';
+
+  @override
+  String get translationCategoryComment => '评论';
+
+  @override
+  String get translationCategoryLabel => '标签';
+
+  @override
+  String get translationGlmKeyHint => '智谱免费账号的密钥，注册 open.bigmodel.cn 即可获取';
+
+  @override
+  String get menuSeeAll => '查看全部';
+
+  @override
+  String get translationApiKeyOptional => 'API 密钥（可选）';
+
+  @override
+  String get translationRegion => '区域';
 
   @override
   String get translationFailed => '翻译失败';
@@ -316,6 +400,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationImportEmpty => '文件中没有可读取的说明。';
 
   @override
+  String get translationImportTooLarge => '文件过大，无法导入';
+
+  @override
   String translationImportDone(int count) {
     return '已导入 $count 条说明。';
   }
@@ -324,19 +411,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCacheSize => '缓存大小';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
-  String get cacheSizeNote => '自动模式在手机上保留 256 MB、在桌面上保留 1 GB。改小预算会立即释放超出部分。';
+  String get cacheSizeNote =>
+      '默认值：手机/平板 256 MiB，桌面端 1 GiB。可在下方手动调整；调小预算会立即释放超出部分。';
 
   @override
   String get settingsClearCache => '清除缓存';
@@ -366,6 +454,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoWithSound => '有声音';
+
+  @override
+  String get videoSilent => '无声';
 
   @override
   String videoSeekSeconds(Object seconds) {
@@ -405,6 +496,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoQuality => '视频画质';
+
+  @override
+  String get videoSpeed => '播放速度';
+
+  @override
+  String get videoPlayback => '播放速度与画质';
 
   @override
   String get settingsSecureDisplay => '屏幕内容保护';
@@ -578,6 +675,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updaterNewerHeader => '有新版本可用：';
 
   @override
+  String get updaterInstallAction => '安装';
+
+  @override
+  String get updaterInstallRetry => '重试安装';
+
+  @override
+  String get updaterDownloadDone => '下载完成并已校验。现在安装？';
+
+  @override
+  String get updaterDownloading => '正在下载新版本…';
+
+  @override
+  String get updaterDownloadTitle => '正在下载更新';
+
+  @override
   String get aboutExperimentalPlatform => '实验性平台';
 
   @override
@@ -655,10 +767,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseImportWarning => '这将替换你当前的个人数据。\n所有数据都会丢失，且无法撤销！';
 
   @override
-  String get databaseExportSanitizedBody =>
-      '导出的文件不会包含你的登录信息和 API 密钥。\n其余内容（账户、站点、历史、关注和下载任务）都会包含。';
-
-  @override
   String get databaseImportNewerFile => '此文件由更新版本的应用创建，无法导入。';
 
   @override
@@ -691,15 +799,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get orderId => 'ID 顺序';
-
-  @override
-  String get postStateDeleted => '已删除';
-
-  @override
-  String get postStateUnsupported => '不支持的类型';
-
-  @override
-  String get postStateUnavailable => '不可用';
 
   @override
   String get menuShare => '分享';
@@ -759,6 +858,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionSubtract => '排除';
 
   @override
+  String get upvoted => '你已为此帖子点了赞';
+
+  @override
+  String get favorited => '你已收藏此帖子';
+
+  @override
+  String get tileFollowedArtist => '已关注的画师';
+
+  @override
   String selectionPost(num id) {
     return '帖子 #$id';
   }
@@ -810,18 +918,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get postDeletedOverlay => '帖子已被删除';
+  String get loginRequiredVote => '必须登录才能投票！';
 
   @override
-  String get postUnavailableOverlay => '帖子不可用';
-
-  @override
-  String get postBlacklistedOverlay => '帖子已被屏蔽';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '不支持 $ext 文件';
-  }
+  String get loginRequiredFavorite => '必须登录才能收藏！';
 
   @override
   String get loginRequiredEdit => '必须登录才能编辑帖子！';
@@ -856,6 +956,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get denylistEntryDeleted => '已移除黑名单条目';
+
+  @override
+  String get denylistPresetAi => '屏蔽 AI 生成内容';
+
+  @override
+  String get denylistPresetAiAdded => '已屏蔽 AI 生成内容';
+
+  @override
+  String get denylistPresetAiExisting => 'AI 相关词条已在黑名单中';
 
   @override
   String get blacklistEmpty => '你的黑名单为空';
@@ -1153,12 +1262,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get replyOrder => '回复排序';
 
   @override
-  String get noReplies => '没有回复';
-
-  @override
-  String get failedToLoadReplies => '回复加载失败';
-
-  @override
   String replyTitle(num id) {
     return '回复 #$id';
   }
@@ -1262,6 +1365,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wikiInfoNo => '否';
 
   @override
+  String get userSectionAbout => '关于';
+
+  @override
+  String get userSectionInfo => '信息';
+
+  @override
   String userTitle(String idOrName) {
     return '用户 $idOrName';
   }
@@ -1271,12 +1380,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userNotFound => '找不到用户';
-
-  @override
-  String get userUploads => '上传';
-
-  @override
-  String get userLoginRequiredReport => '必须登录才能举报用户！';
 
   @override
   String get userComission => '约稿';
@@ -1295,6 +1398,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userEdits => '编辑';
+
+  @override
+  String get userStatus => '状态';
+
+  @override
+  String get userPermissions => '权限';
+
+  @override
+  String get userFeedback => '评价';
+
+  @override
+  String get userUploadSlots => '上传位';
+
+  @override
+  String get userUploadKarma => '上传业力';
+
+  @override
+  String get userNoteEdits => '注释编辑';
+
+  @override
+  String get userWikiEdits => '维基编辑';
+
+  @override
+  String get userArtistEdits => '画师编辑';
+
+  @override
+  String get userPoolEdits => '画池编辑';
 
   @override
   String get userFavorites => '收藏';
@@ -1469,6 +1599,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get identityHostHint => '你的账户和帖子所在的站点。';
+
+  @override
+  String get identityInsecureHostBody =>
+      '该地址使用 http://，你的用户名和 API key 将以未加密方式经过网络，同网络的其他人可能读取到它们。仅在可信网络中继续。';
+
+  @override
+  String get identityInsecureHostTitle => '使用不安全的站点继续？';
 
   @override
   String get identitySignIn => '登录';
@@ -2277,6 +2414,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => '下载中';
+
+  @override
+  String get taskTabLocal => '本地';
+
+  @override
+  String get taskGroupCanceled => '已取消';
+
+  @override
+  String get taskLocalEmpty => '完成的下载会在这里留一份副本，便于随时分享';
+
+  @override
+  String get taskLocalMissing => '缓存文件已不在本地';
+
+  @override
+  String get taskClearLocal => '清空本地缓存';
+
+  @override
+  String get taskShareCache => '分享';
+
+  @override
+  String get taskDeleteCache => '删除';
+
+  @override
   String get taskGroupActive => '进行中';
 
   @override
@@ -2546,9 +2707,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postUnavailable => '帖子不可用';
 
   @override
-  String get postBlacklisted => '帖子已被黑名单屏蔽';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return '不支持 $ext 文件';
   }
@@ -2616,7 +2774,658 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseExportLoginsNeedPassword => '包含登录信息需要设置加密密码';
 
   @override
+  String get databaseExportPasswordTooShort => '密码至少需要 4 个字符';
+
+  @override
   String get poolsTitle => '图集';
+
+  @override
+  String get translationTranslating => '翻译中…';
+
+  @override
+  String get updaterInstalling => '正在启动安装器…';
+
+  @override
+  String get updaterDownloadRetry => '重试';
+
+  @override
+  String get updaterDownloadConnecting => '连接中…';
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total（$percent）';
+  }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return '下载大小：$size';
+  }
+
+  @override
+  String get updaterInstallHandedOver => '已交给系统安装器——请在系统界面完成更新。';
+
+  @override
+  String get updaterErrorDigest => '下载内容与校验和不符，可能传输中损坏——请重试。';
+
+  @override
+  String get updaterErrorDownload => '下载失败。';
+
+  @override
+  String get updaterErrorNetwork => '网络出错。';
+
+  @override
+  String get updaterErrorSignature => '下载的安装包签名与当前应用不一致，无法覆盖安装。';
+
+  @override
+  String get updaterErrorNoInstaller => '此设备上没有可用的包安装器。';
+
+  @override
+  String get updaterErrorFileMissing => '下载的文件已不存在，请重新下载。';
+
+  @override
+  String get updaterErrorInstall => '安装失败。';
+
+  @override
+  String get sectionRecommendations => '首页推荐';
+
+  @override
+  String get sectionDisplay => '显示与语言';
+
+  @override
+  String get sectionMedia => '网格与媒体';
+
+  @override
+  String get sectionInteractionsDownloads => '交互与下载';
+
+  @override
+  String get userUploads => '上传';
+
+  @override
+  String get loginRequiredReportUser => '必须登录才能举报用户！';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user 的收藏仅自己可见';
+  }
+
+  @override
+  String get userSectionFavorites => '收藏';
+
+  @override
+  String get settingsClipboardLinkDetection => '剪贴板链接识别';
+
+  @override
+  String get settingsClipboardLinkDetectionOn => '切回应用时自动识别剪贴板中的 e621 链接并提示打开';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => '已关闭剪贴板链接识别';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return '检测到链接：$link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return '仅屏蔽此作品（$entry）';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '确定要屏蔽选中的 $count 个作品吗？';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '已屏蔽 $count 个作品';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '批量屏蔽失败';
+
+  @override
+  String get artistTagBlockTitle => '按 Tag 自动屏蔽画师';
+
+  @override
+  String get artistTagBlockEnableTitle => '启用按作品 Tag 自动屏蔽画师';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '当画师发布过包含以下任意 Tag 的作品时，自动屏蔽该画师的全部作品';
+
+  @override
+  String get artistTagBlockTriggersTitle => '触发屏蔽的 Tag 列表';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '例如 ai_generated、ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => '添加触发 Tag';
+
+  @override
+  String get artistTagBlockAddHint => '输入英文 Tag，如 ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '已自动屏蔽的画师（$count）';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '一键清理失效收藏';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '扫描并移除已删除或失效的收藏作品';
+
+  @override
+  String get cleanupScanFailed => '扫描失败';
+
+  @override
+  String get cleanupScanningTitle => '正在扫描失效收藏';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '已扫描 $pages 页，发现 $found 个失效作品……';
+  }
+
+  @override
+  String get cleanupDoneTitle => '扫描完成';
+
+  @override
+  String get cleanupNoneFound => '未发现已删除或失效的收藏作品。';
+
+  @override
+  String get cleanupConfirmTitle => '发现失效收藏';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '共检测到 $count 个已删除或失效的收藏作品，是否一键取消收藏？';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '清除（$count）';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '已清除 $count 个失效收藏';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '其中 $count 个作品已删除，无法恢复收藏。';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '仅扫描了最近 $pages 页，更早的收藏未检查。';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '护眼倒计时显示';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '在屏幕角落显示距离下次护眼提醒的剩余时间';
+
+  @override
+  String get settingsEyeCareInterval => '护眼提醒间隔';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '每 $minutes 分钟提醒一次';
+  }
+
+  @override
+  String get eyeCareCardTitle => '休息一下眼睛';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '已连续使用 $minutes 分钟，建议远眺 20 秒并轻轻眨眼放松。';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5 分钟后提醒';
+
+  @override
+  String get eyeCareCardDone => '好的';
+
+  @override
+  String get postNoteTitle => '作品备注';
+
+  @override
+  String get postNoteHint => '记录收藏原因、待验证的 Bug 或其他备注……';
+
+  @override
+  String get postNoteSave => '保存备注';
+
+  @override
+  String get postNoteDelete => '删除备注';
+
+  @override
+  String get postNoteSaved => '备注已保存';
+
+  @override
+  String get postNoteDeleted => '备注已删除';
+
+  @override
+  String get collectionsTitle => '收藏集';
+
+  @override
+  String get collectionsSubtitle => '按用途分类整理作品（如待验证 Bug、最爱等）';
+
+  @override
+  String get collectionsCreate => '新建收藏集';
+
+  @override
+  String get collectionsRename => '重命名收藏集';
+
+  @override
+  String get collectionsDelete => '删除收藏集';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '确定删除收藏集“$name”吗？不会取消原站点收藏。';
+  }
+
+  @override
+  String get collectionsNameHint => '例如：待验证 Bug / 最爱 / 参考';
+
+  @override
+  String get collectionsEmpty => '暂无收藏集，点击右下角新建';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count 个作品';
+  }
+
+  @override
+  String get collectionsAddTo => '加入收藏集';
+
+  @override
+  String get collectionsUpdated => '已更新收藏集';
+
+  @override
+  String get collectionsRemoveFrom => '从当前收藏集移除';
+
+  @override
+  String get collectionsEmptyPosts => '此收藏集暂无作品';
+
+  @override
+  String get settingsSearchTooltip => '搜索设置';
+
+  @override
+  String get settingsSearchHint => '搜索设置项，如 推荐 / 视频 / 护眼 / 缓存';
+
+  @override
+  String get settingsSearchEmpty => '未找到匹配的设置项';
+
+  @override
+  String get settingsRecommendationMode => '推荐策略';
+
+  @override
+  String get recommendationModeFocused => '精准偏好';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '约 70% 熟悉题材与关注画师，放宽同作者上限（每页最多 4 张）';
+
+  @override
+  String get recommendationModeBalanced => '均衡推荐';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '约 50% 个人偏好 + 50% 新鲜发现，同作者每页最多 2 张';
+
+  @override
+  String get recommendationModeExplore => '探索发现';
+
+  @override
+  String get recommendationModeExploreDesc => '约 70% 未关注新画师，强力去重（每页最多 1 张）';
+
+  @override
+  String get settingsRecommendationFilterSeen => '过滤已看过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => '在首页推荐中自动隐藏本地历史浏览过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '推荐中可能再次出现已浏览过的作品';
+
+  @override
+  String get translationTempSwitchTitle => '临时切换翻译模型';
+
+  @override
+  String get translationTempSwitchHint => '仅对当前会话生效，不会覆盖全局翻译设置';
+
+  @override
+  String get translationDefaultBadge => '全局默认';
+
+  @override
+  String get translationTempActive => '临时';
+
+  @override
+  String get translationRestoreDefault => '恢复默认';
+
+  @override
+  String get diagTitle => '诊断信息';
+
+  @override
+  String get diagCopyAll => '复制全部诊断信息';
+
+  @override
+  String get diagSectionApp => '应用信息';
+
+  @override
+  String get diagSectionSystem => '系统与运行时';
+
+  @override
+  String get diagSectionDisplay => '屏幕与显示';
+
+  @override
+  String get diagSectionPreferences => '关键配置';
+
+  @override
+  String get diagAppName => '应用名称';
+
+  @override
+  String get diagVersion => '版本号';
+
+  @override
+  String get diagPackageName => '包名';
+
+  @override
+  String get diagBuildMode => '构建模式';
+
+  @override
+  String get diagInstallSource => '安装来源';
+
+  @override
+  String get diagDeveloper => '开发者';
+
+  @override
+  String get diagOS => '操作系统';
+
+  @override
+  String get diagOSVersion => '系统版本';
+
+  @override
+  String get diagLocale => '系统区域';
+
+  @override
+  String get diagProcessors => 'CPU 核心数';
+
+  @override
+  String get diagDartVersion => 'Dart 运行时';
+
+  @override
+  String get diagScreenSize => '逻辑分辨率';
+
+  @override
+  String get diagPixelRatio => '像素密度';
+
+  @override
+  String get diagTextScale => '字体缩放';
+
+  @override
+  String get diagBrightness => '系统亮度模式';
+
+  @override
+  String get diagPrivacyNote => '以上信息仅用于排查问题，不包含账号令牌、PIN 或翻译 API 密钥。';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge（免费免密钥）';
+
+  @override
+  String get translationDisclaimerTitle => '翻译功能免责声明';
+
+  @override
+  String get translationDisclaimerBody =>
+      '开启翻译后，当前页面待翻译文本将发送至你选择的第三方翻译服务。机翻结果仅供参考，可能存在语义偏差或误译，请勿用于提交敏感个人信息。';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '不再提示';
+
+  @override
+  String get translationDisclaimerAccept => '继续开启';
+
+  @override
+  String get topicCreateTitle => '发布新主题';
+
+  @override
+  String get topicCreateFieldTitle => '标题';
+
+  @override
+  String get topicCreateFieldCategory => '分类';
+
+  @override
+  String get topicCreateFieldBody => '正文内容';
+
+  @override
+  String get topicCreateTitleRequired => '请输入标题';
+
+  @override
+  String get topicCreateBodyRequired => '请输入正文内容';
+
+  @override
+  String get topicCreateSuccess => '主题发布成功';
+
+  @override
+  String get topicCreateFailed => '发布主题失败，请检查网络或登录状态';
+
+  @override
+  String get showMore => '展开';
+
+  @override
+  String get showLess => '收起';
+
+  @override
+  String get edited => '（已编辑）';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user 的上传';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '明文 HTTP 端点';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      '该端点既非 https，也不在本机上。你的 API 密钥与所有翻译文本都将以明文形式经过网络。';
+
+  @override
+  String get voteUp => '顶';
+
+  @override
+  String get voteDown => '踩';
+
+  @override
+  String get actionBackspace => '退格';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '第 $page 页，共 $count 页';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '通知已被关闭';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      '关注通知被拒绝后将保持静音，需在系统设置中重新允许。';
+
+  @override
+  String get settingsOpenSystemSettings => '打开系统设置';
+
+  @override
+  String get machineTranslatedLanguage => '机翻';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '旧键盘严格模式';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '在单行输入框强制使用密码样式键盘；部分旧键盘会忽略无痕开关';
+
+  @override
+  String get navUpload => '上传';
+
+  @override
+  String get uploadPageTitle => '上传作品';
+
+  @override
+  String get uploadSignInRequired => '请先登录包含 API Key 的账号后再上传';
+
+  @override
+  String get uploadSelectFile => '选择图片或视频';
+
+  @override
+  String get uploadClearFile => '清除文件';
+
+  @override
+  String get uploadRatingSafe => '安全 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '可疑 (q)';
+
+  @override
+  String get uploadRatingExplicit => '限制 (e)';
+
+  @override
+  String get uploadTagsLabel => '标签（空格分隔）';
+
+  @override
+  String get uploadSourcesLabel => '来源链接（每行一条）';
+
+  @override
+  String get uploadParentIdLabel => '父帖 ID（可选）';
+
+  @override
+  String get uploadDescriptionLabel => '描述（可选）';
+
+  @override
+  String get uploadAsPending => '提交为待审核';
+
+  @override
+  String get uploadCancelAction => '取消上传';
+
+  @override
+  String get uploadSubmitAction => '开始上传';
+
+  @override
+  String get uploadCanceled => '上传已取消';
+
+  @override
+  String get uploadErrorNoFile => '未选择文件';
+
+  @override
+  String get uploadErrorFileMissing => '选择的文件不存在';
+
+  @override
+  String get uploadErrorFileEmpty => '选择的文件为空';
+
+  @override
+  String get uploadErrorFileTooLarge => '选择的文件超出大小限制';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return '不支持的文件类型：.$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '至少需要一个标签';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '无效的评级：$rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '父帖 ID 必须是正整数';
+
+  @override
+  String get uploadProcessing => '上传已提交，将在服务端继续处理。可在上传页查看状态。';
+
+  @override
+  String get taskUnhideAction => '取消隐藏（导出到相册）';
+
+  @override
+  String get taskUnhideExported => '已取消隐藏并导出到相册';
+
+  @override
+  String get taskUnhideMissing => '未找到本地缓存文件';
+
+  @override
+  String get taskUnhideFailed => '导出失败，请重试';
+
+  @override
+  String get taskSelectAction => '多选';
+
+  @override
+  String get settingsHideDownloads => '下载文件不进系统相册';
+
+  @override
+  String get settingsHideDownloadsOn => '下载文件保存在应用私有存储';
+
+  @override
+  String get settingsHideDownloadsOff => '下载文件会导出到系统相册';
+
+  @override
+  String get taskDeleteCacheTitle => '删除下载记录';
+
+  @override
+  String get taskDeleteLocalFile => '同时删除本地文件';
+
+  @override
+  String get taskUnhideExport => '取消隐藏（导出到相册）';
+
+  @override
+  String get taskUnhideExported => '已取消隐藏并导出到相册';
+
+  @override
+  String get taskUnhideMissing => '未找到本地缓存文件';
+
+  @override
+  String get taskUnhideFailed => '导出失败，请重试';
+
+  @override
+  String get taskSelectAction => '多选';
+
+  @override
+  String get followCategoryAll => '全部';
+
+  @override
+  String get followCategoryPool => '追更漫画';
+
+  @override
+  String get followCategorySingle => '单项/作者';
+
+  @override
+  String get followCategoryQuery => '组合标签';
+
+  @override
+  String get downloadNotificationChannel => '下载';
+
+  @override
+  String get downloadNotificationCompleted => '已完成';
+
+  @override
+  String get downloadNotificationFailed => '下载失败';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '全屏视频禁止滑动切帖';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => '防止观看全屏视频时误滑切换到其他帖子';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '全屏视频时可左右滑动切换帖子';
+
+  @override
+  String get videoLockTooltip => '锁定视频防误触';
+
+  @override
+  String get videoUnlockTooltip => '解锁视频控制';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2643,6 +3452,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionCancel => '取消';
+
+  @override
+  String get actionContinue => '繼續';
 
   @override
   String get actionOk => '確定';
@@ -2730,6 +3542,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get navHot => '熱門';
 
   @override
+  String get navRecommended => '推薦';
+
+  @override
   String get navSearch => '搜尋';
 
   @override
@@ -2772,12 +3587,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sectionUser => '使用者';
 
   @override
-  String get sectionAppearance => '外觀';
-
-  @override
-  String get sectionInteractions => '互動';
-
-  @override
   String get sectionSecurity => '安全性';
 
   @override
@@ -2788,6 +3597,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsBlacklist => '黑名單';
+
+  @override
+  String get blacklistEnable => '啟用黑名單';
+
+  @override
+  String get blacklistEnableHint => '關閉後，貼文不再按黑名單隱藏';
+
+  @override
+  String get updaterPendingTitle => '已下載的更新尚未安裝';
+
+  @override
+  String get updaterPendingAction => '繼續安裝';
+
+  @override
+  String get translationQuotaExhausted => '翻譯引擎的每日配額已用盡。配額會自動重置，或改用其他引擎。';
 
   @override
   String tagsBlocked(num count) {
@@ -2880,6 +3704,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsPostInfo => '貼文資訊';
 
   @override
+  String get settingsEyeCare => '護眼提醒';
+
+  @override
+  String get settingsEyeCareSubtitle => '每 20 分鐘眨一次暗色遮罩';
+
+  @override
+  String get settingsRotateVideos => '影片按畫幅旋轉螢幕';
+
+  @override
+  String get settingsRotateVideosOnHint => '橫版影片全螢幕播放時自動轉為橫向';
+
+  @override
+  String get settingsRotateVideosOffHint => '影片按裝置目前方向播放';
+
+  @override
   String get postInfoShown => '在縮圖上顯示資訊';
 
   @override
@@ -2895,6 +3734,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get translationEnabled => '翻譯貼文和留言';
 
   @override
+  String get translationDisclaimer => '翻譯由機器生成，可能不準確或生硬，不能取代原文。';
+
+  @override
   String get translationEnabledHint => '按應用語言顯示貼文描述和留言';
 
   @override
@@ -2907,6 +3749,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get translationServiceCustom => '自有引擎（相容 OpenAI）';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceMyMemory => 'MyMemory（免費）';
+
+  @override
+  String get translationContactEmail => '聯絡信箱（可選）';
+
+  @override
+  String get translationMymemoryQuotaHint => '匿名使用每日上限 5000 字元；填寫信箱可提升至 50000';
+
+  @override
+  String get translationServiceGlm => 'GLM（免費）';
+
+  @override
+  String get translationTranslatePost => '翻譯本帖';
+
+  @override
+  String get translationShowOriginal => '顯示原文';
+
+  @override
   String get translationEndpoint => '端點';
 
   @override
@@ -2914,6 +3786,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get translationApiKey => 'API 金鑰';
+
+  @override
+  String get translationCategoryDescription => '描述';
+
+  @override
+  String get translationCategoryComment => '留言';
+
+  @override
+  String get translationCategoryLabel => '標籤';
+
+  @override
+  String get translationGlmKeyHint => '智譜免費帳號的金鑰，註冊 open.bigmodel.cn 即可取得';
+
+  @override
+  String get menuSeeAll => '查看全部';
+
+  @override
+  String get translationApiKeyOptional => 'API 金鑰（可選）';
+
+  @override
+  String get translationRegion => '區域';
 
   @override
   String get translationFailed => '翻譯失敗';
@@ -2931,6 +3824,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get translationImportEmpty => '檔案中沒有可讀取的說明。';
 
   @override
+  String get translationImportTooLarge => '檔案過大，無法匯入';
+
+  @override
   String translationImportDone(int count) {
     return '已匯入 $count 條說明。';
   }
@@ -2939,19 +3835,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCacheSize => '快取大小';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
-  String get cacheSizeNote => '自動模式在手機上保留 256 MB、在桌面上保留 1 GB。調小預算會立即釋放超出部分。';
+  String get cacheSizeNote =>
+      '預設值：手機／平板 256 MiB，桌面 1 GiB。可在下方手動調整；調低預算會立即釋放超出部分。';
 
   @override
   String get settingsClearCache => '清除快取';
@@ -2981,6 +3878,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoWithSound => '有聲音';
+
+  @override
+  String get videoSilent => '無聲';
 
   @override
   String videoSeekSeconds(Object seconds) {
@@ -3019,6 +3919,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoQuality => '影片畫質';
+
+  @override
+  String get videoSpeed => '播放速度';
+
+  @override
+  String get videoPlayback => '播放速度與畫質';
 
   @override
   String get settingsSecureDisplay => '螢幕內容保護';
@@ -3192,6 +4098,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get updaterNewerHeader => '有新版本可用：';
 
   @override
+  String get updaterInstallAction => '安裝';
+
+  @override
+  String get updaterInstallRetry => '重試安裝';
+
+  @override
+  String get updaterDownloadDone => '下載完成並已驗證。現在安裝？';
+
+  @override
+  String get updaterDownloading => '正在下載新版本…';
+
+  @override
+  String get updaterDownloadTitle => '正在下載更新';
+
+  @override
   String get aboutExperimentalPlatform => '實驗性平台';
 
   @override
@@ -3269,10 +4190,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get databaseImportWarning => '這將取代你目前的個人資料。\n所有資料都會遺失，且無法復原！';
 
   @override
-  String get databaseExportSanitizedBody =>
-      '匯出的檔案不會包含你的登入資訊和 API 金鑰。\n其餘內容（帳號、網站、歷史、關注和下載任務）都會包含。';
-
-  @override
   String get databaseImportNewerFile => '此檔案由較新版本的應用程式建立，無法匯入。';
 
   @override
@@ -3305,15 +4222,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get orderId => 'ID 順序';
-
-  @override
-  String get postStateDeleted => '已刪除';
-
-  @override
-  String get postStateUnsupported => '不支援的類型';
-
-  @override
-  String get postStateUnavailable => '無法使用';
 
   @override
   String get menuShare => '分享';
@@ -3373,6 +4281,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionSubtract => '排除';
 
   @override
+  String get upvoted => '你已為此帖子點了讚';
+
+  @override
+  String get favorited => '你已收藏此帖子';
+
+  @override
+  String get tileFollowedArtist => '已關注的畫師';
+
+  @override
   String selectionPost(num id) {
     return '貼文 #$id';
   }
@@ -3424,18 +4341,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get postDeletedOverlay => '貼文已被刪除';
+  String get loginRequiredVote => '必須登入才能投票！';
 
   @override
-  String get postUnavailableOverlay => '貼文無法使用';
-
-  @override
-  String get postBlacklistedOverlay => '貼文已被封鎖';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '不支援 $ext 檔案';
-  }
+  String get loginRequiredFavorite => '必須登入才能收藏！';
 
   @override
   String get loginRequiredEdit => '必須登入才能編輯貼文！';
@@ -3470,6 +4379,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get denylistEntryDeleted => '已移除黑名單條目';
+
+  @override
+  String get denylistPresetAi => '遮蔽 AI 生成內容';
+
+  @override
+  String get denylistPresetAiAdded => '已遮蔽 AI 生成內容';
+
+  @override
+  String get denylistPresetAiExisting => 'AI 相關詞條已在黑名單中';
 
   @override
   String get blacklistEmpty => '你的黑名單是空的';
@@ -3767,12 +4685,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get replyOrder => '回覆排序';
 
   @override
-  String get noReplies => '沒有回覆';
-
-  @override
-  String get failedToLoadReplies => '回覆載入失敗';
-
-  @override
   String replyTitle(num id) {
     return '回覆 #$id';
   }
@@ -3876,6 +4788,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get wikiInfoNo => '否';
 
   @override
+  String get userSectionAbout => '關於';
+
+  @override
+  String get userSectionInfo => '資訊';
+
+  @override
   String userTitle(String idOrName) {
     return '使用者 $idOrName';
   }
@@ -3885,12 +4803,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userNotFound => '找不到使用者';
-
-  @override
-  String get userUploads => '上傳';
-
-  @override
-  String get userLoginRequiredReport => '必須登入才能檢舉使用者！';
 
   @override
   String get userComission => '委託';
@@ -3909,6 +4821,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userEdits => '編輯';
+
+  @override
+  String get userStatus => '狀態';
+
+  @override
+  String get userPermissions => '權限';
+
+  @override
+  String get userFeedback => '評價';
+
+  @override
+  String get userUploadSlots => '上傳位';
+
+  @override
+  String get userUploadKarma => '上傳業力';
+
+  @override
+  String get userNoteEdits => '註解編輯';
+
+  @override
+  String get userWikiEdits => '維基編輯';
+
+  @override
+  String get userArtistEdits => '作者編輯';
+
+  @override
+  String get userPoolEdits => '圖池編輯';
 
   @override
   String get userFavorites => '收藏';
@@ -4083,6 +5022,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get identityHostHint => '你的帳戶和貼文所在的網站。';
+
+  @override
+  String get identityInsecureHostBody =>
+      '該位址使用 http://，你的使用者名稱和 API 金鑰將以未加密方式經過網路，同網路的其他人可能讀取到它們。僅在可信網路中繼續。';
+
+  @override
+  String get identityInsecureHostTitle => '使用不安全的網站繼續？';
 
   @override
   String get identitySignIn => '登入';
@@ -4891,6 +5837,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get taskTabDownloading => '下載中';
+
+  @override
+  String get taskTabLocal => '本機';
+
+  @override
+  String get taskGroupCanceled => '已取消';
+
+  @override
+  String get taskLocalEmpty => '完成的下載會在這裡留一份副本，便於隨時分享';
+
+  @override
+  String get taskLocalMissing => '快取檔案已不在本機';
+
+  @override
+  String get taskClearLocal => '清空本機快取';
+
+  @override
+  String get taskShareCache => '分享';
+
+  @override
+  String get taskDeleteCache => '刪除';
+
+  @override
   String get taskGroupActive => '進行中';
 
   @override
@@ -5160,9 +6130,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get postUnavailable => '貼文無法使用';
 
   @override
-  String get postBlacklisted => '貼文已被黑名單封鎖';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return '不支援 $ext 檔案';
   }
@@ -5230,5 +6197,656 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get databaseExportLoginsNeedPassword => '包含登入資訊需要設定加密密碼';
 
   @override
+  String get databaseExportPasswordTooShort => '密碼至少需要 4 個字元';
+
+  @override
   String get poolsTitle => '圖集';
+
+  @override
+  String get translationTranslating => '翻譯中…';
+
+  @override
+  String get updaterInstalling => '正在啟動安裝器…';
+
+  @override
+  String get updaterDownloadRetry => '重試';
+
+  @override
+  String get updaterDownloadConnecting => '連線中…';
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total（$percent）';
+  }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return '下載大小：$size';
+  }
+
+  @override
+  String get updaterInstallHandedOver => '已交給系統安裝器——請在系統介面完成更新。';
+
+  @override
+  String get updaterErrorDigest => '下載內容與校驗和不符，可能傳輸中損壞——請重試。';
+
+  @override
+  String get updaterErrorDownload => '下載失敗。';
+
+  @override
+  String get updaterErrorNetwork => '網路出錯。';
+
+  @override
+  String get updaterErrorSignature => '下載的安裝包簽名與目前應用不一致，無法覆蓋安裝。';
+
+  @override
+  String get updaterErrorNoInstaller => '此裝置上沒有可用的套件安裝器。';
+
+  @override
+  String get updaterErrorFileMissing => '下載的檔案已不存在，請重新下載。';
+
+  @override
+  String get updaterErrorInstall => '安裝失敗。';
+
+  @override
+  String get sectionRecommendations => '首頁推薦';
+
+  @override
+  String get sectionDisplay => '顯示與語言';
+
+  @override
+  String get sectionMedia => '網格與媒體';
+
+  @override
+  String get sectionInteractionsDownloads => '互動與下載';
+
+  @override
+  String get userUploads => '上傳';
+
+  @override
+  String get loginRequiredReportUser => '必須登入才能檢舉使用者！';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user 的收藏僅自己可見';
+  }
+
+  @override
+  String get userSectionFavorites => '收藏';
+
+  @override
+  String get settingsClipboardLinkDetection => '剪贴板链接识别';
+
+  @override
+  String get settingsClipboardLinkDetectionOn => '切回应用时自动识别剪贴板中的 e621 链接并提示打开';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => '已关闭剪贴板链接识别';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return '检测到链接：$link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return '仅屏蔽此作品（$entry）';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '确定要屏蔽选中的 $count 个作品吗？';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '已屏蔽 $count 个作品';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '批量屏蔽失败';
+
+  @override
+  String get artistTagBlockTitle => '按標籤自動封鎖畫師';
+
+  @override
+  String get artistTagBlockEnableTitle => '启用按作品 Tag 自动屏蔽画师';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '当画师发布过包含以下任意 Tag 的作品时，自动屏蔽该画师的全部作品';
+
+  @override
+  String get artistTagBlockTriggersTitle => '触发屏蔽的 Tag 列表';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '例如 ai_generated、ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => '添加触发 Tag';
+
+  @override
+  String get artistTagBlockAddHint => '输入英文 Tag，如 ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '已自动屏蔽的画师（$count）';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '一鍵清理失效收藏';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '扫描并移除已删除或失效的收藏作品';
+
+  @override
+  String get cleanupScanFailed => '扫描失败';
+
+  @override
+  String get cleanupScanningTitle => '正在掃描失效收藏';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '已扫描 $pages 页，发现 $found 个失效作品……';
+  }
+
+  @override
+  String get cleanupDoneTitle => '扫描完成';
+
+  @override
+  String get cleanupNoneFound => '未发现已删除或失效的收藏作品。';
+
+  @override
+  String get cleanupConfirmTitle => '發現失效收藏';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '共检测到 $count 个已删除或失效的收藏作品，是否一键取消收藏？';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '清除（$count）';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '已清除 $count 个失效收藏';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '其中 $count 个作品已删除，无法恢复收藏。';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '仅扫描了最近 $pages 页，更早的收藏未检查。';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '護眼倒數計時顯示';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '在屏幕角落显示距离下次护眼提醒的剩余时间';
+
+  @override
+  String get settingsEyeCareInterval => '护眼提醒间隔';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '每 $minutes 分钟提醒一次';
+  }
+
+  @override
+  String get eyeCareCardTitle => '休息一下眼睛';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '已连续使用 $minutes 分钟，建议远眺 20 秒并轻轻眨眼放松。';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5 分钟后提醒';
+
+  @override
+  String get eyeCareCardDone => '好的';
+
+  @override
+  String get postNoteTitle => '作品备注';
+
+  @override
+  String get postNoteHint => '记录收藏原因、待验证的 Bug 或其他备注……';
+
+  @override
+  String get postNoteSave => '保存备注';
+
+  @override
+  String get postNoteDelete => '删除备注';
+
+  @override
+  String get postNoteSaved => '备注已保存';
+
+  @override
+  String get postNoteDeleted => '备注已删除';
+
+  @override
+  String get collectionsTitle => '收藏集';
+
+  @override
+  String get collectionsSubtitle => '按用途分类整理作品（如待验证 Bug、最爱等）';
+
+  @override
+  String get collectionsCreate => '新建收藏集';
+
+  @override
+  String get collectionsRename => '重命名收藏集';
+
+  @override
+  String get collectionsDelete => '删除收藏集';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return '确定删除收藏集“$name”吗？不会取消原站点收藏。';
+  }
+
+  @override
+  String get collectionsNameHint => '例如：待验证 Bug / 最爱 / 参考';
+
+  @override
+  String get collectionsEmpty => '暂无收藏集，点击右下角新建';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count 个作品';
+  }
+
+  @override
+  String get collectionsAddTo => '加入收藏集';
+
+  @override
+  String get collectionsUpdated => '已更新收藏集';
+
+  @override
+  String get collectionsRemoveFrom => '从当前收藏集移除';
+
+  @override
+  String get collectionsEmptyPosts => '此收藏集暂无作品';
+
+  @override
+  String get settingsSearchTooltip => '搜索设置';
+
+  @override
+  String get settingsSearchHint => '搜索设置项，如 推荐 / 视频 / 护眼 / 缓存';
+
+  @override
+  String get settingsSearchEmpty => '未找到匹配的设置项';
+
+  @override
+  String get settingsRecommendationMode => '推荐策略';
+
+  @override
+  String get recommendationModeFocused => '精准偏好';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '约 70% 熟悉题材与关注画师，放宽同作者上限（每页最多 4 张）';
+
+  @override
+  String get recommendationModeBalanced => '均衡推荐';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '约 50% 个人偏好 + 50% 新鲜发现，同作者每页最多 2 张';
+
+  @override
+  String get recommendationModeExplore => '探索发现';
+
+  @override
+  String get recommendationModeExploreDesc => '约 70% 未关注新画师，强力去重（每页最多 1 张）';
+
+  @override
+  String get settingsRecommendationFilterSeen => '过滤已看过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => '在首页推荐中自动隐藏本地历史浏览过的作品';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '推荐中可能再次出现已浏览过的作品';
+
+  @override
+  String get translationTempSwitchTitle => '临时切换翻译模型';
+
+  @override
+  String get translationTempSwitchHint => '仅对当前会话生效，不会覆盖全局翻译设置';
+
+  @override
+  String get translationDefaultBadge => '全局默认';
+
+  @override
+  String get translationTempActive => '临时';
+
+  @override
+  String get translationRestoreDefault => '恢复默认';
+
+  @override
+  String get diagTitle => '诊断信息';
+
+  @override
+  String get diagCopyAll => '复制全部诊断信息';
+
+  @override
+  String get diagSectionApp => '应用信息';
+
+  @override
+  String get diagSectionSystem => '系统与运行时';
+
+  @override
+  String get diagSectionDisplay => '屏幕与显示';
+
+  @override
+  String get diagSectionPreferences => '关键配置';
+
+  @override
+  String get diagAppName => '应用名称';
+
+  @override
+  String get diagVersion => '版本号';
+
+  @override
+  String get diagPackageName => '包名';
+
+  @override
+  String get diagBuildMode => '构建模式';
+
+  @override
+  String get diagInstallSource => '安装来源';
+
+  @override
+  String get diagDeveloper => '开发者';
+
+  @override
+  String get diagOS => '操作系统';
+
+  @override
+  String get diagOSVersion => '系统版本';
+
+  @override
+  String get diagLocale => '系统区域';
+
+  @override
+  String get diagProcessors => 'CPU 核心数';
+
+  @override
+  String get diagDartVersion => 'Dart 运行时';
+
+  @override
+  String get diagScreenSize => '逻辑分辨率';
+
+  @override
+  String get diagPixelRatio => '像素密度';
+
+  @override
+  String get diagTextScale => '字体缩放';
+
+  @override
+  String get diagBrightness => '系统亮度模式';
+
+  @override
+  String get diagPrivacyNote => '以上信息仅用于排查问题，不包含账号令牌、PIN 或翻译 API 密钥。';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge（免费免密钥）';
+
+  @override
+  String get translationDisclaimerTitle => '翻译功能免责声明';
+
+  @override
+  String get translationDisclaimerBody =>
+      '开启翻译后，当前页面待翻译文本将发送至你选择的第三方翻译服务。机翻结果仅供参考，可能存在语义偏差或误译，请勿用于提交敏感个人信息。';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '不再提示';
+
+  @override
+  String get translationDisclaimerAccept => '继续开启';
+
+  @override
+  String get topicCreateTitle => '发布新主题';
+
+  @override
+  String get topicCreateFieldTitle => '标题';
+
+  @override
+  String get topicCreateFieldCategory => '分类';
+
+  @override
+  String get topicCreateFieldBody => '正文内容';
+
+  @override
+  String get topicCreateTitleRequired => '请输入标题';
+
+  @override
+  String get topicCreateBodyRequired => '请输入正文内容';
+
+  @override
+  String get topicCreateSuccess => '主题发布成功';
+
+  @override
+  String get topicCreateFailed => '发布主题失败，请检查网络或登录状态';
+
+  @override
+  String get showMore => '展開';
+
+  @override
+  String get showLess => '收起';
+
+  @override
+  String get edited => '（已編輯）';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user 的上傳';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '明文 HTTP 端點';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      '該端點既非 https，也不在本機上。你的 API 金鑰與所有翻譯文字都會以明文形式經過網路。';
+
+  @override
+  String get voteUp => '推';
+
+  @override
+  String get voteDown => '噓';
+
+  @override
+  String get actionBackspace => '退格';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '第 $page 頁，共 $count 頁';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '通知已被關閉';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      '關注通知被拒絕後將保持靜音，需在系統設定中重新允許。';
+
+  @override
+  String get settingsOpenSystemSettings => '開啟系統設定';
+
+  @override
+  String get machineTranslatedLanguage => '機翻';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '舊鍵盤嚴格模式';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '在單行輸入框強制使用密碼樣式鍵盤；部分舊鍵盤會忽略無痕開關';
+
+  @override
+  String get navUpload => '上傳';
+
+  @override
+  String get uploadPageTitle => '上傳作品';
+
+  @override
+  String get uploadSignInRequired => '請先登入包含 API Key 的帳號後再上傳';
+
+  @override
+  String get uploadSelectFile => '選擇圖片或影片';
+
+  @override
+  String get uploadClearFile => '清除檔案';
+
+  @override
+  String get uploadRatingSafe => '安全 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '可疑 (q)';
+
+  @override
+  String get uploadRatingExplicit => '限制 (e)';
+
+  @override
+  String get uploadTagsLabel => '標籤（以空格分隔）';
+
+  @override
+  String get uploadSourcesLabel => '來源連結（每行一條）';
+
+  @override
+  String get uploadParentIdLabel => '父帖 ID（可選）';
+
+  @override
+  String get uploadDescriptionLabel => '描述（可選）';
+
+  @override
+  String get uploadAsPending => '提交為待審核';
+
+  @override
+  String get uploadCancelAction => '取消上傳';
+
+  @override
+  String get uploadSubmitAction => '開始上傳';
+
+  @override
+  String get uploadCanceled => '上傳已取消';
+
+  @override
+  String get uploadErrorNoFile => '未選擇檔案';
+
+  @override
+  String get uploadErrorFileMissing => '選擇的檔案不存在';
+
+  @override
+  String get uploadErrorFileEmpty => '選擇的檔案為空';
+
+  @override
+  String get uploadErrorFileTooLarge => '選擇的檔案超出大小限制';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return '不支援的檔案類型：.$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '至少需要一個標籤';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '無效的分級：$rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '父帖 ID 必須是正整數';
+
+  @override
+  String get uploadProcessing => '上傳已提交，將在伺服器繼續處理。可在上傳頁查看狀態。';
+
+  @override
+  String get taskUnhideAction => '取消隱藏（匯出到相簿）';
+
+  @override
+  String get taskUnhideExported => '已取消隱藏並匯出到相簿';
+
+  @override
+  String get taskUnhideMissing => '未找到本機快取檔案';
+
+  @override
+  String get taskUnhideFailed => '匯出失敗，請重試';
+
+  @override
+  String get taskSelectAction => '多選';
+
+  @override
+  String get settingsHideDownloads => '下載檔案不進系統相簿';
+
+  @override
+  String get settingsHideDownloadsOn => '下載檔案儲存在應用程式私有儲存空間';
+
+  @override
+  String get settingsHideDownloadsOff => '下載檔案會匯出到系統相簿';
+
+  @override
+  String get taskDeleteCacheTitle => '刪除下載紀錄';
+
+  @override
+  String get taskDeleteLocalFile => '同時刪除本機檔案';
+
+  @override
+  String get taskUnhideExport => '取消隱藏（匯出到相簿）';
+
+  @override
+  String get taskUnhideExported => '已取消隱藏並匯出到相簿';
+
+  @override
+  String get taskUnhideMissing => '找不到本機快取檔案';
+
+  @override
+  String get taskUnhideFailed => '匯出失敗，請重試';
+
+  @override
+  String get taskSelectAction => '多選';
+
+  @override
+  String get followCategoryAll => '全部';
+
+  @override
+  String get followCategoryPool => '追更漫畫';
+
+  @override
+  String get followCategorySingle => '單項/作者';
+
+  @override
+  String get followCategoryQuery => '組合標籤';
+
+  @override
+  String get downloadNotificationChannel => '下載';
+
+  @override
+  String get downloadNotificationCompleted => '已完成';
+
+  @override
+  String get downloadNotificationFailed => '下載失敗';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '全螢幕影片禁止滑動切帖';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => '防止觀看全螢幕影片時誤滑切換到其他帖子';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '全螢幕影片時可左右滑動切換帖子';
+
+  @override
+  String get videoLockTooltip => '鎖定影片防誤觸';
+
+  @override
+  String get videoUnlockTooltip => '解鎖影片控制';
 }

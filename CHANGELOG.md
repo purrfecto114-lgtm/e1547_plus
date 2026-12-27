@@ -1,44 +1,1129 @@
 # Changelog
 
-## [22.12.1-ios14] - 2026-12-09
+## [22.14.0-ios14] - 2026-12-27
 
-The iOS 14 support line releases on its own from here on: its releases
-carry an `-ios14` tag, and the updater's line filter (below) keeps the
-two lines' updates apart. This release carries the main line's fixes
-since 22.12.0-rc.1 that the support line never had.
+Aligned the iOS 14 support line with `master` (`22.14.0-rc.5+294`) and
+the cumulative video/settings/download fixes, while keeping the
+Flutter 3.44.9 engine pin, `-ios14` updater line isolation, and
+translation disabled.
+
+### Added
+- aligned non-translation features from `master` through `22.14.0-rc.5`
+  (local upload MVP, collections continuous reader, post notes,
+  recommendations, artist tag block, pool chapters/filter, eyecare mode,
+  follow badge, secure settings storage, diagnostics, update resume)
+- Issue #63 two-layer fullscreen video anti-misclick lock (`disableFullscreenVideoSwipe`
+  setting + floating lock button in `PostFullscreenFrame`)
+- confirmation dialog with checkbox for deleting cached download files
 
 ### Fixed
-- list tiles no longer resolve their images while a fling sweeps past
-  them: a fast scroll to the end of a search resolved every tile it
-  passed instead of the sixteen the resting viewport holds, and a tile
-  built mid-fling now stays on its placeholder until the scroll settles
-- a backup import that opted into carrying browsing history and
-  subscriptions wiped both before the import ever installed them: the
-  staging sanitize ran with its all-false default selection, and the
-  data was gone the moment the file was picked. Staging now sanitizes
-  with history and follows kept, while logins stay stripped as they
-  always were
-- two cache managers racing the first download of one file crashed
-  with an ArgumentError when the loser's row came up for update: the
-  insert now upserts on the unique index and hands back the surviving
-  row's id
-- the lock screen's biometric prompt appears when the sensor probe
-  turns ready after the first frame, instead of degrading into a
-  manual keyboard shortcut
-- the about page's pull-to-refresh no longer completes as if it had
-  succeeded while offline, and a denylist group like "-( male female )"
-  renders as the grouped notice it is in the detail page and the
-  denylist drawer, each fragment keeping the prefix that colored it
+- muted video volume swipe HUD now always shows muted (`0%`) when the video is muted
+- added bottom dark gradient scrim, high-contrast `SliderTheme`, and duration text shadows
+  for video progress bar visibility on bright videos
+- Android notification small icon (`ic_notification.xml`), settings search grouping UI,
+  and localized task/follow strings
+
+
+## [22.14.0-rc.5] - 2026-12-26
+
+### Added
+- signed-in users can upload local images and videos to the site from
+  the drawer's new upload section: ratings, tags, sources, parent post
+  and description fields, upload progress with cancel, and a note when
+  the server queues a video for processing instead of a post
+- collection detail pages gained a swipe reader that remembers the last
+  post you reached and offers to resume there next time
+- a "hide downloads from the gallery" setting keeps finished downloads
+  in private app storage, so system galleries cannot index them; it is
+  on by default and can be turned off under settings, interactions,
+  downloads, while the local tab's unhide action exports single files
+  back with their original names
 
 ### Changed
-- the cache size picker drops its automatic tier: every platform keeps
-  its own app data, so a fresh install starts on the platform budget
-  (128 MB to 1 GB), and a stored automatic pick migrates onto it
-- the update check knows which line it belongs to: a build from this
-  line only hears about releases tagged with the `ios14` prerelease
-  segment, and the main line's iOS releases never reach an iOS 14
-  device again — an IPA the other line builds cannot launch there
+- single-stream downloads persist the server's ETag or Last-Modified
+  validator and resume through If-Range: content that changed under a
+  partial download is discarded instead of appended, and a response
+  that arrives shorter than its own length fails the download instead
+  of saving a truncated file
+- the log redactor replaces unknown objects with a placeholder instead
+  of printing them, so models carrying auth headers cannot leak into
+  logs
 
+### Fixed
+- the mute control no longer appears for videos whose track list only
+  carries the player's synthetic "auto" and "no" pseudo-tracks
+- the TLS context keeps the system's trusted roots alongside the
+  bundled ones, restoring certificate validation on networks that need
+  both
+
+## [22.14.0-rc.4] - 2026-12-25
+
+### Changed
+- restored the app icons on every platform to their pre-redesign artwork,
+  from the launcher and splash screens to the store icons
+
+## [22.14.0-rc.3] - 2026-12-24
+
+### Added
+- large downloads now run as four parallel range segments, each resumable
+  on its own, and fall back to a single stream when a server ignores
+  ranges mid-flight
+- download progress, completion and failure surface as system
+  notifications: the ongoing progress entry is withdrawn on cancel and on
+  every terminal path, download ids live in a space apart from the follow
+  notifications so neither can replace the other, and the permission
+  prompt fires at most once per install and not at all for users who
+  already declined notifications
+
+### Changed
+- clearing the local cache now touches only completed tasks' files
+
+## [22.14.0-rc.2] - 2026-12-24
+
+### Added
+- finished downloads keep a copy on disk: the downloads page splits
+  into a **downloading** tab — active, failed and now canceled tasks —
+  and a **local** tab that lists the kept files with their size, a
+  share that hands the file to the system, a delete that removes the
+  copy together with its task, and a one-tap clear of the whole cache
+
+### Changed
+- the release watch tolerates twenty macOS pool starvation windows
+  before giving up (the 22.14.0-rc.1 release needed eleven reruns)
+
+## [22.14.0-rc.1] - 2026-12-23
+
+### Added
+- subscription management buckets follows into pools, artists and
+  tag queries, with a chip row that counts each bucket (issue #5)
+- downloads resume from a stable `.part` file across recoverable
+  failures and cancels, and a download can report its progress
+  through a local notification (Android 13+ shows one only once the
+  POST_NOTIFICATIONS permission is granted)
+- the thumbnail quality tiers carry more headroom, and the high tier
+  decodes grid stills from the full-size file
+
+### Fixed
+- a video that failed under the fullscreen route no longer gets its
+  dead decoder poked with seeks on the way back: the pool reloads it
+  from the carried position, so returning to the page underneath
+  comes back to the loading state instead of a flash of the failure
+  card
+- mpv property warnings no longer mark a video as failed, and the
+  failure card's retry resumes from the last playback position
+
+## [22.13.3] - 2026-12-21
+
+### Added
+- the comments page speaks the translation switch: its own translate
+  button appears beside the reply button, and a failed translation
+  says so on the page itself instead of failing silently
+
+### Fixed
+- the file type filter counts once whichever way it was set — its
+  plain `type` tag or the group tokens it writes — so the filter
+  button and the filter panel always agree
+- a comments page that enables translation for only part of its texts
+  still fetches its late arrivals while the global switch is off
+
+### Changed
+- the adaptive icon's monochrome layer redraws to match the
+  foreground, with per-side insets so the mask no longer clips it
+
+## [22.13.2] - 2026-12-20
+
+### Added
+- update downloads resume from where they stopped: an interrupted
+  download keeps its partial file, and the next attempt continues from
+  the byte it reached instead of starting over; a full partial that
+  already proves its digest installs without any network at all
+
+### Fixed
+- cancelling the first save dialog of an encrypted desktop export no
+  longer opens a second dialog and crash on its confirmation
+- the cookie capture subframes must speak http or https: same-site
+  frames may not downgrade to plain http, and the challenge's
+  cloudflare frames must use https
+- a failed streaming export closes its file handle, so a later export
+  on windows is no longer blocked by a half-written file
+
+### Changed
+- a proven install file is remembered by its modification time, size
+  and mode together
+
+## [22.13.1] - 2026-12-20
+
+### Added
+- a settings tile explains the silence when notifications were denied,
+  with the way to the system settings
+- an optional strict mode restores the password-style keyboard for
+  readers whose old keyboards ignore the incognito flag
+- a cleartext http translation endpoint asks before it is saved, and
+  the endpoint cache keys carry their path
+
+### Fixed
+- the hot query paths carry database indexes; a batched task-queue
+  dedupe also fixes duplicate queue entries inside one batch
+- translation failures are classified — network timeouts, refused
+  credentials and spent quotas no longer retry text by text
+- a page's translations release their texts when it closes, and the
+  held answers respect a memory cap
+- encrypted database exports stream to disk instead of holding the
+  whole file in memory
+- the cookie capture page allows only subframes of the challenge's own
+  hosts
+- every post display type names an offline first page for what it is
+- a system back during onboarding walks a step backwards instead of
+  leaving the app
+- the secure display window flag rides the activity's first frame
+  (LineageOS behaviour pending real-device confirmation)
+
+### Changed
+- the remaining hand-written strings moved into the translation
+  workflow: all thirteen languages share the full interface
+- vote buttons, the anonymous favorite heart, the pin backspace and
+  the onboarding dots carry accessibility labels
+- the big decodes run on their own isolates, and the favorites
+  cleanup, the follow alias lookups and the id-list fetches run
+  through bounded pools
+
+## [22.13.0] - 2026-12-19
+
+### Added
+- videos remember where they stopped: playback resumes from its saved
+  position, the seek bar previews the frame it scrubs toward, and the
+  player takes gestures — the horizontal drag seeks, the edges drive
+  brightness and volume, the center double-taps play, and holding
+  boosts the speed (issues #46 and #47)
+- a personalized home feed rides on order:recommended — the likes,
+  follows, favorites and history rank the page on device
+  (Discussion #34), with three recommendation modes, a filter that
+  hides posts you already viewed, and followed artists feeding the
+  ranking weights directly
+- pool series grow a chapter bar with previous and next buttons that
+  reads Roman and Chinese numerals (issues #50 and #66)
+- the search bar opens a pasted post, pool or wiki link directly, and
+  a plain post id (`#123`, `post:123` or a bare number) opens the post
+- clipboard link detection: returning to the foreground holding an
+  e621 link offers to open it (issue #32)
+- the eye-care reminder grows a draggable countdown pill (issue #29)
+  and a custom 10-120 minute interval with a rest card and a snooze
+  (issue #45)
+- pools join the denylist — `pool:<id>` hides a pool everywhere — and
+  artists whose posts carry a trigger tag can be blocked on sight
+  (issues #28 and #25)
+- favorites get a one-tap cleaner for deleted or undisplayable posts,
+  and a selection of posts gains a block action (issues #14 and #44)
+- every post can carry a local note (issue #55), and local collections
+  group posts by purpose (issue #56)
+- the settings page gains search, and the about page's version tap
+  opens a diagnostics page for bug reports
+- the translate menu can switch engines for this page only and cancel
+  in-flight translations; Microsoft Edge joins the engine list as a
+  free, key-less engine and leads the picker
+- forum topics can be created from the topics page — title, category
+  and DText body (issue #62)
+- translation asks for consent before it first sends page text to a
+  third-party service
+
+### Changed
+- the eye-care countdown pill moves below the toolbar, and the overlay
+  stops waking every second while the pill is hidden
+- video scrubbing previews wait for a short pause before capturing a
+  frame so dragging stays smooth, halve their budget on 32-bit
+  devices, and the fullscreen orientation lock releases once the
+  rotation settles so system auto-rotate keeps working while watching
+- the video playback dialog builds when opened, and flipping the
+  layout mirror settles for one relayout
+- the followed-artist badge disappears where it says nothing new:
+  inside pools and on single-artist searches (issue #65)
+
+### Fixed
+- the fullscreen orientation lock went out on every rebuild and wedged
+  the orientation; it now goes out once, after the frame, and only a
+  page that turned the screen hands it back
+- the Google engine no longer garbles multi-text batches, machine
+  translation leaves artist names alone, and every engine fails
+  cleanly on unreachable hosts
+- a failed first page retries the whole query across every list, and
+  the browsing-history seeds of the recommendation profile are
+  actually collected
+- switching translation settings no longer lets old requests block the
+  new configuration
+- several async windows no longer touch dead widgets: the connection
+  probe timer, the biometric lock, the post edit forms, the window
+  frame and the translation disclaimer
+
+## [22.13.0-rc.5] - 2026-12-18
+
+### Added
+- Microsoft Edge joins the engine list as a free, key-less translation
+  engine and leads the picker
+- forum topics can be created from the topics page — title, category
+  and DText body (issue #62)
+- translation asks for consent before it first sends page text to a
+  third-party service, with a "don't show again" escape hatch
+
+### Changed
+- the eye-care countdown pill moves below the toolbar, and the overlay
+  stops waking every second while the pill is hidden
+- video scrubbing previews halve their frame and byte budget on
+  32-bit Android devices
+- the video playback dialog builds when opened, not on every bar
+  rebuild
+
+### Fixed
+- the Google engine garbled multi-text batches into one answer; it now
+  translates them one text at a time
+- the connection probe timer kept running with no listener attached
+- the biometric lock and the post edit forms could touch dead widgets
+  after an await
+- machine translation no longer mangles artist names on tags and post
+  details
+- all translation engines now fail cleanly on unreachable hosts instead
+  of hanging on the OS TCP timeout
+
+## [22.13.0-rc.4] - 2026-12-18
+
+### Added
+- the home feed answers a three-way recommendation mode — focused,
+  balanced and explore — and a filter that hides posts you already
+  viewed, both in a new recommendations settings section
+- the eye-care reminder grows a custom interval (10-120 minutes), a
+  rest card after each blink with a 5-minute snooze, and a countdown
+  that no longer rounds back up after pausing (issue #45)
+- the settings page gains search: every preference is reachable by
+  typing, in Chinese or English
+- tapping the version on the about page opens a diagnostics page with
+  app, system, display and preference facts for bug reports
+- the translate menu can switch engines for this page only, without
+  touching the global setting, and can cancel in-flight translations
+
+### Changed
+- followed artists feed the engine's author weights directly, and
+  every page of the feed blends top-ranked discovery posts under the
+  mode's share
+
+### Fixed
+- the browsing-history seeds of the recommendation profile were never
+  collected: a regex sent to a plain-text filter matched nothing, so
+  history-based taste was silently missing
+- a failed first page now retries the whole query instead of a no-op
+  next-page call, across post, pool, comment, topic, reply, follow and
+  history lists
+
+## [22.13.0-rc.3] - 2026-12-17
+
+### Added
+- every post can carry a local note: a badge on the tile, a card on the
+  detail page and a dialog from the post menu, all stored on the device
+  and shared across accounts (issue #55)
+- local collections group posts by purpose: create, rename and delete
+  them from the favorites drawer, add posts one by one from the post
+  menu or many at once from the selection bar (issue #56)
+- pool chapters read Roman (`series_ch_IV`) and Chinese
+  (`系列_第四章`) numerals, and a pool's description links to its
+  neighbours become the prev/next chapter buttons when the name gives
+  no chapter away (issue #66)
+
+### Changed
+- the followed-artist badge disappears inside pools and on
+  single-artist searches, where it said nothing new (issue #65)
+- the home feed is always personalized and blends a slice of top-ranked
+  posts into every page so it cannot go stale, with followed artists
+  weighted up and a quality floor against zero-score noise
+- flipping the layout mirror switch settles for one relayout instead
+  of one per tap
+
+### Fixed
+- switching translation settings no longer lets requests from the old
+  configuration block the new one
+
+## [22.13.0-rc.2] - 2026-12-16
+
+### Added
+- the search bar now understands more than tags: a pasted post, pool or
+  wiki link opens it directly, a plain post id (`#123`, `post:123` or a
+  bare 5-digit number) opens the post, and everything else stays a tag
+  search
+- clipboard link detection: when the app returns to the foreground
+  holding an e621 link it did not copy itself, it offers to open it;
+  the toggle lives in the interactions settings and defaults off on
+  iOS, where every read raises the paste banner (issue #32)
+- the eye-care overlay grows an optional countdown pill showing the
+  time to the next blink; drag it anywhere on screen (issue #29)
+- pools join the denylist: `pool:<id>` hides a pool everywhere, and
+  the pool page and its prompt grow block and unblock actions
+  (issue #28)
+- artists whose posts carry a trigger tag (say `ai_generated`) can be
+  blocked on sight: the trigger tags are editable in the trait
+  settings and the discovered artists are listed beside them
+  (issue #25)
+- favorites get a one-tap cleaner: it scans the recent pages for
+  deleted or undisplayable posts, removes them in one go and can undo
+  (issue #14)
+- a selection of posts gains a block action: confirm once and every
+  selected post lands in the denylist as its own `id:` entry, with
+  undo on the snackbar (issue #44)
+
+### Fixed
+- the artist-tag block discovers a whole page at once and writes the
+  found artists back in one batch, instead of one settings write per
+  post
+- the selection block keeps the selection on a failed push so the
+  batch can be retried, matching the download and favorite actions
+- the invalid-favorites scan says so when it stopped at the page cap
+  instead of passing for a full sweep, and it can be canceled
+  mid-scan
+- removed favorites that were already deleted note that they cannot
+  be re-favorited, and the undo hides when nothing restorable remains
+
+## [22.13.0-rc.1] - 2026-12-15
+
+### Added
+- videos remember where they stopped: a playback resumes from its saved
+  position, the seek bar previews the frame it scrubs toward, and the
+  finished ones stop counting (issue #46)
+- the player takes gestures: the horizontal drag seeks, the left edge
+  drags brightness, the right one volume, the center double-taps play,
+  and a long press boosts the speed while it holds (issue #47)
+- pool series grow a chapter bar: the previous and the next chapter of
+  the same series sit at the bottom of the page (issue #50)
+- a personalized feed rides on order:recommended — the likes, follows,
+  favorites and history rank the page by their tags, entirely on
+  device, falling back to rank while the profile is still cold
+  (Discussion #34)
+
+### Fixed
+- the upright video bar balances: the timestamps flank the slider and
+  the controls take their own centered row
+- an explicit update re-check — the about page's pull and its version
+  tile tap — reaches the network in debug builds, where the passive
+  entry check stays silent
+- the fullscreen page re-sent its orientation lock on every rebuild,
+  which wedged the orientation after a device rotation; a lock now
+  goes out once, after the frame, and only a page that turned the
+  screen hands it back
+- the recommended page answers the denylist master switch and the
+  settings' personalized-recommendations switch, a seek drag measures
+  from where it started instead of a moving playhead, the leaving
+  fullscreen hands the window brightness back, and the route's
+  progress subscriptions die with the route instead of filing the next
+  video's positions under the old id
+
+## [22.12.3] - 2026-12-15
+
+### Changed
+- the video bar carries two entries to one playback panel: the speed
+  label stays beside the mute toggle and the video settings icon
+  returns to the trailing group, both opening the combined
+  speed-and-quality panel (a follow-up to issues #48 and #49)
+
+### Added
+- the denylist answers to a master switch on its page: off, the list
+  stays editable data but nothing reads it — no post is hidden on any
+  feed, subscription, pool or comment list, and no tag is marked
+- a half-finished update install is noticed: the verified file is
+  reused when its size and digest still prove themselves, a pending
+  record reminds on startup and on every return to the foreground, and
+  the reminder re-opens the install without any network
+- the galleries claim a band of the screen edges back from the system's
+  back gesture (the 200dp cap android grants, centered on the screen),
+  so a page turn starts at the edge too; the vertical split stays
+  untouched
+
+### Fixed
+- a prompt racing the app lock (the vote toast whose action pushes a
+  page while the app backgrounds, a dialog open across the
+  interruption) outlived the unlock; locking now dismisses the
+  floating routes and the toasts
+- the vote toast and every other snackbar wear the app's own surfaces
+  instead of Material's inverse white
+- a MyMemory answer that carries its quota refusal in the body of an
+  HTTP 200 no longer renders the warning as the translation, and the
+  quota refusal speaks the reader's language (issue #52's report)
+
+### Security
+- the favorite-history label no longer builds a regex from a
+  server-provided username unescaped
+- links and notification taps arriving while the app lock covers the
+  screen open nothing behind it and switch no accounts
+- a resumed update install re-proves the recorded file's size and
+  digest before offering the install, and the desktop download path
+  keeps even a crafted asset name inside its directory
+- the android gradle wrapper leaves the CVE-affected 8.14 range
+  (GHSA-586q-8676-p43g, GHSA-3cfg-jpcr-gfp3)
+
+## [22.12.2] - 2026-12-15
+
+### Added
+- the player's speed and quality controls live in one panel now (issues
+  #48, #49): the speed button on the bar — labelled with the current
+  speed — opens a panel naming every speed from half to double beside
+  the video qualities the fullscreen offers, replacing the tap-to-cycle
+  control and the separate quality button
+
+### Fixed
+- the placeholder scheme survives the engine's own mangling (issue
+  #59): the closing rune answers as the opening one, duplicate
+  placeholders answer collapsed into one, a pair answers displaced
+  from the content it held, and digit debris rides along. The restore
+  drops the empty frame a displaced pair leaves instead of rendering
+  the text outside it, keeps the opener the source placed when a tag
+  answers twice, sweeps the debris hugging a stray rune, and the
+  database forgets the rows the older restores wrote degenerate
+  (schema 12) — every cached description and comment heals on the
+  first page that shows it
+
+## [22.12.1-rc.15] - 2026-12-14
+
+### Fixed
+- the placeholder scheme survives the engine's own mangling (issue
+  #59): the closing rune answers as the opening one, duplicate
+  placeholders answer collapsed into one, a pair answers displaced
+  from the content it held, and digit debris rides along. The restore
+  drops the empty frame a displaced pair leaves instead of rendering
+  the text outside it, keeps the opener the source placed when a tag
+  answers twice, sweeps the debris hugging a stray rune, and the
+  database forgets the rows the older restores wrote degenerate
+  (schema 12) — every cached description and comment heals on the
+  first page that shows it
+
+## [22.12.1-rc.14] - 2026-12-14
+
+### Fixed
+- an empty answer no longer shows as a blank and no longer rides into
+  the cache: an engine that answers nothing gets the source text back
+  (issue #57), a blank row an older version left behind is asked again
+  on the first page that shows the text, and nothing an engine cannot
+  translate is stored as a hole for the tag chips to swallow (issue
+  #54)
+- han text translates between the two chinese scripts: a simplified
+  post reaches a traditional reader and the mirror — the shipped
+  zh_Hant audience never saw a translation at all
+- a failed batch of one no longer retries itself; the controller's own
+  disposal retires the runs it holds; an allowance the engine spent
+  answers once (deepl 456, azure 403, the llm 429s) instead of feeding
+  the wall with refusals; the fallback retry rides transport failures
+  only
+- the page's own run defers off the build phase and the late texts it
+  translates join the controller's registry — an engine or language
+  wipe refetches them instead of stranding them on their originals;
+  the failure notice only speaks where translations are showing
+- [spoilers] and [section,expanded] pair up again; a tag an engine
+  orphaned inside a code block stays the source's literal word; the
+  spacing sweep rides the residue's own removal only; [color] and
+  [sup]/[sub] nest through the depth cap; a truncated emoji costs one
+  replacement character, not the post
+- an invalidation landing mid-fetch still refetches; a success's own
+  data decides whether another page exists; the connector reads both
+  error families; the explicit id search asks for hidden posts; a
+  denylist edit re-filters the open comment list; the children strip
+  follows the verdicts that flip after the bulk answer
+- a recycled player claims initialized only once its new video's first
+  frame has rendered, and a post change in the gallery re-leases the
+  new post's player at once — the watched video can no longer be
+  stopped under the reader by a background prefetch
+- the task's snackbar closes itself instead of whatever is current; an
+  empty task renders an indeterminate bar; refresh controllers die
+  with their lists; F5 refreshes the list on top only; a mouse wheel
+  cannot finish a swipe-to-dismiss; an empty drawer builds;
+  credentials carrying a plus parse again; follow progress stays
+  within 0..1
+- the release watch disables itself on the give-up paths, the asset
+  count is derived from its own list, and the release metadata trio is
+  gated at PR time
+
+## [22.12.1-rc.13] - 2026-12-13
+
+### Fixed
+- an engine or language switch no longer strands a page that
+  translates on its own: the wipe cleared the page's answers, and
+  nothing re-ran them — the controller's own refetch only serves the
+  texts registered with it, and a page behind the global switch-off
+  keeps its texts to itself — so the page sat on its originals with
+  its own switch still on, a state nothing but a page re-toggle
+  would recover (issue #52). The controller now names its wipes, and
+  a page that translates on its own re-runs its texts through the
+  new engine the moment it learns its answers are gone
+- the children strip's count now answers the per-post answers that
+  its own fallback runs: a family whose bulk query failed falls back
+  to one query per child, and a child that resolved under a verdict
+  the strip already showed was counted only at the next unrelated
+  rebuild — the count named a child the strip had already dropped
+  until something else happened to pass by (issue #53)
+- a translation run no longer announces its answers from beyond the
+  grave: a controller torn down mid-run kept walking its batches,
+  and the announcement between them asserted on the disposed
+  controller's listeners; its answers land in the cache for whoever
+  asks again, in silence
+
+### Added
+- a quote a translation engine swallowed the structure of comes
+  back as a quote: the engine eats the opening tag's placeholder,
+  the balancing used to drop the closing tag with it, and the quoted
+  words read as the reply's own — the quote now re-opens at the
+  paragraph its content ends in, so the reply's reader can tell the
+  quoted words from the reply's own again (issue #41)
+- the translation flows the reader reported carry real-route
+  regression tests now: the comments route wired the way the app
+  wires it, its answers seeded without a network, and the four
+  switches that govern it — the global one, the page's own one, the
+  comment category one, and the engine one — each proven to move
+  the comments the reader is looking at
+
+## [22.12.1-rc.12] - 2026-12-12
+
+### Fixed
+- the fullscreen rotation asks the video for its own shape: the post's
+  metadata served as the only verdict, and it names the dimensions the
+  file was stored under — a clip recorded sideways is stored wide and
+  plays upright, so the screen locked the wrong way round for exactly
+  the videos that need the turn, which read as rotation firing at
+  random; the player's own display dimensions now re-lock the
+  orientation and reshape the surface the moment it reports them, and
+  the metadata serves only until it does
+- the pagers keep their own drags out of the system gesture zones: a
+  PageView claimed horizontal drags across its whole width, screen
+  edges included — exactly where Android's gesture navigation keeps
+  its back swipes — and the system stole such a drag mid-flight once
+  it recognized its own gesture, so a page turn started at an edge
+  moved, snapped back and left instead, paging near an edge reading
+  as random; a drag that starts inside the system gesture insets now
+  moves nothing of its own, the edges belong to the system and paging
+  starts inboard, the same split the dismiss drag already had
+- the fullscreen gallery stops rebuilding itself on every page turn:
+  the video pool announced every lease release to every watcher, and
+  each of the gallery's pages watches it for its own player, so every
+  turn rebuilt every fullscreen frame — appbar, video bar and all —
+  behind the swipe the reader was still watching; a release now wakes
+  only the pages a refused player owes a retry to, and an eviction
+  announces itself to the page that lost its player
+
+### Added
+- videos play at a chosen speed: the player bar carries a speed
+  control next to the mute toggle that cycles half-speed to double,
+  and the choice lands in the settings, so the next video opens at
+  the same speed and the ones already playing follow it at once
+
+## [22.12.1-rc.11] - 2026-12-12
+
+### Fixed
+- the children strip judges its family as a section: a child the
+  denylist or the site itself removed used to collapse its own tile
+  while the header, the strip and the divider stayed behind, so a post
+  whose every child was hidden kept a blank band on the page and its
+  count kept naming children nobody could see (issue #51); the
+  section now resolves the family in one bulk query and shows only
+  the children that pass the filter — the count names what is on
+  screen, a family with nothing left to show leaves nothing behind,
+  and a denied parent's row is gone the same way — while a family
+  still resolving renders the children the cache already judged right
+  away, holds a blank card only for each verdict still out, and a
+  bulk query that cannot reach the site keeps those verdicts instead
+  of bringing the blank band back
+
+## [22.12.1-rc.10] - 2026-12-11
+
+### Fixed
+- a pull-to-refresh no longer spins the end-of-list loader during the
+  refresh: the paged list's status never read the loading flag rc.9
+  changed — it derives from the pages, the error and the has-next-page
+  verdict alone, and a refetching state carries no verdict of its own,
+  so the paging default turned every refresh into "the listing
+  continues" and the list appended its next-page spinner — and fired
+  the request behind it — below the old items (issue #42's second
+  spinner, which outlived the rc.9 fix); a plain refetch reads as the
+  end of the listing now, and the fresh success names the next page
+  again when it lands
+- the MyMemory engine stops refusing plain english slang: the source
+  detector's marker words carried ten common ones only, and a comment
+  like "shoulda been a lion smh" hit none of them, so the one engine
+  that needs an explicit source language threw its refusal at the
+  whole page the moment it was picked (issue #41: "mymemory cannot
+  name a source language for this text", which came back after every
+  restart too, until the comment was cached no more than the engine
+  that errored on it); the markers carry the common function words
+  now, and a pure latin text without any of them rides the same
+  english fallback a text too short to judge always had — a
+  mixed-script text is still refused out loud, and a source that
+  meets its own target answers as itself instead of asking
+- the translate switch answers what the page shows: behind a global
+  off the page's own button claimed the translations its cache still
+  held, so the first tap spent itself on a forced original nothing
+  showed and turning a page on took two taps; and a page that had
+  once turned itself on kept translating on its own after the global
+  switch went off, its comments staying translated whatever the
+  settings said, until the global switch turning off now returns such
+  a page to following it (issue #41)
+- the in-app updater's install button reaches the system installer
+  again: the android handoff rode the biometrics channel since rc.8
+  while the dart side kept speaking to the install channel, so a
+  verified download met no handler and answered "the host does not
+  install apks"; the installer discovery also stopped asking
+  resolveActivity — package visibility hides installers from it on
+  Android 11+ — and tries the intent instead, the way rc.7 already
+  did
+
+## [22.12.1-rc.9] - 2026-12-11
+
+### Fixed
+- the eye care reminder now counts down through short sessions: every
+  trip to the background used to restart its whole interval, so a day
+  of sessions shorter than twenty minutes never added up to a single
+  blink; the countdown now freezes while the app is away and
+  continues where it stopped (issue #45)
+- a pull-to-refresh no longer spins a second loading indicator at the
+  end of the list: a refresh keeps the old pages on screen and the
+  refresh header already reports the fetch, but the paging layer also
+  counted it as page loading, so the list's next-page spinner ran
+  below the old items during every refresh (issue #42's one spinner
+  above, one below)
+
+## [22.12.1-rc.8] - 2026-12-11
+
+### Fixed
+- the in-app updater installs its own verified download again: the
+  signature pre-check asked android for the downloaded apk's signer
+  with a flag most versions only honor for installed packages — the
+  archive came back with no signer at all, and the updater refused
+  the download it had just verified as a forgery, so a reader on
+  rc.6 or rc.7 could not update in-app at all (issue #41's report);
+  the check now asks with both flags and reads the legacy signer
+  array the old versions fill, and the certificates themselves never
+  changed — every release this far carries the same key
+
+## [22.12.1-rc.7] - 2026-12-11
+
+### Added
+- the home page's filter drawer carries the page jump the search page
+  and the pools keep: the footer's own control hides behind the list's
+  infinite scrolling, and the home mix had no reachable jump at all
+- a tile whose artist is on the follow list wears an amber star beside
+  the file-type tag, one quiet read per tile and never a watch (issue
+  #26's grids' half); the about page's version number copies on a tap
+  (issue #38); and an install failure offers the retry of the install
+  itself before the re-download that throws the bytes away
+
+### Fixed
+- translation follows the reader through every change of mind:
+  turning the switch on, picking another engine, or switching the
+  app's language re-ran nothing — the pages re-registered texts they
+  had already registered, and only fresh texts ever moved, so a
+  reader was left holding originals until a page that had never
+  shown them was opened, or the app was killed; the switch, the
+  engine and the language each re-run what the pages still hold now
+  (issue #41)
+- a translated quote no longer bleeds its syntax: an engine that ate
+  a quote tag's placeholder left its partner stranded, and a bare
+  [/quote] rendered as literal text; the orphaned tags of every
+  paired family — quote, section, spoiler, code — are dropped with
+  their lost partner, and the content stays inline, translation and
+  all (issue #41)
+
+## [22.12.1-rc.6] - 2026-12-10
+
+### Fixed
+- the in-app updater finishes and hands off to the installer on
+  android: the install call had never reached the host — the dart
+  side spoke to one method channel while the kotlin side listened
+  on another, since the feature was born — and the completion
+  waited for a close event some networks never deliver; the
+  download now completes the moment its bytes arrive, an explicit
+  cancel token closes the connection even on success, a stalled
+  transfer gives up after sixty quiet seconds instead of ten
+  minutes, the bytes land under a temporary name and take the real
+  one only after the digest passes, a size that disagrees with the
+  release is refused outright, and the install button appears with
+  the verification, not with the last chunk (issue #37 — the first
+  version carrying the fix)
+- users on rc.5 and earlier cannot reach this release through the
+  in-app updater on android — the defect lives in every earlier
+  version; installing the apk from this release page over the old
+  app keeps every setting (same signing key), and once updated,
+  the in-app updater works again from this release on
+- a text that mixes two scripts is refused out loud instead of
+  half-translated: the script census runs before kana or han can
+  claim the text alone, so a chinese post quoting a russian line
+  reads as unclassified while kana+han and han+latin writing facts
+  stay legal merges
+- the mymemory engine no longer guesses english for an automatic
+  source it can name: the detector's verdict rides the request,
+  and a text too short to judge keeps the honest english fallback
+- the translation cache no longer inherits a long post's own
+  digits: the residue sweep only takes what a swallowed
+  square-bracket tag can leave, because every textile marker
+  consumed an index too
+- a dictionary part-of-speech label only comes off a
+  dictionary-shaped answer: the dot must be followed by CJK, and
+  the fullwidth-bracket pinyin guide joins the square one
+- the entity table carries the typographic set, so a quote or dash
+  survives a translation round trip
+- the tile's corner mark wears a semantics label in the thirteen
+  locales, a black45 mask that holds its 3:1 against a white
+  thumbnail, and a 20px icon so a narrow tile never clips it
+
+## [22.12.1-rc.5] - 2026-12-10
+
+### Fixed
+- a text that mixes two scripts is translated whole: one source
+  language cannot name two scripts — an english text quoting a
+  sanskrit line rode sl=en and the engine left the sanskrit standing —
+  so such a text now reads as unclassified and the batch rides auto,
+  the engine resolving each part on its own
+- a bare url in a translation no longer swallows the words that butt
+  against it into the link: the body stops at the first non-ascii
+  character, where a real url ends anyway
+- the mymemory engine no longer reads the dictionary entry for its
+  answer: a chinese-target answer's part-of-speech label (n.武器) or
+  numbered pinyin guide (音符 [yin1 fu2]) is stripped before it
+  reaches the screen; every other language pair keeps its text
+  verbatim
+- a heading or list marker (h2., * ) in a translated text no longer
+  loses its shape to the engine: the markers ride placeholders and
+  come back intact, and a marker no longer makes room for a tag an
+  engine invented
+
+### Added
+- a tile wears the reader's own marks on its corner: an orange check
+  for the upvote, a heart for the favorite, riding beside the
+  file-type tag; a post without either mark wears nothing
+
+## [22.12.1-rc.4] - 2026-12-10
+
+### Fixed
+- the in-app updater finishes when its bytes do: a proxied delivery
+  that dropped the connection close left the bar at 100% with the
+  dialog stuck on downloading — the served content length now ends the
+  download, and the digest check stays the arbiter of what installs
+- the update dialog's progress bar wears the brand amber on a track
+  the dark themes keep visible
+- a failed refresh after a search reached its end no longer shows a
+  load-failed footer whose retry never worked: the mapping claimed a
+  next page in every non-success state
+- a simplified-chinese reader's translations come back simplified:
+  the bundled engine's bare zh target left the script to the server,
+  which answered traditional
+- a translation no longer shows html escapes where the character
+  belonged (it&apos;s reads as it's)
+
+### Added
+- a text longer than the engine's byte limit rides as sentence
+  segments under one protector — a placeholder never breaks — and
+  joins back into one answer
+
+## [22.12.1-rc.3] - 2026-12-09
+
+### Added
+- an eye care reminder blinks a dark mask over the app every twenty
+  minutes of foreground use — hidden time does not count, every touch
+  passes through, the lids ease open instead of cutting to black, and
+  a toggle in the appearance settings turns the whole thing off (on
+  by default, because the request asked for one that could be turned
+  off)
+- the blacklist page wears a robot button that adds the site's
+  canonical ai_generated and ai_assisted tags in one tap — the two
+  entries the word "ai" never matched on its own
+
+### Fixed
+- the denylist hides its posts everywhere: the lists already dropped
+  them, but the detail image area's block placeholder, the fallback
+  loading page's blacklisted notice and the relation previews' block
+  cards still announced what they hid — all three now render nothing
+  at all, and the two unused notice strings left the thirteen locales
+- a followed artist's name on the post page carries a star beside it,
+  read once per row from the follow table; a live watch per artist row
+  held stream queries open for as long as the page stood, which held
+  the shared database hostage at close
+
+## [22.12.1-rc.2] - 2026-12-09
+
+### Fixed
+- an in-app update's download no longer stalls at 100%: the updater's
+  transport rode the cronet engine's response stream, whose completion
+  event never reached dart on android — the bar filled, the dialog
+  never left "downloading", no install button appeared and the system
+  installer never opened. The download now rides the dart http stack
+  like every other large download in the app; the sha256 and signature
+  verification chain is unchanged
+- the update dialog's progress stats split into a count line and a
+  speed line: one long run wrapped at the widest word on a scaled
+  font and pushed the cancel row far below the bar, which read as the
+  dialog coming apart
+
+## [22.12.1-rc.1] - 2026-12-09
+
+### Fixed
+- switching accounts no longer reads as offline: a retried query
+  against the switched-away account's already-closed connection was
+  classified as a network failure because the fixed "connection
+  closed" message rides a different field than the classifier read,
+  so the offline banner stayed up with nothing to clear it
+- a translation run cancelled by its reader stops its request on the
+  wire: flipping the page's switch off, changing the language or the
+  engine, or closing the page cancels the in-flight request itself —
+  its connection, its quota window and the reader's data plan —
+  instead of letting it finish out of sight
+- the post page's translation switch off covers the comments: the
+  comments route a post opens follows the post page's switch, and the
+  per-part switches in the page's menu read off behind it so the menu
+  agrees with the page
+- an anonymous reader's vote or favorite tap answers with a login
+  hint and the identity picker instead of silence
+- the translate button wears the translate glyph, and a followed
+  artist's tile carries a star beside the name
+
+## [22.12.0] - 2026-12-08
+
+The translation feature graduates from its beta flag, and the release
+line since 22.11.4 lands as one stable version.
+
+### Added
+- post and comment translation through eight engines: the bundled
+  google engine, deepl, libretranslate, gemini, microsoft, glm,
+  mymemory and any openai-compatible endpoint — with per-page switches
+  for descriptions, comments and tag labels, a settings master switch
+  that gates them all, and a machine-translation disclaimer
+- in-app updates on every platform but iOS: the update dialog checks,
+  downloads and installs the next version
+- the media file cache holds itself to a budget the user picks in the
+  settings, and a per-post block action joins the share and browse
+  ones
+
+### Fixed
+- the bundled google engine survives its primary endpoint rate
+  limiting a whole network range: a failed request retries on a
+  fallback endpoint with its own quota
+- an engine that eats a placeholder's runes no longer leaves its index
+  digit on the screen in front of a quote block
+- pool pages offer a page jump again, and the page jump prompt guards
+  against double taps and out-of-range pages
+- a security sweep of the dependency tree, and the release pipeline
+  links against the libraries the linux build needs
+
+## [22.12.0-rc.9] - 2026-12-08
+
+### Added
+- the translation settings answer their master switch: everything
+  below it — the part toggles, the engine picker and its fields, the
+  dictionary import — dims and locks while translations are off, and
+  comes back exactly as it was left when the switch flips on
+- the translation section carries a machine-translation disclaimer:
+  the words under an original text are a machine's guess, not a
+  replacement for it
+
+### Fixed
+- pool pages offer a page jump again: their context drawer lost it
+  when the drawer was rebuilt, and a pool longer than a screen had no
+  reachable jump at all — the footer's own hides behind infinite
+  scrolling, the same reason the posts search keeps a drawer copy
+## [22.12.0-rc.8] - 2026-12-08
+
+### Added
+- in-app updates on every platform but iOS: the update dialog now
+  downloads the release package itself, verifies it against GitHub's
+  own sha256 asset digest and — on Android, additionally against the
+  running app's signing certificate — before the system installer
+  opens; desktops get the same download and verification, and iOS
+  keeps its store link
+- the identity form warns before sending a username and api key to a
+  plaintext http:// host: the credentials would cross the network
+  readable by anyone on the path
+
+### Security
+- a crafted database import can no longer smuggle content through the
+  migration window (its triggers are dropped before the database is
+  even opened) or preload poisoned translation, tag dictionary and
+  query cache tables — they are emptied on import like the file cache
+  always was
+- encrypted database exports now derive their key with 600,000 PBKDF2
+  iterations per current OWASP guidance; exports written before the
+  bump stay readable, and a too-short export password is refused up
+  front instead of silently producing a weakly keyed file
+- the translation engine's api key moved from plain preferences into
+  the platform's secure storage (Keystore/Keychain); the plain copy is
+  migrated away once on boot
+- chat translation prompts fence every text with delimiters, so a
+  post that reads "ignore the instructions above" cannot pose as a
+  prompt line; translations that grow tags the original never carried
+  (a crafted link, say) have them stripped instead of rendered
+
+### Fixed
+- deeply nested inline markup (ten thousand stacked [b]s) degrades to
+  plain text instead of exhausting the parser's stack, like block
+  markup already did
+- the import dialogs refuse oversized files (8 MiB for a tag
+  dictionary, 256 MiB for a database) instead of buffering them whole
+- in-app links whose host is not one of the app's sites open in the
+  browser instead of matching an in-app route by path alone
+- the updater no longer offers releases whose asset list is unknown
+  (the Atom fallback) as platform updates
+- the user page's pool/artist/wiki/note edit counts, upload karma,
+  upload slots, feedback, permissions and status rows speak the app's
+  language instead of hardcoded English
+- the wide detail page's sidebar shows the translation error notice
+  the narrow layout always had
+
+## [22.12.0-rc.7+259] - 2026-12-07
+
+### Added
+- the translation settings split their parts: the descriptions, the
+  comments and the tag labels each carry their own default switch,
+  and a page's own menu flips its parts over them — the page's
+  switches answer on their own now, whether the global one is on or
+  off
+- MyMemory lifts its daily quota tenfold behind a contact email: the
+  engine's own settings field carries the address, and anonymous use
+  keeps its five thousand characters a day
+
+### Fixed
+- the translation switch no longer chains: turning the global switch
+  off keeps a page's own translations, and a page's part switches
+  translate on their own while the global switch stays off
+- the global switch turning on translates what the screens still
+  show, not everything the session ever registered — the anonymous
+  daily quota of a one-segment engine survives the flip now
+- a page's labels register together: one request carries what a
+  whole frame of them used to spend one request each on
+- an exhausted MyMemory quota stops the run it exhausted: the
+  refusals that followed it no longer spend the rest of the day, and
+  both of the service's refusal shapes read the same message
+- the batcher counts UTF-8 bytes, not characters: a long CJK
+  description no longer overflows the engines' wire limits
+- a batch's source language rides the detector's verdict — the
+  MyMemory engine no longer hardcodes english behind an automatic
+  source, so a french or japanese post translates from its own
+  language
+- a chat model that refuses a text no longer caches its apology as
+  the translation: the refusal reads as a failure, the prompt stands
+  up for the quoted material, and the earlier engines' caches start
+  over under a new key
+- the artist line, the reply page's title and the search tile's
+  artist label ride the tag label translations; the report and flag
+  forms keep the app's own words untranslated
+
+## [22.12.0-rc.6] - 2026-12-07
+
+### Added
+- MyMemory joins the engine list: a translation memory that answers
+  anonymously for free, with a daily quota per ip address — the
+  engine a reader picks when they cannot register anywhere at all
+
+### Fixed
+- the like bar, the artist line, the deletion notice and the
+  description ride the narrow detail page again (a wide-layout
+  change once dropped that whole section from phones), and the
+  image display's late progress timer no longer outlives the page
+- both pool pages carry the denylist badge on their context drawer
+  button, the way the posts search does: the count of hidden posts
+  lights up in the top corner
+
+## [22.12.0-rc.5] - 2026-12-07
+
+### Added
+- the translation settings name the engines whose api key is
+  optional, and the GLM engine's key field carries a note that a
+  free Zhipu account key is all it needs
+
+### Fixed
+- the user page carries its localized titles and info labels again
+  (About, Commission, Info, and the id/joined/rank/posts/edits/
+  favorites/comments/forum rows), the relation sections say their
+  "see all" in the app's language, and every list footer's retry
+  button does too
+- a GLM engine without its key no longer fails with a bare "the api
+  key is empty": it names the free registration the engine needs
+
+## [22.12.0-rc.4] - 2026-12-07
+
+### Added
+- the page's translate button opens a menu now: beside the page's
+  own switch, the descriptions, the comments and the tag labels each
+  carry their own — a reader keeps the comment section or the tags in
+  the original while the rest of the page translates
+- a failed translation names itself under the post, in two lines,
+  with the whole message behind a long press
+
+### Fixed
+- the favorite heart sits beside the vote controls again, as one
+  heart: the button answers its tap (the wrapper that ate it is
+  gone) and the count rides beside it the way the feed tiles show it
+- a half-translated page is whole again: an engine that merges or
+  swallows some texts of a batch used to cost the whole batch its
+  answers, and every label in it stayed untranslated — a failed
+  batch now asks each of its texts on its own
+- switching accounts no longer shows the offline banner: the
+  cancelled requests of the switched-away account read as
+  cancellations now, and their stored pages stay instead of a
+  failure that never happened
+- blocking a tag reaches both ends of the account: e926 and e621
+  share one, and the blacklist mirrors onto the other identity of
+  the same username, whose account id the app finally stores
+- the comment and reply lists carry their localized empty and error
+  states again
+
+## [22.12.0-rc.3] - 2026-12-07
+
+### Added
+- a block action beside the share and browse ones on a post's own
+  menu, in the detail view and the fullscreen gallery alike: the
+  reader picks tags from the post, the account denylist takes them,
+  and the same trait update still works while signed out
+- the fullscreen gallery now refuses a blacklisted relation the way
+  the feed does — a show button no longer sits on a post the reader
+  blocked
+
+### Fixed
+- the translate toggle is the only floating button on a post's page
+  and carries a subtitles glyph, while the favorite heart that used
+  to float beside it sits with the vote controls now, where the
+  thumb finds it without covering the art
+- a half-configured engine no longer silently answers as the bundled
+  google one: the settings surface the picked engine's own
+  configuration error, microsoft errors carry the structured details
+  azure answered with, and a region field rides the key for the
+  accounts that need one
+- a translation run that a later run replaced can no longer clear
+  the replacement's reservations or leave its spinner stranded
+- every byte count reads in one set of units — b, kib, mib and gib —
+  from the cache budget to the transfer totals, the cache settings
+  name the platform a fresh install starts on, and a stored
+  automatic pick migrates onto the platform's own budget
+## [22.12.0-rc.2] - 2026-12-06
+
+### Added
+- four more translation engines beside the bundled one — deepl,
+  libretranslate, gemini and microsoft each behind their own key or
+  endpoint, and glm, the free flash model of zhipu's open platform,
+  for readers behind the great firewall with nothing but a free
+  account key
+- a translate toggle beside the like button on a post's own page: it
+  turns the page's texts into the reader's language without the
+  settings' global switch, and back
+- the page translations reach further: every read-only piece of dtext
+  — a description, a comment, a pool's blurb, a forum post and its
+  replies — joins the switch it sits under on its own, and the plain
+  labels — a post's tags, a pool's name, a topic's title — ride the
+  same flow through a translatable label, while a search still runs
+  on the raw tag under a translated one
+- a 512 mb tier for the media file cache, whose picker now opens
+  scrolled to the size in place instead of at its top
+
+### Fixed
+- a mangled tag no longer reads as tofu: an engine may pad a
+  translation's tag placeholders with spaces, escape their runes into
+  numeric references or swap them, and the restore unescapes what it
+  can, matches the rest with room to spare and drops what is beyond
+  repair
+- a timeline over more than forty followed tags no longer ends on a
+  chunk of tags with nothing left: a page now spans every chunk's own
+  page of the same site page, so the timeline only ends when every
+  chunk did
+- two overlapping translation runs no longer ask the engine twice for
+  the same text, and the translating state no longer drops with the
+  first of two answers
+- a proxy published under a .local hostname now asks for android 17's
+  local network permission instead of failing without an explanation
 ## [22.12.0-rc.1] - 2026-12-06
 
 ### Added
@@ -60,7 +1145,6 @@ since 22.12.0-rc.1 that the support line never had.
   leave as one batched request cached in the database by engine and
   language, and the user's own tag descriptions import from a json
   file next to the bundled dictionaries
-
 ## [22.11.4] - 2026-12-05
 
 ### Fixed
@@ -2700,3 +3784,45 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.11.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.2+250...22.11.3+251
 [22.11.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.3+251...22.11.4+252
 [22.12.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4+252...22.12.0-rc.1+253
+[22.12.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.1+253...22.12.0-rc.2+254
+[22.12.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.2+254...22.12.0-rc.3+255
+[22.12.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.3+255...22.12.0-rc.4+256
+[22.12.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.4+256...22.12.0-rc.5+257
+[22.12.0-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.5+257...22.12.0-rc.6+258
+[22.12.0-rc.7+259]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.6+258...22.12.0-rc.7+259
+[22.12.0-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.7+259...22.12.0-rc.8+260
+[22.12.0-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0-rc.8+260...22.12.0-rc.9+261
+[22.12.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.11.4...22.12.0+262
+
+[22.12.1-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.0+262...22.12.1-rc.1+263
+
+[22.12.1-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.1+263...22.12.1-rc.2+264
+[22.12.1-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.2+264...22.12.1-rc.3+265
+[22.12.1-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.3+265...22.12.1-rc.4+266
+[22.12.1-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.4+266...22.12.1-rc.5+267
+[22.12.1-rc.6]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.5+267...22.12.1-rc.6+268
+[22.12.1-rc.7]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.6+268...22.12.1-rc.7+269
+[22.12.1-rc.8]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.7+269...22.12.1-rc.8+270
+[22.12.1-rc.9]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.8+270...22.12.1-rc.9+271
+[22.12.1-rc.10]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.9+271...22.12.1-rc.10+272
+[22.12.1-rc.11]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.10+272...22.12.1-rc.11+273
+[22.12.1-rc.12]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.11+273...22.12.1-rc.12+274
+[22.12.1-rc.13]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.12+274...22.12.1-rc.13+275
+[22.12.1-rc.14]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.13+275...22.12.1-rc.14+276
+[22.12.1-rc.15]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.14+276...22.12.1-rc.15+277
+[22.12.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.1-rc.15+277...22.12.2+278
+[22.12.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.2+278...22.12.3+279
+[22.13.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.1+280...22.13.0-rc.2+282
+[22.13.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0-rc.1+280
+[22.13.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.2+282...22.13.0-rc.3+283
+[22.13.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.3+283...22.13.0-rc.4+284
+[22.13.0]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.12.3+279...22.13.0+286
+[22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
+[22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
+[22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
+[22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
+[22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
+[22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
+[22.14.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.2+291...22.14.0-rc.3+292
+[22.14.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.3+292...22.14.0-rc.4+293
+[22.14.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.4+293...22.14.0-rc.5+294

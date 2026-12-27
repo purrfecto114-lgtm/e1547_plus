@@ -1,0 +1,3 @@
+fixed:
+- in-app updates no longer stall at 100%: the download completes and reaches the install button again
+- the update dialog's progress stats no longer wrap into the buttons on scaled fonts

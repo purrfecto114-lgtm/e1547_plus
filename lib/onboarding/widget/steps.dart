@@ -36,7 +36,12 @@ class _WelcomeLanguageStepState extends State<WelcomeLanguageStep> {
     final List<({String? value, String label})> choices = [
       (value: null, label: l10n.languageSystemDefault),
       ...appLanguages.map(
-        (language) => (value: language.value, label: language.label),
+        (language) => (
+          value: language.value,
+          label: machineTranslatedLanguages.contains(language.value)
+              ? '${language.label} · ${l10n.machineTranslatedLanguage}'
+              : language.label,
+        ),
       ),
     ];
     return Center(

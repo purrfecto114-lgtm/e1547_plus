@@ -72,9 +72,14 @@ class AutocompleteTextField<T> extends StatelessWidget {
         textInputAction: textInputAction ?? TextInputAction.search,
         readOnly: readOnly,
         enableIMEPersonalizedLearning: !private,
-        // Old keyboards ignore the learning flag; a password style keyboard
-        // is the switch they all respect, and it drops suggestions too.
-        keyboardType: private ? TextInputType.visiblePassword : null,
+        // Old keyboards ignore the learning flag; a password style
+        // keyboard is the switch they all respect — and it drops
+        // suggestions too. But LineageOS's LatinIME chokes on it, so
+        // the coercion waits for the reader's own word in the strict
+        // setting.
+        keyboardType: private && PrivateTextFields.strictOf(context)
+            ? TextInputType.visiblePassword
+            : null,
         maxLines: maxLines,
       ),
       decorationBuilder: (context, child) {

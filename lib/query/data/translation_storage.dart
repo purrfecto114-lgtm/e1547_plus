@@ -41,20 +41,37 @@ class TranslationRepository extends DatabaseAccessor<GeneratedDatabase>
   }
 
   /// Stores [translation] under [service], [target] and [source].
+  ///
+  /// The upsert answers the unique tuple, not the row's id: two runs
+  /// that fetched the same text in flight both put the same answer,
+  /// and the second put replaces the first instead of dying on the
+  /// unique index.
   Future<void> put(
     String service,
     String target,
     String source,
     String translation,
-  ) => into(translationsTable).insertOnConflictUpdate(
-    TranslationsTableDataCompanion.insert(
-      service: service,
-      target: target,
-      source: source,
-      translation: translation,
-      createdAt: DateTime.now(),
-    ),
-  );
+  ) {
+    TranslationsTableDataCompanion row() =>
+        TranslationsTableDataCompanion.insert(
+          service: service,
+          target: target,
+          source: source,
+          translation: translation,
+          createdAt: DateTime.now(),
+        );
+    return into(translationsTable).insert(
+      row(),
+      onConflict: DoUpdate(
+        (_) => row(),
+        target: [
+          translationsTable.service,
+          translationsTable.target,
+          translationsTable.source,
+        ],
+      ),
+    );
+  }
 
   /// Drops the rows written before [before].
   Future<void> prune(DateTime before) => (delete(

@@ -363,13 +363,24 @@ abstract final class FileDownloader {
   /// must never mask the original error.
   static void deleteExported(String? location) {
     if (location == null) return;
-    if (location.startsWith('content:')) {
-      // Android gallery exports are saf documents and the reported uri
-      // points at the exact file this export wrote.
-      SafUtil().delete(location, false).ignore();
-      return;
+    deleteFile(location).ignore();
+  }
+
+  /// Deletes a downloaded file at [location] (SAF URI or plain file path).
+  /// Returns `true` when deletion completes without error, `false` otherwise.
+  static Future<bool> deleteFile(String location) async {
+    try {
+      if (location.startsWith('content:')) {
+        await SafUtil().delete(location, false);
+        return true;
+      }
+      final file = File(location);
+      if (!file.existsSync()) return false;
+      await file.delete();
+      return true;
+    } on Object catch (_) {
+      return false;
     }
-    File(location).delete().ignore();
   }
 
   static Future<T> _throwOnNull<T>(FutureOr<T?> future, String message) async {

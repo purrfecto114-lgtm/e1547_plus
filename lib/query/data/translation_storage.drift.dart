@@ -427,6 +427,7 @@ typedef $$TagDictionaryTableTableProcessedTableManager =
       i2.TagDictionaryTableData,
       i0.PrefetchHooks Function()
     >;
+
 mixin $TranslationRepositoryMixin on i0.DatabaseAccessor<i1.GeneratedDatabase> {
   i2.$TranslationsTableTable get translationsTable => i3.ReadDatabaseContainer(
     attachedDatabase,

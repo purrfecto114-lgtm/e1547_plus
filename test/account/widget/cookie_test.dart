@@ -51,6 +51,47 @@ void main() {
     NavigationRequest request(String url, {bool isMainFrame = true}) =>
         NavigationRequest(url: url, isMainFrame: isMainFrame);
 
+    test('a subframe of the challenge machinery is allowed', () {
+      const host = 'e621.net';
+      expect(
+        allowsCookieCaptureNavigation(
+          host,
+          request(
+            'https://challenges.cloudflare.com/cdn-cgi/challenge-platform/xy',
+            isMainFrame: false,
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        allowsCookieCaptureNavigation(
+          host,
+          request('https://sub.cloudflare.com/turnstile', isMainFrame: false),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a subframe of the identity host is allowed', () {
+      expect(
+        allowsCookieCaptureNavigation(
+          'e621.net',
+          request('https://e621.net/inner', isMainFrame: false),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a subframe of any other host is blocked', () {
+      expect(
+        allowsCookieCaptureNavigation(
+          'e621.net',
+          request('https://evil.example.com/frame', isMainFrame: false),
+        ),
+        isFalse,
+      );
+    });
+
     test('allows same-host https and rejects downgrading to http', () {
       const host = 'https://e621.net';
       expect(
@@ -84,7 +125,7 @@ void main() {
       );
     });
 
-    test('allows any subframe', () {
+    test('a challenge subframe is allowed', () {
       const host = 'https://e621.net';
       expect(
         allowsCookieCaptureNavigation(
@@ -101,7 +142,7 @@ void main() {
           host,
           request('https://evil.example', isMainFrame: false),
         ),
-        isTrue,
+        isFalse,
       );
     });
 

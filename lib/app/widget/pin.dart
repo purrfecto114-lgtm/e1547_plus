@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -126,13 +127,18 @@ class _PinEntryState extends State<PinEntry> {
           height: 20,
           child: line == null
               ? null
-              : Text(
-                  line,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _error != null
-                        ? Theme.of(context).colorScheme.error
-                        : dimTextColor(context),
+              : Semantics(
+                  // The mismatch the reader just typed announces itself
+                  // instead of waiting for a focus pass to find it.
+                  liveRegion: true,
+                  child: Text(
+                    line,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: _error != null
+                          ? Theme.of(context).colorScheme.error
+                          : dimTextColor(context),
+                    ),
                   ),
                 ),
         ),
@@ -159,7 +165,12 @@ class _PinEntryState extends State<PinEntry> {
             PinKey(
               surface: false,
               onTap: _delete,
-              child: Icon(Icons.backspace, color: dimTextColor(context)),
+              // The tooltip rides inside the key: PinKey's Expanded
+              // answer stays a direct child of the pad's row.
+              child: Tooltip(
+                message: AppLocalizations.of(context).actionBackspace,
+                child: Icon(Icons.backspace, color: dimTextColor(context)),
+              ),
             ),
           ],
         ),
@@ -305,7 +316,7 @@ class _PinSetupPageState extends State<PinSetupPage> {
     }
     setState(() {
       _first = null;
-      _message = 'The two did not match';
+      _message = AppLocalizations.of(context).lockPinMismatch;
     });
     return null;
   }
@@ -316,7 +327,9 @@ class _PinSetupPageState extends State<PinSetupPage> {
     body: SafeArea(
       top: false,
       child: PinEntry(
-        title: _first == null ? 'Create a PIN' : 'Confirm your PIN',
+        title: _first == null
+            ? AppLocalizations.of(context).lockEnterNewPin
+            : AppLocalizations.of(context).lockConfirmNewPin,
         message: _message,
         onEntered: _entered,
         onCancel: () => Navigator.of(context).maybePop(),

@@ -4,6 +4,7 @@ import 'package:e1547/query/query.dart';
 import 'package:e1547/reply/reply.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/topic/topic.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class TopicRepliesPage extends StatelessWidget {
@@ -31,7 +32,7 @@ class TopicRepliesPage extends StatelessWidget {
           topic: topic,
           child: AdaptiveScaffold(
             appBar: DefaultAppBar(
-              title: Text(topic.title),
+              title: TranslatableText(topic.title),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.info_outline),

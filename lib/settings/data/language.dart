@@ -23,6 +23,11 @@ const List<({String value, String label})> appLanguages = [
   (value: 'vi', label: 'Tiếng Việt'),
 ];
 
+/// The languages whose interface translations are machine made and
+/// not yet reviewed by a native speaker; the pickers say so next to
+/// their names.
+const Set<String> machineTranslatedLanguages = {'ko', 'it', 'pl', 'vi'};
+
 /// Parses a stored language value into a locale.
 ///
 /// Returns null for a null value, meaning the system language.

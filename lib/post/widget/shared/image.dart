@@ -62,9 +62,7 @@ class PostImageWidget extends StatelessWidget {
         builder: (context) {
           // A post with no dimensions at all (every tier absent) keeps a
           // square placeholder instead of a NaN ratio.
-          double aspectRatio = post.width > 0 && post.height > 0
-              ? post.width / post.height
-              : 1;
+          double aspectRatio = post.aspectRatio;
 
           switch (size) {
             case PostImageSize.preview:
@@ -347,15 +345,24 @@ class ImageProgressWrapper extends StatefulWidget {
 
 class _ImageProgressWrapperState extends State<ImageProgressWrapper> {
   bool visible = false;
+  // The late-showing progress bar rides a timer; an uncancelled one
+  // outlives the widget and keeps a disposed page's clock busy.
+  Timer? _lateProgress;
 
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 1000), () {
+    _lateProgress = Timer(const Duration(milliseconds: 1000), () {
       if (mounted) {
         setState(() => visible = true);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _lateProgress?.cancel();
+    super.dispose();
   }
 
   @override
@@ -609,7 +616,7 @@ int? get fullscreenImageCacheSize =>
 /// mobile.
 ///
 /// The one dimensional [fullscreenImageCacheSize] limit alone lets extreme
-/// aspect ratios decode to 25-30 MB, more than a 32 bit device's image
+/// aspect ratios decode to 25–30 MiB, more than a 32 bit device's image
 /// cache is willing to hold, so such images are never cached and get
 /// redecoded whenever they scroll back into view. A pixel budget caps
 /// every fullscreen image equally. Other platforms keep the uncapped

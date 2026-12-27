@@ -47,10 +47,10 @@ class PostImageOverlay extends StatelessWidget {
 
     PostFilter? filter = context.watch<PostFilter?>();
     if ((filter?.denies(post) ?? false) && !post.isFavorited) {
-      return IconMessage(
-        title: Text(AppLocalizations.of(context).postBlacklisted),
-        icon: const Icon(Icons.block),
-      );
+      // A denylisted post shows nothing where its image would sit, the
+      // same verdict the search lists render; the block placeholder
+      // kept announcing content the denylist was set up to avoid.
+      return const SizedBox.shrink();
     }
 
     if (post.type == PostType.unsupported) {

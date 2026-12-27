@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
@@ -12,16 +13,21 @@ class _FakeService implements TranslationService {
   String get id => 'fake';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override
   int get maxCharactersPerRequest => 4000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async =>
-      TranslationResult(
-        texts: [for (final text in request.texts) 'translated:$text'],
-      );
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async => TranslationResult(
+    texts: [for (final text in request.texts) 'translated:$text'],
+  );
 }
 
 void main() {
@@ -35,6 +41,7 @@ void main() {
       repository: TranslationRepository(database: sqlite),
       targetLanguage: 'zh',
     );
+    controller.enable();
   });
 
   tearDown(() async {

@@ -76,6 +76,7 @@ class FakeE621 {
     // The app's availability probe HEADs the post list; the server
     // dropped /status.json in its november 2026 update.
     ..head('/posts.json', _status)
+    ..head('/data/<path|.*>', _headImage)
     ..get('/data/<path|.*>', _serveImage)
     ..get('/posts.json', _listPosts)
     ..get('/favorites.json', _listFavorites)
@@ -122,6 +123,7 @@ class FakeE621 {
     ..get('/wiki_pages/<lookup>.json', _showWiki)
     ..get('/post_flags.json', _listFlags)
     ..post('/post_flags.json', _createFlag)
+    ..post('/uploads.json', _createUpload)
     ..post('/tickets', _createTicket);
 
   Response _list(List<Map<String, Object?>> items, Request request) =>
@@ -261,6 +263,7 @@ class FakeE621 {
         path: '/${request.url.path}',
         query: request.url.queryParameters,
         body: params,
+        headers: request.headers,
       ),
     );
     try {
@@ -275,10 +278,96 @@ class FakeE621 {
     'kWLoFAAAAAAElFTkSuQmCC',
   );
 
-  Response _serveImage(Request request, String path) => Response.ok(
-    _pixel,
-    headers: {HttpHeaders.contentTypeHeader: 'image/png'},
-  );
+  /// Overrides the /data payload for tests that need a big, deterministic
+  /// body (segmented downloads); null serves the default pixel.
+  Uint8List? dataPayload;
+
+  /// Answers every /data Range request with the full body, the way a
+  /// server that silently ignores ranges does.
+  bool ignoreRange = false;
+
+  /// ETag served on every /data response; null sends no validator.
+  String? dataEtag;
+
+  /// How If-Range is treated on /data Range requests: the honest cdn
+  /// default answers a stale validator with the full body, while false
+  /// serves 206 regardless — a lying server that ignores validators.
+  bool dataHonorIfRange = true;
+
+  /// Streams /data range bodies in 64 KiB chunks, one every [dataDrip], so
+  /// tests can cancel a segmented transfer while it is still running.
+  Duration? dataDrip;
+
+  Stream<List<int>> _drip(Uint8List slice, Duration interval) async* {
+    const int chunkSize = 64 * 1024;
+    for (int offset = 0; offset < slice.length; offset += chunkSize) {
+      final int end = (offset + chunkSize) < slice.length
+          ? offset + chunkSize
+          : slice.length;
+      yield Uint8List.sublistView(slice, offset, end);
+      await Future<void>.delayed(interval);
+    }
+  }
+
+  Map<String, String> _imageHeaders() => {
+    HttpHeaders.contentTypeHeader: 'image/png',
+    HttpHeaders.acceptRangesHeader: 'bytes',
+    if (dataEtag != null) HttpHeaders.etagHeader: '"$dataEtag"',
+  };
+
+  Response _headImage(Request request, String path) {
+    final Uint8List body = dataPayload ?? _pixel;
+    return Response(
+      HttpStatus.ok,
+      headers: {
+        ..._imageHeaders(),
+        HttpHeaders.contentLengthHeader: '${body.length}',
+      },
+    );
+  }
+
+  Response _serveImage(Request request, String path) {
+    final Uint8List body = dataPayload ?? _pixel;
+    final String? range = request.headers[HttpHeaders.rangeHeader];
+    final Match? match = range == null
+        ? null
+        : RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(range.trim());
+    if (ignoreRange || match == null) {
+      return Response.ok(body, headers: _imageHeaders());
+    }
+    // A resume carries If-Range; an honest cdn whose content changed
+    // since answers with the full body instead of a stale slice.
+    final String? ifRange = request.headers[HttpHeaders.ifRangeHeader];
+    if (dataEtag != null &&
+        ifRange != null &&
+        ifRange != '"$dataEtag"' &&
+        dataHonorIfRange) {
+      return Response.ok(body, headers: _imageHeaders());
+    }
+    final int start = int.tryParse(match.group(1) ?? '') ?? 0;
+    final String? endText = match.group(2);
+    final int? end = endText == null || endText.isEmpty
+        ? null
+        : int.tryParse(endText);
+    final int last = body.length - 1;
+    if (start > last) {
+      return Response(
+        HttpStatus.requestedRangeNotSatisfiable,
+        headers: {HttpHeaders.contentRangeHeader: 'bytes */${body.length}'},
+      );
+    }
+    final int to = (end == null || end > last) ? last : end;
+    final Uint8List slice = Uint8List.sublistView(body, start, to + 1);
+    final Duration? drip = dataDrip;
+    return Response(
+      HttpStatus.partialContent,
+      body: drip == null ? slice : _drip(slice, drip),
+      headers: {
+        ..._imageHeaders(),
+        HttpHeaders.contentRangeHeader: 'bytes $start-$to/${body.length}',
+      },
+    );
+  }
 
   Map<String, String> _params(Request request) =>
       request.context['params']! as Map<String, String>;
@@ -287,10 +376,27 @@ class FakeE621 {
     final query = request.url.queryParameters;
     var posts = state.posts;
     final tags = query['tags'] ?? '';
-    final ids = RegExp(r'^id:([\d,]+)$').firstMatch(tags);
+    // The client's byIds batch search rides `status:any` to include
+    // hidden posts, the way the real api accepts it.
+    final ids = RegExp(r'^id:([\d,]+)(?: status:any)?$').firstMatch(tags);
     if (ids != null) {
       final wanted = ids.group(1)!.split(',').map(int.parse).toSet();
       posts = posts.where((e) => wanted.contains(e['id'])).toList();
+    }
+    // The pool page's search speaks e621's `pool:<id> order:*`: a post
+    // matches when its pool list carries the id.
+    final poolMatch = RegExp(r'^pool:(\d+)(?: .*)?$').firstMatch(tags);
+    if (poolMatch != null) {
+      final wanted = int.parse(poolMatch.group(1)!);
+      posts = posts
+          .where(
+            (e) =>
+                ((e['pools'] as List?) ?? const []).contains(wanted) ||
+                ((e['pools'] as List?) ?? const [])
+                    .map((pool) => '$pool')
+                    .contains('$wanted'),
+          )
+          .toList();
     }
     final userMatch = RegExp(r'^user:(.+)$').firstMatch(tags);
     if (userMatch != null) {
@@ -308,6 +414,19 @@ class FakeE621 {
       }
       final Set<int> wanted = state.favoritesOf[name] ?? const {};
       posts = posts.where((e) => wanted.contains(e['id'])).toList();
+    }
+    // The tag-chunked timeline search speaks e621's ~tag OR: a post
+    // matches when it carries any of the tilded tags. A post without
+    // a tag string matches none, so a chunk of tags no fixture post
+    // carries answers empty — the case the timeline must survive.
+    final orTags = RegExp(
+      r'~([^ ]+)',
+    ).allMatches(tags).map((match) => match.group(1)!).toSet();
+    if (orTags.isNotEmpty) {
+      posts = posts.where((e) {
+        final tagString = e['tag_string'] as String? ?? '';
+        return orTags.any(tagString.split(' ').contains);
+      }).toList();
     }
     return _json(_paginate(_renderPosts(posts, request), query));
   }
@@ -770,6 +889,20 @@ class FakeE621 {
     return _json(reply);
   }
 
+  Future<Response> _createUpload(Request request) async {
+    // The routing middleware has already consumed the whole multipart
+    // body while extracting the text fields; shelf allows reading a
+    // request only once, so do not touch the stream again here.
+    // The shape mirrors e621's synchronous answer: images come back
+    // with a post_id, while queued videos answer with upload_id only.
+    return _json({
+      'success': true,
+      'post_id': 9999,
+      'upload_id': 4242,
+      'location': '/posts/9999',
+    });
+  }
+
   Response _createTicket(Request request) {
     final fields = _permit(_params(request), 'ticket', [
       'qtype',
@@ -946,8 +1079,18 @@ class FakeE621 {
       await for (final part in parts) {
         final disposition = part.headers['content-disposition'] ?? '';
         final name = RegExp('name="([^"]*)"').firstMatch(disposition);
-        final value = await utf8.decodeStream(part);
-        if (name != null) fields[name.group(1)!] = value;
+        if (name == null) {
+          await part.drain<void>();
+          continue;
+        }
+        // File parts carry arbitrary bytes that no decoder accepts;
+        // only text fields can become params. Draining keeps the
+        // multipart stream consumable for the parts that follow.
+        if (RegExp('filename="[^"]*"').hasMatch(disposition)) {
+          await part.drain<void>();
+          continue;
+        }
+        fields[name.group(1)!] = await utf8.decodeStream(part);
       }
       return fields;
     }
@@ -986,12 +1129,14 @@ class FakeRequest {
     required this.path,
     required this.query,
     required this.body,
+    this.headers = const {},
   });
 
   final String method;
   final String path;
   final Map<String, String> query;
   final Map<String, String> body;
+  final Map<String, String> headers;
 
   @override
   String toString() => '$method $path $query $body';

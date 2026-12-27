@@ -25,7 +25,7 @@ extension PostTagging on PostSummary {
         case 'rating':
           return rating == Rating.values.asNameMap()[value] ||
               value == rating.title.toLowerCase();
-        case 'type':
+        case fileTypeTag:
           return ext.toLowerCase() == value.toLowerCase();
         case 'width':
           NumberRange? range = NumberRange.tryParse(value);
@@ -177,6 +177,10 @@ extension PostDenying on PostSummary {
 }
 
 enum PostType { image, video, unsupported }
+
+extension PostShaping on PostSummary {
+  double get aspectRatio => width > 0 && height > 0 ? width / height : 1;
+}
 
 extension PostTyping on PostSummary {
   PostType get type {

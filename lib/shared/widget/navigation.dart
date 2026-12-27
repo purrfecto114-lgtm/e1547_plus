@@ -135,7 +135,11 @@ class _RouterDrawerState extends State<RouterDrawer> {
       controller.destinations,
     );
 
-    String? currentGroup = destinations.first.group;
+    // An all-non-named destination list filters to empty here, and a
+    // first-of-empty threw the drawer's whole build away.
+    String? currentGroup = destinations.isEmpty
+        ? null
+        : destinations.first.group;
 
     for (final destination in destinations) {
       if (!(destination.visible?.call(context) ?? true)) {
@@ -294,6 +298,7 @@ String localizedDestinationName(BuildContext context, String name) =>
       'Timeline' => AppLocalizations.of(context).navTimeline,
       'Subscriptions' => AppLocalizations.of(context).navSubscriptions,
       'Bookmarks' => AppLocalizations.of(context).navBookmarks,
+      'Upload' => AppLocalizations.of(context).navUpload,
       'Pools' => AppLocalizations.of(context).navPools,
       'Forum' => AppLocalizations.of(context).navForum,
       'History' => AppLocalizations.of(context).navHistory,

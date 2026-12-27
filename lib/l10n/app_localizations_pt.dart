@@ -32,6 +32,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionCancel => 'CANCELAR';
 
   @override
+  String get actionContinue => 'Continuar';
+
+  @override
   String get actionOk => 'OK';
 
   @override
@@ -118,6 +121,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navHot => 'Populares';
 
   @override
+  String get navRecommended => 'Recomendado';
+
+  @override
   String get navSearch => 'Pesquisar';
 
   @override
@@ -160,12 +166,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sectionUser => 'Usuário';
 
   @override
-  String get sectionAppearance => 'Aparência';
-
-  @override
-  String get sectionInteractions => 'Interações';
-
-  @override
   String get sectionSecurity => 'Segurança';
 
   @override
@@ -176,6 +176,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsBlacklist => 'Lista negra';
+
+  @override
+  String get blacklistEnable => 'Ativar a lista negra';
+
+  @override
+  String get blacklistEnableHint => 'Desligada, a lista negra não oculta nada';
+
+  @override
+  String get updaterPendingTitle =>
+      'A atualização baixada ainda não foi instalada';
+
+  @override
+  String get updaterPendingAction => 'Instalar';
+
+  @override
+  String get translationQuotaExhausted =>
+      'A cota diária do motor de tradução esgotou. Ela se renova sozinha, ou mude para outro motor.';
 
   @override
   String tagsBlocked(num count) {
@@ -272,6 +289,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsPostInfo => 'Informações do post';
 
   @override
+  String get settingsEyeCare => 'Lembrete de descanso visual';
+
+  @override
+  String get settingsEyeCareSubtitle =>
+      'Pisca uma máscara escura a cada 20 minutos';
+
+  @override
+  String get settingsRotateVideos => 'Girar vídeos conforme o formato';
+
+  @override
+  String get settingsRotateVideosOnHint =>
+      'Um vídeo horizontal vira a tela na reprodução em tela cheia';
+
+  @override
+  String get settingsRotateVideosOffHint =>
+      'Os vídeos reproduzem na orientação do aparelho';
+
+  @override
   String get postInfoShown => 'informações nos mosaicos';
 
   @override
@@ -285,6 +320,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get translationEnabled => 'Traduzir postagens e comentários';
+
+  @override
+  String get translationDisclaimer =>
+      'As traduções são geradas por máquina e podem ser imprecisas ou estranhas. Não substituem o texto original.';
 
   @override
   String get translationEnabledHint =>
@@ -301,6 +340,37 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mecanismo próprio (compatível com OpenAI)';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceMyMemory => 'MyMemory (grátis)';
+
+  @override
+  String get translationContactEmail => 'E-mail de contato (opcional)';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      'O uso anônimo é limitado a 5000 caracteres por dia; um e-mail aumenta o limite para 50000';
+
+  @override
+  String get translationServiceGlm => 'GLM (grátis)';
+
+  @override
+  String get translationTranslatePost => 'Traduzir esta publicação';
+
+  @override
+  String get translationShowOriginal => 'Mostrar o original';
+
+  @override
   String get translationEndpoint => 'Ponto de extremidade';
 
   @override
@@ -308,6 +378,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get translationApiKey => 'Chave de API';
+
+  @override
+  String get translationCategoryDescription => 'Descrições';
+
+  @override
+  String get translationCategoryComment => 'Comentários';
+
+  @override
+  String get translationCategoryLabel => 'Rótulos de tags';
+
+  @override
+  String get translationGlmKeyHint =>
+      'Uma chave de conta Zhipu gratuita: registre-se em open.bigmodel.cn';
+
+  @override
+  String get menuSeeAll => 'Ver tudo';
+
+  @override
+  String get translationApiKeyOptional => 'Chave de API (opcional)';
+
+  @override
+  String get translationRegion => 'Região';
 
   @override
   String get translationFailed => 'Falha na tradução';
@@ -327,6 +419,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O arquivo não continha descrições legíveis.';
 
   @override
+  String get translationImportTooLarge =>
+      'O arquivo é grande demais para importar';
+
+  @override
   String translationImportDone(int count) {
     return '$count descrições importadas.';
   }
@@ -335,20 +431,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsCacheSize => 'Tamanho do cache';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      'Automático mantém 256 MB em celulares e 1 GB em computadores. Um limite menor libera imediatamente as entradas que o excedem.';
+      'Padrão: 256 MiB em celulares e tablets, e 1 GiB em computadores. Escolha um tamanho abaixo para ajustar manualmente; reduzir o limite libera imediatamente as entradas excedentes.';
 
   @override
   String get settingsClearCache => 'Limpar cache';
@@ -379,6 +475,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoWithSound => 'com som';
+
+  @override
+  String get videoSilent => 'sem áudio';
 
   @override
   String videoSeekSeconds(Object seconds) {
@@ -420,6 +519,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoQuality => 'Qualidade do vídeo';
+
+  @override
+  String get videoSpeed => 'Velocidade de reprodução';
+
+  @override
+  String get videoPlayback => 'Velocidade e qualidade de reprodução';
 
   @override
   String get settingsSecureDisplay => 'Exibição segura';
@@ -598,6 +703,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updaterNewerHeader => 'Há uma versão mais recente disponível: ';
 
   @override
+  String get updaterInstallAction => 'Instalar';
+
+  @override
+  String get updaterInstallRetry => 'Repetir instalação';
+
+  @override
+  String get updaterDownloadDone => 'Download verificado. Instalar agora?';
+
+  @override
+  String get updaterDownloading => 'Baixando a nova versão…';
+
+  @override
+  String get updaterDownloadTitle => 'Baixando atualização';
+
+  @override
   String get aboutExperimentalPlatform => 'Plataforma experimental';
 
   @override
@@ -680,10 +800,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Isso substituirá seu banco de dados atual. \nTodos os dados serão perdidos. Isso não pode ser desfeito!';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'O arquivo exportado não conterá seus logins nem suas chaves de API.\nTodo o resto está incluído: contas, hosts, histórico, inscrições e tarefas.';
-
-  @override
   String get databaseImportNewerFile =>
       'Este arquivo foi criado por uma versão mais recente do app e não pode ser importado.';
 
@@ -719,15 +835,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get orderId => 'ordem por ID';
-
-  @override
-  String get postStateDeleted => 'excluído';
-
-  @override
-  String get postStateUnsupported => 'não suportado';
-
-  @override
-  String get postStateUnavailable => 'indisponível';
 
   @override
   String get menuShare => 'Compartilhar';
@@ -787,6 +894,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionSubtract => 'Subtrair';
 
   @override
+  String get upvoted => 'você votou positivamente nesta publicação';
+
+  @override
+  String get favorited => 'você favoritou esta publicação';
+
+  @override
+  String get tileFollowedArtist => 'Artista seguido';
+
+  @override
   String selectionPost(num id) {
     return 'post #$id';
   }
@@ -840,18 +956,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get postDeletedOverlay => 'O post foi excluído';
+  String get loginRequiredVote => 'Você precisa estar logado para votar!';
 
   @override
-  String get postUnavailableOverlay => 'O post está indisponível';
-
-  @override
-  String get postBlacklistedOverlay => 'O post está na blacklist';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return 'Arquivos $ext não são suportados';
-  }
+  String get loginRequiredFavorite =>
+      'Você precisa estar logado para favoritar!';
 
   @override
   String get loginRequiredEdit =>
@@ -890,6 +999,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get denylistEntryDeleted => 'Entrada da blacklist removida';
+
+  @override
+  String get denylistPresetAi => 'Bloquear conteúdo de IA';
+
+  @override
+  String get denylistPresetAiAdded => 'Conteúdo gerado por IA bloqueado';
+
+  @override
+  String get denylistPresetAiExisting =>
+      'A lista de bloqueio já cobre conteúdo de IA';
 
   @override
   String get blacklistEmpty => 'Sua blacklist está vazia';
@@ -1194,12 +1313,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get replyOrder => 'Ordem das respostas';
 
   @override
-  String get noReplies => 'Nenhuma resposta';
-
-  @override
-  String get failedToLoadReplies => 'Falha ao carregar as respostas';
-
-  @override
   String replyTitle(num id) {
     return 'Resposta #$id';
   }
@@ -1306,6 +1419,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wikiInfoNo => 'não';
 
   @override
+  String get userSectionAbout => 'Sobre';
+
+  @override
+  String get userSectionInfo => 'Informações';
+
+  @override
   String userTitle(String idOrName) {
     return 'Usuário $idOrName';
   }
@@ -1315,13 +1434,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get userNotFound => 'Usuário não encontrado';
-
-  @override
-  String get userUploads => 'Envios';
-
-  @override
-  String get userLoginRequiredReport =>
-      'Você precisa estar logado para denunciar usuários!';
 
   @override
   String get userComission => 'Encomendas';
@@ -1340,6 +1452,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get userEdits => 'edições';
+
+  @override
+  String get userStatus => 'status';
+
+  @override
+  String get userPermissions => 'permissões';
+
+  @override
+  String get userFeedback => 'avaliações';
+
+  @override
+  String get userUploadSlots => 'vagas de envio';
+
+  @override
+  String get userUploadKarma => 'carma de envios';
+
+  @override
+  String get userNoteEdits => 'edições de notas';
+
+  @override
+  String get userWikiEdits => 'edições do wiki';
+
+  @override
+  String get userArtistEdits => 'edições de artistas';
+
+  @override
+  String get userPoolEdits => 'edições de pools';
 
   @override
   String get userFavorites => 'favoritos';
@@ -1521,6 +1660,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get identityHostHint => 'O site que hospeda sua conta e seus posts.';
+
+  @override
+  String get identityInsecureHostBody =>
+      'Este endereço usa http://, então seu usuário e chave de API trafegam sem criptografia pela rede. Qualquer pessoa na mesma rede pode lê-los. Continue apenas em redes confiáveis.';
+
+  @override
+  String get identityInsecureHostTitle => 'Continuar com um site inseguro?';
 
   @override
   String get identitySignIn => 'Entrar';
@@ -2352,6 +2498,31 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'Baixando';
+
+  @override
+  String get taskTabLocal => 'Local';
+
+  @override
+  String get taskGroupCanceled => 'Cancelado';
+
+  @override
+  String get taskLocalEmpty =>
+      'Os downloads concluídos guardam aqui uma cópia pronta para compartilhar';
+
+  @override
+  String get taskLocalMissing => 'O arquivo em cache não está mais presente';
+
+  @override
+  String get taskClearLocal => 'Limpar cache local';
+
+  @override
+  String get taskShareCache => 'Compartilhar';
+
+  @override
+  String get taskDeleteCache => 'Excluir';
+
+  @override
   String get taskGroupActive => 'Ativas';
 
   @override
@@ -2637,9 +2808,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get postUnavailable => 'O post está indisponível';
 
   @override
-  String get postBlacklisted => 'O post está na blacklist';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return 'Arquivos $ext não são compatíveis';
   }
@@ -2717,5 +2885,685 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os logins precisam de uma senha de criptografia';
 
   @override
+  String get databaseExportPasswordTooShort =>
+      'A senha deve ter pelo menos 4 caracteres';
+
+  @override
   String get poolsTitle => 'Pools';
+
+  @override
+  String get translationTranslating => 'Traduzindo…';
+
+  @override
+  String get updaterInstalling => 'Iniciando o instalador…';
+
+  @override
+  String get updaterDownloadRetry => 'Tentar novamente';
+
+  @override
+  String get updaterDownloadConnecting => 'Conectando…';
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received de $total ($percent)';
+  }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'Tamanho do download: $size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'O instalador do sistema assumiu — conclua a atualização lá.';
+
+  @override
+  String get updaterErrorDigest =>
+      'O download não corresponde à soma de verificação. Ele pode ter sido corrompido no caminho — tente de novo.';
+
+  @override
+  String get updaterErrorDownload => 'O download falhou.';
+
+  @override
+  String get updaterErrorNetwork => 'A rede falhou.';
+
+  @override
+  String get updaterErrorSignature =>
+      'O pacote baixado está assinado com uma chave diferente e não pode ser instalado sobre este app.';
+
+  @override
+  String get updaterErrorNoInstaller =>
+      'Nenhum instalador de pacotes está disponível neste dispositivo.';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'O arquivo baixado sumiu. Baixe novamente.';
+
+  @override
+  String get updaterErrorInstall => 'A instalação falhou.';
+
+  @override
+  String get sectionRecommendations => 'Recomendações';
+
+  @override
+  String get sectionDisplay => 'Exibição e idioma';
+
+  @override
+  String get sectionMedia => 'Grade e mídia';
+
+  @override
+  String get sectionInteractionsDownloads => 'Interações e downloads';
+
+  @override
+  String get userUploads => 'Envios';
+
+  @override
+  String get loginRequiredReportUser =>
+      'Você precisa estar logado para denunciar usuários!';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user mantém os favoritos privados';
+  }
+
+  @override
+  String get userSectionFavorites => 'Favoritos';
+
+  @override
+  String get settingsClipboardLinkDetection =>
+      'Detecção de links na área de transferência';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'Detectar links do e621 na área de transferência ao voltar ao app e oferecer abri-los';
+
+  @override
+  String get settingsClipboardLinkDetectionOff =>
+      'Detecção de links na área de transferência desativada';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'Link detectado: $link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'Bloquear apenas este post ($entry)';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return 'Bloquear $count posts selecionados?';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '$count post(s) bloqueado(s)';
+  }
+
+  @override
+  String get blockSelectedPostsFailed =>
+      'Falha ao bloquear os posts selecionados';
+
+  @override
+  String get artistTagBlockTitle => 'Bloquear artistas automaticamente por tag';
+
+  @override
+  String get artistTagBlockEnableTitle =>
+      'Ativar bloqueio automático de artistas por tag';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      'Bloquear automaticamente todos os posts de um artista que publicou qualquer tag de gatilho';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'Tags de gatilho';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => 'ex.: ai_generated, ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'Adicionar tag de gatilho';
+
+  @override
+  String get artistTagBlockAddHint => 'Digite uma tag, ex.: ai_generated';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return 'Artistas bloqueados automaticamente ($count)';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => 'Limpar favoritos inválidos';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle =>
+      'Procurar e remover favoritos excluídos ou inválidos';
+
+  @override
+  String get cleanupScanFailed => 'Falha na verificação';
+
+  @override
+  String get cleanupScanningTitle => 'Verificando favoritos';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '$pages página(s) verificada(s), $found post(s) inválido(s) encontrado(s)...';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'Verificação concluída';
+
+  @override
+  String get cleanupNoneFound =>
+      'Nenhum favorito excluído ou inválido encontrado.';
+
+  @override
+  String get cleanupConfirmTitle => 'Favoritos inválidos encontrados';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '$count favorito(s) excluído(s) ou inválido(s) encontrado(s). Remover agora?';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return 'Remover ($count)';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '$count favorito(s) inválido(s) removido(s)';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return '$count deles estão excluídos e não podem ser favoritados novamente.';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return 'Apenas as últimas $pages página(s) foram verificadas.';
+  }
+
+  @override
+  String get settingsEyeCareCountdown =>
+      'Contagem regressiva de descanso ocular';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle =>
+      'Mostrar o tempo restante até o próximo lembrete de descanso ocular';
+
+  @override
+  String get settingsEyeCareInterval => 'Intervalo de lembrete';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return 'A cada $minutes min';
+  }
+
+  @override
+  String get eyeCareCardTitle => 'Hora de descansar os olhos';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return 'Você está navegando há $minutes min. Olhe para longe por 20 segundos e pisque suavemente.';
+  }
+
+  @override
+  String get eyeCareCardSnooze => 'Lembrar em 5 min';
+
+  @override
+  String get eyeCareCardDone => 'Entendi';
+
+  @override
+  String get postNoteTitle => 'Nota';
+
+  @override
+  String get postNoteHint =>
+      'Adicione um lembrete, nota de verificação ou comentário...';
+
+  @override
+  String get postNoteSave => 'Salvar nota';
+
+  @override
+  String get postNoteDelete => 'Excluir nota';
+
+  @override
+  String get postNoteSaved => 'Nota salva';
+
+  @override
+  String get postNoteDeleted => 'Nota excluída';
+
+  @override
+  String get collectionsTitle => 'Coleções';
+
+  @override
+  String get collectionsSubtitle => 'Organize posts em grupos locais';
+
+  @override
+  String get collectionsCreate => 'Nova coleção';
+
+  @override
+  String get collectionsRename => 'Renomear coleção';
+
+  @override
+  String get collectionsDelete => 'Excluir coleção';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return 'Excluir a coleção \"$name\"? Seus favoritos do site ficam intactos.';
+  }
+
+  @override
+  String get collectionsNameHint => 'ex.: verificação de bugs, favoritos';
+
+  @override
+  String get collectionsEmpty => 'Ainda não há coleções';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count post(s)';
+  }
+
+  @override
+  String get collectionsAddTo => 'Adicionar à coleção';
+
+  @override
+  String get collectionsUpdated => 'Coleções atualizadas';
+
+  @override
+  String get collectionsRemoveFrom => 'Remover da coleção';
+
+  @override
+  String get collectionsEmptyPosts => 'Esta coleção está vazia';
+
+  @override
+  String get settingsSearchTooltip => 'Pesquisar nas configurações';
+
+  @override
+  String get settingsSearchHint => 'Pesquisar configurações...';
+
+  @override
+  String get settingsSearchEmpty => 'Nenhuma configuração correspondente';
+
+  @override
+  String get settingsRecommendationMode => 'Modo de recomendação';
+
+  @override
+  String get recommendationModeFocused => 'Focado';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '~70% de gosto familiar e artistas seguidos (até 4 por artista/página)';
+
+  @override
+  String get recommendationModeBalanced => 'Equilibrado';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '~50% de gosto pessoal + 50% de descobertas (até 2 por artista/página)';
+
+  @override
+  String get recommendationModeExplore => 'Explorar';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '~70% de descobertas não seguidas (até 1 por artista/página)';
+
+  @override
+  String get settingsRecommendationFilterSeen => 'Ocultar posts já vistos';
+
+  @override
+  String get settingsRecommendationFilterSeenOn =>
+      'Ocultar posts já presentes no histórico local';
+
+  @override
+  String get settingsRecommendationFilterSeenOff =>
+      'Posts já vistos podem reaparecer';
+
+  @override
+  String get translationTempSwitchTitle => 'Trocar motor temporariamente';
+
+  @override
+  String get translationTempSwitchHint =>
+      'Aplica-se apenas a esta sessão sem alterar as configurações globais';
+
+  @override
+  String get translationDefaultBadge => 'Padrão';
+
+  @override
+  String get translationTempActive => 'temporário';
+
+  @override
+  String get translationRestoreDefault => 'Redefinir';
+
+  @override
+  String get diagTitle => 'Diagnósticos';
+
+  @override
+  String get diagCopyAll => 'Copiar todos os diagnósticos';
+
+  @override
+  String get diagSectionApp => 'Aplicativo';
+
+  @override
+  String get diagSectionSystem => 'Sistema e runtime';
+
+  @override
+  String get diagSectionDisplay => 'Tela';
+
+  @override
+  String get diagSectionPreferences => 'Preferências principais';
+
+  @override
+  String get diagAppName => 'Nome do app';
+
+  @override
+  String get diagVersion => 'Versão';
+
+  @override
+  String get diagPackageName => 'Nome do pacote';
+
+  @override
+  String get diagBuildMode => 'Modo de compilação';
+
+  @override
+  String get diagInstallSource => 'Origem da instalação';
+
+  @override
+  String get diagDeveloper => 'Desenvolvedor';
+
+  @override
+  String get diagOS => 'Sistema operacional';
+
+  @override
+  String get diagOSVersion => 'Versão do sistema';
+
+  @override
+  String get diagLocale => 'Localidade do sistema';
+
+  @override
+  String get diagProcessors => 'Núcleos de CPU';
+
+  @override
+  String get diagDartVersion => 'Runtime do Dart';
+
+  @override
+  String get diagScreenSize => 'Resolução lógica';
+
+  @override
+  String get diagPixelRatio => 'Densidade de pixels';
+
+  @override
+  String get diagTextScale => 'Escala de texto';
+
+  @override
+  String get diagBrightness => 'Brilho da plataforma';
+
+  @override
+  String get diagPrivacyNote =>
+      'Este relatório não inclui tokens da conta, hashes de PIN nem chaves de API de tradução.';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge (grátis, sem chave)';
+
+  @override
+  String get translationDisclaimerTitle => 'Aviso sobre a tradução';
+
+  @override
+  String get translationDisclaimerBody =>
+      'Ao ativar, o texto da página atual é enviado ao serviço de tradução externo escolhido. Traduções automáticas são apenas para referência e podem conter imprecisões. Evite traduzir informações pessoais sensíveis.';
+
+  @override
+  String get translationDisclaimerDontShowAgain => 'Não mostrar novamente';
+
+  @override
+  String get translationDisclaimerAccept => 'Ativar';
+
+  @override
+  String get topicCreateTitle => 'Novo tópico';
+
+  @override
+  String get topicCreateFieldTitle => 'Título';
+
+  @override
+  String get topicCreateFieldCategory => 'Categoria';
+
+  @override
+  String get topicCreateFieldBody => 'Conteúdo';
+
+  @override
+  String get topicCreateTitleRequired => 'O título é obrigatório';
+
+  @override
+  String get topicCreateBodyRequired => 'O conteúdo é obrigatório';
+
+  @override
+  String get topicCreateSuccess => 'Tópico criado';
+
+  @override
+  String get topicCreateFailed => 'Falha ao criar o tópico';
+
+  @override
+  String get showMore => 'Mostrar mais';
+
+  @override
+  String get showLess => 'Mostrar menos';
+
+  @override
+  String get edited => '(editado)';
+
+  @override
+  String userUploadsOf(String user) {
+    return 'Envios de $user';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle =>
+      'Endpoint HTTP sem criptografia';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'Este endpoint não é https nem está neste dispositivo. Sua chave de API e cada texto traduzido viajam pela rede sem criptografia.';
+
+  @override
+  String get voteUp => 'Aprovar';
+
+  @override
+  String get voteDown => 'Reprovar';
+
+  @override
+  String get actionBackspace => 'Apagar';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return 'Página $page de $count';
+  }
+
+  @override
+  String get settingsNotificationsDenied => 'As notificações estão desativadas';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'As notificações de follows foram recusadas e ficam silenciosas até serem permitidas nas configurações do sistema.';
+
+  @override
+  String get settingsOpenSystemSettings => 'Abrir configurações do sistema';
+
+  @override
+  String get machineTranslatedLanguage => 'traduzido automaticamente';
+
+  @override
+  String get settingsIncognitoKeyboardStrict =>
+      'Modo rígido para teclados antigos';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      'Força um teclado de senha nos campos de uma linha; alguns teclados antigos ignoram a opção anônima';
+
+  @override
+  String get navUpload => 'Publicar';
+
+  @override
+  String get uploadPageTitle => 'Publicar post';
+
+  @override
+  String get uploadSignInRequired =>
+      'Entre com uma conta com chave de API para publicar posts';
+
+  @override
+  String get uploadSelectFile => 'Selecionar imagem ou vídeo';
+
+  @override
+  String get uploadClearFile => 'Limpar arquivo';
+
+  @override
+  String get uploadRatingSafe => 'Seguro (s)';
+
+  @override
+  String get uploadRatingQuestionable => 'Questionável (q)';
+
+  @override
+  String get uploadRatingExplicit => 'Explícito (e)';
+
+  @override
+  String get uploadTagsLabel => 'Tags (separadas por espaço)';
+
+  @override
+  String get uploadSourcesLabel => 'Fontes (uma por linha)';
+
+  @override
+  String get uploadParentIdLabel => 'ID do post pai (opcional)';
+
+  @override
+  String get uploadDescriptionLabel => 'Descrição (opcional)';
+
+  @override
+  String get uploadAsPending => 'Enviar como pendente';
+
+  @override
+  String get uploadCancelAction => 'Cancelar envio';
+
+  @override
+  String get uploadSubmitAction => 'Enviar';
+
+  @override
+  String get uploadCanceled => 'Envio cancelado';
+
+  @override
+  String get uploadErrorNoFile => 'Nenhum arquivo selecionado';
+
+  @override
+  String get uploadErrorFileMissing => 'O arquivo selecionado não existe';
+
+  @override
+  String get uploadErrorFileEmpty => 'O arquivo selecionado está vazio';
+
+  @override
+  String get uploadErrorFileTooLarge =>
+      'O arquivo selecionado excede o limite de tamanho';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'Extensão de arquivo não suportada: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => 'Pelo menos uma tag é necessária';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return 'Classificação inválida: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => 'O ID do post pai deve ser positivo';
+
+  @override
+  String get uploadProcessing =>
+      'Envio enviado — ele continua sendo processado no servidor. Veja o status na página de envios.';
+
+  @override
+  String get taskUnhideAction => 'Reexibir (exportar para a galeria)';
+
+  @override
+  String get taskUnhideExported => 'Reexibido e exportado para a galeria';
+
+  @override
+  String get taskUnhideMissing => 'Arquivo local em cache não encontrado';
+
+  @override
+  String get taskUnhideFailed => 'Falha ao exportar, tente novamente';
+
+  @override
+  String get taskSelectAction => 'Selecionar';
+
+  @override
+  String get settingsHideDownloads => 'Ocultar downloads da galeria';
+
+  @override
+  String get settingsHideDownloadsOn =>
+      'Os downloads ficam no armazenamento privado do app';
+
+  @override
+  String get settingsHideDownloadsOff =>
+      'Os downloads são exportados para a galeria do sistema';
+
+  @override
+  String get taskDeleteCacheTitle => 'Remover download';
+
+  @override
+  String get taskDeleteLocalFile => 'Excluir também o arquivo local';
+
+  @override
+  String get taskUnhideExport => 'Mostrar (exportar para a galeria)';
+
+  @override
+  String get taskUnhideExported => 'Mostrado e exportado para a galeria';
+
+  @override
+  String get taskUnhideMissing => 'Arquivo em cache local não encontrado';
+
+  @override
+  String get taskUnhideFailed => 'Falha ao exportar, tente novamente';
+
+  @override
+  String get taskSelectAction => 'Selecionar';
+
+  @override
+  String get followCategoryAll => 'Tudo';
+
+  @override
+  String get followCategoryPool => 'Pools';
+
+  @override
+  String get followCategorySingle => 'Artistas / Único';
+
+  @override
+  String get followCategoryQuery => 'Consultas de tags';
+
+  @override
+  String get downloadNotificationChannel => 'Downloads';
+
+  @override
+  String get downloadNotificationCompleted => 'Concluído';
+
+  @override
+  String get downloadNotificationFailed => 'Falha no download';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => 'Desativar deslize em vídeo em tela cheia';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => 'Evita trocar acidentalmente para outras postagens';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => 'Deslize para trocar de postagem';
+
+  @override
+  String get videoLockTooltip => 'Bloquear controles de vídeo';
+
+  @override
+  String get videoUnlockTooltip => 'Desbloquear controles de vídeo';
 }

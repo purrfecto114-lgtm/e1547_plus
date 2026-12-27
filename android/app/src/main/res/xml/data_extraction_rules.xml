@@ -19,7 +19,11 @@
     </cloud-backup>
     <device-transfer>
         <!-- keep app.db so direct device-to-device migration keeps logins;
-             the transfer link is user-initiated and encrypted -->
+             the transfer link is user-initiated and encrypted — but what
+             it carries is plaintext: the identities table inside app.db
+             holds usernames and api keys, and the pin preferences their
+             salted hash, so the file must never travel a weaker road
+             than the transfer itself -->
         <exclude domain="file" path="app.db.new" />
         <exclude domain="file" path="app.db.bak" />
         <exclude domain="file" path="app.db-journal" />

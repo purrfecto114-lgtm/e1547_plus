@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Discord
+  - name: READ THIS FIRST — Before creating an issue / 提交前必读
+    url: https://github.com/purrfecto114-lgtm/e1547_plus/issues/30
+    about: Scope, submission rules, upstream vs fork routing, and feature-request expectations.
+  - name: Upstream e1547 issue tracker
+    url: https://github.com/clynamic/e1547/issues
+    about: For reproducible issues or general features that also affect the upstream project.
+  - name: e1547 community support (Discord)
     url: https://discord.gg/MRwKGqfmUz
-    about: Questions? Ask in the discord server
+    about: For usage questions, account help, and general app discussion.

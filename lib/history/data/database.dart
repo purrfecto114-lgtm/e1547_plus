@@ -50,17 +50,19 @@ class HistoryRepository extends DatabaseAccessor<GeneratedDatabase>
   )..where((tbl) => tbl.id.equals(id))).watchSingle().future;
 
   Expression<bool> _identityQuery($HistoriesTableTable tbl, int? identity) {
-    final subQuery = historiesIdentitiesTable.selectOnly()
-      ..addColumns([historiesIdentitiesTable.history]);
-    if (identity != null) {
-      // A plain equality lets SQLite use the association table's composite
-      // primary key, whose identity column comes first; the previous
-      // "argument null or identity equal" shape could only scan the whole
-      // table. A null identity still matches every associated history.
-      subQuery.where(historiesIdentitiesTable.identity.equals(identity));
-    }
-
-    return tbl.id.isInQuery(subQuery);
+    // A null identity matches every row: a constant spares the
+    // association table a pointless scan.
+    if (identity == null) return const Constant(true);
+    // A plain equality keeps the association table's composite primary
+    // key (identity first) in play, and a correlated EXISTS lets every
+    // outer row probe it directly; the IN form materialized the whole
+    // subquery before the scan started.
+    return existsQuery(
+      select(historiesIdentitiesTable)..where(
+        (link) =>
+            link.identity.equals(identity) & link.history.equalsExp(tbl.id),
+      ),
+    );
   }
 
   SimpleSelectStatement<HistoriesTable, History> _querySelect({

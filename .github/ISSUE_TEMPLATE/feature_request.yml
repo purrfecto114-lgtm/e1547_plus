@@ -1,0 +1,94 @@
+name: Feature request / 功能建议
+description: Propose one concrete user-facing improvement with a clear use case.
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读 [提交前必读 / READ THIS FIRST](https://github.com/purrfecto114-lgtm/e1547_plus/issues/30)，并搜索现有（包括已关闭的）Issue。
+        **一张 Issue 只提一个独立需求。** 请先描述用户问题和期望结果，不要只列功能名称或要求照搬某个应用。
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认 / Pre-submission checklist
+      options:
+        - label: 我已搜索现有 Issue，并确认这不是重复建议。
+          required: true
+        - label: 我理解这是一项供维护者评估的建议，不代表已接受、排期或承诺实现。
+          required: true
+        - label: 这张 Issue 只包含一个独立需求；无关需求会另行提交。
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题？/ Problem to solve
+      description: 描述当前流程的具体障碍或未满足的需求。不要只写“希望增加某功能”。
+      placeholder: 目前我在……时，需要……，但现有方式……
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 具体使用场景 / Concrete use case
+      description: 谁会在什么情况下使用？触发步骤是什么？发生频率如何？尽量给出真实、可理解的例子。
+      placeholder: |
+        使用场景：
+        操作流程：
+        发生频率/受影响人群：
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期望的用户结果 / Desired user-facing outcome
+      description: 描述用户最终应该能够完成什么，而不是把某一种技术实现或 UI 细节写成唯一方案。
+      placeholder: 我希望最终可以……
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: 当前替代方案及其不足 / Current workaround
+      description: 目前如何完成这项任务？为什么现有办法不够用？没有替代方案可填写“无”。
+      placeholder: 目前我会……，但它的问题是……
+    validations:
+      required: false
+  - type: dropdown
+    id: fork_relevance
+    attributes:
+      label: 为什么这项建议适合 e1547_plus？/ Why this fork?
+      description: 选择最接近的一项；如果不能判断，请如实选择“不确定”。
+      options:
+        - Android 7 兼容性 / Android 7 compatibility
+        - 低内存设备稳定性或性能 / Low-memory stability or performance
+        - 本 fork 独有的翻译、词典或多语言功能 / Fork-specific translation or localization
+        - 本 fork 独有的安全、隐私或数据处理 / Fork-specific security, privacy, or data handling
+        - 本 fork 的构建、安装、更新或发布 / Fork build, installation, updater, or release
+        - 仅在本 fork 出现的功能或回归 / Fork-only behavior or regression
+        - 通用 e1547 功能，可能更适合上游 / General e1547 feature, possibly upstream
+        - 不确定 / Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: 不实现时的实际影响 / Impact if not implemented
+      description: 评估实际使用影响，不是要求维护者按此排序。
+      options:
+        - 阻断关键使用流程 / Blocks an important workflow
+        - 经常影响日常使用 / Frequently affects daily use
+        - 影响部分场景 / Affects specific use cases
+        - 主要是便利性或外观偏好 / Mostly convenience or visual preference
+        - 不确定 / Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考资料 / References
+      description: 可提供上游 Issue/PR、相关文档、示意图或参考应用；请说明参考内容解决了什么问题。没有可留空。
+      placeholder: URL、截图说明或其他背景……
+    validations:
+      required: false

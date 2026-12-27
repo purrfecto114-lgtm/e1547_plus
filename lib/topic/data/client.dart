@@ -28,4 +28,19 @@ class TopicClient {
             .map<Topic>((e) => E621Topic.fromJson(e))
             .toList(),
       );
+
+  Future<Topic> create({
+    required String title,
+    required String body,
+    required int categoryId,
+  }) => dio
+      .post(
+        '/forum_topics.json',
+        data: FormData.fromMap({
+          'forum_topic[title]': title,
+          'forum_topic[category_id]': categoryId,
+          'forum_topic[original_post_attributes][body]': body,
+        }),
+      )
+      .then((response) => E621Topic.fromJson(response.data));
 }

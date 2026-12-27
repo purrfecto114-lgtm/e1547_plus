@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -10,9 +11,10 @@ import 'package:path_provider/path_provider.dart';
 ///
 /// Reports raw transfer progress while the download runs: [onProgress]
 /// receives the bytes received so far and the total length, or null when
-/// the response does not announce one. Canceling [cancelToken] aborts the
-/// underlying network transfer, so no further bytes are received, and the
-/// partial file is removed.
+/// the response does not announce one. Supports HTTP Range resumption via
+/// deterministic `.part` files: recoverable transfer failures and cancels
+/// keep the partial file so the next attempt continues from where it stopped;
+/// exceeding the fetch's size cap deletes the partial file immediately.
 typedef DownloadFileFetcher =
     Future<File> Function(
       String url,
@@ -22,11 +24,6 @@ typedef DownloadFileFetcher =
 
 /// Creates the credential-free transfer client the task controller keeps
 /// for the lifetime of all its downloads.
-///
-/// Downloads go to the CDN instead of the API, so the client carries only a
-/// user agent — never account credentials — and its connection pool is
-/// reused across the files of a whole batch instead of being rebuilt for
-/// every single file.
 Dio createTransferClient() {
   final Dio dio = Dio(
     BaseOptions(
@@ -36,12 +33,6 @@ Dio createTransferClient() {
       receiveTimeout: const Duration(seconds: 60),
     ),
   );
-  // Download hosts sit behind the same region blocks as the api, so
-  // the transfer honours the resolved proxy like every other client.
-  // The transfer rides the dart http stack like the media client: the
-  // cdn hosts rotate their certificate authorities under the app, and
-  // the path validates against the bundled modern roots instead of the
-  // device's frozen system store (see mediaAdapter).
   dio.httpClientAdapter = mediaAdapter(systemProxy.value);
   dio.interceptors.add(ClientExceptionInterceptor());
   return dio;
@@ -51,76 +42,405 @@ Dio createTransferClient() {
 const Duration transferProgressInterval = Duration(milliseconds: 100);
 
 /// The largest transfer [fetchFileToTemp] will accept.
-///
-/// Uploads on e621 are capped server-side, so nothing legitimate comes
-/// close; the cap only stops a hostile upload from parking an
-/// arbitrarily large file on the device.
 const int maxTransferBytes = 2 * 1024 * 1024 * 1024;
+
+/// Default maximum parallel HTTP Range segments for a single file download.
+const int defaultDownloadSegments = 4;
+
+/// Minimum known file size required to enable multi-segment HTTP Range downloads.
+const int defaultMinSegmentedBytes = 4 * 1024 * 1024;
+
+/// Parses an HTTP `Content-Range: bytes <start>-<end>/<total|*>` header.
+///
+/// Returns `null` when missing, malformed, or semantically invalid.
+({int start, int end, int? total})? parseContentRange(String? header) {
+  if (header == null) return null;
+  final Match? match = RegExp(
+    r'^bytes\s+(\d+)-(\d+)/(\d+|\*)$',
+    caseSensitive: false,
+  ).firstMatch(header.trim());
+  if (match == null) return null;
+  final int? start = int.tryParse(match.group(1)!);
+  final int? end = int.tryParse(match.group(2)!);
+  final String totalRaw = match.group(3)!;
+  final int? total = totalRaw == '*' ? null : int.tryParse(totalRaw);
+  if (start == null || end == null || end < start) return null;
+  if (totalRaw != '*' && (total == null || end >= total)) return null;
+  return (start: start, end: end, total: total);
+}
+
+String? _strongEtagOf(Headers headers) {
+  final String? etag = headers.value(HttpHeaders.etagHeader)?.trim();
+  if (etag == null || etag.isEmpty || etag.startsWith('W/')) return null;
+  return etag;
+}
+
+/// Computes inclusive `[start, end]` byte ranges splitting [totalBytes] into
+/// at most [maxSegments] balanced chunks.
+List<({int start, int end})> computeDownloadRanges(
+  int totalBytes, {
+  int maxSegments = defaultDownloadSegments,
+  int minSegmentBytes = 1024 * 1024,
+}) {
+  if (totalBytes <= 0 || maxSegments <= 1) {
+    return totalBytes > 0 ? [(start: 0, end: totalBytes - 1)] : const [];
+  }
+  final int maxBySize = (totalBytes / minSegmentBytes).floor().clamp(
+    1,
+    maxSegments,
+  );
+  if (maxBySize <= 1) {
+    return [(start: 0, end: totalBytes - 1)];
+  }
+  final int baseSize = totalBytes ~/ maxBySize;
+  final int remainder = totalBytes % maxBySize;
+  final List<({int start, int end})> ranges = [];
+  int cursor = 0;
+  for (int i = 0; i < maxBySize; i++) {
+    final int size = baseSize + (i < remainder ? 1 : 0);
+    ranges.add((start: cursor, end: cursor + size - 1));
+    cursor += size;
+  }
+  return ranges;
+}
+
+/// Deterministic 64-bit FNV-1a hex key for naming resumable `.part` files
+/// without adding an extra crypto dependency.
+String _stableUrlKey(String url) {
+  var hash = BigInt.parse('cbf29ce484222325', radix: 16);
+  final prime = BigInt.parse('100000001b3', radix: 16);
+  final mask = (BigInt.one << 64) - BigInt.one;
+  for (final byte in utf8.encode(url)) {
+    hash = ((hash ^ BigInt.from(byte)) * prime) & mask;
+  }
+  return hash.toRadixString(16).padLeft(16, '0');
+}
+
+/// Writes an empty `.nomedia` marker inside [directory] when possible so
+/// Android MediaStore and compatible gallery scanners skip the folder.
+Future<void> ensureNoMediaMarker(Directory directory) async {
+  try {
+    if (!directory.existsSync()) {
+      await directory.create(recursive: true);
+    }
+    final File marker = File(p.join(directory.path, '.nomedia'));
+    if (!marker.existsSync()) {
+      await marker.writeAsBytes(const <int>[]);
+    }
+  } on FileSystemException {
+    // Best-effort hint; ignore read-only or ephemeral test directories.
+  }
+}
+
+/// Dedicated subdirectory used when `hideDownloadsFromGallery` is enabled so
+/// `.nomedia` only applies to hidden downloads rather than the whole temp dir.
+const String privateDownloadDirectoryName = 'e1547-private';
+
+/// The local cache file a completed download keeps for [url].
+///
+/// [fetchFileToTemp] writes to this exact path, so a finished task's copy
+/// can be found again from the url alone, without extra bookkeeping. With
+/// [hideFromGallery] the file lands in a private subdirectory with a
+/// `.bin` extension instead, so galleries cannot index it. The system may
+/// clear the temporary directory under pressure; a missing file surfaces as
+/// an invalidated cache entry in the local tab.
+Future<File> cachedDownloadFile(
+  String url, {
+  bool hideFromGallery = false,
+}) async {
+  final Directory tempDir = await getTemporaryDirectory();
+  final Directory targetDir = hideFromGallery
+      ? Directory(p.join(tempDir.path, privateDownloadDirectoryName))
+      : tempDir;
+  if (hideFromGallery) {
+    await ensureNoMediaMarker(targetDir);
+  }
+  final String ext = hideFromGallery
+      ? '.bin'
+      : p.extension(Uri.parse(url).path);
+  return File(p.join(targetDir.path, 'e1547-task-${_stableUrlKey(url)}$ext'));
+}
+
+/// Resolves the existing local cache file for [url], preferring the hidden
+/// `.bin` path when [preferPrivate] is true and falling back to the alternate
+/// path so list/share/delete remain connected across setting toggles.
+Future<File> resolveCachedDownloadFile(
+  String url, {
+  bool preferPrivate = false,
+}) async {
+  final File preferred = await cachedDownloadFile(
+    url,
+    hideFromGallery: preferPrivate,
+  );
+  if (preferred.existsSync()) {
+    return preferred;
+  }
+  final File alternate = await cachedDownloadFile(
+    url,
+    hideFromGallery: !preferPrivate,
+  );
+  if (alternate.existsSync()) {
+    return alternate;
+  }
+  return preferred;
+}
+
+String? _resumeValidatorOf(Headers headers) =>
+    _strongEtagOf(headers) ?? headers.value(HttpHeaders.lastModifiedHeader);
+
+Map<String, Object?>? _readPartMeta(File metaFile) {
+  if (!metaFile.existsSync()) return null;
+  try {
+    final Object? decoded = jsonDecode(metaFile.readAsStringSync());
+    if (decoded is Map<String, Object?>) return decoded;
+    if (decoded is Map) return Map<String, Object?>.from(decoded);
+  } on Object {
+    // Treat corrupt sidecar metadata as absent.
+  }
+  return null;
+}
+
+void _writePartMeta(File metaFile, {String? validator, int? total}) {
+  if (validator == null && total == null) return;
+  try {
+    metaFile.writeAsStringSync(
+      jsonEncode({'validator': validator, 'total': total}),
+    );
+  } on FileSystemException {
+    // Best-effort validator sidecar.
+  }
+}
+
+void _deleteIfExists(File file) {
+  if (!file.existsSync()) return;
+  try {
+    file.deleteSync();
+  } on FileSystemException {
+    // Best-effort cleanup.
+  }
+}
 
 /// The default [DownloadFileFetcher] used by the task controller.
 ///
-/// Downloads go straight to a temporary file with a bare CDN request,
-/// without api credentials, and are exported to their destination once
-/// complete. Passing [client] reuses a long-lived transfer client — like
-/// the one [createTransferClient] builds — instead of creating and closing
-/// one per file; the caller keeps ownership of a shared client and closes
-/// it when its downloads end. A transfer past [maxBytes] is cancelled
-/// mid-flight; the partial file never survives it.
+/// Resumes interrupted downloads using HTTP `Range` requests against a
+/// stable `.part` file derived from [url].
 Future<File> fetchFileToTemp(
   String url,
   CancelToken cancelToken,
   void Function(int count, int? total)? onProgress, {
   Dio? client,
   int maxBytes = maxTransferBytes,
+  int maxSegments = defaultDownloadSegments,
+  int minSegmentedBytes = defaultMinSegmentedBytes,
 }) async {
   final Dio dio = client ?? createTransferClient();
-  final Directory tempDir = await getTemporaryDirectory();
-  // The url is remote, so its extension must be read from the plain
-  // path: p.fromUri rejects every scheme but file: and threw on the
-  // first download of every post.
-  final File file = File(
-    p.join(
-      tempDir.path,
-      'e1547-task-${DateTime.now().microsecondsSinceEpoch}${p.extension(Uri.parse(url).path)}',
+  final File finalFile = await cachedDownloadFile(url);
+  final File partFile = File('${finalFile.path}.part');
+  final File metaFile = File('${partFile.path}.meta');
+
+  var discardPartial = false;
+  DateTime? lastReport;
+
+  Future<Response<ResponseBody>> openStream(
+    int offset, {
+    String? ifRangeValidator,
+  }) => dio.get<ResponseBody>(
+    url,
+    cancelToken: cancelToken,
+    options: Options(
+      responseType: ResponseType.stream,
+      headers: offset > 0
+          ? {
+              HttpHeaders.rangeHeader: 'bytes=$offset-',
+              if (ifRangeValidator != null && ifRangeValidator.isNotEmpty)
+                HttpHeaders.ifRangeHeader: ifRangeValidator,
+            }
+          : null,
+      validateStatus: (status) =>
+          status != null &&
+          ((status >= 200 && status < 300) ||
+              status == HttpStatus.requestedRangeNotSatisfiable),
     ),
   );
-  DateTime? lastReport;
+
   try {
-    await dio.download(
-      url,
-      file.path,
-      cancelToken: cancelToken,
-      onReceiveProgress: (int count, int total) {
-        // The cap cancels the transfer instead of waiting for its end:
-        // the size is attacker chosen, so every byte past the cap is
-        // bandwidth and disk the device is spending on an attack.
-        if (count > maxBytes) {
-          cancelToken.cancel('the file passed the transfer size cap');
-          return;
+    var offset = partFile.existsSync() ? partFile.lengthSync() : 0;
+    if (offset > maxBytes) {
+      discardPartial = true;
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message: 'the partial file passed the transfer size cap',
+      );
+    }
+
+    if (offset == 0 && maxSegments > 1) {
+      final File? segmented = await _trySegmentedDownload(
+        dio: dio,
+        url: url,
+        finalFile: finalFile,
+        cancelToken: cancelToken,
+        onProgress: onProgress,
+        maxBytes: maxBytes,
+        maxSegments: maxSegments,
+        minSegmentedBytes: minSegmentedBytes,
+      );
+      if (segmented != null) {
+        return segmented;
+      }
+    }
+
+    final Map<String, Object?>? savedMeta = offset > 0
+        ? _readPartMeta(metaFile)
+        : null;
+    String? savedValidator = savedMeta?['validator'] as String?;
+    int? savedTotal = savedMeta?['total'] as int?;
+
+    var response = await openStream(offset, ifRangeValidator: savedValidator);
+    if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable &&
+        offset > 0) {
+      // Stale or oversized partial file: discard and restart from zero once.
+      _deleteIfExists(partFile);
+      _deleteIfExists(metaFile);
+      offset = 0;
+      // the discarded state is proven wrong; the restart must not adopt it
+      savedValidator = null;
+      savedTotal = null;
+      response = await openStream(0);
+    }
+
+    int statusCode = response.statusCode ?? 0;
+    bool isPartial = offset > 0 && statusCode == HttpStatus.partialContent;
+    ({int start, int end, int? total})? parsedRange;
+    if (isPartial) {
+      parsedRange = parseContentRange(
+        response.headers.value(HttpHeaders.contentRangeHeader),
+      );
+      final String? responseValidator = _resumeValidatorOf(response.headers);
+      final int? responseLength = int.tryParse(
+        response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+      );
+      final bool validatorMismatch =
+          savedValidator != null &&
+          responseValidator != null &&
+          responseValidator != savedValidator;
+      final bool totalMismatch =
+          savedTotal != null &&
+          parsedRange?.total != null &&
+          parsedRange!.total != savedTotal;
+      final bool lengthMismatch =
+          parsedRange != null &&
+          responseLength != null &&
+          responseLength != (parsedRange.end - parsedRange.start + 1);
+      if (parsedRange == null ||
+          parsedRange.start != offset ||
+          validatorMismatch ||
+          totalMismatch ||
+          lengthMismatch) {
+        // Never append bytes when Content-Range, validator, or length disagrees
+        // with the saved partial state; discard and restart once from zero.
+        final ResponseBody? mismatchBody = response.data;
+        if (mismatchBody != null) {
+          await mismatchBody.stream.drain<void>().catchError((Object _) {});
         }
-        // Transfers report at a moderate rate: often enough for the
-        // progress to stay alive, rarely enough to skip rebuilding progress
-        // bars for every other chunk. The first and final events always go
-        // through.
-        final bool finalEvent = total > 0 && count >= total;
+        _deleteIfExists(partFile);
+        _deleteIfExists(metaFile);
+        offset = 0;
+        // the discarded state is proven wrong; the restart must not adopt it
+        savedValidator = null;
+        savedTotal = null;
+        response = await openStream(0);
+        statusCode = response.statusCode ?? 0;
+        isPartial = false;
+        parsedRange = null;
+      }
+    }
+    if (!isPartial) {
+      _deleteIfExists(metaFile);
+      offset = 0;
+    }
+
+    final ResponseBody? body = response.data;
+    if (body == null) {
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message: 'empty download response body',
+      );
+    }
+
+    final int? contentLength = int.tryParse(
+      response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+    );
+    final int? total =
+        parsedRange?.total ??
+        (contentLength != null && contentLength > 0
+            ? offset + contentLength
+            : null);
+    _writePartMeta(
+      metaFile,
+      validator: _resumeValidatorOf(response.headers) ?? savedValidator,
+      total: total,
+    );
+    if (total != null && total > maxBytes) {
+      discardPartial = true;
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message: 'the file passed the transfer size cap',
+      );
+    }
+
+    final IOSink sink = partFile.openWrite(
+      mode: isPartial ? FileMode.writeOnlyAppend : FileMode.writeOnly,
+    );
+    var received = offset;
+    try {
+      await for (final List<int> chunk in body.stream) {
+        received += chunk.length;
+        if (received > maxBytes) {
+          discardPartial = true;
+          cancelToken.cancel('the file passed the transfer size cap');
+          throw DioException.requestCancelled(
+            requestOptions: RequestOptions(path: url),
+            reason: 'the file passed the transfer size cap',
+          );
+        }
+        sink.add(chunk);
+        final bool finalEvent = total != null && received >= total;
         final DateTime now = DateTime.now();
         if (!finalEvent &&
             lastReport != null &&
-            now.difference(lastReport!) < transferProgressInterval) {
-          return;
+            now.difference(lastReport) < transferProgressInterval) {
+          continue;
         }
         lastReport = now;
-        onProgress?.call(count, total > 0 ? total : null);
-      },
-    );
-    return file;
-  } on Object {
-    if (file.existsSync()) {
-      try {
-        file.deleteSync();
-      } on FileSystemException {
-        // best-effort cleanup of the partial download
+        onProgress?.call(received, total);
       }
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+
+    if (total != null && received != total) {
+      discardPartial = true;
+      throw DioException(
+        requestOptions: RequestOptions(path: url),
+        message:
+            'incomplete download response: received $received of $total bytes',
+      );
+    }
+
+    if (finalFile.existsSync()) {
+      try {
+        finalFile.deleteSync();
+      } on FileSystemException {
+        // rename will overwrite on POSIX if cleanup fails
+      }
+    }
+    _deleteIfExists(metaFile);
+    return await partFile.rename(finalFile.path);
+  } on Object {
+    if (discardPartial) {
+      _deleteIfExists(partFile);
+      _deleteIfExists(metaFile);
     }
     rethrow;
   } finally {
@@ -129,4 +449,201 @@ Future<File> fetchFileToTemp(
       dio.close();
     }
   }
+}
+
+Future<File?> _trySegmentedDownload({
+  required Dio dio,
+  required String url,
+  required File finalFile,
+  required CancelToken cancelToken,
+  required void Function(int count, int? total)? onProgress,
+  required int maxBytes,
+  required int maxSegments,
+  required int minSegmentedBytes,
+}) async {
+  int? total;
+  String? strongEtag;
+  String? ifRangeValidator;
+  try {
+    final Response<void> head = await dio.head<void>(
+      url,
+      cancelToken: cancelToken,
+      options: Options(
+        validateStatus: (status) =>
+            status != null && status >= 200 && status < 300,
+      ),
+    );
+    final String acceptRanges =
+        (head.headers.value(HttpHeaders.acceptRangesHeader) ?? '')
+            .toLowerCase();
+    if (!acceptRanges.contains('bytes')) return null;
+    total = int.tryParse(
+      head.headers.value(HttpHeaders.contentLengthHeader) ?? '',
+    );
+    strongEtag = _strongEtagOf(head.headers);
+    ifRangeValidator =
+        strongEtag ??
+        head.headers.value(HttpHeaders.lastModifiedHeader)?.trim();
+  } on DioException catch (e) {
+    if (CancelToken.isCancel(e)) rethrow;
+    return null;
+  } on Object {
+    return null;
+  }
+
+  if (total == null || total < minSegmentedBytes || total > maxBytes) {
+    return null;
+  }
+
+  final List<({int start, int end})> ranges = computeDownloadRanges(
+    total,
+    maxSegments: maxSegments,
+  );
+  if (ranges.length <= 1) return null;
+
+  final List<File> segFiles = [
+    for (int i = 0; i < ranges.length; i++)
+      File('${finalFile.path}.seg.$i.part'),
+  ];
+  final List<int> segReceived = [
+    for (final file in segFiles)
+      if (file.existsSync()) file.lengthSync() else 0,
+  ];
+  DateTime? lastReport;
+
+  void reportProgress({bool force = false}) {
+    final int sum = segReceived.fold<int>(0, (acc, v) => acc + v);
+    final DateTime now = DateTime.now();
+    final DateTime? previous = lastReport;
+    if (!force &&
+        previous != null &&
+        now.difference(previous) < transferProgressInterval) {
+      return;
+    }
+    lastReport = now;
+    onProgress?.call(sum, total);
+  }
+
+  Future<bool> fetchSegment(int index) async {
+    final range = ranges[index];
+    final int expected = range.end - range.start + 1;
+    final File segFile = segFiles[index];
+    var existing = segReceived[index];
+    if (existing == expected) return true;
+    if (existing > expected) {
+      existing = 0;
+      segReceived[index] = 0;
+      if (segFile.existsSync()) segFile.deleteSync();
+    }
+
+    final int requestStart = range.start + existing;
+    final Map<String, Object> reqHeaders = {
+      HttpHeaders.rangeHeader: 'bytes=$requestStart-${range.end}',
+      if (ifRangeValidator != null && ifRangeValidator.isNotEmpty)
+        HttpHeaders.ifRangeHeader: ifRangeValidator,
+    };
+    final Response<ResponseBody> response = await dio.get<ResponseBody>(
+      url,
+      cancelToken: cancelToken,
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: reqHeaders,
+        validateStatus: (status) =>
+            status != null &&
+            (status == HttpStatus.partialContent || status == HttpStatus.ok),
+      ),
+    );
+    if (response.statusCode != HttpStatus.partialContent) {
+      // Server ignored Range mid-flight; drain the unwanted body so the
+      // connection is released, then fall back to single-stream safely.
+      final ResponseBody? ignored = response.data;
+      if (ignored != null) {
+        await ignored.stream.drain<void>().catchError((Object _) {});
+      }
+      return false;
+    }
+    final parsedRange = parseContentRange(
+      response.headers.value(HttpHeaders.contentRangeHeader),
+    );
+    final String? segEtag = _strongEtagOf(response.headers);
+    final bool badRange =
+        parsedRange == null ||
+        parsedRange.start != requestStart ||
+        parsedRange.end != range.end ||
+        (parsedRange.total != null && parsedRange.total != total);
+    final bool badEtag =
+        strongEtag != null && segEtag != null && segEtag != strongEtag;
+    if (badRange || badEtag) {
+      final ResponseBody? invalidBody = response.data;
+      if (invalidBody != null) {
+        await invalidBody.stream.drain<void>().catchError((Object _) {});
+      }
+      return false;
+    }
+    final ResponseBody? body = response.data;
+    if (body == null) return false;
+
+    final IOSink sink = segFile.openWrite(
+      mode: existing > 0 ? FileMode.writeOnlyAppend : FileMode.writeOnly,
+    );
+    var received = existing;
+    try {
+      await for (final List<int> chunk in body.stream) {
+        received += chunk.length;
+        segReceived[index] = received;
+        sink.add(chunk);
+        reportProgress(force: received >= expected);
+      }
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+    return received == expected;
+  }
+
+  final List<bool> results = await Future.wait<bool>([
+    for (int i = 0; i < ranges.length; i++) fetchSegment(i),
+  ]);
+  if (results.any((ok) => !ok)) {
+    for (final segFile in segFiles) {
+      if (segFile.existsSync()) {
+        try {
+          segFile.deleteSync();
+        } on FileSystemException {
+          // best-effort cleanup before single-stream fallback
+        }
+      }
+    }
+    return null;
+  }
+
+  final File assembled = File('${finalFile.path}.part');
+  final IOSink out = assembled.openWrite(mode: FileMode.writeOnly);
+  try {
+    for (final segFile in segFiles) {
+      await out.addStream(segFile.openRead());
+    }
+    await out.flush();
+  } finally {
+    await out.close();
+  }
+
+  for (final segFile in segFiles) {
+    if (segFile.existsSync()) {
+      try {
+        segFile.deleteSync();
+      } on FileSystemException {
+        // best-effort cleanup after merge
+      }
+    }
+  }
+  if (finalFile.existsSync()) {
+    try {
+      finalFile.deleteSync();
+    } on FileSystemException {
+      // rename will overwrite on POSIX
+    }
+  }
+  reportProgress(force: true);
+  return assembled.rename(finalFile.path);
 }

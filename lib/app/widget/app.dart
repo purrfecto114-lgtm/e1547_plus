@@ -49,39 +49,38 @@ class App extends StatelessWidget {
                       const SystemUiOverlayStyle(),
                   child: SubValue<GlobalKey<NavigatorState>>(
                     create: () => GlobalKey<NavigatorState>(),
-                    builder: (context, navigatorKey) =>
-                        ValueListenableBuilder<String?>(
-                          valueListenable: context.watch<Settings>().language,
-                          builder: (context, language, child) => MaterialApp(
-                            title: AppInfo.instance.appName,
-                            theme: themeData,
-                            scrollBehavior: AndroidStretchScrollBehaviour(),
-                            locale: parseLanguage(language),
-                            supportedLocales: AppLocalizations.supportedLocales,
-                            localizationsDelegates: const [
-                              ...AppLocalizations.localizationsDelegates,
-                              GlobalCupertinoLocalizations.delegate,
-                              RelativeTimeLocalizations.delegate,
-                              // The pull-to-refresh headers would otherwise
-                              // fall back to their hardcoded English strings.
-                              RefreshLocalizations.delegate,
-                            ],
-                            localeListResolutionCallback:
-                                (locales, supported) =>
-                                    resolveAppLocale(locales),
-                            navigatorKey: navigatorKey,
-                            navigatorObservers: [
-                              context.watch<AnyRouteObserver>(),
-                              RouteLoggerObserver(),
-                            ],
-                            routes: context
-                                .watch<RouterDrawerController>()
-                                .routes,
-                            builder: (context, child) => WindowFrame(
-                              child: WindowShortcuts(
-                                navigatorKey: navigatorKey,
-                                child: SecureDisplay(
-                                  child: LockScreen(
+                    builder: (context, navigatorKey) => ValueListenableBuilder<String?>(
+                      valueListenable: context.watch<Settings>().language,
+                      builder: (context, language, child) => MaterialApp(
+                        title: AppInfo.instance.appName,
+                        theme: themeData,
+                        scrollBehavior: AndroidStretchScrollBehaviour(),
+                        locale: parseLanguage(language),
+                        supportedLocales: AppLocalizations.supportedLocales,
+                        localizationsDelegates: const [
+                          ...AppLocalizations.localizationsDelegates,
+                          GlobalCupertinoLocalizations.delegate,
+                          RelativeTimeLocalizations.delegate,
+                          // The pull-to-refresh headers would otherwise
+                          // fall back to their hardcoded English strings.
+                          RefreshLocalizations.delegate,
+                        ],
+                        localeListResolutionCallback: (locales, supported) =>
+                            resolveAppLocale(locales),
+                        navigatorKey: navigatorKey,
+                        navigatorObservers: [
+                          context.watch<AnyRouteObserver>(),
+                          RouteLoggerObserver(),
+                        ],
+                        routes: context.watch<RouterDrawerController>().routes,
+                        builder: (context, child) => EyeCareOverlay(
+                          child: WindowFrame(
+                            child: WindowShortcuts(
+                              navigatorKey: navigatorKey,
+                              child: SecureDisplay(
+                                child: LockScreen(
+                                  navigatorKey: navigatorKey,
+                                  child: UpdateResumeNotice(
                                     child: LoadingShell(
                                       child: MultiProvider(
                                         providers: [
@@ -122,15 +121,28 @@ class App extends StatelessWidget {
                                                       // override a mirror
                                                       // above it.
                                                       child: LayoutMirrorScope(
+                                                        // iOS 14 runs
+                                                        // without the
+                                                        // translation
+                                                        // feature: the
+                                                        // holder stays
+                                                        // unmounted, so
+                                                        // every scope reads
+                                                        // null and the
+                                                        // widgets behind it
+                                                        // show the original.
                                                         child:
-                                                            TranslationHolder(
-                                                              // Above the
-                                                              // navigator, so
-                                                              // every route
-                                                              // reads the same
-                                                              // controller.
-                                                              child: child!,
-                                                            ),
+                                                            PlatformCapabilities
+                                                                .hasTranslation
+                                                            ? TranslationHolder(
+                                                                // Above the
+                                                                // navigator, so
+                                                                // every route
+                                                                // reads the same
+                                                                // controller.
+                                                                child: child!,
+                                                              )
+                                                            : child!,
                                                       ),
                                                     ),
                                                   ),
@@ -147,6 +159,8 @@ class App extends StatelessWidget {
                             ),
                           ),
                         ),
+                      ),
+                    ),
                   ),
                 );
               },

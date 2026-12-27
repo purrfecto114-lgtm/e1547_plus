@@ -5,6 +5,7 @@ import 'package:e1547/files/data/cache_size.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:notified_preferences/notified_preferences.dart';
 
 /// The storage key behind `Settings.onboardingSeen`, so startup code
@@ -12,7 +13,12 @@ import 'package:notified_preferences/notified_preferences.dart';
 const String onboardingSeenKey = 'onboardingSeen';
 
 class Settings extends NotifiedSettings {
-  Settings(super.preferences);
+  Settings(this.preferences) : super(preferences);
+
+  /// The raw preference store the settings read and write. Components
+  /// that persist their own blobs beside the settings — the video
+  /// playback progress — ride on the same store.
+  final SharedPreferences preferences;
 
   static Future<Settings> getInstance() async {
     final prefs = await SharedPreferences.getInstance();
@@ -30,6 +36,33 @@ class Settings extends NotifiedSettings {
   static Future<void> migratePreferences(SharedPreferences prefs) async {
     await _migrateLegacyDefaults(prefs);
     await _migrateQualityTiers(prefs);
+    await _migrateTranslationApiKey(prefs);
+  }
+
+  /// Copies the translation API key from plain preferences into secure
+  /// storage, once, and clears the plain copy.
+  ///
+  /// The key used to be a plain preference; anything that can read the
+  /// app sandbox could read it. The migration runs once, keeps whatever
+  /// the user already has in secure storage on a race, and removes the
+  /// plain value so it stops riding along with preference backups.
+  static Future<void> _migrateTranslationApiKey(SharedPreferences prefs) async {
+    if (prefs.getBool(SecureStringSetting.migrationMarker) ?? false) {
+      return;
+    }
+    String? plain = prefs.getString('translationApiKey');
+    if (plain != null && plain.isNotEmpty) {
+      try {
+        await const FlutterSecureStorage().write(
+          key: 'translationApiKey',
+          value: plain,
+        );
+      } on Object {
+        return; // try again on the next boot
+      }
+    }
+    await prefs.remove('translationApiKey');
+    await prefs.setBool(SecureStringSetting.migrationMarker, true);
   }
 
   /// Resets settings that were persisted with outdated defaults.
@@ -178,6 +211,17 @@ class Settings extends NotifiedSettings {
     initialValue: false,
   );
 
+  /// Whether the denylist enforces itself at all.
+  ///
+  /// The master switch the denylist page carries: off, the entries stay
+  /// editable data, but nothing reads them — no post is hidden, no tag
+  /// is marked. On by default: a list the user curates works by
+  /// default, and the switch exists to silence it, not to guard it.
+  late final ValueNotifier<bool> denylistEnabled = createSetting<bool>(
+    key: 'denylistEnabled',
+    initialValue: true,
+  );
+
   /// Whether the user declined the notification permission.
   ///
   /// A declined request is remembered across restarts, so a cold start
@@ -190,6 +234,39 @@ class Settings extends NotifiedSettings {
   late final ValueNotifier<bool> showPostInfo = createSetting<bool>(
     key: 'showPostInfo',
     initialValue: false,
+  );
+
+  /// Minimum and maximum allowed custom eye care reminder interval (minutes).
+  static const int minEyeCareIntervalMinutes = 10;
+  static const int maxEyeCareIntervalMinutes = 120;
+
+  /// Clamps a custom eye care interval into the supported `[10, 120]` range.
+  static int clampEyeCareInterval(int minutes) =>
+      minutes.clamp(minEyeCareIntervalMinutes, maxEyeCareIntervalMinutes);
+
+  late final ValueNotifier<bool> eyeCare = createSetting<bool>(
+    key: 'eyeCare',
+    initialValue: true,
+  );
+  late final ValueNotifier<int> eyeCareIntervalMinutes = createSetting<int>(
+    key: 'eyeCareIntervalMinutes',
+    initialValue: 20,
+  );
+  late final ValueNotifier<bool> rotateVideosToAspect = createSetting<bool>(
+    key: 'rotateVideosToAspect',
+    initialValue: true,
+  );
+  late final ValueNotifier<bool> resumeVideoPlayback = createSetting<bool>(
+    key: 'resumeVideoPlayback',
+    initialValue: true,
+  );
+  late final ValueNotifier<String> recommendationMode = createSetting<String>(
+    key: 'recommendationMode',
+    initialValue: 'balanced',
+  );
+  late final ValueNotifier<bool> recommendationFilterSeen = createSetting<bool>(
+    key: 'recommendationFilterSeen',
+    initialValue: true,
   );
   late final ValueNotifier<bool> upvoteFavs = createSetting<bool>(
     key: 'upvoteFavs',
@@ -213,6 +290,12 @@ class Settings extends NotifiedSettings {
     key: 'muteVideos',
     initialValue: true,
   );
+
+  /// The playback speed videos open and keep playing at.
+  late final ValueNotifier<double> videoPlaybackSpeed = createSetting<double>(
+    key: 'videoPlaybackSpeed',
+    initialValue: 1,
+  );
   late final ValueNotifier<VideoResolution> videoResolution = createEnumSetting(
     key: 'videoResolution',
     initialValue: _defaultVideoResolution(),
@@ -235,6 +318,19 @@ class Settings extends NotifiedSettings {
   );
   late final ValueNotifier<bool> incognitoKeyboard = createSetting<bool>(
     key: 'incognitoKeyboard',
+    initialValue: false,
+  );
+
+  /// Whether the incognito keyboard also forces a password-style
+  /// keyboard on single-line fields.
+  ///
+  /// Old keyboards ignore the learning flag; the password keyboard was
+  /// the switch they all respect. But on LineageOS's LatinIME it
+  /// breaks typing altogether, and on multiline fields it costs CJK
+  /// input its candidates, so the coercion now needs the reader's own
+  /// word. Android only.
+  late final ValueNotifier<bool> incognitoKeyboardStrict = createSetting<bool>(
+    key: 'incognitoKeyboardStrict',
     initialValue: false,
   );
   late final ValueNotifier<String?> appPin = createSetting(
@@ -301,9 +397,8 @@ class Settings extends NotifiedSettings {
   /// frees its over-budget tail at once.
   late final ValueNotifier<CacheSize> cacheSize = createEnumSetting(
     key: cacheSizeKey,
-    // A stored value the enum no longer holds — the automatic tier a
-    // past install picked — falls back to this, which keeps that
-    // install's platform budget.
+    // Unknown values from older installs fall back to the current
+    // platform default.
     initialValue: CacheSize.platformDefault,
     values: CacheSize.values,
   );
@@ -311,11 +406,61 @@ class Settings extends NotifiedSettings {
   /// Whether the translation is on.
   ///
   /// The feature ships as a beta: it starts off, and the switch lives
-  /// in the settings rather than on a page.
+  /// in the settings rather than on a page. The parts below it split
+  /// the feature: a part turned off here stays original wherever a
+  /// page has no override of its own, and the page's own switches
+  /// still answer for their page alone.
   late final ValueNotifier<bool> translationEnabled = createSetting<bool>(
     key: 'translationEnabled',
     initialValue: false,
   );
+
+  /// Whether the reader dismissed the translation disclaimer dialog.
+  late final ValueNotifier<bool> translationDisclaimerDismissed =
+      createSetting<bool>(
+        key: 'translationDisclaimerDismissed',
+        initialValue: false,
+      );
+
+  /// Whether post descriptions translate while the master switch is
+  /// on. A page's own part switch overrides this for that page.
+  late final ValueNotifier<bool> translationCategoryDescription =
+      createSetting<bool>(
+        key: 'translationCategoryDescription',
+        initialValue: true,
+      );
+
+  /// Whether comments translate while the master switch is on.
+  late final ValueNotifier<bool> translationCategoryComment =
+      createSetting<bool>(
+        key: 'translationCategoryComment',
+        initialValue: true,
+      );
+
+  /// Whether tag labels translate while the master switch is on.
+  late final ValueNotifier<bool> translationCategoryLabel = createSetting<bool>(
+    key: 'translationCategoryLabel',
+    initialValue: true,
+  );
+
+  /// The verified update download waiting for its install to finish,
+  /// encoded as a [PendingInstall] record, or null.
+  late final ValueNotifier<String?> pendingInstall = createSetting<String?>(
+    key: 'pendingInstall',
+    initialValue: null,
+  );
+
+  /// The address MyMemory's daily quota is lifted under, or null.
+  ///
+  /// The service caps an anonymous address at five thousand
+  /// characters a day; an address it can reach answers fifty
+  /// thousand. The address rides the `de` parameter of every request
+  /// and is not an api key: no other engine reads it.
+  late final ValueNotifier<String?> translationContactEmail =
+      createSetting<String?>(
+        key: 'translationContactEmail',
+        initialValue: null,
+      );
 
   /// Which engine the translations come from.
   late final ValueNotifier<String> translationService = createSetting<String>(
@@ -334,9 +479,64 @@ class Settings extends NotifiedSettings {
   );
 
   /// The key of the user's own engine.
-  late final ValueNotifier<String?> translationApiKey = createSetting<String?>(
+  ///
+  /// Backed by the platform's secure storage instead of shared
+  /// preferences: translation keys are often valuable, reused master
+  /// keys, and preferences are plain files in the app sandbox.
+  late final SecureStringSetting translationApiKey = SecureStringSetting(
     key: 'translationApiKey',
+  );
+
+  /// Azure Translator resource region. Global resources may leave it blank.
+  late final ValueNotifier<String?> translationRegion = createSetting<String?>(
+    key: 'translationRegion',
     initialValue: null,
+  );
+
+  /// Whether resuming the app checks the clipboard for e621/e926 links.
+  late final ValueNotifier<bool> clipboardLinkDetection = createSetting<bool>(
+    key: 'clipboardLinkDetection',
+    initialValue: defaultTargetPlatform != TargetPlatform.iOS,
+  );
+
+  /// Whether artists who posted any trigger tag are automatically blocked.
+  late final ValueNotifier<bool> artistTagBlockEnabled = createSetting<bool>(
+    key: 'artistTagBlockEnabled',
+    initialValue: false,
+  );
+
+  /// Whether downloads stay inside app-private storage with a `.nomedia`
+  /// marker and `.bin` extension so system galleries skip indexing them.
+  late final ValueNotifier<bool> hideDownloadsFromGallery = createSetting<bool>(
+    key: 'hideDownloadsFromGallery',
+    initialValue: true,
+  );
+
+  /// Whether swiping between posts is disabled while viewing a fullscreen video.
+  late final ValueNotifier<bool> disableFullscreenVideoSwipe =
+      createSetting<bool>(
+        key: 'disableFullscreenVideoSwipe',
+        initialValue: false,
+      );
+
+  /// Tags that trigger automatic artist blocking when [artistTagBlockEnabled] is on.
+  late final ValueNotifier<List<String>> artistTagBlockTriggers =
+      createSetting<List<String>>(
+        key: 'artistTagBlockTriggers',
+        initialValue: const ['ai_generated', 'ai_assisted'],
+      );
+
+  /// Normalized artist tags discovered and blocked by [artistTagBlockEnabled].
+  late final ValueNotifier<List<String>> artistTagBlockedArtists =
+      createSetting<List<String>>(
+        key: 'artistTagBlockedArtists',
+        initialValue: const [],
+      );
+
+  /// Whether [EyeCareOverlay] displays a remaining countdown pill.
+  late final ValueNotifier<bool> eyeCareCountdown = createSetting<bool>(
+    key: 'eyeCareCountdown',
+    initialValue: true,
   );
 }
 

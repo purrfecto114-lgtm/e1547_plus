@@ -55,6 +55,7 @@ void main() {
       // Ahem-based pixels differ from the DejaVu-based baseline on a
       // machine without the fonts (macOS and Windows developers).
       markTestSkipped('DejaVu fonts not installed');
+      return;
     }
     await loadRealFonts();
     tester.view.physicalSize = const Size(1080, 1920);

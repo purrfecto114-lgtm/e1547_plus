@@ -250,7 +250,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  displayTest('an avatar opens its post under the blacklist', (tester) async {
+  displayTest('an avatar opens a blacklisted post to nothing', (tester) async {
     seedDeniedChild();
     client.posts.postCache.set(
       client.posts.postCache
@@ -268,27 +268,43 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 1));
 
+    // The detail opens, but its image area renders nothing at all: the
+    // denylist verdict leaves no placeholder behind. The tag list still
+    // marks which tag caused it — that is its own feature.
     expect(find.byType(PostDetail), findsOneWidget);
-    expect(find.text('Post is blacklisted'), findsOneWidget);
+    expect(find.byType(IconMessage), findsNothing);
+    expect(find.byType(PostDetailImage), findsNothing);
+    expect(find.byType(PostDetailVideo), findsNothing);
   });
 
-  displayTest('a blacklisted post offers show', (tester) async {
+  displayTest('a gallery fallback hides a blacklisted post', (tester) async {
     seedDeniedChild();
     final filter = PostFilter(client);
     addTearDown(filter.dispose);
 
-    await pushDetail(tester, filter, post: samplePost(id: 1042));
+    // The children strip no longer offers a denied child to tap, but
+    // the same gallery route still opens from other relations: an
+    // opener that lands straight on the denied child exercises the
+    // fallback.
+    await pushDetail(
+      tester,
+      filter,
+      post: samplePost(id: 1042),
+      opener: (context) => TextButton(
+        onPressed: () => pushPostGallery(
+          context,
+          params: const PostParams(tags: 'parent:1042 order:id'),
+          initialPostId: 1049,
+        ),
+        child: const Text('open'),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
-    await openFirstRelation(tester);
-    expect(find.text('Post is blacklisted'), findsOneWidget);
-    expect(find.text('Show'), findsOneWidget);
-
-    await tester.tap(find.text('Show'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
+    // The denied child never joins the gallery's list, so the fallback
+    // loading page renders its empty scaffold: no detail, no notice.
+    expect(find.byType(PostDetail), findsNothing);
     expect(find.text('Post is blacklisted'), findsNothing);
-    expect(find.text('Hide'), findsOneWidget);
+    expect(find.text('Show'), findsNothing);
   });
 
   displayTest('the hide button leaves with the blacklist off', (tester) async {

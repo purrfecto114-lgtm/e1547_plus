@@ -1,0 +1,5 @@
+Subscriptions group into pools, artists and tag queries (#5).
+Downloads resume from a .part file and can report progress in a
+notification (grant POST_NOTIFICATIONS on Android 13+). Videos
+that failed in fullscreen reload on the way back instead of
+flashing the failure card, and mpv warnings no longer fail them.

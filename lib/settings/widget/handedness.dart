@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
@@ -50,19 +52,61 @@ class HandednessScope extends StatelessWidget {
 /// subtree — drawers, list paddings, app bar leading actions — while the
 /// bidi algorithm keeps latin and chinese text reading naturally inside
 /// it, which is exactly what a "mirror the layout" switch promises.
-class LayoutMirrorScope extends StatelessWidget {
+class LayoutMirrorScope extends StatefulWidget {
   const LayoutMirrorScope({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: context.watch<Settings>().layoutMirror,
-    builder: (context, mirror, child) => Directionality(
-      textDirection: mirror ? TextDirection.rtl : TextDirection.ltr,
-      child: child!,
-    ),
-    child: child,
+  State<LayoutMirrorScope> createState() => _LayoutMirrorScopeState();
+}
+
+class _LayoutMirrorScopeState extends State<LayoutMirrorScope> {
+  ValueNotifier<bool>? _notifier;
+  bool _effectiveMirror = false;
+  Timer? _debounce;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = context.read<Settings>().layoutMirror;
+    if (!identical(_notifier, next)) {
+      _notifier?.removeListener(_onMirrorChanged);
+      _notifier = next;
+      _effectiveMirror = next.value;
+      next.addListener(_onMirrorChanged);
+    }
+  }
+
+  void _onMirrorChanged() {
+    final target = _notifier?.value ?? false;
+    if (target == _effectiveMirror) {
+      _debounce?.cancel();
+      return;
+    }
+    // Coalesce rapid mirror switch taps so Flutter only performs one
+    // full-tree RTL/LTR Directionality relayout after taps settle.
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 120), () {
+      if (!mounted) return;
+      final latest = _notifier?.value ?? false;
+      if (latest != _effectiveMirror) {
+        setState(() => _effectiveMirror = latest);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _notifier?.removeListener(_onMirrorChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: _effectiveMirror ? TextDirection.rtl : TextDirection.ltr,
+    child: widget.child,
   );
 }
 

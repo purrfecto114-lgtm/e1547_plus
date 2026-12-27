@@ -1,0 +1,12 @@
+a release candidate: more translation engines, the in-page translate toggle, the wider page translations, and the timeline and tag restore fixes.
+
+added:
+- four more translation engines beside the bundled one — deepl, libretranslate, gemini and microsoft — and glm, the free flash model of zhipu's open platform, behind a free account key
+- a translate toggle beside the like button on a post's own page, and the wider page translations: the tags, the pool names and blurbs, the forum topics, posts and replies
+- a 512 mb tier for the media file cache
+
+fixed:
+- a mangled tag no longer reads as tofu in a translation
+- a timeline over more than forty followed tags no longer ends on a chunk of tags with nothing left
+- two overlapping translation runs no longer ask the engine twice for the same text
+- a proxy published under a .local hostname now asks for android 17's local network permission

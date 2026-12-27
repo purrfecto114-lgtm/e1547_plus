@@ -13,6 +13,7 @@ enum PostOrder {
   score('score'),
   favcount('favcount'),
   rank('rank'),
+  recommended('recommended'),
   random('random');
 
   const PostOrder(this.value);
@@ -84,6 +85,7 @@ abstract class PostParams with _$PostParams {
           PostOrder.score => 'Score',
           PostOrder.favcount => 'Favorites',
           PostOrder.rank => 'Rank',
+          PostOrder.recommended => 'Recommended',
           PostOrder.random => 'Random',
         },
         undefinedOption: const EnumFilterNullTagValue(name: 'Default'),

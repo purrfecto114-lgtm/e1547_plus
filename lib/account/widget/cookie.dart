@@ -153,7 +153,25 @@ bool isCloudflareCookie(String name) {
 /// and is blocked. Subframes are always allowed, because Cloudflare
 /// challenge widgets are embedded in iframes on challenges.cloudflare.com.
 bool allowsCookieCaptureNavigation(String host, NavigationRequest request) {
-  if (!request.isMainFrame) return true;
+  // Subframes are the challenge's own machinery: the widget lives in
+  // an iframe on challenges.cloudflare.com or *.cloudflare.com, and
+  // the identity's host embeds it. Every other subframe host is
+  // third-party surface the page has no reason to feed.
+  if (!request.isMainFrame) {
+    final Uri? target = Uri.tryParse(request.url);
+    if (target == null) return false;
+    if (target.scheme != 'http' && target.scheme != 'https') return false;
+    final Uri? allowed = Uri.tryParse(normalizeHostUrl(host));
+    final String allowedHost = (allowed?.host ?? host).toLowerCase();
+    final String targetHost = target.host.toLowerCase();
+    if (targetHost == allowedHost) {
+      if (allowed?.scheme == 'https' && target.scheme != 'https') return false;
+      return true;
+    }
+    if (target.scheme != 'https') return false;
+    return targetHost == 'challenges.cloudflare.com' ||
+        targetHost.endsWith('.cloudflare.com');
+  }
   Uri? allowed = Uri.tryParse(normalizeHostUrl(host));
   Uri? target = Uri.tryParse(request.url);
   if (allowed == null || allowed.host.isEmpty || target == null) return false;

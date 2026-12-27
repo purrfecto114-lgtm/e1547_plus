@@ -58,8 +58,15 @@ class FollowSync {
   Object? get error => _error;
   Object? _error;
 
-  Stream<double> get progress =>
-      _remaining.stream.map((e) => _total == null ? 0 : e / _total!);
+  Stream<double> get progress => _remaining.stream.map((e) {
+    // An empty first batch sets the total to zero — 0/0 answered
+    // NaN — and a later, larger batch pushed the remaining count
+    // past it, answering a value outside 0..1. Both readings are
+    // clamped to the range the progress listeners render.
+    final total = _total;
+    if (total == null || total <= 0) return 0.0;
+    return (e / total).clamp(0.0, 1.0);
+  });
 
   late final StreamController<int> _remaining = BehaviorSubject()
     ..stream.listen(
@@ -95,12 +102,17 @@ class FollowSync {
 
   List<String> _previousTags = [];
 
-  void _assertNoDuplicates(List<String> tags) {
-    bool tagsAreDifferent = !const DeepCollectionEquality().equals(
-      _previousTags,
-      tags,
-    );
-    assert(tagsAreDifferent, 'Sync tried refreshing same follows twice!');
+  void _checkNoDuplicates(List<String> tags) {
+    // A full page that no follow can claim leaves every follow in the
+    // batch without a new progress marker, so the next pass collects
+    // the same tags again — and would repeat the same request forever.
+    // This check ran as an assert before, which release builds strip,
+    // so in the wild the loop just spun. Thrown as a dedicated signal,
+    // the sync run ends instead; the next regular sync retries the
+    // batch.
+    if (const DeepCollectionEquality().equals(_previousTags, tags)) {
+      throw _SyncStalled();
+    }
     _previousTags = tags;
   }
 
@@ -168,7 +180,14 @@ class FollowSync {
 
         break;
       }
+    } on _SyncStalled {
+      // Not a failure: the batch left had nothing to claim, so no
+      // follow moved and the next regular sync picks it up again.
+      logger.warn(
+        'Sync stalled on a pass that updated no follow for {user} on {host}',
+      );
     } on Object catch (error, stacktrace) {
+      _error = error;
       _remaining.addError(error, stacktrace);
     } finally {
       _remaining.close();
@@ -178,7 +197,7 @@ class FollowSync {
   Future<List<Follow>> _refreshSingles(List<Follow> singles) async {
     List<Follow> follows = singles.take(40).toList();
     List<String> tags = follows.map((e) => e.tags).toList();
-    _assertNoDuplicates(tags);
+    _checkNoDuplicates(tags);
 
     int limit = follows.length * refreshAmount;
     List<Post> allPosts = await rateLimit(
@@ -213,14 +232,30 @@ class FollowSync {
     }
 
     if (hasLeftovers() && tagsClient != null) {
+      // The alias lookups fly through a small pool — three at a time —
+      // before the assignment walk below consumes them: the resolves
+      // no longer stack one round-trip at a time, and the walk keeps
+      // its own order and its early exit.
+      final List<Follow> needsAlias = [
+        for (final update in Map.from(updates).entries)
+          if (update.value.isEmpty) update.key,
+      ];
+      final aliasAnswers = await mapBounded<Follow, String?>(
+        needsAlias,
+        3,
+        (follow) => rateLimit(
+          tagsClient!.aliases(query: {'search[antecedent_name]': follow.tags}),
+        ),
+      );
+      if (cancelled) return [];
+      final aliases = {
+        for (final (i, follow) in needsAlias.indexed) follow: aliasAnswers[i],
+      };
       for (final update in Map.from(updates).entries) {
         Follow follow = update.key;
         List<Post> posts = update.value;
         if (posts.isNotEmpty) continue;
-        String? alias = await rateLimit(
-          tagsClient!.aliases(query: {'search[antecedent_name]': follow.tags}),
-        );
-        if (cancelled) return [];
+        String? alias = aliases[follow];
         if (alias != follow.alias) {
           Follow updated = follow.copyWith(alias: alias);
           updates[updated] = updates.remove(follow)!;
@@ -248,7 +283,7 @@ class FollowSync {
 
   Future<Follow> _refreshMultiples(List<Follow> multiples) async {
     Follow follow = multiples.first;
-    _assertNoDuplicates([follow.tags]);
+    _checkNoDuplicates([follow.tags]);
 
     List<Post> posts = await rateLimit(
       postsClient.page(query: {'tags': follow.tags}, limit: refreshAmount),
@@ -277,3 +312,8 @@ class FollowSync {
     return follow;
   }
 }
+
+/// Signals that a sync pass would have refreshed the same batch of
+/// follows it just refreshed: nothing in it made progress, so the run
+/// ends rather than repeat the same requests forever.
+class _SyncStalled implements Exception {}

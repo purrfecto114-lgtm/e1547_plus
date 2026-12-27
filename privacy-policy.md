@@ -6,3 +6,4 @@ Privacy Policy
 - database exports are stripped of saved logins, and importing a database warns about accounts on unexpected hosts.
 - database exports can optionally be password-protected with AES-256-GCM; the password derives the export key and is never stored, and importing an encrypted export asks for the password again.
 - the app database is excluded from Android and iOS cloud backups.
+- when on-demand translation is enabled, the text being translated is sent to the user-selected translation engine endpoint (along with any API key configured for that endpoint); trusting that endpoint is the user's decision.

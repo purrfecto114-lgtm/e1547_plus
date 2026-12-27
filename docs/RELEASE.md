@@ -38,7 +38,7 @@ Prepare releases manually and dispatch the workflow with `version: none`:
    file header:
 
    ```
-   ## [21.3.0-rc.2+117] - 2026-10-17
+   ## [21.3.0-rc.2] - 2026-10-17
    ### Added
    - ...
    ```
@@ -46,7 +46,7 @@ Prepare releases manually and dispatch the workflow with `version: none`:
    and **append a link reference to the bottom of the file**:
 
    ```
-   [21.3.0-rc.2+117]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/21.3.0-rc.1+116...21.3.0-rc.2+117
+   [21.3.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/21.3.0-rc.1+116...21.3.0-rc.2+117
    ```
 
    The link reference is not optional decoration. The release pipeline reads
@@ -141,6 +141,7 @@ latest pointer follows `make_latest`, not the tag order.
 
 Same steps with `X.Y.0+<next build>`; the changelog section usually merges the
 rc entries of the cycle into one user-facing list, and the link reference
-compares against the previous release (rc or stable). The release title drops
+compares against the previous **stable** release — a stable changelog is
+measured against the last stable, never against the cycle's own rc. The release title drops
 the rc suffix. Set `skip_forum`/`skip_playstore` according to intent — this is
 the release that gets marked "latest".

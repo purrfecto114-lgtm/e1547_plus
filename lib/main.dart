@@ -11,7 +11,7 @@ void main() {
 
 // This app shows e621 originals, whose decoded size can reach tens of
 // megabytes each. On Android 7 devices, especially those running 32 bit
-// builds, the default cache of 1000 images and 100 MB grows past what the
+// builds, the default cache of 1000 images and 100 MiB grows past what the
 // OS low memory killer tolerates, which silently discards the process
 // without any Dart-level error to show for it. iOS kills equally greedy
 // apps through Jetsam, so its 64 bit devices get the same cap as Android's.
@@ -23,8 +23,8 @@ void _limitImageCache() {
     case Abi.androidArm:
     case Abi.androidIA32:
       // 32 bit processes have a small address space, keep the decoded
-      // image cache small. 48 MB still fits two pixel capped fullscreen
-      // images (~17 MB each) alongside the grid thumbnails.
+      // image cache small. 48 MiB still fits two pixel capped fullscreen
+      // images (~17 MiB each) alongside the grid thumbnails.
       cache.maximumSize = 300;
       cache.maximumSizeBytes = 48 << 20;
     case Abi.androidArm64:

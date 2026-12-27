@@ -1,0 +1,5 @@
+fixed:
+- translation now follows every change of mind: turning the switch on, picking another engine or switching the app's language moved nothing before (issue #41)
+- a translated quote no longer leaks a bare [/quote]: an orphaned tag goes with the partner an engine ate, and the text stays inline (issue #41)
+added:
+- the home page's filter drawer carries the page jump, a followed artist's tile wears a star, the version number copies on a tap, and an install failure retries the install itself

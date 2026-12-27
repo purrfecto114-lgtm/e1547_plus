@@ -1,0 +1,11 @@
+a release candidate: the block action, the engine fixes and the byte units.
+
+added:
+- a block action on a post's menu — pick tags from the post into the account denylist, in the detail view and the fullscreen gallery alike
+- the fullscreen gallery refuses a blacklisted relation the way the feed does
+
+fixed:
+- the translate toggle is the only floating button on a post's page, and the favorite heart sits beside the vote controls
+- a half-configured engine no longer silently answers as the bundled one; microsoft errors carry azure's details, with a region field for the accounts that need one
+- a replaced translation run no longer clears the replacement's reservations or strands its spinner
+- every byte count reads in one set of units (b, kib, mib, gib), and the cache settings name the platform a fresh install starts on

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:e1547/shared/shared.dart';
+import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 
 class FakePlatformPlayer extends PlatformPlayer {
@@ -35,6 +36,55 @@ class FakePlatformPlayer extends PlatformPlayer {
     bufferController.add(value);
   }
 
+  /// Frames [screenshot] hands out; the default mimics a tiny JPEG so
+  /// scrub-preview tests exercise the real capture path.
+  List<Uint8List?> frameResponses = [
+    Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]),
+  ];
+
+  /// How many times the scrub preview asked for a frame.
+  int screenshotCalls = 0;
+
+  @override
+  Future<Uint8List?> screenshot({
+    String? format,
+    bool includeLibassSubtitles = false,
+  }) async {
+    screenshotCalls++;
+    return frameResponses.isEmpty ? null : frameResponses.first;
+  }
+
+  /// Playback speeds passed to [setRate], in call order.
+  final List<double> rates = [];
+
+  @override
+  Future<void> setRate(double rate) async {
+    rates.add(rate);
+    state = state.copyWith(rate: rate);
+    rateController.add(rate);
+  }
+
+  /// Simulates the native player reporting the video's own shape.
+  ///
+  /// The display dimensions are what a rotated file plays at.
+  void setVideoParams({
+    int? width,
+    int? height,
+    int? displayWidth,
+    int? displayHeight,
+    int? rotate,
+  }) {
+    final VideoParams params = VideoParams(
+      w: width,
+      h: height,
+      dw: displayWidth,
+      dh: displayHeight,
+      rotate: rotate,
+    );
+    state = state.copyWith(videoParams: params);
+    videoParamsController.add(params);
+  }
+
   /// Simulates the native player toggling its buffering flag.
   void setBuffering(bool value) {
     state = state.copyWith(buffering: value);
@@ -45,6 +95,21 @@ class FakePlatformPlayer extends PlatformPlayer {
   void complete() {
     state = state.copyWith(completed: true);
     completedController.add(true);
+  }
+
+  /// Simulates the native player reporting the media's track list.
+  void setAudioTracks({bool present = true}) {
+    final Tracks tracks = Tracks(
+      audio: present ? const [AudioTrack('1', 'audio', null)] : const [],
+    );
+    state = state.copyWith(tracks: tracks);
+    tracksController.add(tracks);
+  }
+
+  /// Simulates the transport giving up on the media: the player's
+  /// ready flag turns true through its failure path.
+  void fail() {
+    errorController.add('the media failed');
   }
 
   // We have no ref to a native player so we pretend it never arrives
@@ -76,7 +141,11 @@ class FakePlatformPlayer extends PlatformPlayer {
   Future<void> setVolume(double volume) async {}
 }
 
-VideoService fakeVideoService({int? maxLoaded}) => VideoService(
+VideoService fakeVideoService({
+  int? maxLoaded,
+  ValueListenable<double>? rateSetting,
+}) => VideoService(
   maxLoaded: maxLoaded,
+  rateSetting: rateSetting,
   createPlayer: () => VideoPlayer(platformPlayer: FakePlatformPlayer()),
 );

@@ -1,3 +1,4 @@
+import 'package:e1547/app/app.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
@@ -11,8 +12,16 @@ class PostsPageFab extends StatelessWidget {
     final controller = context.watch<PostParamsController>();
     return SearchPromptFab(
       tags: controller.value.toQuery(),
-      onSubmit: (value) =>
-          controller.update((p) => p.copyWith(tags: value['tags'])),
+      onSubmit: (value) {
+        final raw = value['tags'] ?? '';
+        final action = classifySmartSearch(raw);
+        if (action.navigates && tryOpenSmartSearch(context, raw)) {
+          return;
+        }
+        controller.update(
+          (p) => p.copyWith(tags: action.tags ?? value['tags']),
+        );
+      },
       filters: [
         PrimaryFilterConfig(
           filter: TagSearchFilterTag(tag: 'tags', name: 'Tags'),

@@ -223,4 +223,36 @@ void main() {
       },
     );
   });
+
+  group('extractSupportedLink and classifySmartSearch', () {
+    test('extracts e621/e926 URLs embedded in copied text', () {
+      expect(
+        extractSupportedLink('look at https://e621.net/posts/123456!'),
+        'https://e621.net/posts/123456',
+      );
+      expect(extractSupportedLink('https://example.com/posts/123456'), isNull);
+    });
+
+    test('classifies URLs, post IDs, and tag queries appropriately', () {
+      final postUrl = classifySmartSearch('https://e621.net/posts/42');
+      expect(postUrl.link, 'https://e621.net/posts/42');
+      expect(postUrl.navigates, isTrue);
+
+      final searchUrl = classifySmartSearch(
+        'https://e621.net/posts?tags=fox+canine',
+      );
+      expect(searchUrl.navigates, isFalse);
+      expect(searchUrl.tags, 'fox canine');
+
+      final explicitId = classifySmartSearch('#98765');
+      expect(explicitId.postId, 98765);
+
+      final bareId = classifySmartSearch('1234567');
+      expect(bareId.postId, 1234567);
+
+      final normalTags = classifySmartSearch('wolf solo');
+      expect(normalTags.navigates, isFalse);
+      expect(normalTags.tags, 'wolf solo');
+    });
+  });
 }

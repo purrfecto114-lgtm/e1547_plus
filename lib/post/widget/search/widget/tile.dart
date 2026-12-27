@@ -9,6 +9,7 @@ import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
 
 class PostImageTile extends StatelessWidget {
@@ -75,7 +76,7 @@ class PostImageTile extends StatelessWidget {
                       tag: post.link,
                       content: FittedContent(
                         fit: fit ?? BoxFit.cover,
-                        aspectRatio: post.width / post.height,
+                        aspectRatio: post.aspectRatio,
                       ),
                       child: ScrollSettleGate(
                         // A fast fling sweeps past dozens of tiles; each
@@ -100,7 +101,19 @@ class PostImageTile extends StatelessWidget {
                 if (bottomBar != null) bottomBar!,
               ],
             ),
-            Positioned(top: 0, right: 0, child: PostImageTag(post: post)),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PostStatusBadges(post: post),
+                  PostNoteBadge(postId: post.id),
+                  PostFollowBadge(post: post),
+                  PostImageTag(post: post),
+                ],
+              ),
+            ),
             if (onTap != null)
               Material(
                 type: MaterialType.transparency,
@@ -122,17 +135,185 @@ class PostImageTag extends StatelessWidget {
   Widget build(BuildContext context) {
     if (post.ext == 'gif') {
       return const ColoredBox(
-        color: Colors.black12,
-        child: Icon(Icons.gif, color: Colors.white),
+        color: Colors.black45,
+        child: Icon(Icons.gif, color: Colors.white, size: 20),
       );
     }
     if (post.type == PostType.video) {
       return const ColoredBox(
-        color: Colors.black12,
-        child: Icon(Icons.play_arrow, color: Colors.white),
+        color: Colors.black45,
+        child: Icon(Icons.play_arrow, color: Colors.white, size: 20),
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// The reader's own marks on a post, worn on the tile's corner: an
+/// orange check for the upvote, a heart for the favorite.
+///
+/// The marks follow the post across every grid it lands in — the home
+/// mix, a search's results, an artist's previews — because a tile the
+/// reader has already marked is the one they want to spot again, and
+/// that is exactly where spotting it says something. A post without
+/// either mark wears nothing, so the grids of unmarked posts stay as
+/// quiet as they were.
+///
+/// The corner mask sits at black45, not the black12 the file-type tag
+/// once wore: a colored mark must hold a 3:1 contrast against a white
+/// thumbnail underneath it, and an icon on a barely darkened white
+/// plate did not. The icons carry semantics labels, so a screen
+/// reader hears the mark too — the reader who cannot see the corner
+/// is the one the info bar's hidden state served worst.
+class PostStatusBadges extends StatelessWidget {
+  const PostStatusBadges({super.key, required this.post});
+
+  final PostSummary post;
+
+  @override
+  Widget build(BuildContext context) {
+    if (post.vote != 1 && !post.isFavorited) {
+      return const SizedBox.shrink();
+    }
+    final labels = AppLocalizations.of(context);
+    return ColoredBox(
+      color: Colors.black45,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (post.vote == 1)
+              Icon(
+                Icons.check,
+                color: Colors.deepOrange,
+                size: 20,
+                semanticLabel: labels.upvoted,
+              ),
+            if (post.isFavorited)
+              Icon(
+                Icons.favorite,
+                color: Colors.pinkAccent,
+                size: 20,
+                semanticLabel: labels.favorited,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A star on tiles whose artist is on the follow list — the grid's
+/// half of spotting a followed artist's work at a glance; the detail
+/// page's artist row carries the same star beside the name.
+///
+/// Reads the current account's follows once per instance, one query
+/// per artist, and never watches: a live watch per tile held the
+/// shared database hostage at close, which the detail page's star
+/// already learned the hard way. Absent follows render nothing, so
+/// unauthenticated readers and unknown artists see the unchanged row.
+/// Controls whether [PostFollowBadge] should render inside a subtree (issue #65).
+///
+/// Pool pages wrap their grid in `PostFollowBadgeScope(show: false)` so inner
+/// comic/gallery views stay visually uncluttered.
+class PostFollowBadgeScope extends InheritedWidget {
+  const PostFollowBadgeScope({
+    super.key,
+    required this.show,
+    required super.child,
+  });
+
+  final bool show;
+
+  static bool shouldShow(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<PostFollowBadgeScope>()
+            ?.show ??
+        true;
+  }
+
+  @override
+  bool updateShouldNotify(PostFollowBadgeScope oldWidget) =>
+      show != oldWidget.show;
+}
+
+/// Returns whether the followed-artist badge should be hidden for a search
+/// query [tags] given the post's [postArtists] (issue #65).
+///
+/// Hidden inside pool queries (`pool:<id>`) and single-artist pages whose
+/// query uniquely targets one of this post's artists.
+bool isFollowBadgeHiddenForQuery(String? tags, List<String> postArtists) {
+  if (tags == null || tags.trim().isEmpty) return false;
+  final tokens = tags
+      .trim()
+      .toLowerCase()
+      .split(RegExp(r'\s+'))
+      .where((e) => e.isNotEmpty)
+      .toList();
+  if (tokens.any((t) => t.startsWith('pool:'))) return true;
+  final nonMeta = tokens
+      .where((t) => !t.contains(':') && !t.startsWith('-'))
+      .toList();
+  if (nonMeta.length == 1 && postArtists.isNotEmpty) {
+    final target = nonMeta.first;
+    final normalizedArtists = postArtists.map((e) => e.trim().toLowerCase());
+    if (normalizedArtists.contains(target)) return true;
+  }
+  return false;
+}
+
+class PostFollowBadge extends StatefulWidget {
+  const PostFollowBadge({super.key, required this.post});
+
+  final Post post;
+
+  @override
+  State<PostFollowBadge> createState() => _PostFollowBadgeState();
+}
+
+class _PostFollowBadgeState extends State<PostFollowBadge> {
+  Future<bool>? _followed;
+
+  Future<bool> _anyFollowed(Client client, List<String> artists) async {
+    for (final String artist in artists) {
+      if (await client.follows.getByTags(tags: artist) != null) return true;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!PostFollowBadgeScope.shouldShow(context)) {
+      return const SizedBox.shrink();
+    }
+    final params = context.watch<PostParamsController?>();
+    final artists = filterArtists(widget.post.tags['artist'] ?? const []);
+    if (isFollowBadgeHiddenForQuery(params?.value.tags, artists)) {
+      return const SizedBox.shrink();
+    }
+    final Client? client = context.read<Client?>();
+    _followed ??= (client == null || artists.isEmpty)
+        ? Future.value(false)
+        : _anyFollowed(client, artists);
+    return FutureBuilder<bool>(
+      future: _followed,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        return ColoredBox(
+          color: Colors.black45,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Icon(
+              Icons.star,
+              color: Colors.amber,
+              size: 20,
+              semanticLabel: AppLocalizations.of(context).tileFollowedArtist,
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -290,7 +471,7 @@ class PostComicTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: post.width / post.height,
+      aspectRatio: post.aspectRatio,
       child: PostImageTile(
         post: post,
         size: post.type == PostType.video
@@ -338,6 +519,7 @@ class PostFeedTile extends StatelessWidget {
                 final client = context.watch<Client>();
                 final enabled = client.hasLogin && !state.isLoading;
                 final failure = voteFailure(context);
+                final l10n = AppLocalizations.of(context);
 
                 return VoteDisplay(
                   vote: post.vote,
@@ -353,7 +535,18 @@ class PostFeedTile extends StatelessWidget {
                           }
                           return !isLiked;
                         }
-                      : null,
+                      : (isLiked) async {
+                          // An anonymous reader's tap is not silence:
+                          // the vote needs an account, and the reader
+                          // learns so with a way to pick one instead of
+                          // a button that does nothing.
+                          guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: l10n.loginRequiredVote,
+                          );
+                          return isLiked;
+                        },
                   onDownvote: enabled
                       ? (isLiked) async {
                           if ((await mutate((
@@ -365,17 +558,50 @@ class PostFeedTile extends StatelessWidget {
                           }
                           return !isLiked;
                         }
-                      : null,
+                      : (isLiked) async {
+                          guardWithLogin(
+                            context: context,
+                            callback: () {},
+                            error: l10n.loginRequiredVote,
+                          );
+                          return isLiked;
+                        },
                 );
               },
             ),
-            Row(
-              children: [
-                FavoriteButton(post: post),
-                const SizedBox(width: 4),
-                Text(post.favCount.toString()),
-              ],
-            ),
+            if (context.watch<Client>().hasLogin)
+              Row(
+                children: [
+                  FavoriteButton(post: post),
+                  const SizedBox(width: 4),
+                  Text(post.favCount.toString()),
+                ],
+              )
+            else
+              // An anonymous reader still learns what the heart needs:
+              // the tap answers with the login hint the vote buttons
+              // give, not a failed request.
+              Row(
+                children: [
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () => guardWithLogin(
+                      context: context,
+                      callback: () {},
+                      error: AppLocalizations.of(context).loginRequiredFavorite,
+                    ),
+                    icon: Icon(
+                      Icons.favorite,
+                      color: post.isFavorited
+                          ? Colors.pinkAccent
+                          : IconTheme.of(context).color,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(post.favCount.toString()),
+                ],
+              ),
             IconButton(
               icon: const Icon(Icons.share),
               onPressed: () => Share.text(
@@ -397,12 +623,12 @@ class PostFeedTile extends StatelessWidget {
           if (post.file != null)
             PopupMenuTile(
               value: () => postDownloadingNotification(context, {post}),
-              title: 'Download',
+              title: AppLocalizations.of(context).menuDownload,
               icon: Icons.file_download,
             ),
           PopupMenuTile(
             value: () => launch(context.read<Client>().withHost(post.link)),
-            title: 'Browse',
+            title: AppLocalizations.of(context).menuBrowse,
             icon: Icons.open_in_browser,
           ),
         ],
@@ -415,7 +641,7 @@ class PostFeedTile extends StatelessWidget {
       return ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 400),
         child: AspectRatio(
-          aspectRatio: max(post.width / post.height, 0.9),
+          aspectRatio: max(post.aspectRatio, 0.9),
           child: PostImageTile(
             post: post,
             onTap: () => Navigator.of(context).push(

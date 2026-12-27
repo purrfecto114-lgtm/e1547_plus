@@ -1,6 +1,7 @@
 export 'about.dart';
 export 'auto_load_videos.dart';
 export 'database.dart';
+export 'diagnostics.dart';
 export 'donations.dart';
 export 'grid.dart';
 export 'handedness.dart';
@@ -10,3 +11,4 @@ export 'settings.dart';
 export 'text.dart';
 export 'translation_import.dart';
 export 'translation_section.dart';
+export 'update_resume.dart';

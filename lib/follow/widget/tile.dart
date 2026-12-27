@@ -223,9 +223,8 @@ class FollowTile extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-            ).copyWith(bottom: 4, right: 0),
+            padding: const EdgeInsets.symmetric(horizontal: 8)
+                .copyWith(bottom: 4, right: 0),
             child: Row(
               children: [
                 Expanded(
@@ -233,20 +232,36 @@ class FollowTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        follow.name,
-                        style: Theme.of(context).textTheme.titleLarge,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                        softWrap: true,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              follow.name,
+                              style: Theme.of(context).textTheme.titleLarge,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              softWrap: true,
+                            ),
+                          ),
+                          // A star beside a followed artist's name: the
+                          // ones with notifications or bookmarks stand
+                          // out of the update-only crowd at a glance.
+                          if (follow.type != FollowType.update) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.star,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ],
+                        ],
                       ),
                       CrossFade(
                         showChild: follow.alias != null,
                         child: Dimmed(
                           child: Text(
-                            AppLocalizations.of(
-                              context,
-                            ).followAlias(follow.alias),
+                            AppLocalizations.of(context)
+                                .followAlias(follow.alias),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),

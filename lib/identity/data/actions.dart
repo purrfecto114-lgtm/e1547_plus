@@ -11,14 +11,22 @@ String encodeBasicAuth(String username, String password) =>
 
 (String username, String password)? parseBasicAuth(String? auth) {
   if (auth == null) return null;
+  // The base64 alphabet carries `+` — about a third of realistic
+  // credential encodings do — and a capture that stopped at it either
+  // threw on the decode or decoded a wrong username silently.
   RegExpMatch? fullBasicMatch = RegExp(
-    r'Basic (?<encoded>[A-Za-z\d/=]+)',
+    r'Basic (?<encoded>[A-Za-z\d+/=]+)',
   ).firstMatch(auth);
   if (fullBasicMatch == null) return null;
-  RegExpMatch? credentialMatch = RegExp(r'(?<username>.+):(?<password>.+)')
-      .firstMatch(
-        utf8.decode(base64Decode(fullBasicMatch.namedGroup('encoded')!)),
-      );
+  final String decoded;
+  try {
+    decoded = utf8.decode(base64Decode(fullBasicMatch.namedGroup('encoded')!));
+  } on FormatException {
+    return null;
+  }
+  RegExpMatch? credentialMatch = RegExp(
+    r'(?<username>.+):(?<password>.+)',
+  ).firstMatch(decoded);
   if (credentialMatch == null) return null;
   return (
     credentialMatch.namedGroup('username')!,

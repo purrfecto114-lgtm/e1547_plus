@@ -1,6 +1,7 @@
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class TagCard extends StatelessWidget {
@@ -24,11 +25,15 @@ class TagCard extends StatelessWidget {
       onLongPress: () => showTagSearchPrompt(context: context, tag: tag),
       onSecondaryTap: () => showTagSearchPrompt(context: context, tag: tag),
       icon: icon,
-      child: Text(
-        tagToTitle(tag),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      // The search still rides the raw tag; artist names stay verbatim
+      // while other tag labels join the translation.
+      child: category?.toLowerCase() == 'artist'
+          ? Text(tagToTitle(tag), maxLines: 1, overflow: TextOverflow.ellipsis)
+          : TranslatableText(
+              tagToTitle(tag),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
     );
   }
 }

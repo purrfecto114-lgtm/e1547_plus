@@ -12,6 +12,7 @@ import 'package:e1547/task/task.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:path/path.dart' as p;
 
 enum TaskKind { none, download, favorite, unfavorite, mixed, done }
 
@@ -89,6 +90,7 @@ class TasksController extends ChangeNotifier {
     required this.identity,
     DownloadFileFetcher? fileFetcher,
     this.exporter = exportDownloadFile,
+    this.notifications,
   }) : _injectedFetcher = fileFetcher {
     _init();
   }
@@ -143,6 +145,9 @@ class TasksController extends ChangeNotifier {
 
   /// Exports fetched files into the user's gallery folder.
   final FileExporter exporter;
+
+  /// Optional local notification helper for download progress and outcomes.
+  final DownloadNotificationHelper? notifications;
 
   late final Logger _logger = Logger('TasksController', {'identity': identity});
 
@@ -388,8 +393,11 @@ class TasksController extends ChangeNotifier {
       // Resolve the save directory once for the whole batch, before
       // anything is persisted: no transfer should finish only to find a
       // directory picker waiting behind it. A canceled picker aborts the
-      // enqueue without inserting a single task.
-      if (!await _preflightDownloadDirectory()) {
+      // enqueue without inserting a single task. Hidden downloads never
+      // touch the directory — unhide picks one on demand — so they must
+      // not demand a persistable grant up front.
+      if (!settings.hideDownloadsFromGallery.value &&
+          !await _preflightDownloadDirectory()) {
         return const [];
       }
     }
@@ -568,6 +576,7 @@ class TasksController extends ChangeNotifier {
     } finally {
       _runningDone++;
       _countOutcome(outcome);
+      _notifyTerminal(task, outcome);
       _runningIds.remove(task.id);
       // The task tile keeps a ValueListenableBuilder subscribed to this
       // notifier until the database stream drops the row; disposing it
@@ -583,6 +592,33 @@ class TasksController extends ChangeNotifier {
         _recomputeProgress();
         notifyListeners();
       }
+    }
+  }
+
+  /// Resolves the terminal notification of a finished task.
+  ///
+  /// A failed download says so, a canceled one drops its ongoing progress
+  /// entry, and a completed one already showed its outcome from the
+  /// download path, which knows the finished size. Centralizing the
+  /// terminal transitions here keeps the unswipeable progress notification
+  /// from surviving paths the download method does not walk, like an
+  /// export that threw or a transfer past the size cap — and it keeps a
+  /// real failure that raced a user cancel from announcing itself as a
+  /// failure for a task the user is already done with.
+  void _notifyTerminal(Task task, TaskStatus? outcome) {
+    final DownloadNotificationHelper? notifier = notifications;
+    if (notifier == null || task.action != TaskAction.download) return;
+    switch (outcome) {
+      case TaskStatus.failed:
+        unawaited(
+          notifier
+              .showFailed(taskId: task.id, fileName: task.metadata?.fileName)
+              .catchError((Object _) {}),
+        );
+      case TaskStatus.canceled:
+        unawaited(notifier.cancel(task.id).catchError((Object _) {}));
+      default:
+        break;
     }
   }
 
@@ -726,9 +762,13 @@ class TasksController extends ChangeNotifier {
     // the controller may have been disposed while this task waited for a
     // worker; canceling right away aborts the fetch before it starts
     if (_disposed) cancelToken.cancel();
-    // A network-fetched file is a temporary artifact owned by this
-    // download; a cache hit is a shared file that must stay.
+    // A network-fetched file starts as a temporary artifact owned by this
+    // download; a cache hit is a shared file that must stay. On success the
+    // download keeps its file as the task's local cache copy, so the local
+    // tab can share or remove it without another transfer.
     File? fetched;
+    bool keepCacheFile = false;
+    int? lastTotal;
     try {
       File file;
       // a file that is already in the cache needs no network transfer
@@ -746,15 +786,35 @@ class TasksController extends ChangeNotifier {
         );
         _recomputeProgress();
       } else {
+        final DownloadNotificationHelper? startNotifier = notifications;
+        if (startNotifier != null) {
+          unawaited(
+            startNotifier.ensurePermission().catchError((Object _) => false),
+          );
+        }
         file = await fileFetcher(url, cancelToken, (int count, int? total) {
           // the controller may have been disposed while the transfer was in
           // flight; its progress notifier is gone by then
           if (_disposed) return;
+          lastTotal = total;
           progress?.value = TaskDownloadProgress(
             transferred: count,
             total: total,
           );
           _recomputeProgress();
+          final DownloadNotificationHelper? notifier = notifications;
+          if (notifier != null) {
+            unawaited(
+              notifier
+                  .showProgress(
+                    taskId: task.id,
+                    fileName: fileName,
+                    received: count,
+                    total: total,
+                  )
+                  .catchError((Object _) {}),
+            );
+          }
         });
         fetched = file;
       }
@@ -781,17 +841,62 @@ class TasksController extends ChangeNotifier {
         _recomputeProgress();
       }
       try {
-        final String? exported = await exporter(
-          file: file,
-          directory: settings.downloadPath.value,
-          folderName: AppInfo.instance.appName,
-          fileName: fileName,
-          onDirectoryChanged: (p) => settings.downloadPath.value = p,
-        );
+        final bool hideFromGallery = settings.hideDownloadsFromGallery.value;
+        final String? exported = hideFromGallery
+            ? null
+            : await exporter(
+                file: file,
+                directory: settings.downloadPath.value,
+                folderName: AppInfo.instance.appName,
+                fileName: fileName,
+                onDirectoryChanged: (p) => settings.downloadPath.value = p,
+              );
         // the export itself is not cancelable; a cancel that raced it must
         // not leave the file behind
         if (await repository.readStatus(task.id) == TaskStatus.canceled) {
           FileDownloader.deleteExported(exported);
+        } else {
+          // The task keeps a copy at the cache path its url derives, so
+          // the local tab can share or remove the file without another
+          // transfer. Cache hits have no stable-path copy of their own;
+          // give them one.
+          if (fetched == null || hideFromGallery) {
+            try {
+              final File cacheFile = await cachedDownloadFile(
+                url,
+                hideFromGallery: hideFromGallery,
+              );
+              if (!cacheFile.existsSync()) {
+                await file.copy(cacheFile.path);
+              }
+              if (hideFromGallery &&
+                  fetched != null &&
+                  cacheFile.existsSync() &&
+                  fetched.path != cacheFile.path) {
+                // The private copy replaces the transfer's public working
+                // file; keeping both would double the disk a finished
+                // download holds, and no cache sweep is guaranteed to
+                // collect the stray one.
+                _deleteQuietly(fetched);
+              }
+            } on Object {
+              // the local tab degrades to a missing-file entry
+            }
+          }
+          keepCacheFile = true;
+          final DownloadNotificationHelper? notifier = notifications;
+          if (notifier != null) {
+            final int? size = file.existsSync() ? file.lengthSync() : lastTotal;
+            unawaited(
+              notifier
+                  .showComplete(
+                    taskId: task.id,
+                    fileName: fileName,
+                    total: size,
+                  )
+                  .catchError((Object _) {}),
+            );
+          }
         }
       } on FileDownloadException {
         rethrow;
@@ -817,10 +922,11 @@ class TasksController extends ChangeNotifier {
       throw FileDownloadException.from(e);
     } finally {
       _cancelTokens.remove(task.id);
-      // Whether the export succeeded or threw, nothing needs the network
-      // file anymore; leaving it behind would leak disk space until the
-      // system clears its cache. Cache hits are shared and stay.
-      if (fetched != null) {
+      // A successful download keeps its file as the task's local cache
+      // copy; anything else — a failure, a cancel, a raced cancel after
+      // the export — owns its file as a temporary artifact that must not
+      // linger until the system clears its cache.
+      if (fetched != null && !keepCacheFile) {
         _deleteQuietly(fetched);
       }
     }
@@ -904,8 +1010,11 @@ class TasksController extends ChangeNotifier {
     if (retryable.any((task) => task.action == TaskAction.download)) {
       // one directory prompt for the whole retry batch, resolved before
       // anything is removed: a canceled picker must not cost the user
-      // their failed tasks
-      if (!await _preflightDownloadDirectory()) return const [];
+      // their failed tasks; hidden downloads skip it like above
+      if (!settings.hideDownloadsFromGallery.value &&
+          !await _preflightDownloadDirectory()) {
+        return const [];
+      }
     }
     return _insertRequests(
       retryable
@@ -941,6 +1050,68 @@ class TasksController extends ChangeNotifier {
     statuses: const {TaskStatus.completed, TaskStatus.canceled},
     identity: identity,
   );
+
+  /// Deletes the local cache files of completed downloads and clears their
+  /// tasks. Copies already exported to the user's gallery stay; a file that
+  /// resists deletion leaves a stray behind that the system's cache sweep
+  /// will eventually take.
+  Future<void> clearLocalCache() async {
+    final List<Task> done = (await repository.all(
+      identity: identity,
+    )).where((task) => task.status == TaskStatus.completed).toList();
+    for (final Task task in done) {
+      await _deleteCacheFile(task);
+    }
+    await repository.clear(
+      statuses: const {TaskStatus.completed},
+      identity: identity,
+    );
+  }
+
+  /// Removes one completed task and optionally deletes its local cache file.
+  Future<void> removeLocalCache(Task task, {bool deleteFile = true}) async {
+    if (deleteFile) {
+      await _deleteCacheFile(task);
+    }
+    await dismiss(task.id);
+  }
+
+  /// Exports a hidden/cached download back to the public gallery with its
+  /// original file name and extension so system galleries can see it.
+  Future<String?> unhideLocalCache(Task task) async {
+    final String? url = task.metadata?.fileUrl;
+    if (url == null) return null;
+    final File file = await resolveCachedDownloadFile(url, preferPrivate: true);
+    if (!file.existsSync()) return null;
+    return exporter(
+      file: file,
+      directory: settings.downloadPath.value,
+      folderName: AppInfo.instance.appName,
+      // the export sorts by extension; without a recorded name, the
+      // url's basename beats sharing the .bin disguise
+      fileName: task.metadata?.fileName ?? p.basename(url),
+      onDirectoryChanged: (p) => settings.downloadPath.value = p,
+    );
+  }
+
+  Future<void> _deleteCacheFile(Task task) async {
+    final String? url = task.metadata?.fileUrl;
+    if (url == null) return;
+    // Both cache paths belong to this task: a setting toggle or a
+    // pre-private-storage download can leave a copy under either name,
+    // and clearing the cache must reclaim both.
+    for (final bool hidden in const [false, true]) {
+      try {
+        final File file = await cachedDownloadFile(
+          url,
+          hideFromGallery: hidden,
+        );
+        await FileDownloader.deleteFile(file.path);
+      } on Object {
+        // the file stays behind for the system's cache sweep
+      }
+    }
+  }
 
   @override
   void dispose() {

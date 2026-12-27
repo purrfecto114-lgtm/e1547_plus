@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -16,6 +17,12 @@ class PostClient {
     required this.tags,
     required this.traits,
     required this.identity,
+    this.recommendationSeeds,
+    this.recommendationViewedIds,
+    this.recommendationMode,
+    this.recommendationFilterSeen,
+    this.recommendationsEnabled,
+    this.denylistEnabled,
   });
 
   final Dio dio;
@@ -23,6 +30,24 @@ class PostClient {
   final TagClient tags;
   final ValueNotifier<Traits> traits;
   final Identity identity;
+  final Future<List<RecommendationSeed>> Function()? recommendationSeeds;
+
+  /// Post IDs from local browsing history used to hide already-viewed items,
+  /// even when their full post payload is no longer in cache.
+  final Future<Set<int>> Function()? recommendationViewedIds;
+
+  /// Active 3-tier balance between familiar taste and discovering new artists.
+  final RecommendationMode Function()? recommendationMode;
+
+  /// Whether local browsing history posts are excluded from recommendations.
+  final bool Function()? recommendationFilterSeen;
+
+  /// Whether the personalized feed answers the settings' own switch.
+  final bool Function()? recommendationsEnabled;
+
+  /// Whether the denylist enforces itself on the recommended page —
+  /// the same master switch the post and comment lists hold.
+  final bool Function()? denylistEnabled;
 
   Future<Post> get({required int id, CancelToken? cancelToken}) async {
     final response = await dio.get(
@@ -78,7 +103,11 @@ class PostClient {
     List<dynamic> raw, {
     CancelToken? cancelToken,
   }) async {
-    final posts = raw.map<Post>((post) => E621Post.fromJson(post)).toList();
+    // A full page parses 320 posts of raw json: the map runs on its
+    // own isolate, so a big answer never owes the ui isolate a frame.
+    final posts = await Isolate.run(
+      () => raw.map<Post>((post) => E621Post.fromJson(post)).toList(),
+    );
     if (posts.isEmpty) return posts;
     // The extended shape carries a tags dict the parser already grouped
     // by; a flat list is the only shape that still needs the lookup.
@@ -120,16 +149,19 @@ class PostClient {
     // responses stay raw: pool and id-list pagination must advance on
     // what the server sent, or a slice of undisplayable posts would
     // end the list early; display filtering happens in PostFilter.
-    List<Post> found = [
-      for (final chunk in chunks)
-        await page(
-          limit: min(chunk.length, maxPageLimit),
-          query: {
-            'tags': 'id:${chunk.join(',')}${hidden ? ' status:any' : ''}',
-          },
-          cancelToken: cancelToken,
-        ),
-    ].expand((list) => list).toList();
+    // Three chunks at a time: a wide id list asks for its pages with
+    // a small pool instead of one request at a time, without opening
+    // the burst a full parallel walk would.
+    final answers = await mapBounded<List<int>, List<Post>>(
+      chunks,
+      3,
+      (chunk) => page(
+        limit: min(chunk.length, maxPageLimit),
+        query: {'tags': 'id:${chunk.join(',')}${hidden ? ' status:any' : ''}'},
+        cancelToken: cancelToken,
+      ),
+    );
+    List<Post> found = answers.expand((list) => list).toList();
     Map<int, Post> table = {for (Post e in found) e.id: e};
     return ids.map((e) => table[e]).nonNulls.toList();
   }

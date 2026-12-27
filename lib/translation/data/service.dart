@@ -6,6 +6,9 @@
 /// never has to know which engine failed.
 library;
 
+import 'package:dio/dio.dart';
+import 'package:e1547/shared/shared.dart';
+
 /// One batch of texts, bound for one target language.
 class TranslationRequest {
   const TranslationRequest({
@@ -32,21 +35,143 @@ abstract class TranslationService {
   /// The id this service is cached under.
   String get id;
 
+  /// Persistent cache namespace for this exact engine configuration.
+  /// Engines with selectable models or endpoints override this to avoid
+  /// reusing results produced by a different configuration.
+  String get cacheKey => id;
+
   /// How many texts one request may carry.
   int get maxTextsPerRequest;
 
-  /// How many characters one request may carry.
+  /// How many UTF-8 bytes one request may carry.
+  ///
+  /// The unit is bytes because the public engines cap the payload on
+  /// the wire: a CJK text carries three bytes per character, and a
+  /// character-counted promise would oversell it threefold.
   int get maxCharactersPerRequest;
 
-  Future<TranslationResult> translate(TranslationRequest request);
+  /// Translates one request's texts.
+  ///
+  /// The [cancelToken] stops the request itself — its connection, its
+  /// quota window, its reader's data plan — when the run that asked for
+  /// it is retired by a switch flip, a language change, an engine
+  /// change or the controller's own disposal. Engines answer a
+  /// cancelled token with whatever their transport's cancellation
+  /// raises; the caller already stopped caring.
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  });
+}
+
+/// The classes of failure a translation run distinguishes.
+///
+/// The class decides what a failed batch costs the texts it carried:
+/// a [structure] or plain [engine] failure may be an answer a
+/// smaller request can still recover, so the batch falls back to
+/// asking text by text — but every [network], [timeout], [auth] and
+/// [quota] failure answers the same for each text of the batch, so
+/// the run stops instead of paying the same refusal once per text.
+enum TranslationFailureKind { network, timeout, auth, quota, structure, engine }
+
+extension TranslationFailureKindX on TranslationFailureKind {
+  /// Whether a failed batch of texts is worth asking again text by
+  /// text: only a shape failure can recover that way.
+  bool get perTextRetryable =>
+      this == TranslationFailureKind.structure ||
+      this == TranslationFailureKind.engine;
 }
 
 /// The failure the UI shows, whatever the engine.
 class TranslationException implements Exception {
-  const TranslationException(this.message);
+  const TranslationException(
+    this.message, {
+    bool exhaustsQuota = false,
+    this.kind = TranslationFailureKind.engine,
+  }) : _exhaustsQuota = exhaustsQuota;
 
   final String message;
 
+  /// Whether the failure means the engine's allowance ran out.
+  ///
+  /// A quota refusal dooms every request that follows it — the same
+  /// allowance answers them all — so the caller stops the whole run
+  /// instead of retrying into the same wall.
+  final bool _exhaustsQuota;
+
+  /// The class of the failure, for the callers that act on it.
+  final TranslationFailureKind kind;
+
+  /// The allowance verdict, from the flag the engines set or from
+  /// the failure's own class.
+  bool get exhaustsQuota =>
+      _exhaustsQuota || kind == TranslationFailureKind.quota;
+
   @override
   String toString() => message;
+}
+
+/// Classifies a transport failure the way every engine sees it.
+TranslationFailureKind translationFailureKindOf(DioException error) {
+  final code = error.response?.statusCode;
+  if (code == 429) return TranslationFailureKind.quota;
+  if (code == 401 || code == 403) return TranslationFailureKind.auth;
+  return switch (error.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.receiveTimeout => TranslationFailureKind.timeout,
+    _ => TranslationFailureKind.network,
+  };
+}
+
+/// How many answers the controller holds in memory at most.
+///
+/// The pages keep coming and their answers never expire on their
+/// own, so the held map needs a ceiling: past it, the least recently
+/// read answer goes and the text it served asks the engine again.
+const int defaultTranslationCacheLimit = 1000;
+
+/// Whether an endpoint url may carry requests without a warning.
+///
+/// https is private wherever it points, and plain http is private on
+/// the user's own machine: anywhere else the api key and the texts
+/// travel the network unencrypted, and the settings section asks for
+/// the reader's word before it saves such an endpoint.
+bool endpointTransportIsPrivate(Uri uri) =>
+    uri.scheme == 'https' ||
+    (uri.scheme == 'http' && _isLoopbackHost(uri.host));
+
+bool _isLoopbackHost(String host) =>
+    host == 'localhost' || host == '127.0.0.1' || host == '::1';
+
+/// Shared connect timeout for all translation engines so unreachable hosts
+/// fail cleanly instead of hanging for the OS TCP timeout.
+const Duration defaultTranslationConnectTimeout = Duration(seconds: 15);
+
+/// Shared send timeout for all translation engines.
+const Duration defaultTranslationSendTimeout = Duration(seconds: 15);
+
+/// Shared receive timeout for all translation engines.
+const Duration defaultTranslationReceiveTimeout = Duration(seconds: 30);
+
+/// Re-resolves the Android system proxy onto [dio] whenever it changes
+/// mid-session, returning the latest proxy configuration.
+ProxyConfig? syncTranslationProxy(Dio dio, ProxyConfig? lastProxy) {
+  final proxy = systemProxy.value;
+  if (proxy != lastProxy) {
+    dio.httpClientAdapter = proxyAwareAdapter(proxy);
+    return proxy;
+  }
+  return lastProxy;
+}
+
+/// Applies shared connect/send/receive timeouts to a [Dio] instance owned
+/// by a translation engine.
+void applyTranslationTimeouts(
+  Dio dio, {
+  Duration receiveTimeout = defaultTranslationReceiveTimeout,
+}) {
+  dio.options.connectTimeout ??= defaultTranslationConnectTimeout;
+  dio.options.sendTimeout ??= defaultTranslationSendTimeout;
+  dio.options.receiveTimeout ??= receiveTimeout;
 }

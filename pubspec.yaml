@@ -1,20 +1,14 @@
 name: e1547
 description: A sophisticated e621 browser
 # The support line releases under its own tags: the `ios14` prerelease
-# segment is what the updater's line filter keys on, and the minor
-# stays above the main line's stable so an iOS 14 install that rode a
-# main-line version hears about the first support-line release.
-version: 22.12.1-ios14+263
+# segment is what the updater's line filter keys on.
+version: 22.14.0-ios14+294
 publish_to: none
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
   # The ios14-support line pins below 3.47: the 3.47 engine raised its
-  # minimum OS to iOS 15 (to ride Xcode 27), which silently dropped iOS 14
-  # while the xcode project still advertises 14.0 — an IPA that dies at
-  # launch on the release it claims to support. The 3.4x line is the last
-  # one whose engine still runs on iOS 14, and 3.44.9 is its final patch
-  # (Dart 3.12.2). master keeps the >=3.47.4 pin.
+  # minimum OS to iOS 15, which would drop iOS 14 at launch.
   flutter: ">=3.44.9 <3.47.0"
 
 dependencies:
@@ -71,7 +65,6 @@ dependencies:
   native_dio_adapter: ^1.8.0
   # Pinned below 3.0.0: its native-assets hook fails to cross-compile for Android.
   drift: ^2.28.1
-  filesize: ^2.0.1
   file_picker: ^10.2.4
   flutter_local_notifications: ^22.0.1
   freezed_annotation: ^3.0.0
@@ -102,18 +95,21 @@ dependencies:
   media_scanner: ^2.2.0
   saf_stream: ^0.12.0
   saf_util: ^0.11.0
+  flutter_secure_storage: ^10.3.4
+  # the import porter opens untrusted database files on a bare sqlite3
+  # connection before drift touches them; 3.3.4 stabilizes the native
+  # asset's shared download directory across processes.
+  sqlite3: ^3.3.4
 
 dev_dependencies:
   local_auth_platform_interface: ^1.1.0
+  # test/settings/data/secure_setting_test.dart fakes the preference
+  # store the key migration reads from.
+  shared_preferences: ^2.3.2
   # test/task/data/fetcher_test.dart fakes the temporary directory
   path_provider_platform_interface: ^2.1.2
   flutter_test:
     sdk: flutter
-  # test/files/data/storage_test.dart locks the database file to provoke
-  # write failures in a background isolate. 3.3.4 stabilizes the build
-  # hook's shared download directory across processes, so the native
-  # asset is not re-downloaded on every clean build.
-  sqlite3: ^3.3.4
   # test/_support/fake_e621.dart
   shelf: ^1.4.2
   shelf_router: ^1.1.4

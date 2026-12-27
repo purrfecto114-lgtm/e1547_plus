@@ -58,10 +58,21 @@ class DTextGrammar {
 
   DTextDocument parse(String input) {
     _supSubDepth = 0;
+    _inlineDepth = 0;
     _activeCloses.clear();
     _singleNewlineDepth = 0;
     _blockDepth = 0;
-    final sanitised = _hasUnencodableScalar(input) ? '' : input;
+    // One truncated emoji from a bad client paste used to blank the
+    // whole document — the empty fallback traded one broken character
+    // for every word on the page. The scalar the parser cannot carry
+    // is replaced, and the reader keeps the rest of the post.
+    final sanitised = _hasUnencodableScalar(input)
+        ? String.fromCharCodes(
+            input.runes.map(
+              (rune) => (rune >= 0xD800 && rune <= 0xDFFF) ? 0xFFFD : rune,
+            ),
+          )
+        : input;
     final result = _document.parse(sanitised);
     if (result is Success<DTextDocument>) {
       return _capThumbIdType(result.value);
@@ -1042,9 +1053,35 @@ class DTextGrammar {
     final close = _tagClose(tag);
     return (
       _tagOpen(tag),
-      _inlineContainerBody(inline, close),
+      // Inline containers ([b], [i], [color], …) nest through the same
+      // recursive inline parser the block containers ride; without a
+      // cap of their own, a hostile description of ten thousand [b]s
+      // walks the parser past the isolate stack. The cap degrades the
+      // tag past it to plain text instead of failing the whole parse.
+      _withInlineDepth(_inlineContainerBody(inline, close)),
       close.optional(),
     ).toSequenceParser().map((parts) => build(parts.$2));
+  }
+
+  /// The inline container nesting depth, drained on the catch-up path
+  /// like the sup/sub one.
+  int _inlineDepth = 0;
+  static const int _inlineMaxDepth = 32;
+
+  /// Runs [body] with [_inlineDepth] bumped, failing the match at the
+  /// cap so the tag degrades to text.
+  Parser<T> _withInlineDepth<T>(Parser<T> body) {
+    return body.callCC<T>((continuation, context) {
+      if (_inlineDepth >= _inlineMaxDepth) {
+        return context.failure('inline nested deeper than $_inlineMaxDepth');
+      }
+      _inlineDepth++;
+      try {
+        return continuation(context);
+      } finally {
+        _inlineDepth--;
+      }
+    });
   }
 
   Parser<DTextInline> _supSubInline(
@@ -1060,7 +1097,10 @@ class DTextGrammar {
         _supSubDepth++;
         return dropped;
       }),
-      _inlineContainerBody(inline, close),
+      // The sup/sub depth only degrades the wrapper — the body still
+      // recursed once per tag. The inline cap fails the match at the
+      // depth, degrading the tag to text like every other container.
+      _withInlineDepth(_inlineContainerBody(inline, close)),
       close.optional(),
     ).toSequenceParser().map((parts) {
       _supSubDepth--;
@@ -1077,7 +1117,11 @@ class DTextGrammar {
       string('[color=', ignoreCase: true),
       pattern('^]\n').plusString(),
       char(']'),
-      _inlineContainerBody(inline, close),
+      // The depth cap is what keeps a hostile body of ten thousand
+      // [color=red]s from walking the parser past the isolate stack —
+      // the same cap the [b] family rides; without it this body was
+      // the one uncapped recursive inline container left.
+      _withInlineDepth(_inlineContainerBody(inline, close)),
       close.optional(),
     ).toSequenceParser().map(
       (parts) => DTextColor(color: parts.$2, children: parts.$4),
@@ -1200,9 +1244,18 @@ class DTextGrammar {
   Parser<String> _textileUrl() => [
     (
       char('['),
-      pattern('^]\n').plusString(),
+      // The bracket form exists for the characters a bare url cannot
+      // carry, not for schemes: a bracketed url still has to start
+      // with one the browser may open, or the fragment stays text.
+      [
+        string('http://', ignoreCase: true),
+        string('https://', ignoreCase: true),
+        char('/'),
+        char('#'),
+      ].toChoiceParser(),
+      pattern('^ \t\n\r\f\v]').plusString(),
       char(']'),
-    ).toSequenceParser().map((parts) => parts.$2),
+    ).toSequenceParser().map((parts) => '${parts.$2}${parts.$3}'),
     (
       [
         string('http://', ignoreCase: true),
@@ -1518,7 +1571,16 @@ class _UrlBodyParser extends Parser<String> {
   // Inlined as a range check so the hot scan loop avoids a Set hash.
   // e621ng/dtext does not exclude `[` here. `[/i` and similar fragments
   // stay in the URL body and the trailing `]` falls out via punct trim.
-  static bool _isStop(int c) => c == 0x20 || (c >= 0x09 && c <= 0x0d);
+  //
+  // Divergence from e621ng/dtext: the body also stops at the first
+  // non-ASCII character. The upstream ragel `^space+` swallows every
+  // non-whitespace rune, so a translated text that butts a url against
+  // cjk words without a space — engines regularly eat the space — drew
+  // the words into the link and the reader lost them under the href. A
+  // real url is ascii down to the punycode and percent-encoding, so
+  // the body ends where the non-ascii text begins instead.
+  static bool _isStop(int c) =>
+      c == 0x20 || (c >= 0x09 && c <= 0x0d) || c > 0x7e;
 
   // Trailing punctuation virtually never the last char of a real URL.
   // `"` is NOT trimmed: e621ng/dtext keeps a closing quote that lands at

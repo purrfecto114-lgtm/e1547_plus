@@ -1,5 +1,8 @@
 import 'package:e1547/tag/tag.dart';
 
+/// Canonical metatag key for the file type filter.
+const String fileTypeTag = 'type';
+
 /// The kind of media a post search is restricted to.
 enum PostFileType {
   none,
@@ -51,7 +54,7 @@ PostFileType fileTypeFromTags(TagMap tags) {
     final token = type.token;
     if (token != null && tags.tags.contains(token)) return type;
   }
-  return fileTypeAliases[tags['type'] ?? ''] ?? PostFileType.none;
+  return fileTypeAliases[tags[fileTypeTag] ?? ''] ?? PostFileType.none;
 }
 
 /// Replaces the file type of [tags] with [type], keeping every other token.
@@ -69,9 +72,14 @@ TagMap withFileType(TagMap tags, PostFileType type) {
 bool _isFileTypeToken(String token) =>
     token == PostFileType.image.token ||
     token == PostFileType.video.token ||
-    token.startsWith('type:') ||
-    token.startsWith('-type:') ||
-    token.startsWith('~type:');
+    token.startsWith('$fileTypeTag:') ||
+    token.startsWith('-$fileTypeTag:') ||
+    token.startsWith('~$fileTypeTag:');
 
 /// Whether [tags] restrict their search by file type in any form.
 bool hasFileTypeTokens(TagMap tags) => tags.tags.any(_isFileTypeToken);
+
+/// Whether the file type filter is active through either its plain key
+/// or one of its grouped metatag tokens.
+bool isFileTypeActive(TagMap tags) =>
+    tags.containsKey(fileTypeTag) || hasFileTypeTokens(tags);

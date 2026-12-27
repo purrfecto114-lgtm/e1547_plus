@@ -29,7 +29,7 @@ SecurityContext? get trustedRoots => _trustedRoots;
 Future<SecurityContext?> loadTrustedRoots() async {
   try {
     final ByteData data = await rootBundle.load(trustedRootsAsset);
-    final SecurityContext context = SecurityContext()
+    final SecurityContext context = SecurityContext(withTrustedRoots: true)
       ..setTrustedCertificatesBytes(data.buffer.asUint8List());
     _trustedRoots = context;
   } on Object {

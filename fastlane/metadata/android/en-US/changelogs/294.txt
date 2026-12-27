@@ -1,0 +1,1 @@
+New: upload posts from the drawer (ratings, tags, sources, progress); a collection reader that remembers where you stopped; downloads now stay private by default and out of your gallery (change it in settings, or export files back anytime). Downloads resume safely through If-Range and fail instead of saving truncated files. Fixed: mute icon on silent videos, TLS on some networks.

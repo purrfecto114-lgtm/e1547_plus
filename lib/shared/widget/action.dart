@@ -85,9 +85,14 @@ class ControlledTextField extends StatelessWidget {
         controller: controller,
         enableIMEPersonalizedLearning: !PrivateTextFields.of(context),
         // Old keyboards ignore the learning flag; a password style
-        // keyboard is the switch they all respect. Explicit keyboard
+        // keyboard is the switch they all respect — but LineageOS's
+        // LatinIME chokes on it, so the coercion waits for the
+        // reader's own word in the strict setting. Explicit keyboard
         // types, like numeric ones, leak nothing and stay untouched.
-        keyboardType: PrivateTextFields.of(context) && keyboardType == null
+        keyboardType:
+            PrivateTextFields.of(context) &&
+                PrivateTextFields.strictOf(context) &&
+                keyboardType == null
             ? TextInputType.visiblePassword
             : keyboardType,
         autofocus: true,

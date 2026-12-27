@@ -46,14 +46,19 @@ class CommentClient {
     data: FormData.fromMap({'comment[body]': content}),
   );
 
-  /// The vote response's shape moved with the server's schema update and
-  /// nothing consumes it: the query's optimistic update carries the change.
-  Future<void> vote({
+  /// Returns the server's authoritative score total, like the post vote
+  /// does: concurrent votes make the query's optimistic arithmetic drift.
+  Future<int?> vote({
     required int id,
     required bool upvote,
     required bool replace,
-  }) => dio.post(
-    '/comments/$id/votes.json',
-    queryParameters: {'score': upvote ? 1 : -1, 'no_unvote': replace},
-  );
+  }) async {
+    final response = await dio.post(
+      '/comments/$id/votes.json',
+      queryParameters: {'score': upvote ? 1 : -1, 'no_unvote': replace},
+    );
+    return response.data is Map
+        ? (response.data['score'] as num?)?.toInt()
+        : null;
+  }
 }

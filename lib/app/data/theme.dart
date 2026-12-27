@@ -189,6 +189,16 @@ extension M2ThemeData on ThemeData {
       waitDuration: const Duration(milliseconds: 400),
     ),
     snackBarTheme: theme.snackBarTheme.copyWith(
+      // The Material default paints snackbars in the theme's inverse
+      // surface — white on the app's dark themes — which read as
+      // another app's toast. The surfaces, text and action colors are
+      // the ones the dialogs and sheets already wear.
+      backgroundColor: theme.canvasColor,
+      contentTextStyle: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurface,
+      ),
+      actionTextColor: theme.colorScheme.primary,
+      closeIconColor: theme.colorScheme.primary,
       behavior: SnackBarBehavior.floating,
       width: 600,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),

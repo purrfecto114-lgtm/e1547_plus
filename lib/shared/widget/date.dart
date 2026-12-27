@@ -55,6 +55,7 @@ class TimedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -63,7 +64,7 @@ class TimedText extends StatelessWidget {
         Flexible(child: child),
         Text(
           ' • ${created.relativeTime(context)}'
-          '${updated != null && updated!.isAfter(created) ? ' (edited)' : ''}',
+          '${updated != null && updated!.isAfter(created) ? ' ${l10n.edited}' : ''}',
           maxLines: 1,
           style: TextStyle(fontSize: 12, color: dimTextColor(context)),
         ),

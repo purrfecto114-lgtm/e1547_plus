@@ -72,6 +72,44 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
     return _traits!;
   }
 
+  @override
+  Future<void> replace(Traits value) async {
+    await super.replace(value);
+    await _mirrorToSiblingIdentities(value);
+  }
+
+  /// Copies the denylist and the account id onto the same account's
+  /// other identities.
+  ///
+  /// e926 is e621's all-ages mirror: the same account exists on both
+  /// hosts, and the same username names it on each. The november 2026
+  /// server update took the blacklist out of the account payload, so
+  /// the server no longer carries the denylist between the two ends —
+  /// the app's own mirror write is what keeps blocking a tag on one
+  /// end from quietly not applying on the other.
+  Future<void> _mirrorToSiblingIdentities(Traits value) async {
+    final identity = await (attachedDatabase.select(
+      identitiesTable,
+    )..where((tbl) => tbl.id.equals(value.id))).getSingleOrNull();
+    final String? username = identity?.username;
+    if (username == null) return;
+    final siblings = await (attachedDatabase.select(
+      identitiesTable,
+    )..where((tbl) => tbl.username.equals(username))).get();
+    for (final sibling in siblings) {
+      if (sibling.id == value.id) continue;
+      final Traits? traits = await getOrNull(sibling.id);
+      if (traits == null) continue;
+      final mirrored = traits.copyWith(
+        userId: value.userId,
+        denylist: value.denylist,
+      );
+      if (mirrored != traits) {
+        await super.replace(mirrored);
+      }
+    }
+  }
+
   ValueNotifier<Traits> get notifier {
     Stream<Traits> stream = _find(traits.id).transform(
       StreamTransformer.fromHandlers(

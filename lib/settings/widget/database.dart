@@ -10,7 +10,6 @@ import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:filesize/filesize.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:path/path.dart';
@@ -57,7 +56,9 @@ class DatabaseInfoDisplay extends StatelessWidget {
     final dbFile = File(dbPath);
 
     final name = dbPath.split(Platform.pathSeparator).last;
-    final size = dbFile.existsSync() ? filesize(dbFile.lengthSync()) : null;
+    final size = dbFile.existsSync()
+        ? formatByteSize(dbFile.lengthSync())
+        : null;
 
     return (name: name, size: size);
   }
@@ -132,7 +133,13 @@ class DatabaseExportTile extends StatelessWidget {
                 setState(change);
               }
 
-              final bool needsPassword = logins && password.isEmpty;
+              // Any password shorter than the import side's own gate
+              // would pass here and then be rejected by the very build
+              // that wrote it; the same four character floor applies.
+              final bool passwordTooShort =
+                  password.isNotEmpty && password.length < 4;
+              final bool needsPassword =
+                  (logins && password.isEmpty) || passwordTooShort;
               return AlertDialog(
                 title: Text(l10n.databaseExportTitle),
                 content: ConstrainedBox(
@@ -170,7 +177,17 @@ class DatabaseExportTile extends StatelessWidget {
                         ),
                         onChanged: (value) => onChanged(() => password = value),
                       ),
-                      if (needsPassword)
+                      if (passwordTooShort)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            l10n.databaseExportPasswordTooShort,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        )
+                      else if (needsPassword)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
@@ -234,9 +251,11 @@ class DatabaseExportTile extends StatelessWidget {
         await sanitizeDatabase(db, keep: selection);
       });
 
-      // Desktop pickers only choose a path, so an unencrypted export can
-      // stream from the snapshot; the buffered path stays for mobile
-      // pickers and for the encrypted format, which is a single blob.
+      // Desktop pickers only choose a path, so an unencrypted export
+      // streams from the snapshot and an encrypted one streams through
+      // the cipher: neither holds the file in memory. Mobile pickers
+      // take bytes, so an encrypted export buffers once — its
+      // ciphertext, never its plaintext.
       final bool desktop = [
         Platform.isLinux,
         Platform.isWindows,
@@ -245,18 +264,71 @@ class DatabaseExportTile extends StatelessWidget {
       final bool streamToFile = desktop && password.isEmpty;
 
       Uint8List? outputBytes;
-      if (!streamToFile) {
-        final bytes = await tempFile.readAsBytes();
+      String? outputFile;
+      if (!streamToFile && password.isNotEmpty && desktop) {
+        outputFile = await FilePicker.platform.saveFile(
+          dialogTitle: l10n.databaseExportTitle,
+          fileName: 'e1547_database_backup.db',
+          type: FileType.custom,
+          allowedExtensions: ['db'],
+        );
+        if (outputFile != null) {
+          final target = File(outputFile);
+          try {
+            await writeEncryptedDatabaseExport(
+              input: tempFile,
+              output: target,
+              password: password,
+            );
+          } on Object {
+            // A failed stream must not leave a half-written file
+            // behind: a truncated export with a valid magic header is
+            // worse than no export, because it looks trustworthy.
+            try {
+              await target.delete();
+            } on FileSystemException {
+              // nothing was written to clean up
+            }
+            rethrow;
+          }
+        }
         await tempFile.delete();
         tempFile = null;
-
-        outputBytes = bytes;
-        if (password.isNotEmpty) {
-          outputBytes = await encryptDatabaseExport(bytes, password);
+        if (outputFile == null) {
+          navigator.pop();
+          return;
         }
+      } else if (!streamToFile && password.isNotEmpty) {
+        final encryptedPath = join(
+          await getTemporaryAppDirectory(),
+          'e1547_export.db.enc',
+        );
+        final encryptedTemp = File(encryptedPath);
+        try {
+          await writeEncryptedDatabaseExport(
+            input: tempFile,
+            output: encryptedTemp,
+            password: password,
+          );
+          await tempFile.delete();
+          tempFile = null;
+          outputBytes = await encryptedTemp.readAsBytes();
+        } finally {
+          try {
+            if (encryptedTemp.existsSync()) {
+              await encryptedTemp.delete();
+            }
+          } on FileSystemException {
+            // the temp directory sweeps leftovers itself
+          }
+        }
+      } else if (!streamToFile) {
+        outputBytes = await tempFile.readAsBytes();
+        await tempFile.delete();
+        tempFile = null;
       }
 
-      String? outputFile = await FilePicker.platform.saveFile(
+      outputFile ??= await FilePicker.platform.saveFile(
         dialogTitle: l10n.databaseExportTitle,
         fileName: 'e1547_database_backup.db',
         type: FileType.custom,
@@ -392,6 +464,16 @@ class DatabaseImportTile extends StatelessWidget {
           }
         }
         if (!context.mounted) return;
+      }
+
+      // A plain database is staged with a full copy and then vacuumed;
+      // a bound keeps a mistakenly picked multi-gigabyte file from
+      // spending the disk twice before the first schema check runs.
+      if (await File(sourcePath).length() > maxImportBytes) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.databaseImportTooLarge)),
+        );
+        return;
       }
 
       // Reject files this build cannot understand before touching anything.

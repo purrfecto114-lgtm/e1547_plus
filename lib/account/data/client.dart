@@ -147,7 +147,10 @@ class AccountClient {
     }
 
     traits.value = traits.value.copyWith(
-      // TODO: also store "id"
+      // The account id names the same account across e926 and e621;
+      // storing it lets the traits mirror write recognize the
+      // siblings the username already implies.
+      userId: result.id,
       // The server denylist is applied only if no push replaced the
       // local one while the request was in flight; a slow pull must
       // not overwrite a just-pushed value. And since the november

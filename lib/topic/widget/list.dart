@@ -50,6 +50,7 @@ class SliverTopicList extends StatelessWidget {
               fetchNextPage: fetchNextPage,
               builderDelegate: defaultPagedChildBuilderDelegate(
                 onRetry: query.getNextPage,
+                onRetryFirstPage: query.invalidate,
                 itemBuilder: (context, topic, index) => TopicTile(
                   topic: topic,
                   onPressed: () => pushReplies(topic),

@@ -213,7 +213,13 @@ class _PagedQueryBuilderState<T, Arg> extends State<PagedQueryBuilder<T, Arg>> {
       ),
       InfiniteQuerySuccess() => InfiniteQueryStatus<List<T>, Arg>.success(
         timeCreated: state.timeCreated,
-        data: data!,
+        // A success state without data happens when the first page
+        // failed and the query was invalidated for a retry: fall back to
+        // an empty page list so the builder renders the retryable empty
+        // state instead of crashing on the null assertion this replaced.
+        data:
+            data ??
+            InfiniteQueryData<List<T>, Arg>(pages: const [], args: const []),
         // ignore: deprecated_member_use
         hasReachedMax: state.hasReachedMax,
         hasNextPage: state.hasNextPage,

@@ -30,6 +30,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionCancel => 'キャンセル';
 
   @override
+  String get actionContinue => '続行';
+
+  @override
   String get actionOk => 'OK';
 
   @override
@@ -115,6 +118,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navHot => '人気';
 
   @override
+  String get navRecommended => 'おすすめ';
+
+  @override
   String get navSearch => '検索';
 
   @override
@@ -157,12 +163,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sectionUser => 'ユーザー';
 
   @override
-  String get sectionAppearance => '外観';
-
-  @override
-  String get sectionInteractions => '操作';
-
-  @override
   String get sectionSecurity => 'セキュリティ';
 
   @override
@@ -173,6 +173,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsBlacklist => 'ブラックリスト';
+
+  @override
+  String get blacklistEnable => 'ブラックリストを有効にする';
+
+  @override
+  String get blacklistEnableHint => 'オフにすると、投稿はブラックリストで非表示になりません';
+
+  @override
+  String get updaterPendingTitle => 'ダウンロードした更新がまだインストールされていません';
+
+  @override
+  String get updaterPendingAction => '続けてインストール';
+
+  @override
+  String get translationQuotaExhausted =>
+      '翻訳エンジンの一日あたりの上限を使い切りました。上限は自動でリセットされます。別のエンジンへの切り替えもできます。';
 
   @override
   String tagsBlocked(num count) {
@@ -265,6 +281,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPostInfo => '投稿の情報';
 
   @override
+  String get settingsEyeCare => '目の休憩リマインダー';
+
+  @override
+  String get settingsEyeCareSubtitle => '20分ごとに暗いマスクを1回まばたきします';
+
+  @override
+  String get settingsRotateVideos => '動画を画面比に合わせて回転';
+
+  @override
+  String get settingsRotateVideosOnHint => '横長の動画は全画面再生時に画面を横向きにします';
+
+  @override
+  String get settingsRotateVideosOffHint => '動画は端末の向きに従って再生されます';
+
+  @override
   String get postInfoShown => 'タイルに情報を表示';
 
   @override
@@ -280,6 +311,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationEnabled => '投稿とコメントを翻訳';
 
   @override
+  String get translationDisclaimer =>
+      '翻訳は機械生成のため、不正確または不自然な場合があります。原文の代わりにはなりません。';
+
+  @override
   String get translationEnabledHint => '説明とコメントをアプリの言語で表示';
 
   @override
@@ -292,6 +327,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationServiceCustom => '自前エンジン（OpenAI 互換）';
 
   @override
+  String get translationServiceDeepl => 'DeepL';
+
+  @override
+  String get translationServiceLibreTranslate => 'LibreTranslate';
+
+  @override
+  String get translationServiceGemini => 'Gemini';
+
+  @override
+  String get translationServiceMicrosoft => 'Microsoft Translator';
+
+  @override
+  String get translationServiceMyMemory => 'MyMemory（無料）';
+
+  @override
+  String get translationContactEmail => '連絡先メールアドレス（任意）';
+
+  @override
+  String get translationMymemoryQuotaHint =>
+      '匿名利用は1日5000文字まで。メールアドレスを入力すると5万文字に増えます';
+
+  @override
+  String get translationServiceGlm => 'GLM（無料）';
+
+  @override
+  String get translationTranslatePost => 'この投稿を翻訳';
+
+  @override
+  String get translationShowOriginal => '原文を表示';
+
+  @override
   String get translationEndpoint => 'エンドポイント';
 
   @override
@@ -299,6 +365,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get translationApiKey => 'API キー';
+
+  @override
+  String get translationCategoryDescription => '説明';
+
+  @override
+  String get translationCategoryComment => 'コメント';
+
+  @override
+  String get translationCategoryLabel => 'タグラベル';
+
+  @override
+  String get translationGlmKeyHint => 'Zhipu の無料アカウントキー（open.bigmodel.cn で登録）';
+
+  @override
+  String get menuSeeAll => 'すべて見る';
+
+  @override
+  String get translationApiKeyOptional => 'API キー（任意）';
+
+  @override
+  String get translationRegion => 'リージョン';
 
   @override
   String get translationFailed => '翻訳に失敗しました';
@@ -316,6 +403,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translationImportEmpty => 'ファイルに読み取り可能な説明がありませんでした。';
 
   @override
+  String get translationImportTooLarge => 'ファイルが大きすぎてインポートできません';
+
+  @override
   String translationImportDone(int count) {
     return '$count 件の説明をインポートしました。';
   }
@@ -324,20 +414,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCacheSize => 'キャッシュサイズ';
 
   @override
-  String get cacheSizeSmall => '128 MB';
+  String get cacheSizeSmall => '128 MiB';
 
   @override
-  String get cacheSizeMedium => '256 MB';
+  String get cacheSizeMedium => '256 MiB';
 
   @override
-  String get cacheSizeHuge => '512 MB';
+  String get cacheSizeHuge => '512 MiB';
 
   @override
-  String get cacheSizeLarge => '1 GB';
+  String get cacheSizeLarge => '1 GiB';
 
   @override
   String get cacheSizeNote =>
-      '自動では、スマートフォンでは 256 MB、デスクトップでは 1 GB を保持します。容量を小さくすると、超過分のエントリはすぐに解放されます。';
+      '初期値はスマートフォンとタブレットで 256 MiB、デスクトップで 1 GiB です。下からサイズを選んで手動調整できます。上限を小さくすると、超過分はすぐに解放されます。';
 
   @override
   String get settingsClearCache => 'キャッシュを消去';
@@ -367,6 +457,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoWithSound => '音声あり';
+
+  @override
+  String get videoSilent => '音声なし';
 
   @override
   String videoSeekSeconds(Object seconds) {
@@ -406,6 +499,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoQuality => '動画の画質';
+
+  @override
+  String get videoSpeed => '再生速度';
+
+  @override
+  String get videoPlayback => '再生速度と画質';
 
   @override
   String get settingsSecureDisplay => '画面の保護';
@@ -580,6 +679,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updaterNewerHeader => '新しいバージョンがあります：';
 
   @override
+  String get updaterInstallAction => 'インストール';
+
+  @override
+  String get updaterInstallRetry => 'インストールを再試行';
+
+  @override
+  String get updaterDownloadDone => 'ダウンロードを検証しました。今すぐインストールしますか？';
+
+  @override
+  String get updaterDownloading => '新しいバージョンをダウンロード中…';
+
+  @override
+  String get updaterDownloadTitle => 'アップデートをダウンロード中';
+
+  @override
   String get aboutExperimentalPlatform => '実験的なプラットフォーム';
 
   @override
@@ -659,10 +773,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在のデータベースが置き換えられます。\nすべてのデータが失われ、元に戻せません！';
 
   @override
-  String get databaseExportSanitizedBody =>
-      'エクスポートされたファイルにログイン情報と API キーは含まれません。\nアカウント、サイト、履歴、フォロー、タスクなどのその他のデータは含まれます。';
-
-  @override
   String get databaseImportNewerFile =>
       'このファイルは新しいバージョンのアプリで作成されたため、インポートできません。';
 
@@ -697,15 +807,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get orderId => 'ID 順';
-
-  @override
-  String get postStateDeleted => '削除済み';
-
-  @override
-  String get postStateUnsupported => '未対応';
-
-  @override
-  String get postStateUnavailable => '利用不可';
 
   @override
   String get menuShare => '共有';
@@ -765,6 +866,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionSubtract => '除外';
 
   @override
+  String get upvoted => 'この投稿に投票しました';
+
+  @override
+  String get favorited => 'この投稿をお気に入りに追加しました';
+
+  @override
+  String get tileFollowedArtist => 'フォロー中の絵師';
+
+  @override
   String selectionPost(num id) {
     return '投稿 #$id';
   }
@@ -816,18 +926,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get postDeletedOverlay => '削除された投稿です';
+  String get loginRequiredVote => '評価するにはログインが必要です！';
 
   @override
-  String get postUnavailableOverlay => '利用できない投稿です';
-
-  @override
-  String get postBlacklistedOverlay => 'ブラックリストに登録された投稿です';
-
-  @override
-  String unsupportedFileType(String ext) {
-    return '$ext ファイルは未対応です';
-  }
+  String get loginRequiredFavorite => 'お気に入りにはログインが必要です！';
 
   @override
   String get loginRequiredEdit => '投稿を編集するにはログインが必要です！';
@@ -862,6 +964,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get denylistEntryDeleted => 'ブラックリストの項目を削除しました';
+
+  @override
+  String get denylistPresetAi => 'AI生成コンテンツをブロック';
+
+  @override
+  String get denylistPresetAiAdded => 'AI生成コンテンツをブロックしました';
+
+  @override
+  String get denylistPresetAiExisting => 'ブラックリストには既にAI関連のタグがあります';
 
   @override
   String get blacklistEmpty => 'ブラックリストは空です';
@@ -1159,12 +1270,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get replyOrder => '返信の並び順';
 
   @override
-  String get noReplies => '返信がありません';
-
-  @override
-  String get failedToLoadReplies => '返信を読み込めませんでした';
-
-  @override
   String replyTitle(num id) {
     return '返信 #$id';
   }
@@ -1268,6 +1373,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get wikiInfoNo => 'いいえ';
 
   @override
+  String get userSectionAbout => 'プロフィール';
+
+  @override
+  String get userSectionInfo => '情報';
+
+  @override
   String userTitle(String idOrName) {
     return 'ユーザー $idOrName';
   }
@@ -1277,12 +1388,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userNotFound => 'ユーザーが見つかりません';
-
-  @override
-  String get userUploads => 'アップロード';
-
-  @override
-  String get userLoginRequiredReport => 'ユーザーを通報するにはログインが必要です！';
 
   @override
   String get userComission => 'コミッション';
@@ -1301,6 +1406,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userEdits => '編集';
+
+  @override
+  String get userStatus => 'ステータス';
+
+  @override
+  String get userPermissions => '権限';
+
+  @override
+  String get userFeedback => 'フィードバック';
+
+  @override
+  String get userUploadSlots => 'アップロード枠';
+
+  @override
+  String get userUploadKarma => 'アップロードカルマ';
+
+  @override
+  String get userNoteEdits => 'ノート編集';
+
+  @override
+  String get userWikiEdits => 'ウィキ編集';
+
+  @override
+  String get userArtistEdits => 'アーティスト編集';
+
+  @override
+  String get userPoolEdits => 'プール編集';
 
   @override
   String get userFavorites => 'お気に入り';
@@ -1477,6 +1609,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get identityHostHint => 'あなたのアカウントと投稿があるサイトです。';
+
+  @override
+  String get identityInsecureHostBody =>
+      'このアドレスは http:// を使用するため、ユーザー名と API キーが暗号化されずにネットワークを流れます。同じネットワーク上の誰にでも読み取られる可能性があります。信頼できるネットワークでのみ続行してください。';
+
+  @override
+  String get identityInsecureHostTitle => '安全でないサイトで続行しますか？';
 
   @override
   String get identitySignIn => 'ログイン';
@@ -2289,6 +2428,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get taskTabDownloading => 'ダウンロード中';
+
+  @override
+  String get taskTabLocal => 'ローカル';
+
+  @override
+  String get taskGroupCanceled => 'キャンセル済み';
+
+  @override
+  String get taskLocalEmpty => '完了したダウンロードはここにコピーを残し、いつでも共有できます';
+
+  @override
+  String get taskLocalMissing => 'キャッシュファイルが見つかりません';
+
+  @override
+  String get taskClearLocal => 'ローカルキャッシュを消去';
+
+  @override
+  String get taskShareCache => '共有';
+
+  @override
+  String get taskDeleteCache => '削除';
+
+  @override
   String get taskGroupActive => '実行中';
 
   @override
@@ -2560,9 +2723,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postUnavailable => '投稿は利用できません';
 
   @override
-  String get postBlacklisted => '投稿はブラックリストに登録されています';
-
-  @override
   String postUnsupportedFiles(Object ext) {
     return '$ext ファイルはサポートされていません';
   }
@@ -2632,5 +2792,663 @@ class AppLocalizationsJa extends AppLocalizations {
   String get databaseExportLoginsNeedPassword => 'ログイン情報には暗号化パスワードが必要です';
 
   @override
+  String get databaseExportPasswordTooShort => 'パスワードは4文字以上必要です';
+
+  @override
   String get poolsTitle => 'プール';
+
+  @override
+  String get translationTranslating => '翻訳中…';
+
+  @override
+  String get updaterInstalling => 'インストーラーを起動しています…';
+
+  @override
+  String get updaterDownloadRetry => '再試行';
+
+  @override
+  String get updaterDownloadConnecting => '接続中…';
+
+  @override
+  String updaterDownloadCount(String received, String total, String percent) {
+    return '$received / $total（$percent）';
+  }
+
+  @override
+  String updaterDownloadSize(String size) {
+    return 'ダウンロードサイズ：$size';
+  }
+
+  @override
+  String get updaterInstallHandedOver =>
+      'システムのインストーラーに引き継ぎました。そちらで更新を完了してください。';
+
+  @override
+  String get updaterErrorDigest =>
+      'ダウンロードがチェックサムと一致しません。転送中に破損した可能性があります。もう一度お試しください。';
+
+  @override
+  String get updaterErrorDownload => 'ダウンロードに失敗しました。';
+
+  @override
+  String get updaterErrorNetwork => 'ネットワークに失敗しました。';
+
+  @override
+  String get updaterErrorSignature =>
+      'ダウンロードしたパッケージは別の鍵で署名されており、このアプリの上にインストールできません。';
+
+  @override
+  String get updaterErrorNoInstaller => 'このデバイスではパッケージインストーラーを利用できません。';
+
+  @override
+  String get updaterErrorFileMissing =>
+      'ダウンロードしたファイルが見つかりません。もう一度ダウンロードしてください。';
+
+  @override
+  String get updaterErrorInstall => 'インストールに失敗しました。';
+
+  @override
+  String get sectionRecommendations => 'おすすめ';
+
+  @override
+  String get sectionDisplay => '表示と言語';
+
+  @override
+  String get sectionMedia => 'グリッドとメディア';
+
+  @override
+  String get sectionInteractionsDownloads => '操作とダウンロード';
+
+  @override
+  String get userUploads => 'アップロード';
+
+  @override
+  String get loginRequiredReportUser => 'ユーザーを通報するにはログインが必要です！';
+
+  @override
+  String userFavoritesPrivate(String user) {
+    return '$user はお気に入りを非公開にしています';
+  }
+
+  @override
+  String get userSectionFavorites => 'お気に入り';
+
+  @override
+  String get settingsClipboardLinkDetection => 'クリップボードのリンク検出';
+
+  @override
+  String get settingsClipboardLinkDetectionOn =>
+      'アプリ復帰時にクリップボードの e621 リンクを検出して開くか提案する';
+
+  @override
+  String get settingsClipboardLinkDetectionOff => 'クリップボードのリンク検出は無効です';
+
+  @override
+  String clipboardLinkDetected(String link) {
+    return 'リンクを検出：$link';
+  }
+
+  @override
+  String blockSinglePost(String entry) {
+    return 'この作品のみブロック（$entry）';
+  }
+
+  @override
+  String blockSelectedPostsConfirm(int count) {
+    return '選択した $count 件の作品をブロックしますか？';
+  }
+
+  @override
+  String blockedPostsCount(int count) {
+    return '$count 件の作品をブロックしました';
+  }
+
+  @override
+  String get blockSelectedPostsFailed => '選択した作品のブロックに失敗しました';
+
+  @override
+  String get artistTagBlockTitle => 'タグでアーティストを自動ブロック';
+
+  @override
+  String get artistTagBlockEnableTitle => '作品タグによるアーティスト自動ブロックを有効化';
+
+  @override
+  String get artistTagBlockEnableSubtitle =>
+      '指定したいずれかのタグを含む作品を投稿したアーティストの全作品を自動ブロック';
+
+  @override
+  String get artistTagBlockTriggersTitle => 'トリガータグ一覧';
+
+  @override
+  String get artistTagBlockTriggersSubtitle => '例: ai_generated、ai_assisted';
+
+  @override
+  String get artistTagBlockAddLabel => 'トリガータグを追加';
+
+  @override
+  String get artistTagBlockAddHint => 'タグを入力（例: ai_generated）';
+
+  @override
+  String artistTagBlockArtistsHeader(int count) {
+    return '自動ブロックしたアーティスト（$count）';
+  }
+
+  @override
+  String get cleanupInvalidFavoritesTitle => '無効なお気に入りを一括整理';
+
+  @override
+  String get cleanupInvalidFavoritesSubtitle => '削除済みまたは無効なお気に入りを検索して削除';
+
+  @override
+  String get cleanupScanFailed => 'スキャンに失敗しました';
+
+  @override
+  String get cleanupScanningTitle => 'お気に入りをスキャン中';
+
+  @override
+  String cleanupScanProgress(int pages, int found) {
+    return '$pages ページをスキャン、無効な作品 $found 件を発見…';
+  }
+
+  @override
+  String get cleanupDoneTitle => 'スキャン完了';
+
+  @override
+  String get cleanupNoneFound => '削除済みまたは無効なお気に入りは見つかりませんでした。';
+
+  @override
+  String get cleanupConfirmTitle => '無効なお気に入りを発見';
+
+  @override
+  String cleanupConfirmBody(int count) {
+    return '削除済みまたは無効なお気に入りが $count 件見つかりました。まとめて解除しますか？';
+  }
+
+  @override
+  String cleanupActionButton(int count) {
+    return '削除（$count）';
+  }
+
+  @override
+  String cleanupRemovedSnack(int count) {
+    return '無効なお気に入り $count 件を削除しました';
+  }
+
+  @override
+  String cleanupDeletedNote(int count) {
+    return 'うち $count 件は削除済みのため、再びお気に入りにできません。';
+  }
+
+  @override
+  String cleanupScanPartial(int pages) {
+    return '直近 $pages ページのみ確認しました。';
+  }
+
+  @override
+  String get settingsEyeCareCountdown => '目の休憩カウントダウン';
+
+  @override
+  String get settingsEyeCareCountdownSubtitle => '次の目の休憩リマインダーまでの残り時間を表示';
+
+  @override
+  String get settingsEyeCareInterval => 'リマインダー間隔';
+
+  @override
+  String settingsEyeCareIntervalValue(int minutes) {
+    return '$minutes 分ごと';
+  }
+
+  @override
+  String get eyeCareCardTitle => '目を休めましょう';
+
+  @override
+  String eyeCareCardBody(int minutes) {
+    return '$minutes 分間使い続けています。20 秒ほど遠くを見て、ゆっくりまばたきしましょう。';
+  }
+
+  @override
+  String get eyeCareCardSnooze => '5 分後に再通知';
+
+  @override
+  String get eyeCareCardDone => 'わかりました';
+
+  @override
+  String get postNoteTitle => '作品メモ';
+
+  @override
+  String get postNoteHint => '理由や確認中のバグ、メモなどを記録……';
+
+  @override
+  String get postNoteSave => 'メモを保存';
+
+  @override
+  String get postNoteDelete => 'メモを削除';
+
+  @override
+  String get postNoteSaved => 'メモを保存しました';
+
+  @override
+  String get postNoteDeleted => 'メモを削除しました';
+
+  @override
+  String get collectionsTitle => 'コレクション';
+
+  @override
+  String get collectionsSubtitle => '作品をローカルグループに整理';
+
+  @override
+  String get collectionsCreate => '新しいコレクション';
+
+  @override
+  String get collectionsRename => 'コレクション名を変更';
+
+  @override
+  String get collectionsDelete => 'コレクションを削除';
+
+  @override
+  String collectionsDeleteConfirm(String name) {
+    return 'コレクション「$name」を削除しますか？サイト上のお気に入りは残ります。';
+  }
+
+  @override
+  String get collectionsNameHint => '例：バグ確認 / お気に入り';
+
+  @override
+  String get collectionsEmpty => 'コレクションはまだありません';
+
+  @override
+  String collectionsCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String get collectionsAddTo => 'コレクションに追加';
+
+  @override
+  String get collectionsUpdated => 'コレクションを更新しました';
+
+  @override
+  String get collectionsRemoveFrom => 'このコレクションから削除';
+
+  @override
+  String get collectionsEmptyPosts => 'このコレクションは空です';
+
+  @override
+  String get settingsSearchTooltip => '設定を検索';
+
+  @override
+  String get settingsSearchHint => '設定を検索……';
+
+  @override
+  String get settingsSearchEmpty => '一致する設定はありません';
+
+  @override
+  String get settingsRecommendationMode => 'おすすめ方式';
+
+  @override
+  String get recommendationModeFocused => '重視好み';
+
+  @override
+  String get recommendationModeFocusedDesc =>
+      '約 70% は好みの題材とフォロー中のアーティスト（同作者は1ページ最大4枚）';
+
+  @override
+  String get recommendationModeBalanced => 'バランス';
+
+  @override
+  String get recommendationModeBalancedDesc =>
+      '約 50% は自分の好み + 50% は新しい発見（同作者は1ページ最大2枚）';
+
+  @override
+  String get recommendationModeExplore => '探索';
+
+  @override
+  String get recommendationModeExploreDesc =>
+      '約 70% はフォロー外の新しいアーティスト（同作者は1ページ最大1枚）';
+
+  @override
+  String get settingsRecommendationFilterSeen => '閲覧済みの作品を隠す';
+
+  @override
+  String get settingsRecommendationFilterSeenOn => 'ローカル閲覧履歴にある作品を隠します';
+
+  @override
+  String get settingsRecommendationFilterSeenOff => '閲覧済みの作品が再度表示されることがあります';
+
+  @override
+  String get translationTempSwitchTitle => '翻訳エンジンを一時切替';
+
+  @override
+  String get translationTempSwitchHint => 'このセッションのみ有効で、グローバル設定は変更しません';
+
+  @override
+  String get translationDefaultBadge => 'デフォルト';
+
+  @override
+  String get translationTempActive => '一時';
+
+  @override
+  String get translationRestoreDefault => 'デフォルトに戻す';
+
+  @override
+  String get diagTitle => '診断情報';
+
+  @override
+  String get diagCopyAll => '診断情報をすべてコピー';
+
+  @override
+  String get diagSectionApp => 'アプリ情報';
+
+  @override
+  String get diagSectionSystem => 'システムとランタイム';
+
+  @override
+  String get diagSectionDisplay => '画面と表示';
+
+  @override
+  String get diagSectionPreferences => '主要設定';
+
+  @override
+  String get diagAppName => 'アプリ名';
+
+  @override
+  String get diagVersion => 'バージョン';
+
+  @override
+  String get diagPackageName => 'パッケージ名';
+
+  @override
+  String get diagBuildMode => 'ビルドモード';
+
+  @override
+  String get diagInstallSource => 'インストール元';
+
+  @override
+  String get diagDeveloper => '開発者';
+
+  @override
+  String get diagOS => 'オペレーティングシステム';
+
+  @override
+  String get diagOSVersion => 'システムバージョン';
+
+  @override
+  String get diagLocale => 'システムの地域設定';
+
+  @override
+  String get diagProcessors => 'CPU コア数';
+
+  @override
+  String get diagDartVersion => 'Dart ランタイム';
+
+  @override
+  String get diagScreenSize => '論理解像度';
+
+  @override
+  String get diagPixelRatio => 'ピクセル密度';
+
+  @override
+  String get diagTextScale => 'テキストスケール';
+
+  @override
+  String get diagBrightness => 'システムの明るさモード';
+
+  @override
+  String get diagPrivacyNote => 'この報告にはアカウントトークン、PIN ハッシュ、翻訳 API キーは含まれません。';
+
+  @override
+  String get translationServiceEdge => 'Microsoft Edge（無料・キー不要）';
+
+  @override
+  String get translationDisclaimerTitle => '翻訳機能に関する注意';
+
+  @override
+  String get translationDisclaimerBody =>
+      '有効にすると、現在のページのテキストが選択したサードパーティ翻訳サービスへ送信されます。機械翻訳は参考程度のもので、誤りを含む可能性があります。機密性の高い個人情報の翻訳は避けてください。';
+
+  @override
+  String get translationDisclaimerDontShowAgain => '次回から表示しない';
+
+  @override
+  String get translationDisclaimerAccept => '有効にする';
+
+  @override
+  String get topicCreateTitle => '新しいトピック';
+
+  @override
+  String get topicCreateFieldTitle => 'タイトル';
+
+  @override
+  String get topicCreateFieldCategory => 'カテゴリ';
+
+  @override
+  String get topicCreateFieldBody => '本文';
+
+  @override
+  String get topicCreateTitleRequired => 'タイトルを入力してください';
+
+  @override
+  String get topicCreateBodyRequired => '本文を入力してください';
+
+  @override
+  String get topicCreateSuccess => 'トピックを作成しました';
+
+  @override
+  String get topicCreateFailed => 'トピックの作成に失敗しました';
+
+  @override
+  String get showMore => 'もっと表示';
+
+  @override
+  String get showLess => '閉じる';
+
+  @override
+  String get edited => '（編集済み）';
+
+  @override
+  String userUploadsOf(String user) {
+    return '$user のアップロード';
+  }
+
+  @override
+  String get translationEndpointInsecureTitle => '平文のHTTPエンドポイント';
+
+  @override
+  String get translationEndpointInsecureBody =>
+      'このエンドポイントは https でも、この端末上でもありません。API キーも翻訳するテキストも、暗号化されずにネットワークを流れます。';
+
+  @override
+  String get voteUp => 'いいね';
+
+  @override
+  String get voteDown => '低評価';
+
+  @override
+  String get actionBackspace => 'バックスペース';
+
+  @override
+  String onboardingDots(int page, int count) {
+    return '$page/$count ページ';
+  }
+
+  @override
+  String get settingsNotificationsDenied => '通知が無効です';
+
+  @override
+  String get settingsNotificationsDeniedSubtitle =>
+      'フォローの通知が拒否されたため、システム設定で許可されるまで通知されません。';
+
+  @override
+  String get settingsOpenSystemSettings => 'システム設定を開く';
+
+  @override
+  String get machineTranslatedLanguage => '機械翻訳';
+
+  @override
+  String get settingsIncognitoKeyboardStrict => '旧キーボード向けの厳格モード';
+
+  @override
+  String get settingsIncognitoKeyboardStrictHint =>
+      '単一行の入力欄でパスワード用キーボードを強制します。古いキーボードはシークレット設定を無視することがあります';
+
+  @override
+  String get navUpload => 'アップロード';
+
+  @override
+  String get uploadPageTitle => '投稿をアップロード';
+
+  @override
+  String get uploadSignInRequired => '投稿をアップロードするには API キー付きのアカウントでログインしてください';
+
+  @override
+  String get uploadSelectFile => '画像または動画を選択';
+
+  @override
+  String get uploadClearFile => 'ファイルを削除';
+
+  @override
+  String get uploadRatingSafe => '安全 (s)';
+
+  @override
+  String get uploadRatingQuestionable => '疑わしい (q)';
+
+  @override
+  String get uploadRatingExplicit => '露骨 (e)';
+
+  @override
+  String get uploadTagsLabel => 'タグ（スペース区切り）';
+
+  @override
+  String get uploadSourcesLabel => '出典（1行に1つ）';
+
+  @override
+  String get uploadParentIdLabel => '親投稿ID（任意）';
+
+  @override
+  String get uploadDescriptionLabel => '説明（任意）';
+
+  @override
+  String get uploadAsPending => '承認待ちとして送信';
+
+  @override
+  String get uploadCancelAction => 'アップロードをキャンセル';
+
+  @override
+  String get uploadSubmitAction => 'アップロード';
+
+  @override
+  String get uploadCanceled => 'アップロードをキャンセルしました';
+
+  @override
+  String get uploadErrorNoFile => 'ファイルが選択されていません';
+
+  @override
+  String get uploadErrorFileMissing => '選択されたファイルは存在しません';
+
+  @override
+  String get uploadErrorFileEmpty => '選択されたファイルは空です';
+
+  @override
+  String get uploadErrorFileTooLarge => '選択されたファイルがサイズ上限を超えています';
+
+  @override
+  String uploadErrorBadExtension(String extension) {
+    return 'サポートされていないファイル拡張子: .$extension';
+  }
+
+  @override
+  String get uploadErrorNoTags => '少なくとも1つのタグが必要です';
+
+  @override
+  String uploadErrorBadRating(String rating) {
+    return '無効なレーティング: $rating';
+  }
+
+  @override
+  String get uploadErrorBadParentId => '親投稿IDは正の整数である必要があります';
+
+  @override
+  String get uploadProcessing =>
+      'アップロードを送信しました。サーバー側で処理が続きます。アップロードページで状態を確認できます。';
+
+  @override
+  String get taskUnhideAction => '非表示を解除（ギャラリーへ書き出す）';
+
+  @override
+  String get taskUnhideExported => '非表示を解除してギャラリーに書き出しました';
+
+  @override
+  String get taskUnhideMissing => 'ローカルのキャッシュファイルが見つかりません';
+
+  @override
+  String get taskUnhideFailed => '書き出しに失敗しました。再試行してください';
+
+  @override
+  String get taskSelectAction => '選択';
+
+  @override
+  String get settingsHideDownloads => 'ダウンロードをギャラリーに表示しない';
+
+  @override
+  String get settingsHideDownloadsOn => 'ダウンロードはアプリのプライベート領域に保存されます';
+
+  @override
+  String get settingsHideDownloadsOff => 'ダウンロードはシステムのギャラリーに書き出されます';
+
+  @override
+  String get taskDeleteCacheTitle => 'ダウンロードを削除';
+
+  @override
+  String get taskDeleteLocalFile => 'ローカルファイルも削除';
+
+  @override
+  String get taskUnhideExport => '非表示解除（ギャラリーへ書き出し）';
+
+  @override
+  String get taskUnhideExported => '非表示を解除してギャラリーへ書き出しました';
+
+  @override
+  String get taskUnhideMissing => 'ローカルキャッシュが見つかりません';
+
+  @override
+  String get taskUnhideFailed => '書き出しに失敗しました。再試行してください';
+
+  @override
+  String get taskSelectAction => '選択';
+
+  @override
+  String get followCategoryAll => 'すべて';
+
+  @override
+  String get followCategoryPool => 'プール';
+
+  @override
+  String get followCategorySingle => '作者 / 単体';
+
+  @override
+  String get followCategoryQuery => 'タグ検索';
+
+  @override
+  String get downloadNotificationChannel => 'ダウンロード';
+
+  @override
+  String get downloadNotificationCompleted => '完了';
+
+  @override
+  String get downloadNotificationFailed => 'ダウンロード失敗';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '全画面動画でスワイプ切替を無効化';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => '誤って別の投稿へ切り替わるのを防止します';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '左右スワイプで投稿を切り替えます';
+
+  @override
+  String get videoLockTooltip => '動画操作をロック';
+
+  @override
+  String get videoUnlockTooltip => '動画操作のロックを解除';
 }

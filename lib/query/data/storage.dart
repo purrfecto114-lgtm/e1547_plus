@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:e1547/query/query.dart';
@@ -9,6 +10,10 @@ import 'package:flutter/foundation.dart';
 // ignore: always_use_package_imports
 import 'storage.drift.dart';
 
+// Eviction sorts the whole table by createdAt and expiry sweeps range-
+// filter expiresAt, so both columns carry an index.
+@TableIndex(name: 'query_storage_created_at', columns: {#createdAt})
+@TableIndex(name: 'query_storage_expires_at', columns: {#expiresAt})
 class QueryStorageTable extends Table {
   TextColumn get key => text()();
   TextColumn get data => text()();
@@ -132,7 +137,9 @@ class DriftQueryStorage extends StorageInterface {
     _estimatedEntries ??= await repository.count();
     if (_estimatedEntries! <= maxEntries) return;
     await repository.removeExpired(DateTime.now());
-    await repository.trim(maxAmount: maxEntries);
+    // Trimming goes below the cap on purpose: a store that just barely
+    // fits would re-trigger the full-table sort on every later write.
+    await repository.trim(maxAmount: (maxEntries * 0.9).floor());
     _estimatedEntries = await repository.count();
   }
 
@@ -172,9 +179,13 @@ class DriftQueryStorage extends StorageInterface {
     await _writes;
     final entry = await repository.get(key);
     if (entry == null) return null;
+    // A saved page of posts carries hundreds of kilobytes of json;
+    // decoding it is parser work, and the ui isolate does not owe it
+    // a frame.
+    final data = await Isolate.run(() => jsonDecode(entry.data));
     return StoredQuery(
       key: entry.key,
-      data: jsonDecode(entry.data),
+      data: data,
       createdAt: entry.createdAt,
       storageDuration: entry.duration == null
           ? null
@@ -253,4 +264,25 @@ Future<void> removeIdentityQueries({
         unencoded[1] == identity,
   );
   await QueryStorageRepository(database: database).removeIdentity(identity);
+}
+
+/// Marks every cached query of [identity] stale instead of deleting it.
+///
+/// An account switch cancels the switched-away identity's in-flight
+/// requests, and a cancellation that unwinds as an error latches onto
+/// the query's state; the reader switching back sees the failure
+/// instead of the data. Invalidating keeps the stored pages — an
+/// offline reader still gets them — while the error clears and the
+/// next mount refetches.
+Future<void> invalidateIdentityQueries({
+  required CachedQuery cache,
+  required int identity,
+}) {
+  return cache.invalidateCache(
+    filterFn: (unencoded, _) =>
+        unencoded is List &&
+        unencoded.length >= 2 &&
+        unencoded[0] == identityKeyTag &&
+        unencoded[1] == identity,
+  );
 }

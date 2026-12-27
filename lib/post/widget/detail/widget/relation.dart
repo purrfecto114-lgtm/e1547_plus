@@ -4,6 +4,7 @@ import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
@@ -38,18 +39,17 @@ class PostRelationPreview extends StatelessWidget {
             post != null && filter != null && !filter.filter(post);
         final VoidCallback open =
             onTap ?? () => pushPostLoadingPage(context, id);
-        if (post != null && !denied) {
+        // A denylisted relation vanishes instead of wearing a block icon,
+        // the same verdict the search lists already render: nothing.
+        if (denied) return const SizedBox.shrink();
+        if (post != null) {
           return PostRowTile(post: post, size: size, onTap: open);
         }
         return RelationPreviewCard(
           size: size,
           onTap: open,
           child: RelationPreviewIcon(
-            icon: denied
-                ? Icons.block
-                : state.error != null
-                ? Icons.warning_amber_outlined
-                : null,
+            icon: state.error != null ? Icons.warning_amber_outlined : null,
           ),
         );
       },
@@ -202,7 +202,8 @@ class PostThumbnail extends StatelessWidget {
     if (context.read<FilterController<Post>?>() != null) return thumbnail;
     final Client client = context.watch<Client>();
     return FilterControllerProvider<PostFilter, Post>(
-      create: (_) => PostFilter(client),
+      create: (context) =>
+          PostFilter(client, settings: context.read<Settings>()),
       keys: (_) => [client],
       child: thumbnail,
     );
@@ -248,7 +249,7 @@ class PostRowSection extends StatelessWidget {
             onPressed: onAll,
             iconAlignment: IconAlignment.end,
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('See all'),
+            label: Text(AppLocalizations.of(context).menuSeeAll),
           ),
         ],
       ),

@@ -85,7 +85,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.storage_outlined));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('128 MB').last);
+    await tester.tap(find.text('128 MiB').last);
     await tester.pumpAndSettle();
 
     expect(settings.cacheSize.value, CacheSize.small);

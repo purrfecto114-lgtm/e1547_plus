@@ -56,7 +56,7 @@ Future<void> loadingNotification<T>({
               ).textTheme.titleMedium)
           ?.color;
 
-  messenger.showSnackBar(
+  final loadingSnackbar = messenger.showSnackBar(
     SnackBar(
       content: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -95,7 +95,11 @@ Future<void> loadingNotification<T>({
     status = LoadingNotificationStatus.done;
   }
 
-  messenger.hideCurrentSnackBar();
+  // The task's own snackbar closes through its controller: the
+  // current snackbar at this point is whatever appeared while the
+  // items were processed — a second task's progress, a verdict toast —
+  // and hide-current killed that one and left this task's running.
+  loadingSnackbar.close();
   messenger.showSnackBar(
     SnackBar(
       content: Row(
@@ -143,11 +147,15 @@ class LoadingNotification extends StatelessWidget {
             tween: Tween<double>(begin: 0, end: value.toDouble()),
             duration: animationDuration ?? defaultAnimationDuration,
             builder: (context, value, child) {
-              double? indicator = 1 / max;
-              if (indicator < 0) {
+              // An empty item set divides by zero: the fraction is
+              // infinite and the multiplication answers NaN, which the
+              // indicator asserts away in debug and renders as garbage
+              // in release. No items — no fraction at all.
+              double? indicator = max > 0 ? 1 / max : null;
+              if (indicator != null && indicator < 0) {
                 indicator = 1;
               }
-              indicator = indicator * value;
+              indicator = indicator == null ? null : indicator * value;
               if (indicator == 0) {
                 indicator = null;
               }

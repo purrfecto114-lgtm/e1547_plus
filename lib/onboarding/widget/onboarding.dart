@@ -5,21 +5,48 @@ import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  VoidCallback? _stepBack;
+
+  @override
   Widget build(BuildContext context) {
-    // Needs its own navigator for overlay widgets.
-    return Navigator(
-      onGenerateRoute: (_) =>
-          MaterialPageRoute(builder: (context) => const _OnboardingPager()),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        // Onboarding is the app's whole world until its last step says
+        // otherwise: a back walks a step backwards instead of
+        // finishing the activity behind the onboarding's only route.
+        // On the first step there is nothing before it, and the back
+        // stays on the gate everything must pass. The scope answers
+        // for the app's root route, because the system back never
+        // reaches the pager's own nested navigator.
+        _stepBack?.call();
+      },
+      child: Navigator(
+        // Needs its own navigator for overlay widgets.
+        onGenerateRoute: (_) => MaterialPageRoute(
+          builder: (context) =>
+              _OnboardingPager(onBackRegistered: (back) => _stepBack = back),
+        ),
+      ),
     );
   }
 }
 
 class _OnboardingPager extends StatefulWidget {
-  const _OnboardingPager();
+  const _OnboardingPager({required this.onBackRegistered});
+
+  /// Hands the scope above the nested navigator the pager's own back,
+  /// which the scope cannot reach on its own.
+  final ValueChanged<VoidCallback?> onBackRegistered;
 
   @override
   State<_OnboardingPager> createState() => _OnboardingPagerState();
@@ -29,6 +56,12 @@ class _OnboardingPagerState extends State<_OnboardingPager> {
   final PageController controller = PageController();
   int page = 0;
   static const int pages = 5;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onBackRegistered(back);
+  }
 
   /// The age confirmation page. It opens the pager: on an adults-only
   /// site nothing, not even the language picker, may come before it,
@@ -58,6 +91,7 @@ class _OnboardingPagerState extends State<_OnboardingPager> {
 
   @override
   void dispose() {
+    widget.onBackRegistered(null);
     controller.dispose();
     super.dispose();
   }
@@ -147,20 +181,26 @@ class _PageDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(
-        count,
-        (index) => AnimatedContainer(
-          duration: defaultAnimationDuration,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          height: 8,
-          width: 8,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: index == active
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).dividerColor,
+    return Semantics(
+      // The dots are pictures of progress: the reader hears the page
+      // they sit on, not eight unlabeled circles.
+      label: AppLocalizations.of(context).onboardingDots(active + 1, count),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(
+          count,
+          (index) => AnimatedContainer(
+            duration: defaultAnimationDuration,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            height: 8,
+            width: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: index == active
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).dividerColor,
+            ),
           ),
         ),
       ),

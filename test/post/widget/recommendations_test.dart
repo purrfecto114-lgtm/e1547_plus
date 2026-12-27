@@ -138,7 +138,7 @@ void main() {
           .map((e) => e.query['tags']),
       // Unlike upstream, this fork's detail loader also refetches the
       // shown post with hidden ones included (byIds hidden: true).
-      contains('id:42,43,44'),
+      contains('id:42,43,44 status:any'),
     );
 
     await tester.fling(find.byType(PostDetail), const Offset(600, 0), 2000);

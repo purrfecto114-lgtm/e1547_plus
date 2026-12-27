@@ -4,6 +4,7 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/identity/identity.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -38,6 +39,7 @@ void main() {
   late Client client;
   late ValueNotifier<Traits> traits;
   late AppDatabase sqlite;
+  late Settings settings;
 
   setUpAll(() async {
     await initializeTestApp();
@@ -48,6 +50,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    settings = Settings(await SharedPreferences.getInstance());
     traits = ValueNotifier(
       const Traits(
         id: 1,
@@ -87,6 +90,7 @@ void main() {
         MultiProvider(
           providers: [
             Provider<Client>.value(value: client),
+            Provider<Settings>.value(value: settings),
             Provider<BaseCacheManager>.value(
               value: const NoImageCacheManager(),
             ),
@@ -120,6 +124,41 @@ void main() {
     expect(find.text('a'), findsOneWidget);
     expect(find.text('b'), findsOneWidget);
     expect(find.text('c'), findsOneWidget);
+  });
+
+  strictDisplayTest('the toolbar blocks AI content in one tap', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.byIcon(Icons.smart_toy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(
+      client.traits.value.denylist,
+      containsAll(['ai_generated', 'ai_assisted']),
+    );
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    // The tile shows the entry it added, ready to edit or delete.
+    expect(find.widgetWithText(DenylistTile, 'ai generated'), findsOneWidget);
+  });
+
+  strictDisplayTest('the toolbar leaves existing AI entries alone', (
+    tester,
+  ) async {
+    traits.value = traits.value.copyWith(denylist: ['ai_generated']);
+    await pumpPage(tester);
+
+    await tester.tap(find.byIcon(Icons.smart_toy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(client.traits.value.denylist, ['ai_generated', 'ai_assisted']);
+    // The second tap has nothing left to add.
+    await tester.tap(find.byIcon(Icons.smart_toy));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(client.traits.value.denylist, ['ai_generated', 'ai_assisted']);
   });
 
   strictDisplayTest('undoing a deleted entry keeps later deletions', (
@@ -203,5 +242,24 @@ void main() {
 
     expect(find.text('cat'), findsNothing);
     expect(find.text('No entries match the filter'), findsOneWidget);
+  });
+
+  strictDisplayTest('the master switch gates the denylist', (tester) async {
+    traits.value = traits.value.copyWith(denylist: ['gore']);
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    // The switch rides above the list, on by default.
+    expect(settings.denylistEnabled.value, isTrue);
+    final tile = find.byType(SwitchListTile);
+    expect(tile, findsOneWidget);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(settings.denylistEnabled.value, isFalse);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(settings.denylistEnabled.value, isTrue);
   });
 }

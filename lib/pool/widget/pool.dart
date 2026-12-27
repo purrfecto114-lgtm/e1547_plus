@@ -4,9 +4,11 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
 
 class PoolPage extends StatelessWidget {
@@ -20,7 +22,8 @@ class PoolPage extends StatelessWidget {
     final client = context.watch<Client>();
     final oldestFirst = orderByOldest ?? true;
     return FilterControllerProvider(
-      create: (_) => PostFilter(client),
+      create: (context) =>
+          PostFilter(client, settings: context.read<Settings>()),
       keys: (_) => [client],
       child: ChangeNotifierProvider(
         create: (_) => PostParamsController(
@@ -43,15 +46,49 @@ class PoolPage extends StatelessWidget {
                   child: AdaptiveScaffold(
                     appBar: PostSelectionAppBar(
                       child: DefaultAppBar(
-                        title: Text(tagToName(pool.name)),
+                        title: TranslatableText(tagToName(pool.name)),
                         actions: [
+                          ValueListenableBuilder(
+                            valueListenable: client.traits,
+                            builder: (context, traits, child) {
+                              final token = 'pool:${pool.id}';
+                              final blocked = traits.denylist.any(
+                                (e) => e.trim().toLowerCase() == token,
+                              );
+                              return IconButton(
+                                icon: Icon(
+                                  blocked ? Icons.block_flipped : Icons.block,
+                                ),
+                                tooltip: blocked
+                                    ? AppLocalizations.of(context).actionUnblock
+                                    : AppLocalizations.of(context).actionBlock,
+                                onPressed: () async {
+                                  final current = client.traits.value;
+                                  final nextDenylist = blocked
+                                      ? current.denylist
+                                            .where(
+                                              (e) =>
+                                                  e.trim().toLowerCase() !=
+                                                  token,
+                                            )
+                                            .toList()
+                                      : [...current.denylist, token];
+                                  await client.accounts.push(
+                                    traits: current.copyWith(
+                                      denylist: nextDenylist,
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
                           IconButton(
                             icon: const Icon(Icons.info_outline),
                             tooltip: AppLocalizations.of(context).info,
                             onPressed: () =>
                                 showPoolPrompt(context: context, pool: pool),
                           ),
-                          const ContextDrawerButton(),
+                          const PostsContextDrawerButton(),
                         ],
                       ),
                     ),
@@ -61,15 +98,29 @@ class PoolPage extends StatelessWidget {
                         const PoolReaderSwitch(),
                         const PoolOrderSwitch(),
                         const DrawerDenySwitch(),
+                        // The posts search's context drawer keeps a page
+                        // jump within reach because the footer's own
+                        // hides behind infinite scrolling; a pool's post
+                        // list pages the same way and needs the same
+                        // reach. This was lost when the pool page's
+                        // drawer was rebuilt without it.
+                        DrawerPageJumper(state: state, query: query),
                         DrawerTagCounter(
                           posts: state.data?.pages.expand((p) => p).toList(),
                           error: state.error,
                         ),
                       ],
                     ),
-                    body: LimitedWidthLayout(
-                      child: TileLayout(
-                        child: PostList(state: state, query: query),
+                    bottomNavigationBar: PoolChapterBar(
+                      pool: pool,
+                      orderByOldest: orderByOldest,
+                    ),
+                    body: PostFollowBadgeScope(
+                      show: false,
+                      child: LimitedWidthLayout(
+                        child: TileLayout(
+                          child: PostList(state: state, query: query),
+                        ),
                       ),
                     ),
                   ),
@@ -131,6 +182,76 @@ class PoolReaderSwitch extends StatelessWidget {
       onChanged: (value) {
         display.value = value ? PostDisplayType.comic : PostDisplayType.grid;
         Scaffold.of(context).closeEndDrawer();
+      },
+    );
+  }
+}
+
+class PoolChapterBar extends StatelessWidget {
+  const PoolChapterBar({super.key, required this.pool, this.orderByOldest});
+
+  final Pool pool;
+  final bool? orderByOldest;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasDescLinks = parsePoolDescriptionLinks(
+      pool.description,
+      currentPoolId: pool.id,
+    ).hasAny;
+    if (parsePoolChapter(pool.name) == null && !hasDescLinks) {
+      return const SizedBox.shrink();
+    }
+    final Client client = context.watch<Client>();
+    return QueryBuilder<QueryStatus<({Pool? previous, Pool? next})>>(
+      query: client.pools.useAdjacentChapters(pool: pool),
+      builder: (context, state) {
+        final data = state.data;
+        if (data == null || (data.previous == null && data.next == null)) {
+          return const SizedBox.shrink();
+        }
+        void openChapter(Pool target) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) =>
+                  PoolPage(pool: target, orderByOldest: orderByOldest),
+            ),
+          );
+        }
+
+        return SafeArea(
+          top: false,
+          child: Material(
+            elevation: 2,
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                children: [
+                  if (data.previous case final Pool prev)
+                    TextButton.icon(
+                      onPressed: () => openChapter(prev),
+                      icon: const Icon(Icons.chevron_left),
+                      label: Text(
+                        tagToName(prev.name),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  const Spacer(),
+                  if (data.next case final Pool next)
+                    FilledButton.tonalIcon(
+                      onPressed: () => openChapter(next),
+                      icon: Text(
+                        tagToName(next.name),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      label: const Icon(Icons.chevron_right),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
       },
     );
   }

@@ -6,7 +6,7 @@ double smallIconSize(BuildContext context) => 18;
 ///
 /// Used for content which only conveys secondary information, like
 /// dates, aliases or code block frames.
-const double dimmedOpacity = 0.35;
+const double dimmedOpacity = 0.62;
 
 /// The opacity of dimming for content which is still interactive.
 ///

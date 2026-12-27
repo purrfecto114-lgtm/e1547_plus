@@ -37,4 +37,20 @@ void main() {
 
     expect((await repository.getByTags('cat', identity))?.tags, 'Cat');
   });
+
+  test('matches tags exactly, not by fragment', () async {
+    await repository.add(const FollowRequest(tags: 'cat'), identity);
+    await repository.add(const FollowRequest(tags: 'cat_video'), identity);
+
+    expect((await repository.getByTags('cat', identity))?.tags, 'cat');
+  });
+
+  test('matches tags with regexp metacharacters as plain text', () async {
+    await repository.add(const FollowRequest(tags: 'a (b).c+d'), identity);
+
+    expect(
+      (await repository.getByTags('A (B).C+D', identity))?.tags,
+      'a (b).c+d',
+    );
+  });
 }

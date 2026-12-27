@@ -74,7 +74,120 @@ class Client with Disposable {
     tags: tags,
     traits: traits,
     identity: identity,
+    recommendationSeeds: _collectRecommendationSeeds,
+    recommendationViewedIds: _collectViewedPostIds,
+    recommendationMode: () => RecommendationMode.fromName(
+      storage.preferences.getString('recommendationMode'),
+    ),
+    recommendationFilterSeen: () =>
+        storage.preferences.getBool('recommendationFilterSeen') ?? true,
+    // The switches live in the settings' preference store, which this
+    // client already owns; reading the keys directly keeps the engine
+    // answerable without threading a Settings through the clients.
+    // Recommendations are always enabled by default on Home (no setting toggle).
+    recommendationsEnabled: () => true,
+    denylistEnabled: () =>
+        storage.preferences.getBool('denylistEnabled') ?? true,
   );
+
+  Future<Set<int>> _collectViewedPostIds() async {
+    final Set<int> viewed = {};
+    try {
+      // Best-effort: one recent page of post-view history. Older entries
+      // beyond the cap may reappear in recommendations.
+      // The link parameter takes plain text (the server layer wraps it in
+      // an escaped regex), so only categories and types may be used here;
+      // the post id is recovered by the plain regex below.
+      final List<History> recent = await histories.page(
+        limit: 500,
+        query: const HistoryParams(
+          categories: {HistoryCategory.items},
+          types: {HistoryType.posts},
+        ).toQuery(),
+      );
+      final RegExp pattern = RegExp(r'/posts/(\d+)');
+      for (final History entry in recent) {
+        final RegExpMatch? postMatch = pattern.firstMatch(entry.link);
+        if (postMatch != null) {
+          viewed.add(int.parse(postMatch.group(1)!));
+        }
+      }
+    } on Object {
+      // Ignore history read errors when filtering optional seen posts.
+    }
+    return viewed;
+  }
+
+  Future<List<RecommendationSeed>> _collectRecommendationSeeds() async {
+    final List<RecommendationSeed> seeds = [];
+
+    try {
+      // A heavy account follows thousands of artists: the profile they
+      // feed is a ranking hint, not a census, so the read caps itself
+      // and keeps the co-occurrence bookkeeping bounded with it.
+      final List<Follow> followed = await follows.all(limit: 500);
+      for (final Follow item in followed) {
+        final List<String> tokens = TagMap(
+          item.tags,
+        ).keys.where((t) => !t.contains(':') && !t.startsWith('-')).toList();
+        if (tokens.isEmpty) continue;
+        // Follow entries track artists: filing them under 'artist' feeds
+        // the engine's author weights instead of the generic tag pool.
+        seeds.add(
+          RecommendationSeed(
+            source: RecommendationSignalSource.followed,
+            tagsByCategory: {'artist': tokens},
+            interactedAt: item.updated,
+          ),
+        );
+      }
+    } on Object {
+      // Ignore database read errors when collecting optional local seeds.
+    }
+
+    try {
+      final List<History> recent = await histories.page(
+        limit: 120,
+        // The link parameter takes plain text (escaped into a literal
+        // regex by the server layer), so it must not carry regex syntax.
+        query: const HistoryParams(
+          categories: {HistoryCategory.items},
+          types: {HistoryType.posts},
+        ).toQuery(),
+      );
+      for (final History entry in recent) {
+        final RegExpMatch? postMatch = RegExp(
+          r'/posts/(\d+)',
+        ).firstMatch(entry.link);
+        final int? postId = postMatch == null
+            ? null
+            : int.parse(postMatch.group(1)!);
+        if (postId == null) continue;
+        final Post? cached = posts.postCache.get(postId);
+        if (cached == null) continue;
+        final RecommendationSignalSource source;
+        if ((cached.vote ?? 0) > 0) {
+          source = RecommendationSignalSource.liked;
+        } else if (cached.isFavorited) {
+          source = RecommendationSignalSource.favorited;
+        } else {
+          source = RecommendationSignalSource.history;
+        }
+        seeds.add(
+          RecommendationSeed(
+            source: source,
+            postId: cached.id,
+            tagsByCategory: cached.tags,
+            interactedAt: entry.visitedAt,
+          ),
+        );
+      }
+    } on Object {
+      // Ignore history read errors when collecting optional local seeds.
+    }
+
+    return seeds;
+  }
 
   late final TagClient tags = TagClient(dio: dio);
   late final WikiClient wikis = WikiClient(dio: dio);

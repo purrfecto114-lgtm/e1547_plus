@@ -60,7 +60,7 @@ class AppDatabase extends $AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,26 @@ class AppDatabase extends $AppDatabase {
       });
     },
     onUpgrade: (m, from, to) async {
+      if (from < 12) {
+        // The placeholder runes the engines mangle (issue #59: the
+        // closing rune answers as the opening one, a pair answers
+        // displaced from its content) left cached translations with
+        // empty container pairs — the bare frame, its text outside —
+        // and with stray private-use runes the older restores kept.
+        // A cached row bypasses the restore on every read, so the
+        // only way a reader stops seeing one is a re-translation,
+        // which starts by forgetting the row.
+        await customStatement('''
+              DELETE FROM translations_table
+              WHERE translation LIKE '%' || char(57344) || '%'
+                 OR translation LIKE '%' || char(57345) || '%'
+                 OR replace(translation, ' ', '') LIKE '%[quote][/quote]%'
+                 OR replace(translation, ' ', '') LIKE '%[spoiler][/spoiler]%'
+                 OR replace(translation, ' ', '') LIKE '%[spoilers][/spoilers]%'
+                 OR replace(translation, ' ', '') LIKE '%[section][/section]%'
+                 OR replace(translation, ' ', '') LIKE '%[code][/code]%';
+              ''');
+      }
       if (from < 4) {
         await customStatement('''
               DELETE FROM identities_table
@@ -143,6 +163,34 @@ class AppDatabase extends $AppDatabase {
         await customStatement(
           'CREATE UNIQUE INDEX IF NOT EXISTS tag_dictionary_lookup '
           'ON tag_dictionary_table (language, tag)',
+        );
+      }
+      if (from < 13) {
+        // The hot query paths — query-storage eviction and expiry,
+        // task queueing, deduplication and claiming, follow lookups —
+        // sort or range-filter their tables, so indexes keep them from
+        // scanning on every write. Written by hand instead of m.create,
+        // because the generated index objects are only available after
+        // the next build run.
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS query_storage_created_at '
+          'ON query_storage_table (created_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS query_storage_expires_at '
+          'ON query_storage_table (expires_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS tasks_post_action_status '
+          'ON tasks_table (post_id, action, status)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS tasks_status_created_at '
+          'ON tasks_table (status, created_at)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS follows_tags '
+          'ON follows_table (tags)',
         );
       }
     },

@@ -5,6 +5,7 @@ import 'package:e1547/markup/markup.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
 
@@ -45,7 +46,14 @@ class CommentTile extends StatelessWidget {
                       CommentHeader(comment: comment),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [Expanded(child: DText(comment.body))],
+                        children: [
+                          Expanded(
+                            child: DText(
+                              comment.body,
+                              translationCategory: TranslationCategory.comment,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -166,7 +174,18 @@ class CommentVotes extends StatelessWidget {
                     }
                     return !isLiked;
                   }
-                : null,
+                : (isLiked) async {
+                    // An anonymous reader's tap is not silence: the vote
+                    // needs an account, and the reader learns so with a
+                    // way to pick one instead of a button that does
+                    // nothing.
+                    guardWithLogin(
+                      context: context,
+                      callback: () {},
+                      error: l10n.loginRequiredVote,
+                    );
+                    return isLiked;
+                  },
             onDownvote: enabled
                 ? (isLiked) async {
                     final state = await mutate((
@@ -184,7 +203,14 @@ class CommentVotes extends StatelessWidget {
                     }
                     return !isLiked;
                   }
-                : null,
+                : (isLiked) async {
+                    guardWithLogin(
+                      context: context,
+                      callback: () {},
+                      error: l10n.loginRequiredVote,
+                    );
+                    return isLiked;
+                  },
           ),
         );
       },

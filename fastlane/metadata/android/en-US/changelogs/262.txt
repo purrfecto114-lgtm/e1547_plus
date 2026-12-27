@@ -1,0 +1,11 @@
+the stable release of the translation feature.
+
+added:
+- post and comment translation through eight engines, with per-page switches and a settings master switch
+- in-app updates on every platform but iOS
+- a media cache budget setting and a per-post block action
+
+fixed:
+- the bundled google engine retries on a fallback endpoint when rate limited
+- translations no longer show a stray index digit in front of quote blocks
+- pool pages offer a page jump again

@@ -11,7 +11,6 @@ class SettingsStorageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Settings settings = context.watch<Settings>();
     final l10n = AppLocalizations.of(context);
     return Column(
       // stretch keeps the section header pinned to the list edge instead
@@ -22,28 +21,7 @@ class SettingsStorageSection extends StatelessWidget {
           indent: SectionHeader.listTileIndent,
           title: l10n.sectionStorage,
         ),
-        ValueListenableBuilder<CacheSize>(
-          valueListenable: settings.cacheSize,
-          builder: (context, value, child) => ListTile(
-            title: Text(l10n.settingsCacheSize),
-            subtitle: Text(cacheSizeTitle(context, value)),
-            leading: const Icon(Icons.storage_outlined),
-            onTap: () => showPickerDialog<CacheSize>(
-              context: context,
-              title: l10n.settingsCacheSize,
-              selected: value,
-              note: l10n.cacheSizeNote,
-              options: [
-                for (final size in CacheSize.values)
-                  PickerOption(
-                    value: size,
-                    label: cacheSizeTitle(context, size),
-                  ),
-              ],
-              onSelected: (size) => settings.cacheSize.value = size,
-            ),
-          ),
-        ),
+        const SettingsCacheSizeTile(),
         const CacheClearTile(),
       ],
     );
@@ -117,7 +95,7 @@ class _CacheClearTileState extends State<CacheClearTile> {
       if (!mounted) return;
       setState(() => _usage = _readUsage());
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.cacheCleared(formatBytes(freed)))),
+        SnackBar(content: Text(l10n.cacheCleared(formatByteSize(freed)))),
       );
     }
   }
@@ -129,7 +107,9 @@ class _CacheClearTileState extends State<CacheClearTile> {
       future: _usage,
       builder: (context, snapshot) => ListTile(
         title: Text(l10n.settingsClearCache),
-        subtitle: snapshot.hasData ? Text(formatBytes(snapshot.data!)) : null,
+        subtitle: snapshot.hasData
+            ? Text(formatByteSize(snapshot.data!))
+            : null,
         leading: const Icon(Icons.cleaning_services_outlined),
         onTap: _clear,
       ),
@@ -137,15 +117,33 @@ class _CacheClearTileState extends State<CacheClearTile> {
   }
 }
 
-/// Formats a byte count the way the storage tiles name their sizes.
-String formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  const units = ['KB', 'MB', 'GB', 'TB'];
-  var value = bytes / 1024;
-  var unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
+/// The cache size picker, shared between the storage section and the
+/// settings search index so both stay in step.
+class SettingsCacheSizeTile extends StatelessWidget {
+  const SettingsCacheSizeTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Settings settings = context.watch<Settings>();
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<CacheSize>(
+      valueListenable: settings.cacheSize,
+      builder: (context, value, child) => ListTile(
+        title: Text(l10n.settingsCacheSize),
+        subtitle: Text(cacheSizeTitle(context, value)),
+        leading: const Icon(Icons.storage_outlined),
+        onTap: () => showPickerDialog<CacheSize>(
+          context: context,
+          title: l10n.settingsCacheSize,
+          selected: value,
+          note: l10n.cacheSizeNote,
+          options: [
+            for (final size in CacheSize.values)
+              PickerOption(value: size, label: cacheSizeTitle(context, size)),
+          ],
+          onSelected: (size) => settings.cacheSize.value = size,
+        ),
+      ),
+    );
   }
-  return '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${units[unit]}';
 }

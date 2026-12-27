@@ -88,7 +88,7 @@ Future<FlutterLocalNotificationsPlugin> initializeNotifications({
       FlutterLocalNotificationsPlugin();
   await notifications.initialize(
     settings: const InitializationSettings(
-      android: AndroidInitializationSettings('splash'),
+      android: AndroidInitializationSettings('ic_notification'),
       iOS: DarwinInitializationSettings(
         requestSoundPermission: false,
         requestBadgePermission: false,

@@ -52,15 +52,21 @@ void main() {
   });
 
   late VideoService videos;
+  late Settings settings;
 
-  setUp(() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    settings = Settings(await SharedPreferences.getInstance());
     videos = VideoService();
   });
 
   tearDown(() => videos.dispose());
 
   Widget wrap(Widget child) => MultiProvider(
-    providers: [ChangeNotifierProvider<VideoService>.value(value: videos)],
+    providers: [
+      ChangeNotifierProvider<VideoService>.value(value: videos),
+      Provider<Settings>.value(value: settings),
+    ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -273,9 +279,12 @@ void main() {
       await tester.drag(find.byType(Slider), const Offset(100, 0));
       await tester.pump();
 
+      // The debounce holds captures back while the finger moves, and a
+      // drag never pauses long enough for one to fire: only the slider's
+      // own release seek lands.
       expect(platform.seeks, hasLength(1));
       expect(
-        platform.seeks.single,
+        platform.seeks.last,
         allOf(greaterThanOrEqualTo(step), lessThanOrEqualTo(duration)),
       );
       expect(tester.takeException(), isNull);
@@ -522,6 +531,98 @@ void main() {
 
       expect(find.byType(HexagonalLoadingIndicator), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+  });
+
+  group('VideoGestures', () {
+    testWidgets('center double tap toggles play and pause', (tester) async {
+      final platform = FakePlatformPlayer()
+        ..setDuration(duration)
+        ..open(Media('https://example.com/center.webm'));
+      final player = VideoPlayer(platformPlayer: platform);
+      await tester.pumpWidget(
+        wrap(
+          SizedBox.expand(
+            child: VideoGestures(
+              player: player,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      final Offset center = tester.getCenter(find.byType(VideoGestures));
+      await tester.tapAt(center);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(center);
+      await tester.pump();
+      expect(player.state.playing, isFalse);
+
+      await tester.tapAt(center);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(center);
+      await tester.pump();
+      expect(player.state.playing, isTrue);
+
+      // The double-tap recognizer holds a countdown timer past the last
+      // tap; the test ends only when it has run out.
+      await tester.pump(const Duration(milliseconds: 350));
+    });
+
+    testWidgets('long press temporarily boosts playback speed to 2x', (
+      tester,
+    ) async {
+      final platform = FakePlatformPlayer()
+        ..setDuration(duration)
+        ..open(Media('https://example.com/boost.webm'));
+      final player = VideoPlayer(platformPlayer: platform);
+      await tester.pumpWidget(
+        wrap(
+          SizedBox.expand(
+            child: VideoGestures(
+              player: player,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.byType(VideoGestures)),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(platform.rates.last, 2.0);
+      expect(find.text('2×'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump();
+      expect(platform.rates.last, 1.0);
+    });
+  });
+
+  group('VideoBar', () {
+    testWidgets('shows seekbar preview while scrubbing', (tester) async {
+      final platform = FakePlatformPlayer()
+        ..setDuration(duration)
+        ..setPosition(const Duration(seconds: 10));
+      final player = VideoPlayer(platformPlayer: platform);
+      await tester.pumpWidget(wrap(VideoBar(player: player)));
+
+      final Slider slider = tester.widget(find.byType(Slider));
+      slider.onChangeStart?.call(10000);
+      slider.onChanged?.call(30000);
+      await tester.pump();
+
+      expect(find.text('00:30'), findsWidgets);
+
+      // The debounce coalesces a drag into one seek+screenshot once the
+      // finger pauses for 260ms.
+      await tester.pump(const Duration(milliseconds: 260));
+      expect(platform.screenshotCalls, 1);
+      expect(platform.seeks, contains(const Duration(seconds: 30)));
+
+      slider.onChangeEnd?.call(30000);
+      await tester.pump();
+      expect(platform.seeks.last, const Duration(seconds: 30));
     });
   });
 }

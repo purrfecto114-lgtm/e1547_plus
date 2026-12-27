@@ -87,6 +87,11 @@ class LeafLinkParser extends LinkParser {
     Uri? uri = Uri.tryParse(link);
     if (uri == null) return null;
 
+    // In-app links only ever come from the app's own sites: a link
+    // whose host is set and not one of them belongs in the browser,
+    // not in the navigator — no matter how well its path matches.
+    if (uri.host.isNotEmpty && !isSiteHost(uri.host)) return null;
+
     String path = uri.path;
     if (path.length > 1 && path.endsWith('/')) {
       path = path.substring(0, path.length - 1);
@@ -373,4 +378,97 @@ class LinkDeduplicator {
   void release(Uri url) {
     _recent.removeWhere((entry) => entry.$1 == url.toString());
   }
+}
+
+final RegExp _httpUrlPattern = RegExp(r'https?://[^\s<>"{}|\\^`\[\]]+');
+final RegExp _explicitPostIdPattern = RegExp(
+  r'^(?:#|post:|id:)(\d+)$',
+  caseSensitive: false,
+);
+final RegExp _barePostIdPattern = RegExp(r'^\d{5,}$');
+
+/// Extracts the first supported e621/e926 URL from arbitrary [text], or null.
+String? extractSupportedLink(String? text) {
+  if (text == null || text.trim().isEmpty) return null;
+  const parser = E621LinkParser();
+  for (final match in _httpUrlPattern.allMatches(text)) {
+    var candidate = match.group(0)!;
+    while (candidate.isNotEmpty &&
+        const [
+          ')',
+          ']',
+          '.',
+          ',',
+          ';',
+          '!',
+          '?',
+        ].contains(candidate[candidate.length - 1])) {
+      candidate = candidate.substring(0, candidate.length - 1);
+    }
+    if (parser.parse(candidate) != null) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+class SmartSearchAction {
+  const SmartSearchAction._({this.link, this.postId, this.tags});
+
+  const SmartSearchAction.openLink(String link) : this._(link: link);
+  const SmartSearchAction.openPost(int postId) : this._(postId: postId);
+  const SmartSearchAction.searchTags(String tags) : this._(tags: tags);
+
+  final String? link;
+  final int? postId;
+  final String? tags;
+
+  bool get navigates => link != null || postId != null;
+}
+
+/// Classifies a user search input into direct entity navigation or tag search.
+SmartSearchAction classifySmartSearch(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return const SmartSearchAction.searchTags('');
+
+  final extractedUrl = extractSupportedLink(trimmed);
+  if (extractedUrl != null && extractedUrl == trimmed) {
+    final parsed = const E621LinkParser().parse(extractedUrl);
+    if (parsed != null) {
+      if (parsed.type == LinkType.post &&
+          parsed.id == null &&
+          parsed.query?['tags'] != null) {
+        return SmartSearchAction.searchTags(parsed.query!['tags']!);
+      }
+      return SmartSearchAction.openLink(extractedUrl);
+    }
+  }
+
+  final explicitMatch = _explicitPostIdPattern.firstMatch(trimmed);
+  if (explicitMatch != null) {
+    final id = int.tryParse(explicitMatch.group(1)!);
+    if (id != null && id > 0) return SmartSearchAction.openPost(id);
+  }
+
+  if (_barePostIdPattern.hasMatch(trimmed)) {
+    final id = int.tryParse(trimmed);
+    if (id != null && id > 0) return SmartSearchAction.openPost(id);
+  }
+
+  return SmartSearchAction.searchTags(trimmed);
+}
+
+/// Executes [classifySmartSearch] on [input]; returns true if navigated away.
+bool tryOpenSmartSearch(BuildContext context, String input) {
+  final action = classifySmartSearch(input);
+  if (action.link != null) {
+    return const E621LinkParser().open(context, action.link!);
+  }
+  if (action.postId != null) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => PostLoadingPage(action.postId!)),
+    );
+    return true;
+  }
+  return false;
 }

@@ -92,6 +92,28 @@ void main() {
       expect(sw.elapsedMilliseconds, lessThan(100));
     });
 
+    test('leaves question marks that end a word alone', () {
+      expect(redactor.redactUrl('why? a?'), 'why? a?');
+    });
+
+    test('scans long text without spaces in linear time', () {
+      final String text = 'a?' * 4000;
+      final Stopwatch watch = Stopwatch()..start();
+      expect(redactor.redactUrl(text), text);
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 200)));
+    });
+
+    test('leaves question marks that end a word alone', () {
+      expect(redactor.redactUrl('why? a?'), 'why? a?');
+    });
+
+    test('scans long text without spaces in linear time', () {
+      final String text = 'a?' * 4000;
+      final Stopwatch watch = Stopwatch()..start();
+      expect(redactor.redactUrl(text), text);
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 200)));
+    });
+
     test('scrubs the error message', () {
       final LogEntry result = redactor.apply(
         LogEntry(
@@ -126,6 +148,15 @@ void main() {
       expect(result.attributes['nothing'], isNull);
     });
 
+    test('replaces unknown objects with placeholder instead of toString', () {
+      final LogEntry result = redactor.apply(
+        entryWith({'identity': _FakeIdentityWithHeaders()}),
+      );
+      expect(result.attributes['identity'], '[redacted]');
+      expect('${result.attributes['identity']}', isNot(contains('secret-key')));
+      expect('${result.attributes['identity']}', isNot(contains('sess-token')));
+    });
+
     test('leaves strings that are not urls alone', () {
       final LogEntry result = redactor.apply(
         entryWith({'note': 'no url here'}),
@@ -133,4 +164,10 @@ void main() {
       expect(result.attributes['note'], 'no url here');
     });
   });
+}
+
+class _FakeIdentityWithHeaders {
+  @override
+  String toString() =>
+      'Identity(id: 1, headers: {Authorization: Basic secret-key, Cookie: sess-token})';
 }

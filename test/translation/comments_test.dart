@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/query/query.dart';
@@ -41,14 +42,19 @@ class _EchoService implements TranslationService {
   String get id => 'echo';
 
   @override
+  String get cacheKey => id;
+
+  @override
   int get maxTextsPerRequest => 20;
 
   @override
   int get maxCharactersPerRequest => 4000;
 
   @override
-  Future<TranslationResult> translate(TranslationRequest request) async =>
-      TranslationResult(
-        texts: [for (final text in request.texts) 'translated:$text'],
-      );
+  Future<TranslationResult> translate(
+    TranslationRequest request, {
+    CancelToken? cancelToken,
+  }) async => TranslationResult(
+    texts: [for (final text in request.texts) 'translated:$text'],
+  );
 }

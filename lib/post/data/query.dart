@@ -72,7 +72,7 @@ extension PostQuerying on PostClient {
         key: [...queryKey, 'page_of_ids', ids.join(',')],
         getNextArg: (state) => state == null || state.args.isEmpty ? 1 : null,
         config: pagedObjectIdConfig(),
-        queryFn: (_) => byIds(ids: ids).then(postCache.savePage),
+        queryFn: (_) => byIds(ids: ids, hidden: true).then(postCache.savePage),
       );
 
   InfiniteQuery<List<int>, Object> usePage({required QueryMap? query}) {
@@ -98,6 +98,9 @@ extension PostQuerying on PostClient {
         username != null &&
         tags['fav'] == username) {
       return useFavorites();
+    }
+    if (order == PostOrder.recommended.value) {
+      return useRecommended(query: normalized);
     }
 
     return _usePage(query: normalized);
@@ -131,6 +134,132 @@ extension PostQuerying on PostClient {
       config: pagedObjectIdConfig(),
       queryFn: (page) =>
           this.page(page: page, query: query).then(postCache.savePage),
+    );
+  }
+
+  InfiniteQuery<List<int>, Object> useRecommended({QueryMap? query}) {
+    // The collected profile must stay the same across a feed's pages:
+    // a page-two reshuffle would change the recall clause under the
+    // paginator. One collection per query, then — the cache lives out
+    // here, outside the per-page closure the queryFn is.
+    List<RecommendationSeed>? collected;
+    Set<int>? collectedViewed;
+    final RecommendationMode mode =
+        recommendationMode?.call() ?? RecommendationMode.balanced;
+    final bool filterSeen = recommendationFilterSeen?.call() ?? true;
+    return InfiniteQuery<List<int>, Object>(
+      cache: queryCache,
+      key: [...queryKey, 'recommended', query, mode.name, filterSeen],
+      getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
+      config: pagedObjectIdConfig(),
+      queryFn: (page) async {
+        final TagMap baseTags = TagMap(query?['tags']);
+        baseTags.remove('order');
+
+        bool denylistOn() => denylistEnabled?.call() ?? true;
+        List<String> denylist() =>
+            denylistOn() ? traits.value.denylist : const [];
+
+        if (recommendationsEnabled != null && !recommendationsEnabled!()) {
+          // The host can still disable the engine: the page falls back to
+          // rank over the user's own filters, the way a cold profile does.
+          baseTags['order'] = PostOrder.rank.value;
+          final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
+          return this
+              .page(page: page, query: fallback)
+              .then(postCache.savePage);
+        }
+
+        final List<RecommendationSeed> seeds = collected ??=
+            await recommendationSeeds?.call() ?? const [];
+        final Set<int> viewedIds = filterSeen
+            ? (collectedViewed ??=
+                  await recommendationViewedIds?.call() ?? const {})
+            : const {};
+        final LocalTagProfile profile = LocalRecommendationEngine.buildProfile(
+          seeds,
+          denylist: denylist(),
+          extraSeenPostIds: viewedIds,
+        );
+
+        if (profile.isColdStart) {
+          baseTags['order'] = PostOrder.rank.value;
+          final QueryMap fallback = {...?query, 'tags': baseTags.toString()};
+          return this
+              .page(page: page, query: fallback)
+              .then(postCache.savePage);
+        }
+
+        // Reserve tag slots for user-supplied filters and fill remaining
+        // slots up to e621's 40-tag cap with thematically driven seed tags.
+        final int budget = max(1, min(18, 38 - baseTags.length));
+        final List<String> seedTags = profile.topSeedTags(
+          limit: budget,
+          maxArtistTags: mode.maxArtistSeedTags,
+        );
+        final String orClause = seedTags.map((t) => '~$t').join(' ');
+        final String baseStr = baseTags.toString();
+        final String combined = [
+          if (baseStr.isNotEmpty) baseStr,
+          if (orClause.isNotEmpty) orClause,
+        ].join(' ');
+
+        // Personal and discovery pages are fetched in parallel — two
+        // sequential round trips would double the feed's first paint.
+        final TagMap discoveryTags = TagMap(baseStr);
+        discoveryTags['order'] = PostOrder.rank.value;
+        final bool wantsDiscovery = mode.discoveryLimit > 0;
+        final Future<List<Post>> personalFetch = this.page(
+          page: page,
+          query: {...?query, 'tags': combined},
+        );
+        final Future<List<Post>> discoveryFetch = wantsDiscovery
+            ? this
+                  .page(
+                    page: page,
+                    limit: mode.discoveryLimit,
+                    query: {...?query, 'tags': discoveryTags.toString()},
+                  )
+                  // Discovery blend is best-effort; keep personal
+                  // candidates when its request fails.
+                  .catchError((Object _) => const <Post>[])
+            : Future.value(const <Post>[]);
+        final List<List<Post>> fetched = await Future.wait([
+          personalFetch,
+          discoveryFetch,
+        ]);
+        final List<Post> personalCandidates = fetched[0];
+        final List<Post> discoveryCandidates = fetched[1];
+
+        final List<String> activeDenylist = denylist();
+        final List<Post> rankedPersonal =
+            LocalRecommendationEngine.rankCandidates(
+              personalCandidates,
+              profile: profile,
+              denylist: activeDenylist,
+              excludeSeen: filterSeen,
+              mode: mode,
+            );
+        final Set<int> blockedByDenylist = activeDenylist.isEmpty
+            ? const {}
+            : {
+                for (final p in discoveryCandidates)
+                  if (p.getDeniers(activeDenylist).isNotEmpty) p.id,
+              };
+        final List<Post> filteredDiscovery = [
+          for (final p in discoveryCandidates)
+            if (p.isDisplayable &&
+                !blockedByDenylist.contains(p.id) &&
+                (!filterSeen || !profile.seenPostIds.contains(p.id)))
+              p,
+        ];
+        final List<Post> blended = LocalRecommendationEngine.blendPools(
+          personal: rankedPersonal,
+          discovery: filteredDiscovery,
+          mode: mode,
+        );
+        return postCache.savePage(blended);
+      },
     );
   }
 
@@ -185,38 +314,54 @@ extension PostQuerying on PostClient {
     );
   }
 
-  InfiniteQuery<List<int>, Object> useByTags({required List<String> tags}) =>
-      InfiniteQuery<List<int>, Object>(
-        cache: queryCache,
-        key: [...queryKey, 'by_tags', tags],
-        getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
-        config: pagedObjectIdConfig(),
-        queryFn: (page) async {
-          final fetched = await byTags(
-            tags: tags,
-            page: page as int?,
-            // One page must span a whole tag chunk round: a shorter page
-            // would hand the merge below half a chunk's posts, and the
-            // chunk's other half would arrive on a later page with ids
-            // above the ones already shown.
-            limit: maxPageLimit,
+  InfiniteQuery<List<int>, Object> useByTags({required List<String> tags}) {
+    // The chunks the search splits the tags into: with more than 40
+    // tags, the client asks one chunk at a time, and one timeline page
+    // spans a whole chunk round — every chunk's own page of the same
+    // site page. A chunk with nothing left answers empty without
+    // ending the timeline, because another chunk may still have posts;
+    // only a round where every chunk is empty does.
+    final chunks = tags.isEmpty ? 1 : (tags.length / 40).ceil();
+    return InfiniteQuery<List<int>, Object>(
+      cache: queryCache,
+      key: [...queryKey, 'by_tags', tags],
+      // The site page runs to where the round's mixed page numbers
+      // still fit under the site's own cap.
+      getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage ~/ chunks),
+      config: pagedObjectIdConfig(),
+      queryFn: (page) async {
+        final site = page as int;
+        final fetched = <Post>[];
+        for (var chunk = 1; chunk <= chunks; chunk++) {
+          // byTags maps a mixed page number onto its own chunk round:
+          // site page s, chunk c. One timeline page asks every chunk
+          // of its own site page, so no chunk's empty page ends the
+          // timeline while another still has posts.
+          fetched.addAll(
+            await byTags(
+              tags: tags,
+              page: ((site - 1) * chunks) + chunk,
+              limit: maxPageLimit,
+            ),
           );
-          postCache.savePage(fetched);
-          // The search splits tags into chunks, and every chunk answers
-          // newest-first on its own. Gluing those answers together shows
-          // chunk-local orderings, which reads as "the newest sort is
-          // broken" on a timeline. Sorting the whole page by id — and
-          // dropping ids an earlier chunk already served — keeps the
-          // merged list globally newest-first.
-          final seen = servedByTagsIds(tags);
-          return [
-            for (final id in [
-              ...fetched.map((e) => e.id),
-            ]..sort((a, b) => b.compareTo(a)))
-              if (seen.add(id)) id,
-          ];
-        },
-      );
+        }
+        postCache.savePage(fetched);
+        // The search splits tags into chunks, and every chunk answers
+        // newest-first on its own. Gluing those answers together shows
+        // chunk-local orderings, which reads as "the newest sort is
+        // broken" on a timeline. Sorting the whole page by id — and
+        // dropping ids an earlier chunk already served — keeps the
+        // merged list globally newest-first.
+        final seen = servedByTagsIds(tags);
+        return [
+          for (final id in [
+            ...fetched.map((e) => e.id),
+          ]..sort((a, b) => b.compareTo(a)))
+            if (seen.add(id)) id,
+        ];
+      },
+    );
+  }
 
   /// The ids already served by the tag search at [tags], or null before
   /// its first page lands. Feeds the duplicate check of the next page.

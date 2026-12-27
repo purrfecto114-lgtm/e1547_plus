@@ -65,7 +65,23 @@ extension CommentQuerying on CommentClient {
       return commentCache.optimistic(
         id,
         (comment) => comment.withVote(upvote: upvote, replace: replace),
-        () => vote(id: id, upvote: upvote, replace: replace),
+        () async {
+          final int? score = await vote(
+            id: id,
+            upvote: upvote,
+            replace: replace,
+          );
+          // The server's total is authoritative: concurrent votes make
+          // the optimistic arithmetic drift, and the answer closes the
+          // gap. The vote value stays as computed, mirroring the post
+          // vote — the response's own echo would wrongly clear it.
+          if (score != null) {
+            commentCache.update(
+              id,
+              (comment) => comment.copyWith(score: score),
+            );
+          }
+        },
       );
     },
   );

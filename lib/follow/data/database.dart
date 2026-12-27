@@ -5,6 +5,9 @@ import 'package:e1547/follow/follow.dart';
 import 'package:e1547/identity/data/database.dart';
 import 'package:e1547/shared/shared.dart';
 
+// Follow lookups match a follow by its exact tags; the index keeps the
+// lookups from scanning the whole table.
+@TableIndex(name: 'follows_tags', columns: {#tags})
 @UseRowClass(Follow, generateInsertable: true)
 class FollowsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -49,27 +52,27 @@ class FollowRepository extends DatabaseAccessor<GeneratedDatabase>
   StreamFuture<Follow?> getByTags(String tags, int identity) =>
       (select(followsTable)
             ..where((tbl) => _identityQuery(tbl, identity))
-            ..where(
-              (tbl) => tbl.tags.regexp(
-                '^${RegExp.escape(tags)}\$',
-                caseSensitive: false,
-              ),
-            ))
+            // A case-insensitive full-string match: the old anchored
+            // regexp meant the same thing, but invoked the regexp engine
+            // once per row and could never use the tags index.
+            ..where((tbl) => tbl.tags.lower().equals(tags.toLowerCase())))
           .watchSingleOrNull()
           .future;
 
   Expression<bool> _identityQuery($FollowsTableTable tbl, int? identity) {
-    final subQuery = followsIdentitiesTable.selectOnly()
-      ..addColumns([followsIdentitiesTable.follow]);
-    if (identity != null) {
-      // A plain equality lets SQLite use the association table's composite
-      // primary key, whose identity column comes first; the previous
-      // "argument null or identity equal" shape could only scan the whole
-      // table. A null identity still matches every associated follow.
-      subQuery.where(followsIdentitiesTable.identity.equals(identity));
-    }
-
-    return tbl.id.isInQuery(subQuery);
+    // A null identity matches every row: a constant spares the
+    // association table a pointless scan.
+    if (identity == null) return const Constant(true);
+    // A plain equality keeps the association table's composite primary
+    // key (identity first) in play, and a correlated EXISTS lets every
+    // outer row probe it directly; the IN form materialized the whole
+    // subquery before the scan started.
+    return existsQuery(
+      select(followsIdentitiesTable)..where(
+        (link) =>
+            link.identity.equals(identity) & link.follow.equalsExp(tbl.id),
+      ),
+    );
   }
 
   SimpleSelectStatement<FollowsTable, Follow> _querySelect({
