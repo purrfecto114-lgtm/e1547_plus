@@ -75,20 +75,12 @@ class _PostFullscreenFrameState extends State<PostFullscreenFrame> {
 
   void _handleScreenTap(BuildContext innerContext, VideoPlayer? player) {
     if (_locked) {
-      // a locked tap summons the lock icon together with the chrome:
-      // playback controls stay reachable while swiping stays frozen
       final bool next = !_lockIconVisible;
       setState(() => _lockIconVisible = next);
-      final ScaffoldFrameController controller = ScaffoldFrame.of(innerContext);
       if (next) {
-        controller.toggleFrame(shown: true);
-        if (player?.state.playing ?? false) {
-          controller.hideFrame(duration: const Duration(seconds: 2));
-        }
         _scheduleHideLockIcon();
       } else {
         _hideLockTimer?.cancel();
-        controller.toggleFrame(shown: false);
       }
       return;
     }
@@ -130,7 +122,7 @@ class _PostFullscreenFrameState extends State<PostFullscreenFrame> {
                         ),
                   drawer: _locked ? null : widget.drawer,
                   endDrawer: _locked ? null : widget.endDrawer,
-                  bottomNavigationBar: player != null
+                  bottomNavigationBar: player != null && !_locked
                       ? DismissFade(
                           child: VideoBar(player: player, post: widget.post),
                         )
@@ -150,18 +142,22 @@ class _PostFullscreenFrameState extends State<PostFullscreenFrame> {
                           ),
                         ),
                         if (player != null)
-                          SystemGestureScroll(
-                            claimEdges: true,
-                            child: DragToDismiss(
-                              child: Stack(
-                                fit: StackFit.passthrough,
-                                alignment: Alignment.center,
-                                children: [
-                                  widget.child,
-                                  DismissFade(
-                                    child: VideoButton(player: player),
-                                  ),
-                                ],
+                          IgnorePointer(
+                            ignoring: _locked,
+                            child: SystemGestureScroll(
+                              claimEdges: true,
+                              child: DragToDismiss(
+                                child: Stack(
+                                  fit: StackFit.passthrough,
+                                  alignment: Alignment.center,
+                                  children: [
+                                    widget.child,
+                                    if (!_locked)
+                                      DismissFade(
+                                        child: VideoButton(player: player),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           )

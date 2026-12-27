@@ -187,6 +187,7 @@ class FollowSync {
         'Sync stalled on a pass that updated no follow for {user} on {host}',
       );
     } on Object catch (error, stacktrace) {
+      _error = error;
       _remaining.addError(error, stacktrace);
     } finally {
       _remaining.close();

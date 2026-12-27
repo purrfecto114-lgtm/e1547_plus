@@ -37,9 +37,11 @@ class FollowServer with Disposable {
 
   FollowSync? get currentSync => _currentSync;
   FollowSync? _currentSync;
+  Future<bool>? _syncFuture;
 
-  Future<void> sync({bool? force}) async {
-    if (_currentSync != null) return;
+  Future<bool> sync({bool? force}) {
+    final Future<bool>? inFlight = _syncFuture;
+    if (inFlight != null) return inFlight;
     final sync = FollowSync(
       repository: repository,
       identity: identity,
@@ -51,13 +53,21 @@ class FollowServer with Disposable {
     );
     _currentSync = sync;
     _syncStream.add(sync);
-    await sync.run();
-    // Dispose cancels the sync and closes the stream; resuming here
-    // after that must not write to the closed stream.
-    if (disposed) return;
-    _currentSync = null;
-    _syncStream.add(null);
-    onSynced?.call();
+    late final Future<bool> future;
+    future = () async {
+      await sync.run();
+      final bool succeeded = !sync.cancelled && sync.error == null;
+      // Dispose cancels the sync and closes the stream; resuming here
+      // after that must not write to the closed stream.
+      if (disposed) return false;
+      _currentSync = null;
+      _syncFuture = null;
+      _syncStream.add(null);
+      onSynced?.call();
+      return succeeded;
+    }();
+    _syncFuture = future;
+    return future;
   }
 
   Future<void> syncWith({

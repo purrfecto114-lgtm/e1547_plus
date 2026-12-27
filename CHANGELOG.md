@@ -1,5 +1,43 @@
 # Changelog
 
+## [22.14.0] - 2026-12-27
+
+Everything the 22.14.0 release candidates carried since 22.13.3, plus
+the follow-up fixes below.
+
+### Added
+- upload posts straight from the drawer: the sheet takes ratings, tags
+  and sources, tracks progress, and reports each file's result
+- collections read like a book: swipe through an entire pool with the
+  reader remembering where you stopped
+- follows gained subscription buckets — pools, artists, tag queries —
+  and their pull-to-refresh now reports a failed sync instead of
+  pretending it worked
+- the downloads page split into a downloading tab and a local tab:
+  finished downloads keep a copy on disk that can be shared or deleted
+  individually or in one sweep, and removing one now asks first, with
+  the file kept when you choose
+- downloads run large files as four parallel resumable range segments,
+  resume through If-Range with ETag/Last-Modified validators, reject
+  content that changed or arrived truncated, and report progress,
+  completion and failure as system notifications
+- downloads stay out of the system gallery by default, with a per-file
+  unhide that exports the original back
+- fullscreen videos gained a two-layer anti-misclick lock — a floating
+  lock button and a "disable swipe on fullscreen videos" setting — and
+  the progress bar was redrawn to stay readable on bright videos
+
+### Fixed
+- a dead video decoder is reloaded from the carried position instead of
+  flashing a failure card on the way back, mpv warnings no longer fail
+  a video, and the mute control no longer appears for pseudo-track
+  lists
+- the TLS context keeps the system's trusted roots alongside the
+  bundled ones, restoring certificate validation on networks that
+  need both
+- the log redactor replaces unknown objects with a placeholder so
+  models carrying auth headers cannot leak into logs
+
 ## [22.14.0-rc.5] - 2026-12-26
 
 ### Added
@@ -15,11 +53,11 @@
   downloads, while the local tab's unhide action exports single files
   back with their original names
 
-- fullscreen videos gained an anti-misclick lock: the button on the
-  screen edge freezes post swipes while playback controls keep working,
-  and a new "disable swipe on fullscreen videos" setting applies the
-  same protection automatically; the video progress bar was redrawn
-  with a soft dark scrim and white controls
+- fullscreen videos gained a two-layer anti-misclick lock: a floating
+  lock button freezes post swipes and hides every control until it is
+  unlocked, and a new "disable swipe on fullscreen videos" setting
+  applies the same protection automatically; the video progress bar
+  was redrawn with a soft dark scrim and white controls
 - download notifications speak the app's language with a dedicated
   status-bar icon, and removing a local cache entry asks first, with
   an option to keep the file on disk

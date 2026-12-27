@@ -50,7 +50,14 @@ class FollowsBookmarkPage extends StatelessWidget {
                   body: TileLayout(
                     child: Builder(
                       builder: (context) => PullToRefresh(
-                        onRefresh: query.revalidate,
+                        onRefresh: () async {
+                          final bool synced = await context
+                              .read<Client>()
+                              .followServer
+                              .sync(force: true);
+                          final bool reloaded = await query.revalidate();
+                          return synced && reloaded;
+                        },
                         child: PagedAlignedGridView<int, Follow>.count(
                           primary: true,
                           padding: defaultActionListPadding,
