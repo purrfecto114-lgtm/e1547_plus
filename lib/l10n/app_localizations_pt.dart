@@ -3488,10 +3488,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskUnhideAction => 'Reexibir (exportar para a galeria)';
 
   @override
-  String get taskUnhideExported => 'Reexibido e exportado para a galeria';
+  String get taskUnhideExported => 'Mostrado e exportado para a galeria';
 
   @override
-  String get taskUnhideMissing => 'Arquivo local em cache não encontrado';
+  String get taskUnhideMissing => 'Arquivo em cache local não encontrado';
 
   @override
   String get taskUnhideFailed => 'Falha ao exportar, tente novamente';
@@ -3509,4 +3509,52 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'Os downloads são exportados para a galeria do sistema';
+
+  @override
+  String get taskDeleteCacheTitle => 'Remover download';
+
+  @override
+  String get taskDeleteLocalFile => 'Excluir também o arquivo local';
+
+  @override
+  String get taskUnhideExport => 'Mostrar (exportar para a galeria)';
+
+  @override
+  String get followCategoryAll => 'Tudo';
+
+  @override
+  String get followCategoryPool => 'Pools';
+
+  @override
+  String get followCategorySingle => 'Artistas / Único';
+
+  @override
+  String get followCategoryQuery => 'Consultas de tags';
+
+  @override
+  String get downloadNotificationChannel => 'Downloads';
+
+  @override
+  String get downloadNotificationCompleted => 'Concluído';
+
+  @override
+  String get downloadNotificationFailed => 'Falha no download';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Desativar deslize em vídeo em tela cheia';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Evita trocar acidentalmente para outras postagens';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Deslize para trocar de postagem';
+
+  @override
+  String get videoLockTooltip => 'Bloquear controles de vídeo';
+
+  @override
+  String get videoUnlockTooltip => 'Desbloquear controles de vídeo';
 }

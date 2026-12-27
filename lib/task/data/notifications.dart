@@ -1,3 +1,5 @@
+import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/settings/data/language.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 const String downloadNotificationChannelId = 'downloads';
@@ -37,6 +39,10 @@ class DownloadNotificationHelper {
     bool alreadyRequested = false,
   }) : _notifications = notifications,
        _permissionRequested = alreadyRequested;
+
+  /// Notifications fire without a BuildContext; the stored language
+  /// preference leads, the same way the follow notifications resolve it.
+  Future<AppLocalizations> _l10n() => loadPreferenceLocalizations();
 
   FlutterLocalNotificationsPlugin? _notifications;
   final Duration minUpdateInterval;
@@ -92,10 +98,12 @@ class DownloadNotificationHelper {
         ? '${formatTransferBytes(received)} / ${formatTransferBytes(total)} ($progress%)'
         : formatTransferBytes(received);
 
+    final AppLocalizations l10n = await _l10n();
+
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         downloadNotificationChannelId,
-        'Downloads',
+        l10n.downloadNotificationChannel,
         importance: Importance.low,
         priority: Priority.low,
         onlyAlertOnce: true,
@@ -124,14 +132,16 @@ class DownloadNotificationHelper {
     final plugin = _notifications;
     if (plugin == null) return;
 
-    final String body = total != null && total > 0
-        ? 'Completed (${formatTransferBytes(total)})'
-        : 'Completed';
+    final AppLocalizations l10n = await _l10n();
 
-    const details = NotificationDetails(
+    final String body = total != null && total > 0
+        ? '${l10n.downloadNotificationCompleted} (${formatTransferBytes(total)})'
+        : l10n.downloadNotificationCompleted;
+
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         downloadNotificationChannelId,
-        'Downloads',
+        l10n.downloadNotificationChannel,
         onlyAlertOnce: true,
       ),
     );
@@ -153,10 +163,12 @@ class DownloadNotificationHelper {
     final plugin = _notifications;
     if (plugin == null) return;
 
-    const details = NotificationDetails(
+    final AppLocalizations l10n = await _l10n();
+
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         downloadNotificationChannelId,
-        'Downloads',
+        l10n.downloadNotificationChannel,
         onlyAlertOnce: true,
       ),
     );
@@ -164,7 +176,7 @@ class DownloadNotificationHelper {
     await plugin.show(
       id: downloadNotificationId(taskId),
       title: fileName,
-      body: 'Download failed',
+      body: l10n.downloadNotificationFailed,
       notificationDetails: details,
     );
   }

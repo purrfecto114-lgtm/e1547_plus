@@ -3460,13 +3460,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get taskUnhideAction => 'Bỏ ẩn (xuất vào thư viện)';
 
   @override
-  String get taskUnhideExported => 'Đã bỏ ẩn và xuất vào thư viện';
+  String get taskUnhideExported => 'Đã hiện lại và xuất vào thư viện';
 
   @override
   String get taskUnhideMissing => 'Không tìm thấy tệp bộ nhớ đệm cục bộ';
 
   @override
-  String get taskUnhideFailed => 'Xuất không thành công, hãy thử lại';
+  String get taskUnhideFailed => 'Xuất thất bại, vui lòng thử lại';
 
   @override
   String get taskSelectAction => 'Chọn';
@@ -3481,4 +3481,52 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'Tệp tải xuống được xuất vào thư viện hệ thống';
+
+  @override
+  String get taskDeleteCacheTitle => 'Xóa lượt tải xuống';
+
+  @override
+  String get taskDeleteLocalFile => 'Xóa cả tệp cục bộ';
+
+  @override
+  String get taskUnhideExport => 'Hiện lại (xuất vào thư viện)';
+
+  @override
+  String get followCategoryAll => 'Tất cả';
+
+  @override
+  String get followCategoryPool => 'Pool';
+
+  @override
+  String get followCategorySingle => 'Họa sĩ / Đơn lẻ';
+
+  @override
+  String get followCategoryQuery => 'Truy vấn thẻ';
+
+  @override
+  String get downloadNotificationChannel => 'Tải xuống';
+
+  @override
+  String get downloadNotificationCompleted => 'Hoàn tất';
+
+  @override
+  String get downloadNotificationFailed => 'Tải xuống thất bại';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Tắt vuốt khi xem video toàn màn hình';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Tránh vuốt nhầm sang bài đăng khác';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Vuốt trái/phải để chuyển bài đăng';
+
+  @override
+  String get videoLockTooltip => 'Khóa điều khiển video';
+
+  @override
+  String get videoUnlockTooltip => 'Mở khóa điều khiển video';
 }

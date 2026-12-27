@@ -587,6 +587,39 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
         builder: (context, settings) => const SettingsDownloadLocationTile(),
       ),
     _SettingsSearchEntry(
+      title: l10n.settingsDisableFullscreenVideoSwipe,
+      section: l10n.sectionMedia,
+      icon: Icons.lock_outline,
+      keywords: const [
+        'video',
+        'fullscreen',
+        'swipe',
+        'lock',
+        'post',
+        '视频',
+        '全屏',
+        '滑动',
+        '切帖',
+        '锁定',
+        '防误触',
+      ],
+      builder: (context, settings) => ValueListenableBuilder<bool>(
+        valueListenable: settings.disableFullscreenVideoSwipe,
+        builder: (context, value, child) => SwitchListTile(
+          title: Text(l10n.settingsDisableFullscreenVideoSwipe),
+          subtitle: Text(
+            value
+                ? l10n.settingsDisableFullscreenVideoSwipeOn
+                : l10n.settingsDisableFullscreenVideoSwipeOff,
+          ),
+          secondary: Icon(value ? Icons.lock_outline : Icons.swipe_outlined),
+          value: value,
+          onChanged: (value) =>
+              settings.disableFullscreenVideoSwipe.value = value,
+        ),
+      ),
+    ),
+    _SettingsSearchEntry(
       title: l10n.settingsHideDownloads,
       section: l10n.sectionInteractionsDownloads,
       icon: Icons.hide_image_outlined,
@@ -596,10 +629,15 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
         'hide',
         'privacy',
         'nomedia',
+        'encrypt',
+        'encrypted',
+        'bin',
         '下载',
         '相册',
         '隐藏',
         '隐私',
+        '加密',
+        '防扫描',
       ],
       builder: (context, settings) => const SettingsHideDownloadsTile(),
     ),
@@ -791,6 +829,23 @@ class _SettingsSearchDelegate extends SearchDelegate<void> {
   final Settings settings;
 
   @override
+  ThemeData appBarTheme(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+    return theme.copyWith(
+      appBarTheme: theme.appBarTheme.copyWith(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      inputDecorationTheme: const InputDecorationTheme(
+        border: InputBorder.none,
+      ),
+    );
+  }
+
+  @override
   List<Widget>? buildActions(BuildContext context) {
     if (query.isEmpty) return null;
     return [
@@ -823,12 +878,33 @@ class _SettingsSearchDelegate extends SearchDelegate<void> {
         title: Text(l10n.settingsSearchEmpty),
       );
     }
-    return ListView.separated(
-      padding: defaultActionListPadding,
-      itemCount: matches.length,
-      separatorBuilder: (context, index) => const Divider(height: 1),
-      itemBuilder: (context, index) =>
-          matches[index].builder(context, settings),
+    final Map<String, List<_SettingsSearchEntry>> grouped = {};
+    for (final entry in matches) {
+      grouped.putIfAbsent(entry.section, () => []).add(entry);
+    }
+    final sections = grouped.entries.toList();
+    final List<Widget> children = [];
+    for (var i = 0; i < sections.length; i++) {
+      if (i > 0) {
+        children.add(const Divider());
+      }
+      children.add(
+        SectionHeader(
+          indent: SectionHeader.listTileIndent,
+          title: sections[i].key,
+        ),
+      );
+      for (final entry in sections[i].value) {
+        children.add(entry.builder(context, settings));
+      }
+    }
+    return LimitedWidthLayout.builder(
+      builder: (context) => ListView(
+        padding: defaultActionListPadding.add(
+          LimitedWidthLayout.of(context).padding,
+        ),
+        children: children,
+      ),
     );
   }
 }

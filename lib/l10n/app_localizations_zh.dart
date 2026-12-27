@@ -3369,6 +3369,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsHideDownloadsOff => '下载文件会导出到系统相册';
+
+  @override
+  String get taskDeleteCacheTitle => '删除下载记录';
+
+  @override
+  String get taskDeleteLocalFile => '同时删除本地文件';
+
+  @override
+  String get taskUnhideExport => '取消隐藏（导出到相册）';
+
+  @override
+  String get followCategoryAll => '全部';
+
+  @override
+  String get followCategoryPool => '追更漫画';
+
+  @override
+  String get followCategorySingle => '单项/作者';
+
+  @override
+  String get followCategoryQuery => '组合标签';
+
+  @override
+  String get downloadNotificationChannel => '下载';
+
+  @override
+  String get downloadNotificationCompleted => '已完成';
+
+  @override
+  String get downloadNotificationFailed => '下载失败';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '全屏视频禁止滑动切帖';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => '防止观看全屏视频时误滑切换到其他帖子';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '全屏视频时可左右滑动切换帖子';
+
+  @override
+  String get videoLockTooltip => '锁定视频防误触';
+
+  @override
+  String get videoUnlockTooltip => '解锁视频控制';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6719,7 +6764,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get taskUnhideExported => '已取消隱藏並匯出到相簿';
 
   @override
-  String get taskUnhideMissing => '未找到本機快取檔案';
+  String get taskUnhideMissing => '找不到本機快取檔案';
 
   @override
   String get taskUnhideFailed => '匯出失敗，請重試';
@@ -6735,4 +6780,49 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsHideDownloadsOff => '下載檔案會匯出到系統相簿';
+
+  @override
+  String get taskDeleteCacheTitle => '刪除下載紀錄';
+
+  @override
+  String get taskDeleteLocalFile => '同時刪除本機檔案';
+
+  @override
+  String get taskUnhideExport => '取消隱藏（匯出到相簿）';
+
+  @override
+  String get followCategoryAll => '全部';
+
+  @override
+  String get followCategoryPool => '追更漫畫';
+
+  @override
+  String get followCategorySingle => '單項/作者';
+
+  @override
+  String get followCategoryQuery => '組合標籤';
+
+  @override
+  String get downloadNotificationChannel => '下載';
+
+  @override
+  String get downloadNotificationCompleted => '已完成';
+
+  @override
+  String get downloadNotificationFailed => '下載失敗';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '全螢幕影片禁止滑動切帖';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn => '防止觀看全螢幕影片時誤滑切換到其他帖子';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '全螢幕影片時可左右滑動切換帖子';
+
+  @override
+  String get videoLockTooltip => '鎖定影片防誤觸';
+
+  @override
+  String get videoUnlockTooltip => '解鎖影片控制';
 }

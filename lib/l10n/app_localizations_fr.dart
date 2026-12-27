@@ -3504,13 +3504,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskUnhideAction => 'Ne plus masquer (exporter vers la galerie)';
 
   @override
-  String get taskUnhideExported => 'Non masqué et exporté vers la galerie';
+  String get taskUnhideExported => 'Affiché et exporté vers la galerie';
 
   @override
-  String get taskUnhideMissing => 'Fichier local en cache introuvable';
+  String get taskUnhideMissing => 'Fichier en cache local introuvable';
 
   @override
-  String get taskUnhideFailed => 'Échec de l\'exportation, réessaie';
+  String get taskUnhideFailed => 'Échec de l’exportation, veuillez réessayer';
 
   @override
   String get taskSelectAction => 'Sélectionner';
@@ -3526,4 +3526,52 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'Les téléchargements sont exportés vers la galerie du système';
+
+  @override
+  String get taskDeleteCacheTitle => 'Supprimer le téléchargement';
+
+  @override
+  String get taskDeleteLocalFile => 'Supprimer aussi le fichier local';
+
+  @override
+  String get taskUnhideExport => 'Afficher (exporter vers la galerie)';
+
+  @override
+  String get followCategoryAll => 'Tout';
+
+  @override
+  String get followCategoryPool => 'Pools';
+
+  @override
+  String get followCategorySingle => 'Artistes / Unique';
+
+  @override
+  String get followCategoryQuery => 'Requêtes de tags';
+
+  @override
+  String get downloadNotificationChannel => 'Téléchargements';
+
+  @override
+  String get downloadNotificationCompleted => 'Terminé';
+
+  @override
+  String get downloadNotificationFailed => 'Échec du téléchargement';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Désactiver le balayage en vidéo plein écran';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Empêche de passer accidentellement à un autre post';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Balayez pour changer de post';
+
+  @override
+  String get videoLockTooltip => 'Verrouiller les contrôles vidéo';
+
+  @override
+  String get videoUnlockTooltip => 'Déverrouiller les contrôles vidéo';
 }

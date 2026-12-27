@@ -3462,7 +3462,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskUnhideAction => 'Unhide (export to gallery)';
 
   @override
-  String get taskUnhideExported => 'Unhidden and exported to the gallery';
+  String get taskUnhideExported => 'Unhidden and exported to gallery';
 
   @override
   String get taskUnhideMissing => 'Local cached file not found';
@@ -3482,4 +3482,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'Downloads are exported to the system gallery';
+
+  @override
+  String get taskDeleteCacheTitle => 'Remove download';
+
+  @override
+  String get taskDeleteLocalFile => 'Also delete local file';
+
+  @override
+  String get taskUnhideExport => 'Unhide (export to gallery)';
+
+  @override
+  String get followCategoryAll => 'All';
+
+  @override
+  String get followCategoryPool => 'Pools';
+
+  @override
+  String get followCategorySingle => 'Artists / Single';
+
+  @override
+  String get followCategoryQuery => 'Tag queries';
+
+  @override
+  String get downloadNotificationChannel => 'Downloads';
+
+  @override
+  String get downloadNotificationCompleted => 'Completed';
+
+  @override
+  String get downloadNotificationFailed => 'Download failed';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Disable swipe in fullscreen video';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Prevents accidental swiping to other posts';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Swipe left or right to switch posts';
+
+  @override
+  String get videoLockTooltip => 'Lock video controls';
+
+  @override
+  String get videoUnlockTooltip => 'Unlock video controls';
 }

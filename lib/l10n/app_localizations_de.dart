@@ -3504,12 +3504,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskUnhideAction => 'Sichtbar machen (in Galerie exportieren)';
 
   @override
-  String get taskUnhideExported =>
-      'Sichtbar gemacht und in die Galerie exportiert';
+  String get taskUnhideExported => 'Eingeblendet und in Galerie exportiert';
 
   @override
-  String get taskUnhideMissing =>
-      'Lokal zwischengespeicherte Datei nicht gefunden';
+  String get taskUnhideMissing => 'Lokale Cache-Datei nicht gefunden';
 
   @override
   String get taskUnhideFailed =>
@@ -3528,4 +3526,52 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'Downloads werden in die Systemgalerie exportiert';
+
+  @override
+  String get taskDeleteCacheTitle => 'Download entfernen';
+
+  @override
+  String get taskDeleteLocalFile => 'Lokale Datei ebenfalls löschen';
+
+  @override
+  String get taskUnhideExport => 'Einblenden (in Galerie exportieren)';
+
+  @override
+  String get followCategoryAll => 'Alle';
+
+  @override
+  String get followCategoryPool => 'Pools';
+
+  @override
+  String get followCategorySingle => 'Künstler / Einzeln';
+
+  @override
+  String get followCategoryQuery => 'Tag-Abfragen';
+
+  @override
+  String get downloadNotificationChannel => 'Downloads';
+
+  @override
+  String get downloadNotificationCompleted => 'Abgeschlossen';
+
+  @override
+  String get downloadNotificationFailed => 'Download fehlgeschlagen';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Wischen im Vollbildvideo deaktivieren';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Verhindert versehentliches Wechseln zu anderen Beiträgen';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Nach links oder rechts wischen, um Beiträge zu wechseln';
+
+  @override
+  String get videoLockTooltip => 'Videosteuerung sperren';
+
+  @override
+  String get videoUnlockTooltip => 'Videosteuerung entsperren';
 }

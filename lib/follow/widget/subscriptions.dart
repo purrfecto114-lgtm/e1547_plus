@@ -20,12 +20,12 @@ class _FollowsSubscriptionsPageState extends State<FollowsSubscriptionsPage> {
   FollowCategory _category = FollowCategory.all;
 
   String _categoryLabel(BuildContext context, FollowCategory category) {
-    final bool isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final l10n = AppLocalizations.of(context);
     return switch (category) {
-      FollowCategory.all => isZh ? '全部' : 'All',
-      FollowCategory.pool => isZh ? '追更漫画' : 'Pools',
-      FollowCategory.single => isZh ? '单项/作者' : 'Artists / Single',
-      FollowCategory.query => isZh ? '组合标签' : 'Tag queries',
+      FollowCategory.all => l10n.followCategoryAll,
+      FollowCategory.pool => l10n.followCategoryPool,
+      FollowCategory.single => l10n.followCategorySingle,
+      FollowCategory.query => l10n.followCategoryQuery,
     };
   }
 

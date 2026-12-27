@@ -330,27 +330,37 @@ class _VideoBarState extends State<VideoBar> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ScaffoldFrameChild(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final Widget bar = constraints.maxWidth < 600
-                ? _compactBar(context)
-                : _wideBar(context);
-            if (!seeking ||
-                duration <= Duration.zero ||
-                _scrubFraction == null) {
-              return bar;
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildSeekPreview(context, constraints.maxWidth),
-                const SizedBox(height: 8),
-                bar,
-              ],
-            );
-          },
+    return ScaffoldFrameChild(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Color(0xB3000000)],
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final Widget bar = constraints.maxWidth < 600
+                  ? _compactBar(context)
+                  : _wideBar(context);
+              if (!seeking ||
+                  duration <= Duration.zero ||
+                  _scrubFraction == null) {
+                return bar;
+              }
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildSeekPreview(context, constraints.maxWidth),
+                  const SizedBox(height: 8),
+                  bar,
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -454,7 +464,13 @@ class _VideoBarState extends State<VideoBar> {
     constraints: const BoxConstraints(maxWidth: 72),
     child: FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(formatVideoDuration(value)),
+      child: Text(
+        formatVideoDuration(value),
+        style: const TextStyle(
+          color: Colors.white,
+          shadows: [Shadow(color: Color(0xCC000000), blurRadius: 4)],
+        ),
+      ),
     ),
   );
 
@@ -516,59 +532,73 @@ class _VideoBarState extends State<VideoBar> {
   }
 
   Widget _slider(BuildContext context) {
-    return Slider(
-      max: duration.inMilliseconds.toDouble(),
-      value: position.inMilliseconds.toDouble().clamp(
-        0.0,
-        duration.inMilliseconds.toDouble(),
+    final ThemeData theme = Theme.of(context);
+    return SliderTheme(
+      data: theme.sliderTheme.copyWith(
+        trackHeight: 3,
+        activeTrackColor: Colors.white,
+        secondaryActiveTrackColor: const Color(0xB3FFFFFF),
+        inactiveTrackColor: const Color(0x73FFFFFF),
+        thumbColor: Colors.white,
+        overlayColor: const Color(0x33FFFFFF),
       ),
-      secondaryTrackValue: buffer.inMilliseconds.toDouble().clamp(
-        0.0,
-        duration.inMilliseconds.toDouble(),
+      child: Slider(
+        max: duration.inMilliseconds.toDouble(),
+        value: position.inMilliseconds.toDouble().clamp(
+          0.0,
+          duration.inMilliseconds.toDouble(),
+        ),
+        secondaryTrackValue: buffer.inMilliseconds.toDouble().clamp(
+          0.0,
+          duration.inMilliseconds.toDouble(),
+        ),
+        onChangeStart: (e) {
+          _wasPlayingBeforeScrub = widget.player.state.playing;
+          if (_wasPlayingBeforeScrub) {
+            unawaited(widget.player.pause());
+          }
+          setState(() {
+            seeking = true;
+            _scrubFraction = duration.inMilliseconds > 0
+                ? (e / duration.inMilliseconds).clamp(0.0, 1.0)
+                : 0.0;
+          });
+          ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: true);
+        },
+        // A loaded video can be seeked before its first step: gate on the
+        // known duration instead of the playhead, which starts at zero.
+        onChanged: duration.inMilliseconds > 0
+            ? (e) {
+                final Duration target = Duration(milliseconds: e ~/ 1);
+                setState(() {
+                  position = target;
+                  _scrubFraction = (e / duration.inMilliseconds).clamp(
+                    0.0,
+                    1.0,
+                  );
+                });
+                _schedulePreviewCapture(target);
+              }
+            : null,
+        onChangeEnd: (e) {
+          final Duration target = Duration(milliseconds: e ~/ 1);
+          // The scrub is over: captures it left in flight are stale, and
+          // their seeks must not land after the release's own.
+          _previewDebounceTimer?.cancel();
+          _previewDebounceTimer = null;
+          _previewEpoch++;
+          setState(() {
+            seeking = false;
+            _scrubFraction = null;
+          });
+          unawaited(widget.player.seek(target));
+          if (_wasPlayingBeforeScrub) {
+            unawaited(widget.player.play());
+          }
+          _wasPlayingBeforeScrub = false;
+          ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: false);
+        },
       ),
-      onChangeStart: (e) {
-        _wasPlayingBeforeScrub = widget.player.state.playing;
-        if (_wasPlayingBeforeScrub) {
-          unawaited(widget.player.pause());
-        }
-        setState(() {
-          seeking = true;
-          _scrubFraction = duration.inMilliseconds > 0
-              ? (e / duration.inMilliseconds).clamp(0.0, 1.0)
-              : 0.0;
-        });
-        ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: true);
-      },
-      // A loaded video can be seeked before its first step: gate on the
-      // known duration instead of the playhead, which starts at zero.
-      onChanged: duration.inMilliseconds > 0
-          ? (e) {
-              final Duration target = Duration(milliseconds: e ~/ 1);
-              setState(() {
-                position = target;
-                _scrubFraction = (e / duration.inMilliseconds).clamp(0.0, 1.0);
-              });
-              _schedulePreviewCapture(target);
-            }
-          : null,
-      onChangeEnd: (e) {
-        final Duration target = Duration(milliseconds: e ~/ 1);
-        // The scrub is over: captures it left in flight are stale, and
-        // their seeks must not land after the release's own.
-        _previewDebounceTimer?.cancel();
-        _previewDebounceTimer = null;
-        _previewEpoch++;
-        setState(() {
-          seeking = false;
-          _scrubFraction = null;
-        });
-        unawaited(widget.player.seek(target));
-        if (_wasPlayingBeforeScrub) {
-          unawaited(widget.player.play());
-        }
-        _wasPlayingBeforeScrub = false;
-        ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: false);
-      },
     );
   }
 
@@ -584,11 +614,7 @@ class _VideoBarState extends State<VideoBar> {
           // A 4dp pad left a 32dp target: the bar's smallest button sat
           // beside two larger neighbours and read as the hard one to hit.
           padding: const EdgeInsets.all(12),
-          child: Icon(
-            Icons.fullscreen_exit,
-            size: 24,
-            color: Theme.of(context).iconTheme.color,
-          ),
+          child: Icon(Icons.fullscreen_exit, size: 24, color: Colors.white),
         ),
       ),
     ];
@@ -702,11 +728,7 @@ class VideoSettingsButton extends StatelessWidget {
         },
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: Icon(
-            Icons.video_settings,
-            size: 24,
-            color: Theme.of(context).iconTheme.color,
-          ),
+          child: Icon(Icons.video_settings, size: 24, color: Colors.white),
         ),
       ),
     );
@@ -1221,28 +1243,34 @@ class _VideoGesturesState extends State<VideoGestures> {
           ),
         ],
       ),
-      _ActiveGestureKind.volume => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            _volume <= 0.01
-                ? Icons.volume_off
-                : _volume < 0.5
-                ? Icons.volume_down
-                : Icons.volume_up,
-            color: Colors.white,
-            size: 20,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '${(_volume * 100).round()}%',
-            style: const TextStyle(
+      _ActiveGestureKind.volume => () {
+        final bool isVideoMuted =
+            (context.read<VideoService?>()?.muteVideos ?? false) ||
+            widget.player.state.volume <= 0.01;
+        final double displayVolume = isVideoMuted ? 0 : _volume;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              displayVolume <= 0.01
+                  ? Icons.volume_off
+                  : displayVolume < 0.5
+                  ? Icons.volume_down
+                  : Icons.volume_up,
               color: Colors.white,
-              fontWeight: FontWeight.w600,
+              size: 20,
             ),
-          ),
-        ],
-      ),
+            const SizedBox(width: 8),
+            Text(
+              '${(displayVolume * 100).round()}%',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        );
+      }(),
       _ActiveGestureKind.seek => Text(
         '${formatVideoDuration(_seekTarget ?? Duration.zero)} '
         '(${_seekDelta.isNegative ? '-' : '+'}'

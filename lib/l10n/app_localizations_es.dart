@@ -3499,11 +3499,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskUnhideAction => 'Dejar de ocultar (exportar a la galería)';
 
   @override
-  String get taskUnhideExported =>
-      'Se ha dejado de ocultar y se ha exportado a la galería';
+  String get taskUnhideExported => 'Mostrado y exportado a la galería';
 
   @override
-  String get taskUnhideMissing => 'No se encontró el archivo local en caché';
+  String get taskUnhideMissing => 'Archivo en caché local no encontrado';
 
   @override
   String get taskUnhideFailed => 'Error al exportar, inténtalo de nuevo';
@@ -3521,4 +3520,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'Las descargas se exportan a la galería del sistema';
+
+  @override
+  String get taskDeleteCacheTitle => 'Eliminar descarga';
+
+  @override
+  String get taskDeleteLocalFile => 'Eliminar también el archivo local';
+
+  @override
+  String get taskUnhideExport => 'Mostrar (exportar a la galería)';
+
+  @override
+  String get followCategoryAll => 'Todo';
+
+  @override
+  String get followCategoryPool => 'Pools';
+
+  @override
+  String get followCategorySingle => 'Artistas / Individual';
+
+  @override
+  String get followCategoryQuery => 'Consultas de etiquetas';
+
+  @override
+  String get downloadNotificationChannel => 'Descargas';
+
+  @override
+  String get downloadNotificationCompleted => 'Completado';
+
+  @override
+  String get downloadNotificationFailed => 'Error en la descarga';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Desactivar deslizamiento en video a pantalla completa';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Evita cambiar accidentalmente a otras publicaciones';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Desliza para cambiar de publicación';
+
+  @override
+  String get videoLockTooltip => 'Bloquear controles de video';
+
+  @override
+  String get videoUnlockTooltip => 'Desbloquear controles de video';
 }

@@ -512,6 +512,13 @@ class Settings extends NotifiedSettings {
     initialValue: true,
   );
 
+  /// Whether swiping between posts is disabled while viewing a fullscreen video.
+  late final ValueNotifier<bool> disableFullscreenVideoSwipe =
+      createSetting<bool>(
+        key: 'disableFullscreenVideoSwipe',
+        initialValue: false,
+      );
+
   /// Tags that trigger automatic artist blocking when [artistTagBlockEnabled] is on.
   late final ValueNotifier<List<String>> artistTagBlockTriggers =
       createSetting<List<String>>(

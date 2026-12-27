@@ -3212,15 +3212,42 @@
   "uploadErrorNoTags": "At least one tag is required",
   "uploadErrorBadRating": "Invalid rating: {rating}",
   "uploadErrorBadParentId": "Parent post ID must be positive",
-  "@uploadErrorBadExtension": {"placeholders": {"extension": {"type": "String"}}},
-  "@uploadErrorBadRating": {"placeholders": {"rating": {"type": "String"}}},
-"uploadProcessing": "Upload submitted — it keeps processing on the server. Check the uploads page for its status.",
+  "@uploadErrorBadExtension": {
+    "placeholders": {
+      "extension": {
+        "type": "String"
+      }
+    }
+  },
+  "@uploadErrorBadRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadProcessing": "Upload submitted — it keeps processing on the server. Check the uploads page for its status.",
   "taskUnhideAction": "Unhide (export to gallery)",
-  "taskUnhideExported": "Unhidden and exported to the gallery",
+  "taskUnhideExported": "Unhidden and exported to gallery",
   "taskUnhideMissing": "Local cached file not found",
   "taskUnhideFailed": "Export failed, please retry",
   "taskSelectAction": "Select",
   "settingsHideDownloads": "Hide downloads from the gallery",
   "settingsHideDownloadsOn": "Downloads stay in private app storage",
-  "settingsHideDownloadsOff": "Downloads are exported to the system gallery"
+  "settingsHideDownloadsOff": "Downloads are exported to the system gallery",
+  "taskDeleteCacheTitle": "Remove download",
+  "taskDeleteLocalFile": "Also delete local file",
+  "taskUnhideExport": "Unhide (export to gallery)",
+  "followCategoryAll": "All",
+  "followCategoryPool": "Pools",
+  "followCategorySingle": "Artists / Single",
+  "followCategoryQuery": "Tag queries",
+  "downloadNotificationChannel": "Downloads",
+  "downloadNotificationCompleted": "Completed",
+  "downloadNotificationFailed": "Download failed",
+  "settingsDisableFullscreenVideoSwipe": "Disable swipe in fullscreen video",
+  "settingsDisableFullscreenVideoSwipeOn": "Prevents accidental swiping to other posts",
+  "settingsDisableFullscreenVideoSwipeOff": "Swipe left or right to switch posts",
+  "videoLockTooltip": "Lock video controls",
+  "videoUnlockTooltip": "Unlock video controls"
 }

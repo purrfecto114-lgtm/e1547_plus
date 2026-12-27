@@ -163,7 +163,7 @@ Future<void> _showLocalCacheActions(
         children: [
           ListTile(
             leading: const Icon(Icons.visibility),
-            title: Text(l10n.taskUnhideAction),
+            title: Text(l10n.taskUnhideExport),
             onTap: () async {
               Navigator.of(sheetContext).pop();
               if (context.mounted) {
@@ -183,6 +183,45 @@ Future<void> _showLocalCacheActions(
       ),
     ),
   );
+}
+
+Future<void> _confirmDeleteLocalCache(
+  BuildContext context,
+  Task task,
+  TasksController controller,
+) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  var deleteLocalFile = false;
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.taskDeleteCacheTitle),
+        content: CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: deleteLocalFile,
+          onChanged: (value) {
+            setState(() => deleteLocalFile = value ?? false);
+          },
+          title: Text(l10n.taskDeleteLocalFile),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.taskCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.menuDelete),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (confirmed == true) {
+    await controller.removeLocalCache(task, deleteFile: deleteLocalFile);
+  }
 }
 
 enum _CacheAction { unhide, share, delete }
@@ -230,7 +269,9 @@ class _CacheMenu extends StatelessWidget {
               }
             }
           case _CacheAction.delete:
-            await controller.removeLocalCache(task);
+            if (context.mounted) {
+              await _confirmDeleteLocalCache(context, task, controller);
+            }
         }
       },
       itemBuilder: (context) => [

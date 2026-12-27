@@ -3483,10 +3483,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskUnhideAction => 'Mostra (esporta nella galleria)';
 
   @override
-  String get taskUnhideExported => 'Reso visibile ed esportato nella galleria';
+  String get taskUnhideExported => 'Mostrato ed esportato nella galleria';
 
   @override
-  String get taskUnhideMissing => 'File locale in cache non trovato';
+  String get taskUnhideMissing => 'File nella cache locale non trovato';
 
   @override
   String get taskUnhideFailed => 'Esportazione non riuscita, riprova';
@@ -3504,4 +3504,52 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsHideDownloadsOff =>
       'I download vengono esportati nella galleria di sistema';
+
+  @override
+  String get taskDeleteCacheTitle => 'Rimuovi download';
+
+  @override
+  String get taskDeleteLocalFile => 'Elimina anche il file locale';
+
+  @override
+  String get taskUnhideExport => 'Mostra (esporta nella galleria)';
+
+  @override
+  String get followCategoryAll => 'Tutto';
+
+  @override
+  String get followCategoryPool => 'Pool';
+
+  @override
+  String get followCategorySingle => 'Artisti / Singoli';
+
+  @override
+  String get followCategoryQuery => 'Query di tag';
+
+  @override
+  String get downloadNotificationChannel => 'Download';
+
+  @override
+  String get downloadNotificationCompleted => 'Completato';
+
+  @override
+  String get downloadNotificationFailed => 'Download non riuscito';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Disattiva scorrimento nei video a schermo intero';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Impedisce di passare accidentalmente ad altri post';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Scorri per cambiare post';
+
+  @override
+  String get videoLockTooltip => 'Blocca controlli video';
+
+  @override
+  String get videoUnlockTooltip => 'Sblocca controlli video';
 }

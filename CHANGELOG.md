@@ -15,6 +15,16 @@
   downloads, while the local tab's unhide action exports single files
   back with their original names
 
+- fullscreen videos gained an anti-misclick lock: the button on the
+  screen edge freezes post swipes while playback controls keep working,
+  and a new "disable swipe on fullscreen videos" setting applies the
+  same protection automatically; the video progress bar was redrawn
+  with a soft dark scrim and white controls
+- download notifications speak the app's language with a dedicated
+  status-bar icon, and removing a local cache entry asks first, with
+  an option to keep the file on disk
+- settings search results are grouped by section
+
 ### Changed
 - single-stream downloads persist the server's ETag or Last-Modified
   validator and resume through If-Range: content that changed under a

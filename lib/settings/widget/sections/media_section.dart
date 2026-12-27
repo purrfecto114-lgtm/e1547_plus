@@ -146,6 +146,21 @@ class SettingsMediaSection extends StatelessWidget {
             onChanged: (value) => settings.rotateVideosToAspect.value = value,
           ),
         ),
+        ValueListenableBuilder<bool>(
+          valueListenable: settings.disableFullscreenVideoSwipe,
+          builder: (context, value, child) => SwitchListTile(
+            title: Text(l10n.settingsDisableFullscreenVideoSwipe),
+            subtitle: Text(
+              value
+                  ? l10n.settingsDisableFullscreenVideoSwipeOn
+                  : l10n.settingsDisableFullscreenVideoSwipeOff,
+            ),
+            secondary: Icon(value ? Icons.lock_outline : Icons.swipe_outlined),
+            value: value,
+            onChanged: (value) =>
+                settings.disableFullscreenVideoSwipe.value = value,
+          ),
+        ),
         const AutoLoadVideosTile(),
       ],
     );

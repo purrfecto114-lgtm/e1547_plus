@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <group
+        android:translateX="-30.16"
+        android:translateY="-33.24">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M64.67,40.11 L61.68,40.18 L58.55,40.86 L55.29,42.01 L50.46,44.32 L53.11,45.62 L55.97,47.46 L57.81,49.09 L59.44,51.33 L60.39,53.37 L60.93,55.41 L61.21,60.44 L61.61,62.55 L62.09,63.57 L63.04,64.66 L65.69,58.88 L67.32,54.60 L68.62,50.11 L69.16,46.63 L69.03,43.78 L68.62,42.49 L68.21,41.81 L67.60,41.13 L66.72,40.58 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M35.16,54.73 L42.64,58.06 L46.18,56.36 L49.65,55.27 L51.96,55.00 L53.73,55.34 L54.20,55.61 L54.81,56.29 L55.01,56.91 L55.08,57.99 L54.54,60.78 L53.79,62.89 L52.91,64.79 L59.98,70.37 L60.52,69.62 L62.49,65.82 L61.07,64.11 L60.46,62.82 L60.05,60.71 L59.91,56.77 L59.71,55.34 L58.96,52.96 L58.07,51.33 L56.78,49.63 L55.16,48.27 L53.04,46.91 L49.65,45.21 L49.37,44.94 L45.91,46.98 L41.69,49.77 L37.68,52.69 Z" />
+    </group>
+</vector>

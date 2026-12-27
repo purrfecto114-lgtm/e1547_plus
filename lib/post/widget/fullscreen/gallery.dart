@@ -1,5 +1,6 @@
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
+import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
@@ -30,6 +31,11 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
   // The last position whose neighbours were prefetched, so the first
   // frame (and every page change) prefetches exactly once.
   int? _preloadedIndex;
+  bool _videoLocked = false;
+
+  /// Whether the page the gallery rests on is a video; null until the
+  /// first build resolves it from the current page.
+  bool? _isCurrentVideo;
 
   @override
   Widget build(BuildContext context) {
@@ -83,37 +89,76 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                   if (notification.depth == 0 && page != null) {
                     widget.onPageSettled?.call(page.round());
                   }
+                  final items = state.paging.items;
+                  final int index = page!.round();
+                  if (items != null && index < items.length) {
+                    final bool nextIsVideo =
+                        items[index].type == PostType.video;
+                    if (_isCurrentVideo != nextIsVideo) {
+                      setState(() => _isCurrentVideo = nextIsVideo);
+                    }
+                  }
                   return false;
                 },
-                child: SystemGestureScroll(
-                  claimEdges: true,
-                  child: PagedPageView<Object, Post>(
-                    pageController: pageController,
-                    state: state.paging,
-                    fetchNextPage: query.getNextPage,
-                    onPageChanged: (index) {
-                      final items = state.paging.items;
-                      if (items != null && index < items.length) {
-                        postId = items[index].id;
-                      }
-                      preloadPostImages(
-                        context: context,
-                        index: index,
-                        posts: items ?? [],
-                        size: PostImageSize.file,
-                      );
-                      preloadNeighborVideos(
-                        context: context,
-                        index: index,
-                        posts: items ?? [],
+                child: NotificationListener<FullscreenLockNotification>(
+                  onNotification: (notification) {
+                    if (_videoLocked != notification.locked) {
+                      setState(() => _videoLocked = notification.locked);
+                    }
+                    return true;
+                  },
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: context
+                        .watch<Settings>()
+                        .disableFullscreenVideoSwipe,
+                    builder: (context, disableVideoSwipe, _) {
+                      final bool currentIsVideo =
+                          _isCurrentVideo ??
+                          (items != null &&
+                              index < items.length &&
+                              items[index].type == PostType.video);
+                      final bool blockSwipe =
+                          _videoLocked || (currentIsVideo && disableVideoSwipe);
+                      return SystemGestureScroll(
+                        claimEdges: true,
+                        child: PagedPageView<Object, Post>(
+                          pageController: pageController,
+                          state: state.paging,
+                          physics: blockSwipe
+                              ? const NeverScrollableScrollPhysics()
+                              : null,
+                          fetchNextPage: query.getNextPage,
+                          onPageChanged: (index) {
+                            final items = state.paging.items;
+                            if (items != null && index < items.length) {
+                              postId = items[index].id;
+                              // physics only swaps once the page settles,
+                              // so a drag in flight keeps its scroll position
+                              if (_videoLocked) {
+                                setState(() => _videoLocked = false);
+                              }
+                            }
+                            preloadPostImages(
+                              context: context,
+                              index: index,
+                              posts: items ?? [],
+                              size: PostImageSize.file,
+                            );
+                            preloadNeighborVideos(
+                              context: context,
+                              index: index,
+                              posts: items ?? [],
+                            );
+                          },
+                          builderDelegate: defaultPagedChildBuilderDelegate(
+                            onRetry: query.getNextPage,
+                            onRetryFirstPage: query.invalidate,
+                            itemBuilder: (context, item, index) =>
+                                PostFullscreen(post: item),
+                          ),
+                        ),
                       );
                     },
-                    builderDelegate: defaultPagedChildBuilderDelegate(
-                      onRetry: query.getNextPage,
-                      onRetryFirstPage: query.invalidate,
-                      itemBuilder: (context, item, index) =>
-                          PostFullscreen(post: item),
-                    ),
                   ),
                 ),
               ),

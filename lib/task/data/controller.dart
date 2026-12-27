@@ -1068,9 +1068,11 @@ class TasksController extends ChangeNotifier {
     );
   }
 
-  /// Removes one completed task together with its local cache file.
-  Future<void> removeLocalCache(Task task) async {
-    await _deleteCacheFile(task);
+  /// Removes one completed task and optionally deletes its local cache file.
+  Future<void> removeLocalCache(Task task, {bool deleteFile = true}) async {
+    if (deleteFile) {
+      await _deleteCacheFile(task);
+    }
     await dismiss(task.id);
   }
 

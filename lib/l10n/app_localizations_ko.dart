@@ -3391,13 +3391,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get taskUnhideAction => '숨기기 해제 (갤러리로 내보내기)';
 
   @override
-  String get taskUnhideExported => '숨김을 해제하고 갤러리로 내보냈습니다';
+  String get taskUnhideExported => '숨김 해제 및 갤러리 내보내기 완료';
 
   @override
   String get taskUnhideMissing => '로컬 캐시 파일을 찾을 수 없습니다';
 
   @override
-  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도하세요';
+  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도해 주세요';
 
   @override
   String get taskSelectAction => '선택';
@@ -3410,4 +3410,50 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsHideDownloadsOff => '다운로드는 시스템 갤러리로 내보냅니다';
+
+  @override
+  String get taskDeleteCacheTitle => '다운로드 제거';
+
+  @override
+  String get taskDeleteLocalFile => '로컬 파일도 삭제';
+
+  @override
+  String get taskUnhideExport => '숨김 해제(갤러리로 내보내기)';
+
+  @override
+  String get followCategoryAll => '전체';
+
+  @override
+  String get followCategoryPool => '풀';
+
+  @override
+  String get followCategorySingle => '작가 / 단일';
+
+  @override
+  String get followCategoryQuery => '태그 검색';
+
+  @override
+  String get downloadNotificationChannel => '다운로드';
+
+  @override
+  String get downloadNotificationCompleted => '완료';
+
+  @override
+  String get downloadNotificationFailed => '다운로드 실패';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipe => '전체화면 동영상 스와이프 전환 끄기';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      '다른 게시물로 실수로 넘어가는 것을 방지합니다';
+
+  @override
+  String get settingsDisableFullscreenVideoSwipeOff => '좌우로 스와이프하여 게시물을 전환합니다';
+
+  @override
+  String get videoLockTooltip => '동영상 제어 잠금';
+
+  @override
+  String get videoUnlockTooltip => '동영상 제어 잠금 해제';
 }
