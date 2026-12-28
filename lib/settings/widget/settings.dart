@@ -612,9 +612,7 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
                 ? l10n.settingsDisableFullscreenVideoSwipeOn
                 : l10n.settingsDisableFullscreenVideoSwipeOff,
           ),
-          secondary: Icon(
-            value ? Icons.lock_outline : Icons.swipe_outlined,
-          ),
+          secondary: Icon(value ? Icons.lock_outline : Icons.swipe_outlined),
           value: value,
           onChanged: (value) =>
               settings.disableFullscreenVideoSwipe.value = value,
