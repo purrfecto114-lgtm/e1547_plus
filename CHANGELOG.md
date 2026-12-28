@@ -1,5 +1,20 @@
 # Changelog
 
+## [22.14.1-ios14] - 2026-12-28
+
+Carries the `22.14.1` tag editor rework onto the support line on its
+Flutter 3.44.9 engine pin.
+
+### Changed
+- the post editor's tag section opens straight into the preview: tags
+  sit under category headings, every heading carries its own add
+  button — the artist row is always there, so a post without an artist
+  can gain one — and tags that were typed in can be removed straight
+  from their chip, without switching to the raw editor
+- tag chips in the editor render like the ones on the post detail page
+  (the support line keeps translation disabled, so chips show the
+  original names)
+
 ## [22.14.0-ios14] - 2026-12-28
 
 Aligned the iOS 14 support line with `master` (`22.14.0-rc.5+294`) and
@@ -3823,6 +3838,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
 [22.14.0-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.0-ios14%2B294
+[22.14.1-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.1-ios14%2B295
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
