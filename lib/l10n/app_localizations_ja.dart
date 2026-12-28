@@ -3375,10 +3375,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get taskUnhideAction => '非表示を解除（ギャラリーへ書き出す）';
 
   @override
-  String get taskUnhideExported => '非表示を解除してギャラリーに書き出しました';
+  String get taskUnhideExported => '非表示を解除してギャラリーへ書き出しました';
 
   @override
-  String get taskUnhideMissing => 'ローカルのキャッシュファイルが見つかりません';
+  String get taskUnhideMissing => 'ローカルキャッシュが見つかりません';
 
   @override
   String get taskUnhideFailed => '書き出しに失敗しました。再試行してください';
@@ -3403,18 +3403,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get taskUnhideExport => '非表示解除（ギャラリーへ書き出し）';
-
-  @override
-  String get taskUnhideExported => '非表示を解除してギャラリーへ書き出しました';
-
-  @override
-  String get taskUnhideMissing => 'ローカルキャッシュが見つかりません';
-
-  @override
-  String get taskUnhideFailed => '書き出しに失敗しました。再試行してください';
-
-  @override
-  String get taskSelectAction => '選択';
 
   @override
   String get followCategoryAll => 'すべて';

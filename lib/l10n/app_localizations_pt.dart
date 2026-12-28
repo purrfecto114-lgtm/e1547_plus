@@ -3488,10 +3488,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskUnhideAction => 'Reexibir (exportar para a galeria)';
 
   @override
-  String get taskUnhideExported => 'Reexibido e exportado para a galeria';
+  String get taskUnhideExported => 'Mostrado e exportado para a galeria';
 
   @override
-  String get taskUnhideMissing => 'Arquivo local em cache não encontrado';
+  String get taskUnhideMissing => 'Arquivo em cache local não encontrado';
 
   @override
   String get taskUnhideFailed => 'Falha ao exportar, tente novamente';
@@ -3520,18 +3520,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskUnhideExport => 'Mostrar (exportar para a galeria)';
 
   @override
-  String get taskUnhideExported => 'Mostrado e exportado para a galeria';
-
-  @override
-  String get taskUnhideMissing => 'Arquivo em cache local não encontrado';
-
-  @override
-  String get taskUnhideFailed => 'Falha ao exportar, tente novamente';
-
-  @override
-  String get taskSelectAction => 'Selecionar';
-
-  @override
   String get followCategoryAll => 'Tudo';
 
   @override
@@ -3553,13 +3541,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get downloadNotificationFailed => 'Falha no download';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Desativar deslize em vídeo em tela cheia';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Desativar deslize em vídeo em tela cheia';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Evita trocar acidentalmente para outras postagens';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Evita trocar acidentalmente para outras postagens';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Deslize para trocar de postagem';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Deslize para trocar de postagem';
 
   @override
   String get videoLockTooltip => 'Bloquear controles de vídeo';

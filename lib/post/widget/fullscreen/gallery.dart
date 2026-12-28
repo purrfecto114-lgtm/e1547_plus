@@ -33,6 +33,10 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
   int? _preloadedIndex;
   bool _videoLocked = false;
 
+  /// Whether the page the gallery rests on is a video; null until the
+  /// first build resolves it from the current page.
+  bool? _isCurrentVideo;
+
   @override
   Widget build(BuildContext context) {
     closeWhenSearchChanged(context);
@@ -85,6 +89,15 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                   if (notification.depth == 0 && page != null) {
                     widget.onPageSettled?.call(page.round());
                   }
+                  final items = state.paging.items;
+                  final int index = page!.round();
+                  if (items != null && index < items.length) {
+                    final bool nextIsVideo =
+                        items[index].type == PostType.video;
+                    if (_isCurrentVideo != nextIsVideo) {
+                      setState(() => _isCurrentVideo = nextIsVideo);
+                    }
+                  }
                   return false;
                 },
                 child: NotificationListener<FullscreenLockNotification>(
@@ -95,8 +108,9 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                     return true;
                   },
                   child: ValueListenableBuilder<bool>(
-                    valueListenable:
-                        context.watch<Settings>().disableFullscreenVideoSwipe,
+                    valueListenable: context
+                        .watch<Settings>()
+                        .disableFullscreenVideoSwipe,
                     builder: (context, disableVideoSwipe, _) {
                       final bool currentIsVideo =
                           _isCurrentVideo ??
@@ -118,36 +132,32 @@ class _PostFullscreenGalleryState extends State<PostFullscreenGallery>
                             final items = state.paging.items;
                             if (items != null && index < items.length) {
                               postId = items[index].id;
-                              final bool nextIsVideo =
-                                  items[index].type == PostType.video;
-                              if (_isCurrentVideo != nextIsVideo ||
-                                  _videoLocked) {
-                                setState(() {
-                                  _isCurrentVideo = nextIsVideo;
-                                  _videoLocked = false;
-                                });
+                              // physics only swaps once the page settles,
+                              // so a drag in flight keeps its scroll position
+                              if (_videoLocked) {
+                                setState(() => _videoLocked = false);
                               }
                             }
-                      preloadPostImages(
-                        context: context,
-                        index: index,
-                        posts: items ?? [],
-                        size: PostImageSize.file,
+                            preloadPostImages(
+                              context: context,
+                              index: index,
+                              posts: items ?? [],
+                              size: PostImageSize.file,
+                            );
+                            preloadNeighborVideos(
+                              context: context,
+                              index: index,
+                              posts: items ?? [],
+                            );
+                          },
+                          builderDelegate: defaultPagedChildBuilderDelegate(
+                            onRetry: query.getNextPage,
+                            onRetryFirstPage: query.invalidate,
+                            itemBuilder: (context, item, index) =>
+                                PostFullscreen(post: item),
+                          ),
+                        ),
                       );
-                      preloadNeighborVideos(
-                        context: context,
-                        index: index,
-                        posts: items ?? [],
-                      );
-                    },
-                    builderDelegate: defaultPagedChildBuilderDelegate(
-                      onRetry: query.getNextPage,
-                      onRetryFirstPage: query.invalidate,
-                      itemBuilder: (context, item, index) =>
-                          PostFullscreen(post: item),
-                    ),
-                  ),
-                );
                     },
                   ),
                 ),

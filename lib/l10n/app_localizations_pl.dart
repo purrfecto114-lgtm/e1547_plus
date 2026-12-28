@@ -3524,8 +3524,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskUnhideExported => 'Pokazano i wyeksportowano do galerii';
 
   @override
-  String get taskUnhideMissing =>
-      'Nie znaleziono lokalnego pliku w pamięci podręcznej';
+  String get taskUnhideMissing => 'Nie znaleziono pliku w pamięci lokalnej';
 
   @override
   String get taskUnhideFailed => 'Eksport nie powiódł się, spróbuj ponownie';
@@ -3554,18 +3553,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskUnhideExport => 'Pokaż (eksportuj do galerii)';
 
   @override
-  String get taskUnhideExported => 'Pokazano i wyeksportowano do galerii';
-
-  @override
-  String get taskUnhideMissing => 'Nie znaleziono pliku w pamięci lokalnej';
-
-  @override
-  String get taskUnhideFailed => 'Eksport nie powiódł się, spróbuj ponownie';
-
-  @override
-  String get taskSelectAction => 'Zaznacz';
-
-  @override
   String get followCategoryAll => 'Wszystkie';
 
   @override
@@ -3587,13 +3574,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get downloadNotificationFailed => 'Pobieranie nie powiodło się';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Wyłącz przesuwanie w pełnoekranowym wideo';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Wyłącz przesuwanie w pełnoekranowym wideo';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Zapobiega przypadkowemu przełączaniu postów';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Zapobiega przypadkowemu przełączaniu postów';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Przesuń, aby przełączyć posty';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Przesuń, aby przełączyć posty';
 
   @override
   String get videoLockTooltip => 'Zablokuj sterowanie wideo';

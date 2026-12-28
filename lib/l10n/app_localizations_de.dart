@@ -3504,12 +3504,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskUnhideAction => 'Sichtbar machen (in Galerie exportieren)';
 
   @override
-  String get taskUnhideExported =>
-      'Sichtbar gemacht und in die Galerie exportiert';
+  String get taskUnhideExported => 'Eingeblendet und in Galerie exportiert';
 
   @override
-  String get taskUnhideMissing =>
-      'Lokal zwischengespeicherte Datei nicht gefunden';
+  String get taskUnhideMissing => 'Lokale Cache-Datei nicht gefunden';
 
   @override
   String get taskUnhideFailed =>
@@ -3539,18 +3537,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskUnhideExport => 'Einblenden (in Galerie exportieren)';
 
   @override
-  String get taskUnhideExported => 'Eingeblendet und in Galerie exportiert';
-
-  @override
-  String get taskUnhideMissing => 'Lokale Cache-Datei nicht gefunden';
-
-  @override
-  String get taskUnhideFailed => 'Export fehlgeschlagen, bitte erneut versuchen';
-
-  @override
-  String get taskSelectAction => 'Auswählen';
-
-  @override
   String get followCategoryAll => 'Alle';
 
   @override
@@ -3572,13 +3558,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get downloadNotificationFailed => 'Download fehlgeschlagen';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Wischen im Vollbildvideo deaktivieren';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Wischen im Vollbildvideo deaktivieren';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Verhindert versehentliches Wechseln zu anderen Beiträgen';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Verhindert versehentliches Wechseln zu anderen Beiträgen';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Nach links oder rechts wischen, um Beiträge zu wechseln';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Nach links oder rechts wischen, um Beiträge zu wechseln';
 
   @override
   String get videoLockTooltip => 'Videosteuerung sperren';

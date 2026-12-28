@@ -1,6 +1,6 @@
 # Changelog
 
-## [22.14.0-ios14] - 2026-12-27
+## [22.14.0-ios14] - 2026-12-28
 
 Aligned the iOS 14 support line with `master` (`22.14.0-rc.5+294`) and
 the cumulative video/settings/download fixes, while keeping the
@@ -22,6 +22,8 @@ translation disabled.
   for video progress bar visibility on bright videos
 - Android notification small icon (`ic_notification.xml`), settings search grouping UI,
   and localized task/follow strings
+- the follow pages' pull-to-refresh runs the sync first and reports a
+  failed sync instead of pretending it worked
 
 
 ## [22.14.0-rc.5] - 2026-12-26
@@ -3820,6 +3822,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0-rc.4+284...22.13.0-rc.5+285
 [22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
+[22.14.0-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.0-ios14%2B294
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291

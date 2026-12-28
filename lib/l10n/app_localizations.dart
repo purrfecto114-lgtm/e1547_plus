@@ -6074,7 +6074,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskUnhideExported.
   ///
   /// In en, this message translates to:
-  /// **'Unhidden and exported to the gallery'**
+  /// **'Unhidden and exported to gallery'**
   String get taskUnhideExported;
 
   /// No description provided for @taskUnhideMissing.
@@ -6113,80 +6113,94 @@ abstract class AppLocalizations {
   /// **'Downloads are exported to the system gallery'**
   String get settingsHideDownloadsOff;
 
+  /// No description provided for @taskDeleteCacheTitle.
+  ///
   /// In en, this message translates to:
-  /// **Remove download**
+  /// **'Remove download'**
   String get taskDeleteCacheTitle;
 
+  /// No description provided for @taskDeleteLocalFile.
+  ///
   /// In en, this message translates to:
-  /// **Also delete local file**
+  /// **'Also delete local file'**
   String get taskDeleteLocalFile;
 
+  /// No description provided for @taskUnhideExport.
+  ///
   /// In en, this message translates to:
-  /// **Unhide (export to gallery)**
+  /// **'Unhide (export to gallery)'**
   String get taskUnhideExport;
 
+  /// No description provided for @followCategoryAll.
+  ///
   /// In en, this message translates to:
-  /// **Unhidden and exported to gallery**
-  String get taskUnhideExported;
-
-  /// In en, this message translates to:
-  /// **Local cached file not found**
-  String get taskUnhideMissing;
-
-  /// In en, this message translates to:
-  /// **Export failed, please retry**
-  String get taskUnhideFailed;
-
-  /// In en, this message translates to:
-  /// **Select**
-  String get taskSelectAction;
-
-  /// In en, this message translates to:
-  /// **All**
+  /// **'All'**
   String get followCategoryAll;
 
+  /// No description provided for @followCategoryPool.
+  ///
   /// In en, this message translates to:
-  /// **Pools**
+  /// **'Pools'**
   String get followCategoryPool;
 
+  /// No description provided for @followCategorySingle.
+  ///
   /// In en, this message translates to:
-  /// **Artists / Single**
+  /// **'Artists / Single'**
   String get followCategorySingle;
 
+  /// No description provided for @followCategoryQuery.
+  ///
   /// In en, this message translates to:
-  /// **Tag queries**
+  /// **'Tag queries'**
   String get followCategoryQuery;
 
+  /// No description provided for @downloadNotificationChannel.
+  ///
   /// In en, this message translates to:
-  /// **Downloads**
+  /// **'Downloads'**
   String get downloadNotificationChannel;
 
+  /// No description provided for @downloadNotificationCompleted.
+  ///
   /// In en, this message translates to:
-  /// **Completed**
+  /// **'Completed'**
   String get downloadNotificationCompleted;
 
+  /// No description provided for @downloadNotificationFailed.
+  ///
   /// In en, this message translates to:
-  /// **Download failed**
+  /// **'Download failed'**
   String get downloadNotificationFailed;
 
+  /// No description provided for @settingsDisableFullscreenVideoSwipe.
+  ///
   /// In en, this message translates to:
-  /// **Disable swipe in fullscreen video**
+  /// **'Disable swipe in fullscreen video'**
   String get settingsDisableFullscreenVideoSwipe;
 
+  /// No description provided for @settingsDisableFullscreenVideoSwipeOn.
+  ///
   /// In en, this message translates to:
-  /// **Prevents accidental swiping to other posts**
+  /// **'Prevents accidental swiping to other posts'**
   String get settingsDisableFullscreenVideoSwipeOn;
 
+  /// No description provided for @settingsDisableFullscreenVideoSwipeOff.
+  ///
   /// In en, this message translates to:
-  /// **Swipe left or right to switch posts**
+  /// **'Swipe left or right to switch posts'**
   String get settingsDisableFullscreenVideoSwipeOff;
 
+  /// No description provided for @videoLockTooltip.
+  ///
   /// In en, this message translates to:
-  /// **Lock video controls**
+  /// **'Lock video controls'**
   String get videoLockTooltip;
 
+  /// No description provided for @videoUnlockTooltip.
+  ///
   /// In en, this message translates to:
-  /// **Unlock video controls**
+  /// **'Unlock video controls'**
   String get videoUnlockTooltip;
 }
 

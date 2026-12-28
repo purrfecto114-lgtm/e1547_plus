@@ -3483,10 +3483,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskUnhideAction => 'Mostra (esporta nella galleria)';
 
   @override
-  String get taskUnhideExported => 'Reso visibile ed esportato nella galleria';
+  String get taskUnhideExported => 'Mostrato ed esportato nella galleria';
 
   @override
-  String get taskUnhideMissing => 'File locale in cache non trovato';
+  String get taskUnhideMissing => 'File nella cache locale non trovato';
 
   @override
   String get taskUnhideFailed => 'Esportazione non riuscita, riprova';
@@ -3515,18 +3515,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskUnhideExport => 'Mostra (esporta nella galleria)';
 
   @override
-  String get taskUnhideExported => 'Mostrato ed esportato nella galleria';
-
-  @override
-  String get taskUnhideMissing => 'File nella cache locale non trovato';
-
-  @override
-  String get taskUnhideFailed => 'Esportazione non riuscita, riprova';
-
-  @override
-  String get taskSelectAction => 'Seleziona';
-
-  @override
   String get followCategoryAll => 'Tutto';
 
   @override
@@ -3548,13 +3536,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get downloadNotificationFailed => 'Download non riuscito';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Disattiva scorrimento nei video a schermo intero';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Disattiva scorrimento nei video a schermo intero';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Impedisce di passare accidentalmente ad altri post';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Impedisce di passare accidentalmente ad altri post';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Scorri per cambiare post';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Scorri per cambiare post';
 
   @override
   String get videoLockTooltip => 'Blocca controlli video';

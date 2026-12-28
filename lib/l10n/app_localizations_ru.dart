@@ -3521,11 +3521,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskUnhideExported => 'Показано и экспортировано в галерею';
 
   @override
-  String get taskUnhideMissing => 'Локальный кэшированный файл не найден';
+  String get taskUnhideMissing => 'Локальный файл кэша не найден';
 
   @override
-  String get taskUnhideFailed =>
-      'Не удалось экспортировать, попробуйте ещё раз';
+  String get taskUnhideFailed => 'Ошибка экспорта, повторите попытку';
 
   @override
   String get taskSelectAction => 'Выбрать';
@@ -3551,18 +3550,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get taskUnhideExport => 'Показать (экспорт в галерею)';
 
   @override
-  String get taskUnhideExported => 'Показано и экспортировано в галерею';
-
-  @override
-  String get taskUnhideMissing => 'Локальный файл кэша не найден';
-
-  @override
-  String get taskUnhideFailed => 'Ошибка экспорта, повторите попытку';
-
-  @override
-  String get taskSelectAction => 'Выбрать';
-
-  @override
   String get followCategoryAll => 'Все';
 
   @override
@@ -3584,13 +3571,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get downloadNotificationFailed => 'Ошибка загрузки';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Отключить свайп в полноэкранном видео';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Отключить свайп в полноэкранном видео';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Предотвращает случайное переключение постов';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Предотвращает случайное переключение постов';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Свайпайте для переключения постов';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Свайпайте для переключения постов';
 
   @override
   String get videoLockTooltip => 'Заблокировать управление видео';

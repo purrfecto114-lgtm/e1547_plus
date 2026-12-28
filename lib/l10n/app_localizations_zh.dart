@@ -3380,18 +3380,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get taskUnhideExport => '取消隐藏（导出到相册）';
 
   @override
-  String get taskUnhideExported => '已取消隐藏并导出到相册';
-
-  @override
-  String get taskUnhideMissing => '未找到本地缓存文件';
-
-  @override
-  String get taskUnhideFailed => '导出失败，请重试';
-
-  @override
-  String get taskSelectAction => '多选';
-
-  @override
   String get followCategoryAll => '全部';
 
   @override
@@ -6776,7 +6764,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get taskUnhideExported => '已取消隱藏並匯出到相簿';
 
   @override
-  String get taskUnhideMissing => '未找到本機快取檔案';
+  String get taskUnhideMissing => '找不到本機快取檔案';
 
   @override
   String get taskUnhideFailed => '匯出失敗，請重試';
@@ -6801,18 +6789,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get taskUnhideExport => '取消隱藏（匯出到相簿）';
-
-  @override
-  String get taskUnhideExported => '已取消隱藏並匯出到相簿';
-
-  @override
-  String get taskUnhideMissing => '找不到本機快取檔案';
-
-  @override
-  String get taskUnhideFailed => '匯出失敗，請重試';
-
-  @override
-  String get taskSelectAction => '多選';
 
   @override
   String get followCategoryAll => '全部';

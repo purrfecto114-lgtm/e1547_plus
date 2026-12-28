@@ -3391,13 +3391,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get taskUnhideAction => '숨기기 해제 (갤러리로 내보내기)';
 
   @override
-  String get taskUnhideExported => '숨김을 해제하고 갤러리로 내보냈습니다';
+  String get taskUnhideExported => '숨김 해제 및 갤러리 내보내기 완료';
 
   @override
   String get taskUnhideMissing => '로컬 캐시 파일을 찾을 수 없습니다';
 
   @override
-  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도하세요';
+  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도해 주세요';
 
   @override
   String get taskSelectAction => '선택';
@@ -3419,18 +3419,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get taskUnhideExport => '숨김 해제(갤러리로 내보내기)';
-
-  @override
-  String get taskUnhideExported => '숨김 해제 및 갤러리 내보내기 완료';
-
-  @override
-  String get taskUnhideMissing => '로컬 캐시 파일을 찾을 수 없습니다';
-
-  @override
-  String get taskUnhideFailed => '내보내기에 실패했습니다. 다시 시도해 주세요';
-
-  @override
-  String get taskSelectAction => '선택';
 
   @override
   String get followCategoryAll => '전체';
@@ -3457,7 +3445,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDisableFullscreenVideoSwipe => '전체화면 동영상 스와이프 전환 끄기';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => '다른 게시물로 실수로 넘어가는 것을 방지합니다';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      '다른 게시물로 실수로 넘어가는 것을 방지합니다';
 
   @override
   String get settingsDisableFullscreenVideoSwipeOff => '좌우로 스와이프하여 게시물을 전환합니다';

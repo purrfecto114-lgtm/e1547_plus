@@ -3499,11 +3499,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskUnhideAction => 'Dejar de ocultar (exportar a la galería)';
 
   @override
-  String get taskUnhideExported =>
-      'Se ha dejado de ocultar y se ha exportado a la galería';
+  String get taskUnhideExported => 'Mostrado y exportado a la galería';
 
   @override
-  String get taskUnhideMissing => 'No se encontró el archivo local en caché';
+  String get taskUnhideMissing => 'Archivo en caché local no encontrado';
 
   @override
   String get taskUnhideFailed => 'Error al exportar, inténtalo de nuevo';
@@ -3532,18 +3531,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskUnhideExport => 'Mostrar (exportar a la galería)';
 
   @override
-  String get taskUnhideExported => 'Mostrado y exportado a la galería';
-
-  @override
-  String get taskUnhideMissing => 'Archivo en caché local no encontrado';
-
-  @override
-  String get taskUnhideFailed => 'Error al exportar, inténtalo de nuevo';
-
-  @override
-  String get taskSelectAction => 'Seleccionar';
-
-  @override
   String get followCategoryAll => 'Todo';
 
   @override
@@ -3565,13 +3552,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get downloadNotificationFailed => 'Error en la descarga';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Desactivar deslizamiento en video a pantalla completa';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Desactivar deslizamiento en video a pantalla completa';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Evita cambiar accidentalmente a otras publicaciones';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Evita cambiar accidentalmente a otras publicaciones';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Desliza para cambiar de publicación';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Desliza para cambiar de publicación';
 
   @override
   String get videoLockTooltip => 'Bloquear controles de video';

@@ -3462,7 +3462,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskUnhideAction => 'Unhide (export to gallery)';
 
   @override
-  String get taskUnhideExported => 'Unhidden and exported to the gallery';
+  String get taskUnhideExported => 'Unhidden and exported to gallery';
 
   @override
   String get taskUnhideMissing => 'Local cached file not found';
@@ -3493,18 +3493,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskUnhideExport => 'Unhide (export to gallery)';
 
   @override
-  String get taskUnhideExported => 'Unhidden and exported to gallery';
-
-  @override
-  String get taskUnhideMissing => 'Local cached file not found';
-
-  @override
-  String get taskUnhideFailed => 'Export failed, please retry';
-
-  @override
-  String get taskSelectAction => 'Select';
-
-  @override
   String get followCategoryAll => 'All';
 
   @override
@@ -3526,13 +3514,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadNotificationFailed => 'Download failed';
 
   @override
-  String get settingsDisableFullscreenVideoSwipe => 'Disable swipe in fullscreen video';
+  String get settingsDisableFullscreenVideoSwipe =>
+      'Disable swipe in fullscreen video';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOn => 'Prevents accidental swiping to other posts';
+  String get settingsDisableFullscreenVideoSwipeOn =>
+      'Prevents accidental swiping to other posts';
 
   @override
-  String get settingsDisableFullscreenVideoSwipeOff => 'Swipe left or right to switch posts';
+  String get settingsDisableFullscreenVideoSwipeOff =>
+      'Swipe left or right to switch posts';
 
   @override
   String get videoLockTooltip => 'Lock video controls';

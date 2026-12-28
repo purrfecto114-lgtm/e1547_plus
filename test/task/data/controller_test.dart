@@ -386,6 +386,41 @@ void main() {
     expect(await repository.readStatus(second.id), TaskStatus.completed);
   });
 
+  test(
+    'removeLocalCache can keep the file while dropping the record',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('task-keep-record');
+      addTearDown(() => dir.delete(recursive: true));
+      settings.downloadPath.value = dir.path;
+      // this test exercises the visible, gallery-exporting flow
+      settings.hideDownloadsFromGallery.value = false;
+
+      final instance = controller(
+        fileFetcher: (url, token, onProgress) async {
+          final file = await cachedDownloadFile(url);
+          await file.parent.create(recursive: true);
+          file.writeAsBytesSync([1, 2, 3]);
+          return file;
+        },
+      );
+      addTearDown(instance.dispose);
+
+      final task = await instance.enqueue(downloadRequest('record.webm'));
+      await pumpEventQueue();
+
+      await instance.removeLocalCache(task, deleteFile: false);
+
+      // the record is gone, but the file survives for the system sweep
+      expect(
+        (await cachedDownloadFile(
+          'https://example.com/record.webm',
+        )).existsSync(),
+        isTrue,
+      );
+      expect(await repository.readStatus(task.id), isNull);
+    },
+  );
+
   test('does not revive its active watch when disposed during init', () async {
     final instance = controller();
     instance.dispose();
