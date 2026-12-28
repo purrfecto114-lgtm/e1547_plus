@@ -247,6 +247,33 @@ void main() {
       expect(result.map((e) => e.version.toString()), ['21.3.1+122']);
     });
 
+    test('an iOS build only sees the releases of its own line', () {
+      // The support line ships under an -ios14 version segment and its
+      // IPA is the only one which installs on iOS 14, so neither line
+      // may offer the other line's releases.
+      List<AppVersion> input = [
+        version('21.3.2-ios14+123', binaries: ['ipa']),
+        version('21.3.3+124', binaries: ['ipa']),
+      ];
+      List<AppVersion> result = AppInfoClient.filterNewVersions(
+        input,
+        current: Version.parse('21.3.0+121'),
+        binary: 'ipa',
+        beta: true,
+        now: now,
+      );
+      expect(result.map((e) => e.version.toString()), ['21.3.3+124']);
+      result = AppInfoClient.filterNewVersions(
+        input,
+        current: Version.parse('21.3.0-ios14+120'),
+        binary: 'ipa',
+        beta: true,
+        ios14Line: true,
+        now: now,
+      );
+      expect(result.map((e) => e.version.toString()), ['21.3.2-ios14+123']);
+    });
+
     test('store installs only see releases older than 7 days', () {
       List<AppVersion> input = [
         version('21.3.1+122', date: now.subtract(const Duration(days: 3))),

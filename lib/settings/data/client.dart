@@ -247,8 +247,16 @@ class AppInfoClient {
       binary: binary,
       beta: beta,
       fromStore: info.source.isFromStore,
+      ios14Line: isIOS14Line,
     );
   }
+
+  /// Whether this build belongs to the iOS 14 support line.
+  ///
+  /// The main line never does: the support line ships under its own tags
+  /// (an -ios14 version segment) and its IPA is the only one which
+  /// installs on iOS 14.
+  bool get isIOS14Line => info.version.contains('-ios14');
 
   /// Removes versions which should not be offered to a user.
   ///
@@ -257,6 +265,9 @@ class AppInfoClient {
   ///   keeping versions with unknown assets
   /// * for store installs, removes versions younger than 7 days,
   ///   giving the store a chance to deliver its own update
+  /// * for iOS builds, keeps the releases of the build's own line only:
+  ///   the support line's IPA installs on iOS 14 and the main line's does
+  ///   not, so the other line's releases are of no use to this build
   @visibleForTesting
   static List<AppVersion> filterNewVersions(
     List<AppVersion> versions, {
@@ -264,6 +275,7 @@ class AppInfoClient {
     bool beta = false,
     String? binary,
     bool fromStore = false,
+    bool ios14Line = false,
     DateTime? now,
   }) {
     final DateTime checkTime = now ?? DateTime.now();
@@ -287,6 +299,14 @@ class AppInfoClient {
           (e.date?.isAfter(checkTime.subtract(const Duration(days: 7))) ??
               false)) {
         return false;
+      }
+      // The two lines ship under different version segments, so a
+      // release of the other line never carries a package this build
+      // can install: the support line's IPA runs on iOS 14, the main
+      // line's needs iOS 15.
+      if (binary == 'ipa') {
+        final isIOS14Release = e.version.preRelease.contains('ios14');
+        if (isIOS14Release != ios14Line) return false;
       }
       return true;
     }).toList();
