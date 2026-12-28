@@ -15,6 +15,8 @@
   </tr>
 </table>
 
+Read this in [简体中文](README.zh-CN.md).
+
 **e1547 Plus** is an enhanced fork of [e1547](https://github.com/clynamic/e1547), the reference e621/e926 client by clragon and clynamic. It keeps the upstream app and adds what upstream still lacks: downloads that survive interruptions, subscriptions you can organize, on-device translation, a stable build for old phones, and a set of security fixes.
 
 - **Base:** upstream 21.2.0, carried forward on this fork's own `22.x` release line
@@ -85,7 +87,7 @@ Every change is listed per release in the [changelog](CHANGELOG.md).
 
 ## What it inherits from upstream
 
-Browsing, editing and commenting on posts, pools and the forum; image and video downloads through a task manager; favorites, votes and follows; DText parsing; video with a quality picker and on-demand loading; multiple identities and account switching; themes including AMOLED; an in-app log viewer; PIN and biometric locks; an incognito keyboard mode and an 18+ age confirmation; cursor pagination with a page footer; search filters and metatag autocomplete.
+Browsing, editing and commenting on posts, pools and the forum; image and video downloads through a task manager; favorites, votes and follows; DText parsing; video with a quality picker and on-demand loading; multiple identities and account switching; themes including AMOLED; an in-app log viewer; a language and media quality picker at first launch and in the settings; PIN and biometric locks; an incognito keyboard mode and an 18+ age confirmation; cursor pagination with a page footer; search filters and metatag autocomplete.
 
 ## Relation to upstream
 
