@@ -776,22 +776,6 @@ List<_SettingsSearchEntry> _buildSearchEntries(BuildContext context) {
       ),
     ),
     _SettingsSearchEntry(
-      title: l10n.settingsUpdaterBeta,
-      section: l10n.sectionDevelopment,
-      icon: Icons.update,
-      keywords: const ['beta', 'update', 'channel', '更新', '测试版'],
-      builder: (context, settings) => ValueListenableBuilder<bool>(
-        valueListenable: settings.updaterBeta,
-        builder: (context, value, child) => SwitchListTile(
-          secondary: const Icon(Icons.update),
-          title: Text(l10n.settingsUpdaterBeta),
-          subtitle: Text(l10n.sectionDevelopment),
-          value: value,
-          onChanged: (v) => settings.updaterBeta.value = v,
-        ),
-      ),
-    ),
-    _SettingsSearchEntry(
       title: l10n.logsTitle,
       section: l10n.sectionDevelopment,
       icon: Icons.format_list_numbered,
