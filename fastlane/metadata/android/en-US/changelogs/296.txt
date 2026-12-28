@@ -1,0 +1,1 @@
+The post editor's tag section opens straight into the preview: tags sit under category headings, every heading with its own add button — the artist row is always there, so a post without an artist can gain one — and tags you typed can be removed straight from their chip. Tag chips render translated names, so a tag can be added by typing what it reads as.

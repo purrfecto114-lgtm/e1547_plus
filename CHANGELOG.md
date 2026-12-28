@@ -1,5 +1,16 @@
 # Changelog
 
+## [22.14.1] - 2026-12-28
+
+### Changed
+- the post editor's tag section opens straight into the preview: tags
+  sit under category headings, every heading carries its own add
+  button — the artist row is always there, so a post without an artist
+  can gain one — and tags that were typed in can be removed straight
+  from their chip, without switching to the raw editor
+- tag chips in the editor render translated names like the ones on the
+  post detail page, so a tag can be added by typing what it reads as
+
 ## [22.14.0] - 2026-12-28
 
 Everything user-facing the 22.14.0 release candidates carried since
@@ -3855,3 +3866,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.0-rc.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.2+291...22.14.0-rc.3+292
 [22.14.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.3+292...22.14.0-rc.4+293
 [22.14.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.4+293...22.14.0-rc.5+294
+[22.14.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0+295...22.14.1+296
