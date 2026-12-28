@@ -1,11 +1,31 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/logs/logs.dart';
+import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/ticket/ticket.dart';
+import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:intl/intl.dart';
+
+/// Maps a server category id back to its enum without assuming the id
+/// is one this build knows — an unknown id must not throw mid-build.
+TagCategory? _categoryFromId(int? id) =>
+    id == null ? null : TagCategory.values.where((e) => e.id == id).firstOrNull;
+
+const List<TagCategory> _editCategoryOrder = [
+  TagCategory.artist,
+  TagCategory.copyright,
+  TagCategory.character,
+  TagCategory.species,
+  TagCategory.general,
+  TagCategory.meta,
+  TagCategory.lore,
+  TagCategory.contributor,
+  TagCategory.invalid,
+];
 
 class TagsEditDisplay extends StatefulWidget {
   const TagsEditDisplay({super.key, required this.controller, this.enabled});
@@ -19,13 +39,18 @@ class TagsEditDisplay extends StatefulWidget {
 
 class _TagsEditDisplayState extends State<TagsEditDisplay> {
   final Map<String, TagPreview> _tagCache = {};
-  bool _isPreviewMode = false;
+  bool _isPreviewMode = true;
   final Logger _logger = Logger('TagPreview');
 
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_onTagsChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isPreviewMode) {
+        _fetchTagPreview();
+      }
+    });
   }
 
   @override
@@ -35,13 +60,90 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
   }
 
   void _onTagsChanged() {
-    if (_isPreviewMode && mounted) {
-      _fetchTagPreview();
+    // The raw editor reads the controller directly and needs no rebuild,
+    // so only the preview reacts to changes.
+    if (!mounted || !_isPreviewMode) return;
+    // TagInput normalizes the shared controller while it builds; keep
+    // the reactive update out of the build phase.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isPreviewMode) {
+          setState(() {});
+          _fetchTagPreview();
+        }
+      });
+      return;
     }
+    setState(() {});
+    _fetchTagPreview();
   }
 
   List<String> get _tagsArray {
     return TagMap(widget.controller.text).tags;
+  }
+
+  void _addTags(String raw) {
+    final incoming = TagMap(raw).tags;
+    if (incoming.isEmpty) return;
+    final current = _tagsArray;
+    final merged = <String>[...current];
+    for (final tag in incoming) {
+      if (!merged.contains(tag)) {
+        merged.add(tag);
+      }
+    }
+    widget.controller.text = merged.join(' ');
+  }
+
+  void _removeTag(String tag) {
+    final updated = _tagsArray.where((e) => e != tag).toList();
+    widget.controller.text = updated.join(' ');
+  }
+
+  Future<void> _showAddTagDialog(
+    BuildContext context, {
+    TagCategory? category,
+    String? title,
+  }) async {
+    final controller = TextEditingController();
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title ?? l10n.filterTags),
+        content: TagInput(
+          controller: controller,
+          category: category?.id,
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            hintText: l10n.editTagsHint,
+          ),
+          autofocus: true,
+          cutoutForFab: false,
+          maxLines: null,
+          textInputAction: TextInputAction.done,
+          submit: (value) => Navigator.of(dialogContext).pop(value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(
+              MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+    // The dialog's editable text stays attached through its exit
+    // animation, so the controller is left for the GC to collect.
+    if (result != null && result.trim().isNotEmpty) {
+      _addTags(result);
+    }
   }
 
   List<TagPreview> get _tagRecords {
@@ -78,6 +180,18 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
     return result;
   }
 
+  Map<TagCategory, List<TagPreview>> get _groupedRecords {
+    final Map<TagCategory, List<TagPreview>> groups = {
+      for (final category in _editCategoryOrder) category: <TagPreview>[],
+    };
+    for (final tag in _tagRecords) {
+      final TagCategory category =
+          _categoryFromId(tag.category) ?? TagCategory.general;
+      groups.putIfAbsent(category, () => <TagPreview>[]).add(tag);
+    }
+    return groups;
+  }
+
   Future<void> _fetchTagPreview() async {
     final missing = _tagsArray
         .where((tag) => !_tagCache.containsKey(tag))
@@ -111,6 +225,16 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final bool canEdit = widget.enabled != false;
+    // Parsing the raw text is only worth it while the preview is up; the
+    // raw editor reads the controller directly.
+    final Set<String> explicitTags = _isPreviewMode
+        ? _tagsArray.toSet()
+        : const <String>{};
+    final Map<TagCategory, List<TagPreview>> groups = _isPreviewMode
+        ? _groupedRecords
+        : const <TagCategory, List<TagPreview>>{};
+
     return Padding(
       padding: defaultFormPadding,
       child: Column(
@@ -124,8 +248,14 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
+              if (_isPreviewMode && canEdit)
+                IconButton(
+                  onPressed: () => _showAddTagDialog(context),
+                  icon: const Icon(Icons.add),
+                  tooltip: l10n.editTagsHint,
+                ),
               IconButton(
-                onPressed: widget.enabled == false
+                onPressed: !canEdit
                     ? null
                     : () {
                         setState(() {
@@ -149,19 +279,74 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
                 border: Border.all(color: Theme.of(context).dividerColor),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: _tagRecords.isNotEmpty
-                  ? Wrap(
-                      children: _tagRecords
-                          .map((tag) => TagPreviewCard(tag: tag))
-                          .toList(),
-                    )
-                  : Text(
-                      l10n.tagNoTags,
-                      style: TextStyle(
-                        color: dimTextColor(context),
-                        fontStyle: FontStyle.italic,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final category in _editCategoryOrder)
+                    if (category == TagCategory.artist ||
+                        (groups[category]?.isNotEmpty ?? false)) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              localizedTagCategoryName(context, category.name),
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                          ),
+                          if (canEdit)
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 32,
+                                minHeight: 32,
+                              ),
+                              icon: const Icon(Icons.add, size: 18),
+                              tooltip: localizedTagCategoryName(
+                                context,
+                                category.name,
+                              ),
+                              onPressed: () => _showAddTagDialog(
+                                context,
+                                category: category,
+                                title: localizedTagCategoryName(
+                                  context,
+                                  category.name,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
+                      if (groups[category]?.isNotEmpty ?? false)
+                        Wrap(
+                          children: groups[category]!
+                              .map(
+                                (tag) => TagPreviewCard(
+                                  tag: tag,
+                                  onRemove:
+                                      canEdit && explicitTags.contains(tag.name)
+                                      ? () => _removeTag(tag.name)
+                                      : null,
+                                ),
+                              )
+                              .toList(),
+                        )
+                      else
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            l10n.tagNoTags,
+                            style: TextStyle(
+                              color: dimTextColor(context),
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      if (category != _editCategoryOrder.last)
+                        const SizedBox(height: 8),
+                    ],
+                ],
+              ),
             ),
           ] else ...[
             TagInput(
@@ -170,7 +355,7 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
                 border: const OutlineInputBorder(),
                 hintText: l10n.editTagsHint,
               ),
-              readOnly: widget.enabled == false,
+              readOnly: !canEdit,
               autofocus: false,
               cutoutForFab: false,
               maxLines: null,
@@ -184,9 +369,10 @@ class _TagsEditDisplayState extends State<TagsEditDisplay> {
 }
 
 class TagPreviewCard extends StatelessWidget {
-  const TagPreviewCard({super.key, required this.tag});
+  const TagPreviewCard({super.key, required this.tag, this.onRemove});
 
   final TagPreview tag;
+  final VoidCallback? onRemove;
 
   String _formatTagCount(int count) {
     return NumberFormat.compact().format(count).toLowerCase();
@@ -227,23 +413,41 @@ class TagPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusText = _getStatusText(context);
+    final bool isArtist = tag.category == TagCategory.artist.id;
+    final List<Widget> trailingWidgets = [];
 
-    Widget? trailing;
     if (statusText != null) {
-      trailing = Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 2,
-            height: 18,
-            color: Theme.of(context).dividerColor,
-          ),
-          Flexible(
-            child: Padding(padding: const EdgeInsets.all(4), child: statusText),
-          ),
-        ],
+      trailingWidgets.add(
+        Flexible(
+          child: Padding(padding: const EdgeInsets.all(4), child: statusText),
+        ),
       );
     } else if (tag.postCount != null) {
+      trailingWidgets.add(
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Text(_formatTagCount(tag.postCount!)),
+          ),
+        ),
+      );
+    }
+
+    if (onRemove != null) {
+      trailingWidgets.add(
+        InkWell(
+          onTap: onRemove,
+          borderRadius: BorderRadius.circular(12),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Icon(Icons.close, size: 14),
+          ),
+        ),
+      );
+    }
+
+    Widget? trailing;
+    if (trailingWidgets.isNotEmpty) {
       trailing = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -252,29 +456,28 @@ class TagPreviewCard extends StatelessWidget {
             height: 18,
             color: Theme.of(context).dividerColor,
           ),
-          Flexible(
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Text(_formatTagCount(tag.postCount!)),
-            ),
-          ),
+          ...trailingWidgets,
         ],
       );
     }
 
+    final String label = tagToTitle(_getDisplayName());
     return ColoredCard(
       color: tag.category == null
           ? Colors.grey
-          : TagCategory.byId(tag.category!).color,
+          : _categoryFromId(tag.category)?.color,
       onTap: () => showTagSearchPrompt(context: context, tag: tag.name),
       onLongPress: () => showTagSearchPrompt(context: context, tag: tag.name),
       onSecondaryTap: () =>
           showTagSearchPrompt(context: context, tag: tag.name),
       trailing: trailing,
-      child: Text(
-        tagToTitle(_getDisplayName()),
-        overflow: TextOverflow.ellipsis,
-      ),
+      child: isArtist
+          ? Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)
+          : TranslatableText(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
     );
   }
 }
