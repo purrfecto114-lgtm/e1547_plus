@@ -610,10 +610,10 @@ class _VideoBarState extends State<VideoBar> {
       VideoSettingsButton(post: widget.post),
       InkWell(
         onTap: () => popDialog(context),
-        child: Padding(
+        child: const Padding(
           // A 4dp pad left a 32dp target: the bar's smallest button sat
           // beside two larger neighbours and read as the hard one to hit.
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           child: Icon(Icons.fullscreen_exit, size: 24, color: Colors.white),
         ),
       ),
@@ -726,8 +726,8 @@ class VideoSettingsButton extends StatelessWidget {
           );
           showDialog(context: context, builder: (context) => dialog);
         },
-        child: Padding(
-          padding: const EdgeInsets.all(4),
+        child: const Padding(
+          padding: EdgeInsets.all(4),
           child: Icon(Icons.video_settings, size: 24, color: Colors.white),
         ),
       ),

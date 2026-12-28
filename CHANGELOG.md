@@ -1,9 +1,9 @@
 # Changelog
 
-## [22.14.0] - 2026-12-27
+## [22.14.0] - 2026-12-28
 
-Everything the 22.14.0 release candidates carried since 22.13.3, plus
-the follow-up fixes below.
+Everything user-facing the 22.14.0 release candidates carried since
+22.13.3, plus the follow-up fixes below.
 
 ### Added
 - upload posts straight from the drawer: the sheet takes ratings, tags
@@ -23,6 +23,9 @@ the follow-up fixes below.
   completion and failure as system notifications
 - downloads stay out of the system gallery by default, with a per-file
   unhide that exports the original back
+- settings search results are grouped by section
+- the thumbnail quality tiers carry more headroom, and the high tier
+  decodes grid stills from the full-size file
 - fullscreen videos gained a two-layer anti-misclick lock — a floating
   lock button and a "disable swipe on fullscreen videos" setting — and
   the progress bar was redrawn to stay readable on bright videos
@@ -35,6 +38,7 @@ the follow-up fixes below.
 - the TLS context keeps the system's trusted roots alongside the
   bundled ones, restoring certificate validation on networks that
   need both
+- clearing the local cache touches only completed tasks' files
 - the log redactor replaces unknown objects with a placeholder so
   models carrying auth headers cannot leak into logs
 

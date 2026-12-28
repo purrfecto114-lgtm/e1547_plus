@@ -5,12 +5,14 @@
 # schedule event is best-effort and GitHub regularly skips or delays
 # fires for hours), and the */20 schedule stays as a fallback in case
 # the event is lost:
-#   - cancelled  → rerun failed jobs (pool congestion kills runs at the
-#                  24h wall; this brings them back without human latency)
-#                  capped at 10 attempts
+#   - cancelled  → final: the run was cancelled on purpose, so rerunning
+#                  it would resurrect what its operator killed; the watch
+#                  disables itself and asks for a manual rerun. Starvation
+#                  of queued macOS jobs is covered by the failure branch's
+#                  zero-step check below (capped at 20 attempts)
 #   - failure    → rerun failed jobs capped at 2 attempts (transient
 #                  runner errors only; real code failures must be fixed)
-#   - success    → verify the release object: all 8 expected assets
+#   - success    → verify the release object: all 7 expected assets
 #                  present with nonzero size and `releases/latest` points
 #                  at the new tag. On full pass, disables this workflow.
 #
@@ -38,6 +40,7 @@ on:
   workflow_run:
     workflows: ["Application Release"]
     types: [completed]
+    branches: [master]
   schedule:
     - cron: "*/20 * * * *"
   workflow_dispatch:
@@ -77,6 +80,14 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # The event path must be about the aimed run itself; the schedule
+          # path is the fallback and keeps acting on $RUN_ID. A stale aim
+          # must never act on a newer run it was not pointed at.
+          if [ "${{ github.event_name }}" = "workflow_run" ] \
+            && [ "${{ github.event.workflow_run.id }}" != "$RUN_ID" ]; then
+            echo "event run ${{ github.event.workflow_run.id }} is not the aimed run $RUN_ID — no action"
+            exit 0
+          fi
           RUN=$(gh api "repos/$REPO/actions/runs/$RUN_ID")
           STATUS=$(jq -r '.status' <<<"$RUN")
           CONCL=$(jq -r '.conclusion // "pending"' <<<"$RUN")
@@ -96,13 +107,13 @@ jobs:
 
           case "$CONCL" in
             cancelled)
-              if [ "$ATTEMPT" -ge 20 ]; then
-                echo "::error::cancelled at attempt $ATTEMPT — give up, manual rerun required"
-                gh api -X PUT "repos/$REPO/actions/workflows/release-watch.yml/disable"
-                exit 1
-              fi
-              echo "cancelled — rerunning failed jobs (attempt $ATTEMPT -> +1)"
-              gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+              # A cancelled run is a deliberate act: rerunning it would
+              # resurrect what its operator killed. Runs starved of a
+              # macOS capacity window surface as failure below, where the
+              # zero-step job check tells them apart from real failures.
+              echo "cancelled at attempt $ATTEMPT — final, manual rerun required"
+              gh api -X PUT "repos/$REPO/actions/workflows/release-watch.yml/disable"
+              exit 0
               ;;
             failure)
               # A starved job reports cancelled at zero steps, but the
@@ -110,7 +121,7 @@ jobs:
               # capacity windows reap queued jobs at exactly 15
               # minutes, and a run whose only red jobs never reached a
               # runner starved rather than failed. Such a run takes
-              # the cancelled branch's patience (10 reruns), not this
+              # the starvation patience (20 reruns), not this
               # branch's 2: real code failures show steps and logs,
               # and those still give up fast.
               STARVED=0
@@ -286,6 +297,7 @@ jobs:
             echo "::warning::no artifact could be staged — not publishing"
             exit 0
           fi
+          RUN_SHA=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .head_sha)
           BUILD=${TAG##*+}
           gh api -H "Accept: application/vnd.github.raw" \
             "repos/$REPO/contents/fastlane/metadata/android/en-US/changelogs/$BUILD.txt?ref=$ENCODED_TAG" \
@@ -294,9 +306,9 @@ jobs:
           if [ -n "$REL" ]; then
             gh release edit "$TAG" -R "$REPO" --notes-file body.txt
           elif [[ "$TAG" == *-* ]]; then
-            gh release create "$TAG" -R "$REPO" --title "$TAG" --notes-file body.txt --prerelease
+            gh release create "$TAG" -R "$REPO" --target "$RUN_SHA" --title "$TAG" --notes-file body.txt --prerelease
           else
-            gh release create "$TAG" -R "$REPO" --title "$TAG" --notes-file body.txt --latest
+            gh release create "$TAG" -R "$REPO" --target "$RUN_SHA" --title "$TAG" --notes-file body.txt --latest
           fi
           gh release upload "$TAG" -R "$REPO" "${UPLOAD[@]}" --clobber
           echo "published: ${SHIP[*]}"

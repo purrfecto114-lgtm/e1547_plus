@@ -130,8 +130,8 @@
 
 安装包发布在 [releases 页面](https://github.com/purrfecto114-lgtm/e1547_plus/releases)。
 
-- **正式版**标记为 “latest”，当前是 **22.13.3**。
-- **`rc` 预发布版**跟踪开发进展，可在同一周期内覆盖安装此前的 rc 构建；22.14.0 周期目前处于 rc。
+- **正式版**标记为 “latest”，当前是 **22.14.0**。
+- **`rc` 预发布版**跟踪开发进展，可在同一周期内覆盖安装此前的 rc 构建。
 - 应用内更新器检查的是本仓库。
 
 更新可用 [obtainium](https://github.com/ImranR98/Obtainium) 管理，应用源填 <https://github.com/purrfecto114-lgtm/e1547_plus/releases/>。

@@ -55,7 +55,19 @@ class FollowServer with Disposable {
     _syncStream.add(sync);
     late final Future<bool> future;
     future = () async {
-      await sync.run();
+      try {
+        await sync.run();
+      } on Object {
+        // A failed run must not pin the shared future: the next sync
+        // has to be able to start again. A disposed server keeps its
+        // stale future, so later sync() calls stay silent no-ops.
+        if (!disposed && identical(_syncFuture, future)) {
+          _currentSync = null;
+          _syncFuture = null;
+          _syncStream.add(null);
+        }
+        rethrow;
+      }
       final bool succeeded = !sync.cancelled && sync.error == null;
       // Dispose cancels the sync and closes the stream; resuming here
       // after that must not write to the closed stream.

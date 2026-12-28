@@ -130,8 +130,8 @@ To add a language, create an `app_<locale>.arb` file in `lib/l10n` with every ke
 
 Packages are published on the [releases page](https://github.com/purrfecto114-lgtm/e1547_plus/releases).
 
-- **Stable** releases are marked "latest" — currently **22.13.3**.
-- **`rc` pre-releases** track work in progress and install over earlier rc builds of the same cycle; the 22.14.0 cycle is currently in rc.
+- **Stable** releases are marked "latest" — currently **22.14.0**.
+- **`rc` pre-releases** track work in progress and install over earlier rc builds of the same cycle.
 - The in-app updater checks this repository.
 
 Manage updates with [obtainium](https://github.com/ImranR98/Obtainium), source: <https://github.com/purrfecto114-lgtm/e1547_plus/releases/>.
