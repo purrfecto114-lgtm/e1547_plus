@@ -20,10 +20,13 @@ class TicketClient {
         'ticket[reason]': reason,
         if (postReportType != null) 'ticket[report_reason]': postReportType.id,
       },
-      // A created ticket answers with a redirect to its page, but any
-      // success means the same thing to the caller: nothing to parse.
+      // A created ticket answers with a redirect to its page, and the
+      // ticket form re-renders with 200 on a rejected one — following
+      // the redirect would blur the two into the same 200. The raw
+      // 302 is the only answer that means "created".
       options: Options(
-        validateStatus: (status) => status != null && status < 400,
+        followRedirects: false,
+        validateStatus: (status) => status == 302,
       ),
     );
   }

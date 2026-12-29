@@ -18,6 +18,11 @@ class CapturingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     captured = options;
+    // A redirect-following adapter would answer the follow-up GET
+    // instead of the 302 itself.
+    if (status == 302 && options.followRedirects) {
+      return ResponseBody.fromString('', 200);
+    }
     return ResponseBody.fromString('', status);
   }
 
@@ -62,11 +67,22 @@ void main() {
     expect(sent()['ticket[report_reason]'], '6');
   });
 
-  test('accepts whatever success the creation answers with', () async {
-    for (final status in [200, 302, 303]) {
-      adapter.status = status;
-      await client.create(type: TicketType.forum, item: 1, reason: 'spam');
-    }
+  test('treats a redirect as a created ticket', () async {
+    adapter.status = 302;
+
+    await expectLater(
+      client.create(type: TicketType.post, item: 123, reason: 'spam'),
+      completes,
+    );
+  });
+
+  test('treats a form page as a failed ticket', () async {
+    adapter.status = 200;
+
+    await expectLater(
+      client.create(type: TicketType.post, item: 123, reason: 'spam'),
+      throwsA(isA<DioException>()),
+    );
   });
 
   test('a rejected creation still throws', () async {
