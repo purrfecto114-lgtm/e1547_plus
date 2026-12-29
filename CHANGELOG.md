@@ -1,5 +1,21 @@
 # Changelog
 
+## [22.14.2-ios14] - 2026-12-29
+
+Carries the `22.14.2` fix sweep onto the support line on its
+Flutter 3.44.9 engine pin.
+
+### Fixed
+- reports finally go through: the ticket endpoint's redirect answer
+  is taken as the created answer instead of followed (#77)
+- the Edge translation engine speaks the tokenless endpoint that
+  replaced its retired free auth (#75), and the built-in engine
+  stays pinned at the top of the engine list
+- a fullscreen video keeps its rotation lock while it shows (#72),
+  and videos load steadier on slow networks with a thirty-second
+  network budget and decoder handoffs that no longer trip the
+  failure card (#71)
+
 ## [22.14.1-ios14] - 2026-12-28
 
 Carries the `22.14.1` tag editor rework onto the support line on its
@@ -3839,6 +3855,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
 [22.14.0-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.0-ios14%2B294
 [22.14.1-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.1-ios14%2B295
+[22.14.2-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.2-ios14%2B296
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
