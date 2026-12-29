@@ -7,11 +7,13 @@ import 'package:e1547/translation/translation.dart';
 /// remains on the selected provider so its own validation/error is visible;
 /// it never silently sends text to a different translation vendor.
 class TranslationServiceFactory {
-  /// Ordered from best zero-config free engines first, followed by
+  /// Ordered with the built-in default engine pinned to the top — a
+  /// picker must never bury the engine that works with zero
+  /// configuration — followed by the other zero-config free engines,
   /// self-hosted/API-key engines, then LLM engines.
   static const List<String> engineIds = [
-    'edge',
     'google',
+    'edge',
     'mymemory',
     'libretranslate',
     'deepl',
