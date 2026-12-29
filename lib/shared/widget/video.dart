@@ -66,6 +66,17 @@ class VideoPlayer extends Player {
     // client in the app routes through it. Apply the current proxy on
     // creation and re-sync it whenever a pooled player is reused.
     applyProxy(systemProxy.value);
+    // media_kit's defaults give the network stack five seconds — a
+    // first connection through a proxy or a slow handshake often
+    // needs more, and the app's own dio budget is thirty.
+    final Object? platformPlayer = platform;
+    if (platformPlayer is NativePlayer) {
+      unawaited(
+        platformPlayer
+            .setProperty('network-timeout', '30000')
+            .catchError((Object _) {}),
+      );
+    }
     _subscriptions.addAll([
       stream.videoParams.listen((event) {
         _hasParams = event.w != null && event.h != null;
@@ -78,6 +89,34 @@ class VideoPlayer extends Player {
             normalized.contains('property')) {
           return;
         }
+        // A hardware decoder that refuses to open is mpv falling back
+        // to software decoding — the video still plays, and the load
+        // must not be declared dead over it.
+        if (normalized.contains('could not open codec') ||
+            normalized.contains('failed to set codec parameters')) {
+          _logger.warn('a decoder fallback error was ignored', {
+            'error': error.trim(),
+          });
+          return;
+        }
+        _logger.warn('the transport reported an error', {
+          'error': error.trim(),
+          'media': _media,
+          'rendered': '$_rendered',
+        });
+        // A network-class error never heals itself — mpv has no
+        // reconnect — so it kills the card even mid-playback. Any
+        // other error on a media that is already showing frames is
+        // left to the pipeline's own recovery; only a load that never
+        // reached its first frame is declared dead.
+        final bool networkError =
+            normalized.contains('tcp') ||
+            normalized.contains('http') ||
+            normalized.contains('timed out') ||
+            normalized.contains('timeout') ||
+            normalized.contains('connection') ||
+            normalized.contains('resolve');
+        if (_rendered && !networkError) return;
         _failed = true;
         _update();
       }),
@@ -164,6 +203,8 @@ class VideoPlayer extends Player {
 
   bool _hasParams = false;
   bool _failed = false;
+
+  static final Logger _logger = Logger('Videos');
 
   /// Whether the transport gave up on the current media: the load
   /// errored and no frame will arrive until a retry opens it again.
