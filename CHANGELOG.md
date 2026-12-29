@@ -1,5 +1,27 @@
 # Changelog
 
+## [22.14.2] - 2026-12-29
+
+### Fixed
+- reports finally go through: the ticket endpoint answers a created
+  report with a redirect, and the client was following it into the
+  ticket's page — a path some devices refuse — instead of taking the
+  redirect itself as the answer, so every report came back as failed
+  (#77)
+- the Edge translation engine works again: Microsoft retired the
+  free auth endpoint it rode on, and the engine now speaks the
+  tokenless endpoint that replaced it (#75)
+- the translation engine list pins the built-in engine to the top,
+  where it stays findable when an external engine breaks
+- a fullscreen video keeps its rotation: the orientation lock no
+  longer lets go on its own after the screen settles, so a landscape
+  video stops snapping back upright — and the two sideways variants
+  stay free to flip between (#72)
+- videos load steadier on slow networks: the transport's network
+  budget rose from five to thirty seconds, and a hardware decoder
+  that hands off to software decoding — the video keeps playing —
+  no longer trips the failure card (#71)
+
 ## [22.14.1] - 2026-12-28
 
 ### Changed
@@ -3867,3 +3889,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.0-rc.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.3+292...22.14.0-rc.4+293
 [22.14.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.4+293...22.14.0-rc.5+294
 [22.14.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0+295...22.14.1+296
+[22.14.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.1+296...22.14.2+297
