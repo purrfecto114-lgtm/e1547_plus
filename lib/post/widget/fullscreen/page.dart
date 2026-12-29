@@ -75,12 +75,22 @@ class PostFullscreenState extends State<PostFullscreen> {
   /// The orientations this page has already asked the platform for,
   /// or null when it has asked for none.
   List<DeviceOrientation>? _appliedOrientations;
-  Timer? _unlockOrientationTimer;
+
+  /// Whether this page ever turned the screen, even for a lock it has
+  /// since handed back — a release still in flight when the page goes
+  /// away must not outlive it.
+  bool _lockWasApplied = false;
 
   /// Turns the screen to a fullscreen video's own shape: a landscape
   /// video goes sideways, a portrait one stays upright. Images and the
   /// setting's off state leave the platform default untouched, and
   /// leaving the fullscreen always returns it.
+  ///
+  /// The lock holds for as long as the video is on screen: releasing
+  /// it early let the system snap a landscape video back upright —
+  /// sensor rotation stays available between the orientations the
+  /// lock names, so a landscape video may still flip between its two
+  /// sideways variants.
   ///
   /// An unchanged lock is never re-sent, and an ask raised during a
   /// build lands after the frame instead: a re-sent lock arriving in
@@ -88,8 +98,11 @@ class PostFullscreenState extends State<PostFullscreen> {
   /// some devices — the picture freezes in its old shape and further
   /// sensor rotations go unanswered.
   void _applyVideoRotation([double? aspect]) {
-    if (widget.post.type != PostType.video) return;
-    if (!context.read<Settings>().rotateVideosToAspect.value) return;
+    if (widget.post.type != PostType.video ||
+        !context.read<Settings>().rotateVideosToAspect.value) {
+      _releaseVideoRotation();
+      return;
+    }
     final List<DeviceOrientation> orientations = rotationsForVideo(
       aspect ?? widget.post.aspectRatio,
     );
@@ -98,18 +111,22 @@ class PostFullscreenState extends State<PostFullscreen> {
       return;
     }
     _appliedOrientations = orientations;
-    _unlockOrientationTimer?.cancel();
+    _lockWasApplied = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // A page disposed before its ask flew must not turn the screen
       // behind its own restore.
       if (!mounted) return;
       SystemChrome.setPreferredOrientations(orientations);
-      // Release the orientation lock once the initial rotation settles so
-      // system auto-rotate / sensor rotation still works while watching.
-      _unlockOrientationTimer = Timer(const Duration(milliseconds: 600), () {
-        if (!mounted) return;
-        SystemChrome.setPreferredOrientations(const []);
-      });
+    });
+  }
+
+  /// Hands a held orientation lock back to the platform default.
+  void _releaseVideoRotation() {
+    if (_appliedOrientations == null) return;
+    _appliedOrientations = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     });
   }
 
@@ -129,12 +146,11 @@ class PostFullscreenState extends State<PostFullscreen> {
 
   @override
   void dispose() {
-    _unlockOrientationTimer?.cancel();
-    _unlockOrientationTimer = null;
     _forgetVideoAspect();
-    // Only a page that actually turned the screen hands it back; the
-    // image fullscreen and the aspect-lock-off path never did.
-    if (_appliedOrientations != null) {
+    // A page that ever turned the screen hands it back — also one
+    // whose release was still in flight when it went away. The image
+    // fullscreen and the aspect-lock-off path never locked anything.
+    if (_lockWasApplied) {
       SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     }
     super.dispose();
