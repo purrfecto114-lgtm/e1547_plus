@@ -65,7 +65,11 @@ class PullToRefresh extends StatelessWidget {
               bool succeeded = true;
               try {
                 if (onNotedRefresh case final noted?) {
-                  note.value = await noted();
+                  final Widget? result = await noted();
+                  // The refresh may outlive this element; a disposed note
+                  // must not be written to.
+                  if (!context.mounted) return;
+                  note.value = result;
                 } else if (onRefresh case final refresh?) {
                   // A void callback gives no verdict; a bool one is the
                   // honest outcome of the refresh (the offline verdicts
@@ -74,6 +78,9 @@ class PullToRefresh extends StatelessWidget {
                   // localizations and its trees may not provide them.
                   final AppLocalizations l10n = AppLocalizations.of(context);
                   final Object? result = await refresh();
+                  // The refresh may outlive this element; only a mounted
+                  // tree can still read the note.
+                  if (!context.mounted) return;
                   if (result == false) {
                     succeeded = false;
                     note.value = Text(l10n.refreshFailed);
@@ -83,6 +90,7 @@ class PullToRefresh extends StatelessWidget {
                 }
                 if (note.value != null) {
                   await WidgetsBinding.instance.endOfFrame;
+                  if (!context.mounted) return;
                 }
                 if (succeeded) {
                   refreshController.refreshCompleted();
@@ -96,6 +104,7 @@ class PullToRefresh extends StatelessWidget {
                   note.value = Text(AppLocalizations.of(context).refreshFailed);
                 }
                 await WidgetsBinding.instance.endOfFrame;
+                if (!context.mounted) return;
                 refreshController.refreshFailed();
               }
             },

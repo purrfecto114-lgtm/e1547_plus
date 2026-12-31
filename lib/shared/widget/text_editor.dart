@@ -212,6 +212,18 @@ class _MultiTextEditorState extends State<MultiTextEditor> {
   }
 
   @override
+  void dispose() {
+    // The editors own one controller per content block; without this
+    // override every opened editor page leaked them all, together with
+    // the submit action controller.
+    for (final TextEditingController controller in textControllers.values) {
+      controller.dispose();
+    }
+    actionController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       // The pop scope has to follow the editors' dirty state, which only

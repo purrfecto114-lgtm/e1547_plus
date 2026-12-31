@@ -95,8 +95,11 @@ class SelectionLayoutData<T> extends InheritedWidget {
   }
 
   /// Sets the selection of an item.
-  /// Does nothing if already in correct state.
+  /// Does nothing if already in correct state, or when the item has left
+  /// the items: a gesture can fire after its item is gone, and the read
+  /// path tolerates that through the same key check.
   void setSelection(T item, bool selected) {
+    if (!itemsByKey.containsKey(keyOf(item))) return;
     if (selected) {
       select(item);
     } else {
@@ -105,7 +108,11 @@ class SelectionLayoutData<T> extends InheritedWidget {
   }
 
   /// Toggles the selection state of an item.
-  void toggleSelection(T item) => setSelection(item, !isSelected(item));
+  /// Like [setSelection], an item that left the items is ignored.
+  void toggleSelection(T item) {
+    if (!itemsByKey.containsKey(keyOf(item))) return;
+    setSelection(item, !isSelected(item));
+  }
 
   @override
   bool updateShouldNotify(covariant SelectionLayoutData<T> oldWidget) =>

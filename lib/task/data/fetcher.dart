@@ -292,8 +292,17 @@ Future<File> fetchFileToTemp(
     final Map<String, Object?>? savedMeta = offset > 0
         ? _readPartMeta(metaFile)
         : null;
-    String? savedValidator = savedMeta?['validator'] as String?;
-    int? savedTotal = savedMeta?['total'] as int?;
+    // A sidecar entry written with a drifted type counts as absent: a
+    // cast here would fail every resume attempt at the same spot and turn
+    // the sidecar into a permanent failure loop for the download.
+    String? savedValidator = switch (savedMeta?['validator']) {
+      final String value => value,
+      _ => null,
+    };
+    int? savedTotal = switch (savedMeta?['total']) {
+      final int value => value,
+      _ => null,
+    };
 
     var response = await openStream(offset, ifRangeValidator: savedValidator);
     if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable &&

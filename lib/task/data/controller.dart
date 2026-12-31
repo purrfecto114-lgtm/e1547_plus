@@ -340,6 +340,26 @@ class TasksController extends ChangeNotifier {
 
   Future<void> _runSweep() async {
     try {
+      // Completed downloads keep a local cache copy that only their task
+      // row knows how to reach; delete it before the sweep removes the
+      // rows, or the files would linger forever without an owner.
+      final List<Task> stale = await repository.sweepingDownloads(
+        maxAge: const Duration(days: 7),
+      );
+      for (final Task task in stale) {
+        try {
+          await _deleteCacheFile(task);
+        } on Object catch (e, s) {
+          // a resisting copy must not interrupt the sweep; the file stays
+          // behind for the system's cache sweep
+          _logger.warn(
+            'Deleting the cache copy of task {task} failed',
+            {'task': task.id},
+            e,
+            s,
+          );
+        }
+      }
       await repository.sweep(
         action: TaskAction.download,
         status: TaskStatus.completed,
@@ -483,17 +503,25 @@ class TasksController extends ChangeNotifier {
 
   Future<void> _downloadWorker() async {
     while (!_disposed) {
-      final Task? next = await repository.claimNext(
-        identity: identity,
-        actions: const {TaskAction.download},
-      );
-      if (next == null) break;
-      if (_disposed) {
-        // give the claimed task back so the next controller can pick it up
-        await repository.release(next.id);
-        break;
+      try {
+        final Task? next = await repository.claimNext(
+          identity: identity,
+          actions: const {TaskAction.download},
+        );
+        if (next == null) break;
+        if (_disposed) {
+          // give the claimed task back so the next controller can pick it up
+          await repository.release(next.id);
+          break;
+        }
+        await _process(next);
+      } on Object catch (e, s) {
+        // A verdict (or claim) that threw inside _process's own failure
+        // handling must not kill the worker: its death would stop every
+        // later download of this controller, and the claimed task would
+        // stay running until the next controller start resets it.
+        _logger.warn('Download worker failed', null, e, s);
       }
-      await _process(next);
     }
   }
 
@@ -554,7 +582,7 @@ class TasksController extends ChangeNotifier {
       await _runOne(task);
       final TaskStatus? current = await repository.readStatus(task.id);
       if (current == TaskStatus.running) {
-        await repository.markCompleted(task.id);
+        await repository.markCompleted(task.id, onlyIfActive: true);
         outcome = TaskStatus.completed;
       } else {
         outcome = current;
@@ -568,7 +596,7 @@ class TasksController extends ChangeNotifier {
       );
       final TaskStatus? current = await repository.readStatus(task.id);
       if (current == TaskStatus.running) {
-        await repository.markFailed(task.id, e.toString());
+        await repository.markFailed(task.id, e.toString(), onlyIfActive: true);
         outcome = TaskStatus.failed;
       } else {
         outcome = current;
@@ -657,7 +685,11 @@ class TasksController extends ChangeNotifier {
           (post) =>
               post.copyWith(isFavorited: true, favCount: post.favCount + 1),
         );
-        if (settings.upvoteFavs.value) {
+        // The favorite may have taken long enough for the user to cancel
+        // the task meanwhile; an upvote must only fire while the task is
+        // still running, like the api request it follows.
+        if (settings.upvoteFavs.value &&
+            await repository.readStatus(task.id) == TaskStatus.running) {
           try {
             await client.posts.vote(
               id: task.postId,
@@ -886,7 +918,15 @@ class TasksController extends ChangeNotifier {
           keepCacheFile = true;
           final DownloadNotificationHelper? notifier = notifications;
           if (notifier != null) {
-            final int? size = file.existsSync() ? file.lengthSync() : lastTotal;
+            int? size;
+            try {
+              size = file.existsSync() ? file.lengthSync() : lastTotal;
+            } on Object {
+              // The unlink of a raced cancel or a cache cleanup can land
+              // between the existence check and the length read; a failed
+              // probe must not turn a finished download into a failure.
+              size = lastTotal;
+            }
             unawaited(
               notifier
                   .showComplete(
@@ -959,14 +999,34 @@ class TasksController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  Future<void> dismiss(int taskId) => repository.remove(taskId);
+  /// Removes one task, reclaiming the local cache copy a completed
+  /// download keeps first: the file must not outlive the only record
+  /// that knows how to reach it.
+  Future<void> dismiss(int taskId) async {
+    await _deleteCompletedCacheCopies(await repository.getAll([taskId]));
+    await repository.remove(taskId);
+  }
 
   /// Removes the given tasks in one database write.
   ///
   /// Like the other id-based methods, this bypasses identity scoping:
   /// callers must pass ids they took from the current identity's list.
-  Future<void> dismissTasks(Iterable<int> ids) =>
-      repository.removeAll(ids.toList());
+  Future<void> dismissTasks(Iterable<int> ids) async {
+    await _deleteCompletedCacheCopies(await repository.getAll(ids.toList()));
+    await repository.removeAll(ids.toList());
+  }
+
+  /// Deletes the cache copies of completed download tasks, the only
+  /// tasks that own one: a canceled download deleted its transfer file
+  /// and never kept a copy, and a failed one deleted it as well.
+  Future<void> _deleteCompletedCacheCopies(Iterable<Task> tasks) async {
+    for (final Task task in tasks) {
+      if (task.action == TaskAction.download &&
+          task.status == TaskStatus.completed) {
+        await _deleteCacheFile(task);
+      }
+    }
+  }
 
   /// Requeues one terminal task through the same hardened path as
   /// [retryTasks]: one directory preflight before anything is removed,
@@ -1045,11 +1105,15 @@ class TasksController extends ChangeNotifier {
   }
 
   /// Removes completed and canceled tasks. Failed tasks are kept so they stay
-  /// visible for retry.
-  Future<void> clearDone() => repository.clear(
-    statuses: const {TaskStatus.completed, TaskStatus.canceled},
-    identity: identity,
-  );
+  /// visible for retry. The cache copies of completed downloads are
+  /// reclaimed first: the files must not outlive the records that own them.
+  Future<void> clearDone() async {
+    await _deleteCompletedCacheCopies(await repository.all(identity: identity));
+    await repository.clear(
+      statuses: const {TaskStatus.completed, TaskStatus.canceled},
+      identity: identity,
+    );
+  }
 
   /// Deletes the local cache files of completed downloads and clears their
   /// tasks. Copies already exported to the user's gallery stay; a file that
@@ -1069,11 +1133,15 @@ class TasksController extends ChangeNotifier {
   }
 
   /// Removes one completed task and optionally deletes its local cache file.
+  ///
+  /// The row removal goes straight to the repository instead of [dismiss]:
+  /// dismiss always reclaims the cache copy of a completed download, while
+  /// the [deleteFile] choice belongs to this method alone.
   Future<void> removeLocalCache(Task task, {bool deleteFile = true}) async {
     if (deleteFile) {
       await _deleteCacheFile(task);
     }
-    await dismiss(task.id);
+    await repository.remove(task.id);
   }
 
   /// Exports a hidden/cached download back to the public gallery with its

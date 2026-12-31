@@ -348,23 +348,41 @@ class TaskRepository extends DatabaseAccessor<GeneratedDatabase>
             .then((rows) => rows.single);
       });
 
-  Future<void> markCompleted(int id) =>
-      (update(tasksTable)..where((tbl) => tbl.id.equals(id))).write(
-        TaskCompanion(
-          status: const Value(TaskStatus.completed),
-          error: const Value(null),
-          completedAt: Value(DateTime.now()),
-        ),
-      );
+  /// Marks a task completed. With [onlyIfActive] the write refuses a task
+  /// that already left the running state: a user cancel that raced the
+  /// worker's verdict must keep its status, so the verdict only lands
+  /// where the task is still running.
+  Future<void> markCompleted(int id, {bool onlyIfActive = false}) {
+    final query = update(tasksTable)..where((tbl) => tbl.id.equals(id));
+    if (onlyIfActive) {
+      query.where((tbl) => tbl.status.equals(TaskStatus.running.name));
+    }
+    return query.write(
+      TaskCompanion(
+        status: const Value(TaskStatus.completed),
+        error: const Value(null),
+        completedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
-  Future<void> markFailed(int id, String error) =>
-      (update(tasksTable)..where((tbl) => tbl.id.equals(id))).write(
-        TaskCompanion(
-          status: const Value(TaskStatus.failed),
-          error: Value(error),
-          completedAt: Value(DateTime.now()),
-        ),
-      );
+  /// Marks a task failed. With [onlyIfActive] the write refuses a task
+  /// that already left the running state: a user cancel that raced the
+  /// worker's verdict must keep its status, so the verdict only lands
+  /// where the task is still running.
+  Future<void> markFailed(int id, String error, {bool onlyIfActive = false}) {
+    final query = update(tasksTable)..where((tbl) => tbl.id.equals(id));
+    if (onlyIfActive) {
+      query.where((tbl) => tbl.status.equals(TaskStatus.running.name));
+    }
+    return query.write(
+      TaskCompanion(
+        status: const Value(TaskStatus.failed),
+        error: Value(error),
+        completedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 
   /// Cancels a task unless it already reached a terminal state.
   ///
@@ -469,5 +487,18 @@ class TaskRepository extends DatabaseAccessor<GeneratedDatabase>
           ..where((tbl) => tbl.status.equals(status.name))
           ..where((tbl) => tbl.completedAt.isSmallerThanValue(threshold)))
         .go();
+  }
+
+  /// Returns the completed download tasks [sweep] would remove for the
+  /// same [maxAge]: a completed download owns a local cache copy that
+  /// must be deleted before its row goes away, or the file would outlive
+  /// the only record that knows how to reach it.
+  Future<List<Task>> sweepingDownloads({required Duration maxAge}) {
+    final threshold = DateTime.now().subtract(maxAge);
+    return (select(tasksTable)
+          ..where((tbl) => tbl.action.equals(TaskAction.download.name))
+          ..where((tbl) => tbl.status.equals(TaskStatus.completed.name))
+          ..where((tbl) => tbl.completedAt.isSmallerThanValue(threshold)))
+        .get();
   }
 }

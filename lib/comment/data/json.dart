@@ -13,9 +13,11 @@ abstract final class E621Comment {
       creatorName: pick('creator_name').asStringOrThrow(),
       score: pick('score').asIntOrThrow(),
       vote: pick('vote').asIntOrNull(),
+      // The warning is display-only, so an enum value the client does not
+      // know yet must degrade to none instead of failing the whole page.
       warning: pick(
         'warning_type',
-      ).letOrNull((pick) => WarningType.values.asNameMap()[pick.asString()]!),
+      ).letOrNull((pick) => WarningType.values.asNameMap()[pick.asString()]),
       hidden: pick('is_hidden').asBoolOrThrow(),
     ),
   );

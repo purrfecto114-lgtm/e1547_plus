@@ -62,7 +62,10 @@ class EditTagPrompt extends StatelessWidget {
       child: Material(
         child: PromptFilterList(
           tags: {'tags': tag}.toQuery(),
-          onSubmit: (value) => onSubmit(value['tags']!),
+          // An untouched prompt query carries no tags entry at all (a null
+          // value is dropped by toQuery), so submitting right away must act
+          // like an empty submission instead of crashing on the key.
+          onSubmit: (value) => onSubmit(value['tags'] ?? ''),
           submitIcon: isDesktop ? const Icon(Icons.add) : null,
           filters: [
             PrimaryFilterConfig(
