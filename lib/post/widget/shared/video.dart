@@ -617,7 +617,7 @@ class _VideoBarState extends State<VideoBar> {
           child: Icon(
             Icons.fullscreen_exit,
             size: 24,
-            color: Theme.of(context).iconTheme.color,
+            color: Colors.white,
           ),
         ),
       ),
@@ -735,7 +735,7 @@ class VideoSettingsButton extends StatelessWidget {
           child: Icon(
             Icons.video_settings,
             size: 24,
-            color: Theme.of(context).iconTheme.color,
+            color: Colors.white,
           ),
         ),
       ),

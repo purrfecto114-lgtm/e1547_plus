@@ -166,6 +166,7 @@ class _PostFullscreenFrameState extends State<PostFullscreenFrame> {
                         if (player != null)
                           Positioned(
                             left: 16,
+                            top: 16,
                             child: SafeArea(
                               child: SubListener(
                                 listenable: frame,
