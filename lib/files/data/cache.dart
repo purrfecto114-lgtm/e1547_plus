@@ -73,6 +73,27 @@ class MediaCacheManager extends CacheManager {
     await _storage.deleteAll([for (final object in removals) object.id!]);
   }
 
+  /// Whether [url] answers this cache's download channel.
+  ///
+  /// A one-shot reachability ask over the same transport the downloads
+  /// ride: the answer separates a host the app cannot reach at all
+  /// from one only a specific client stumbles on. A status is enough —
+  /// even a refusal proves the round trip — while anything the
+  /// transport throws means no.
+  Future<bool> serves(String url) async {
+    try {
+      await _dio.head<void>(
+        url,
+        options: Options(
+          validateStatus: (status) => status != null && status < 500,
+        ),
+      );
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
   @override
   Future<void> dispose() async {
     _budgetSource?.removeListener(_budgetListener!);

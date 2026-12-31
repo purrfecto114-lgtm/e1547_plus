@@ -77,6 +77,24 @@ class VideoPlayer extends Player {
             .catchError((Object _) {}),
       );
     }
+    // The error stream drops everything the transport log knows but
+    // dio-style wrappers do not recognize — media_kit only forwards
+    // an ffmpeg error to it when its text starts with "tcp:", so the
+    // TLS layer's words ("a fatal alert was received from the peer")
+    // never reach the failure handling, while the log stream carries
+    // them all. Keep the last few around so an error log can quote
+    // the cause the transport itself named.
+    _subscriptions.add(
+      stream.log.listen((message) {
+        if (message.level != 'error' && message.level != 'fatal') return;
+        final String line = '${message.prefix}: ${message.text}'.trim();
+        if (line.isEmpty) return;
+        _transportCauses.add(line);
+        if (_transportCauses.length > _maxTransportCauses) {
+          _transportCauses.removeAt(0);
+        }
+      }),
+    );
     _subscriptions.addAll([
       stream.videoParams.listen((event) {
         _hasParams = event.w != null && event.h != null;
@@ -103,6 +121,8 @@ class VideoPlayer extends Player {
           'error': error.trim(),
           'media': _media,
           'rendered': '$_rendered',
+          if (_transportCauses.isNotEmpty)
+            'cause': _transportCauses.join(' | '),
         });
         // A network-class error never heals itself — mpv has no
         // reconnect — so it kills the card even mid-playback. Any
@@ -117,7 +137,16 @@ class VideoPlayer extends Player {
             normalized.contains('connection') ||
             normalized.contains('resolve');
         if (_rendered && !networkError) return;
+        final bool firstFailure = !_failed;
         _failed = true;
+        if (firstFailure && !_rendered) {
+          // An open that died before its first frame is the one failure
+          // worth a second opinion: the pool's owner can ask the app's
+          // own http channel about the url and play through it when
+          // the player's transport is the only thing that cannot
+          // reach the host.
+          onFailedOpen?.call(this);
+        }
         _update();
       }),
     ]);
@@ -183,6 +212,26 @@ class VideoPlayer extends Player {
   bool _rendered = false;
   ProxyConfig? _appliedProxy;
 
+  /// Announces a load that failed before its first frame, once per
+  /// failure episode.
+  ///
+  /// The pool's owner sets this so it can react to an unreachable
+  /// transport — the app-channel probe and fallback below — without
+  /// this player learning about services.
+  void Function(VideoPlayer player)? onFailedOpen;
+
+  /// How many transport log lines a failure report quotes.
+  static const int _maxTransportCauses = 8;
+
+  /// The transport's own words about the load in flight, newest last.
+  ///
+  /// Cleared by [load], so a pooled player never quotes the video
+  /// before the one now failing at it.
+  final List<String> _transportCauses = [];
+
+  /// The transport log lines worth quoting in a failure report.
+  List<String> get transportCauses => List.unmodifiable(_transportCauses);
+
   /// Re-applies the Android system proxy when it changes so pooled
   /// players never keep routing through a stale proxy configuration.
   void applyProxy(ProxyConfig? proxy) {
@@ -241,13 +290,18 @@ class VideoPlayer extends Player {
     Duration? position,
     bool play = false,
     Map<String, String>? headers,
+    String? sourceUrl,
   }) async {
     applyProxy(systemProxy.value);
-    _media = media;
+    // A fallback plays a local copy of the url the pool knows: the
+    // url stays the identity in [_media] — logs, retries and pool
+    // keys keep answering it — while the open takes the local path.
+    _media = sourceUrl ?? media;
     defer = null;
     _failed = false;
     _hasParams = false;
     _rendered = false;
+    _transportCauses.clear();
     _update();
     // The headers of the last load are reused when a deferred player is
     // started through [play], which has no headers of its own.
@@ -318,6 +372,28 @@ class VideoPlayer extends Player {
   }
 }
 
+/// The app's own http channel for media, handed to the video pool from
+/// the layer that owns the file cache.
+///
+/// The player carries its own network stack, separate from the one
+/// every other request in the app rides, and on some networks only one
+/// of the two can reach a host. [probe] asks whether the channel can,
+/// cheaply; [download] pulls the media through it and answers the local
+/// file path — riding the shared cache, so a video played through the
+/// fallback is a video cached for next time.
+class VideoMediaFallback {
+  const VideoMediaFallback({required this.probe, required this.download});
+
+  /// Whether a url answers over the app's own channel.
+  final Future<bool> Function(String url) probe;
+
+  /// Downloads a url over the app's own channel, answering the local
+  /// path it lands at.
+  ///
+  /// Throws on failure; the pool logs the throw and stays failed.
+  final Future<String> Function(String url) download;
+}
+
 class VideoService extends ChangeNotifier {
   VideoService({
     bool muteVideos = false,
@@ -328,6 +404,7 @@ class VideoService extends ChangeNotifier {
     VideoProgressStore? progressStore,
     Map<String, String> Function()? headers,
     int? maxLoaded,
+    Duration? failedReopenCooldown,
   }) : _muteVideos = muteVideos,
        _createPlayer = createPlayer ?? VideoPlayer.new,
        _muteSetting = muteSetting,
@@ -335,12 +412,47 @@ class VideoService extends ChangeNotifier {
        _resumeSetting = resumeSetting,
        _progressStore = progressStore,
        _headers = headers,
-       maxLoaded = maxLoaded ?? _defaultMaxLoaded {
+       maxLoaded = maxLoaded ?? _defaultMaxLoaded,
+       failedReopenCooldown =
+           failedReopenCooldown ?? _defaultFailedReopenCooldown {
     _muteSetting?.addListener(_onMuteSettingChanged);
     _rateSetting?.addListener(_onRateSettingChanged);
   }
 
   static void ensureInitialized() => MediaKit.ensureInitialized();
+
+  /// How long the automatic reload of a failed url waits before trying
+  /// again on its own.
+  static const Duration _defaultFailedReopenCooldown = Duration(seconds: 5);
+
+  /// The cooldown every automatic reload of a failed url honors.
+  ///
+  /// The manual retry button never waits: a press is a person asking.
+  final Duration failedReopenCooldown;
+
+  /// The app's own http channel for media, wired where the app's file
+  /// cache exists.
+  ///
+  /// A player whose own transport cannot reach a host — the player
+  /// carries its own network stack, one that differs from everything
+  /// else in the app — probes this channel once per url, and plays the
+  /// media through it when it answers. Until the app wires it (and in
+  /// tests, which never do) a failed open stays failed the way it
+  /// always was.
+  VideoMediaFallback? mediaFallback;
+
+  /// The urls whose failed opens were already answered, this session.
+  ///
+  /// One probe per url keeps a reopen storm from paying for a
+  /// diagnosis twenty-six times over.
+  final Set<String> _probedMediaUrls = {};
+
+  /// The urls already played through [mediaFallback], this session.
+  final Set<String> _fallbackMediaUrls = {};
+
+  /// When each url last reloaded itself after a failure, for the
+  /// [failedReopenCooldown].
+  final Map<String, DateTime> _failedReopenAt = {};
 
   /// Pauses every loaded player.
   ///
@@ -488,6 +600,10 @@ class VideoService extends ChangeNotifier {
     // so that eviction walks from least to most recently used.
     VideoPlayer? player = _videos.remove(key);
     if (player != null) {
+      // The pool is global, so a player may outlive the service that
+      // created it: re-wire the failure hook every time one is handed
+      // out, and the current owner stays the one that hears it.
+      player.onFailedOpen = _handleFailedOpen;
       // A deferred player is backfilled when a caller requests an auto
       // load for its url: the fullscreen route, an explicit quality
       // pick, or the neighbour prefetch hitting the same url.
@@ -516,14 +632,27 @@ class VideoService extends ChangeNotifier {
           // this resets the failed flag before the surface builds, so
           // exiting the fullscreen comes back to the loading state and
           // the card returns only if this attempt fails too.
-          unawaited(
-            player.load(
-              key,
-              position: seekTo,
-              play: resume,
-              headers: requestHeaders,
-            ),
-          );
+          //
+          // A failed url draws rebuilds like a magnet — every notify
+          // re-runs a route dependency that lands here — and each
+          // reload costs a full transport attempt that was just
+          // proven dead. The automatic one waits out its cooldown; the
+          // retry button stays free because its press is a person
+          // asking, not a widget rebuilding.
+          final DateTime? lastReopen = _failedReopenAt[key];
+          final DateTime now = DateTime.now();
+          if (lastReopen == null ||
+              now.difference(lastReopen) >= failedReopenCooldown) {
+            _failedReopenAt[key] = now;
+            unawaited(
+              player.load(
+                key,
+                position: seekTo,
+                play: resume,
+                headers: requestHeaders,
+              ),
+            );
+          }
         } else {
           if (seekTo case Duration position) {
             if (position != player.state.position) {
@@ -572,6 +701,7 @@ class VideoService extends ChangeNotifier {
       return null;
     }
     player = _idle.isNotEmpty ? _idle.removeAt(0) : _createPlayer();
+    player.onFailedOpen = _handleFailedOpen;
     player.applyProxy(systemProxy.value);
     _videos[key] = player;
     player.setPlaylistMode(PlaylistMode.single);
@@ -596,6 +726,76 @@ class VideoService extends ChangeNotifier {
       unawaited(player.setRate(videoRate));
     }
     return player;
+  }
+
+  /// Answers a load that failed before its first frame.
+  ///
+  /// The player's own transport could not open the url, but the app
+  /// has a second channel — the one every other download rides. Ask
+  /// it once per url: when it cannot reach the host either, the
+  /// network is the problem and the player stays failed as before;
+  /// when it answers, the failure lived in the player's own stack,
+  /// and the media can be pulled through the app's channel and
+  /// played from the local copy instead.
+  Future<void> _handleFailedOpen(VideoPlayer player) async {
+    final String? url = player.media;
+    final VideoMediaFallback? fallback = mediaFallback;
+    if (url == null || fallback == null) return;
+    if (!url.startsWith('http')) return;
+    if (_probedMediaUrls.contains(url)) return;
+    _probedMediaUrls.add(url);
+    final Stopwatch watch = Stopwatch()..start();
+    bool reachable;
+    try {
+      reachable = await fallback.probe(url);
+    } on Object catch (error) {
+      _logger.warn('the media probe failed', {
+        'media': url,
+        'error': error.toString(),
+      });
+      return;
+    }
+    if (!reachable) {
+      _logger.warn('the media probe failed', {
+        'media': url,
+        'cause': 'the app channel cannot reach the host',
+      });
+      return;
+    }
+    _logger.warn('the media probe answered', {
+      'media': url,
+      'duration': '${watch.elapsedMilliseconds}ms',
+      'cause': 'only the player transport cannot reach the host',
+    });
+    if (_fallbackMediaUrls.contains(url)) return;
+    _fallbackMediaUrls.add(url);
+    try {
+      final String local = await fallback.download(url);
+      // The player moved on while the download ran — evicted to
+      // another url, or unloaded outright. Its local copy stays in
+      // the cache for whoever asks for the url next.
+      if (player.media != url) {
+        _logger.warn('the media was fetched but not played', {
+          'media': url,
+          'cause': 'the player moved on',
+        });
+        return;
+      }
+      _logger.warn('played the media through the app channel', {
+        'media': url,
+        'file': local,
+      });
+      // The fallback plays only when a surface is still holding this
+      // player — audio out of nowhere is the worse surprise. An
+      // unheld player loads quietly and answers the next arrival with
+      // its first frame ready.
+      await player.load(local, sourceUrl: url, play: player.isLeased);
+    } on Object catch (error) {
+      _logger.warn('the media download failed', {
+        'media': url,
+        'error': error.toString(),
+      });
+    }
   }
 
   /// Keeps the player out of recycling until a matching [release].
