@@ -75,4 +75,62 @@ void main() {
     expect(find.text('open'), findsOneWidget);
     expect(find.text('range'), findsNothing);
   });
+
+  test('typing a fixed range survives its start-only intermediate state', () {
+    final NumberRangeInputFormatter formatter = NumberRangeInputFormatter(
+      min: 0,
+      max: 100,
+    );
+    TextEditingValue value = TextEditingValue.empty;
+    for (final String char in '5..10'.split('')) {
+      value = formatter.formatEditUpdate(
+        value,
+        TextEditingValue(text: value.text + char),
+      );
+    }
+    // "5.." is the halfway point of "5..10"; rewriting it into its ">="
+    // form would leave the keyboard no way to reach the fixed range.
+    expect(value.text, '5..10');
+  });
+
+  test('a complete range still clamps to the formatter bounds', () {
+    final NumberRangeInputFormatter formatter = NumberRangeInputFormatter(
+      min: 5,
+      max: 10,
+    );
+    expect(
+      formatter
+          .formatEditUpdate(
+            TextEditingValue.empty,
+            const TextEditingValue(text: '3'),
+          )
+          .text,
+      '5',
+    );
+    expect(
+      formatter
+          .formatEditUpdate(
+            TextEditingValue.empty,
+            const TextEditingValue(text: '5..99'),
+          )
+          .text,
+      '5..10',
+    );
+  });
+
+  test('the formatter allow list filters disallowed characters', () {
+    final NumberRangeInputFormatter formatter = NumberRangeInputFormatter(
+      min: 0,
+      max: 100,
+    );
+    expect(
+      formatter
+          .formatEditUpdate(
+            TextEditingValue.empty,
+            const TextEditingValue(text: 'abc'),
+          )
+          .text,
+      isEmpty,
+    );
+  });
 }

@@ -179,15 +179,28 @@ class NumberRangeInputFormatter extends FilteringTextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    NumberRange? newRange = NumberRange.tryParse(newValue.text);
+    // The allow list of the wrapped formatter has to run first: skipping
+    // it would let every character through.
+    final TextEditingValue filtered = super.formatEditUpdate(
+      oldValue,
+      newValue,
+    );
+    // A start-only range is the intermediate state of typing a fixed
+    // range ("5.." grows into "5..10"), so rewriting it into its ">="
+    // form would make a fixed range impossible to type. Complete ranges
+    // still clamp.
+    if (filtered.text.endsWith('..')) {
+      return filtered;
+    }
+    NumberRange? newRange = NumberRange.tryParse(filtered.text);
 
     if (newRange != null) {
-      return newValue.copyWith(
+      return filtered.copyWith(
         text: newRange.clamp(min?.toInt(), max?.toInt()).toString(),
       );
     }
 
-    return newValue;
+    return filtered;
   }
 }
 

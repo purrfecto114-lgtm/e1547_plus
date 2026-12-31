@@ -12,7 +12,10 @@ abstract final class E621PostFlag {
       isResolved: pick('is_resolved').asBoolOrThrow(),
       updatedAt: pick('updated_at').asDateTimeOrThrow(),
       isDeletion: pick('is_deletion').asBoolOrThrow(),
-      type: PostFlagType.values.byName(pick('type').asStringOrThrow()),
+      // A flag type the client does not know yet must not fail the whole
+      // page; the plain flag category is the closest safe stand-in.
+      type: PostFlagType.values.asNameMap()[pick('type').asStringOrThrow()] ??
+          PostFlagType.flag,
     ),
   );
 }

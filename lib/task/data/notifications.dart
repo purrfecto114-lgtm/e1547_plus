@@ -215,16 +215,29 @@ Future<bool> hasSystemNotificationPermission(
 Future<bool> requestSystemNotificationPermission(
   FlutterLocalNotificationsPlugin plugin,
 ) async {
-  bool? result;
-  result = await plugin
+  // Each platform resolves its own implementation, so at most one of the
+  // two lookups finds a plugin. The results must not share a variable: on
+  // iOS the Android lookup would overwrite the granted answer with null,
+  // turning every permission request into an unconditional true.
+  final IOSFlutterLocalNotificationsPlugin? ios = plugin
       .resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin
-      >()
-      ?.requestPermissions(alert: true, badge: true, sound: true);
-  result = await plugin
+      >();
+  if (ios != null) {
+    final bool? granted = await ios.requestPermissions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    return granted ?? true;
+  }
+  final AndroidFlutterLocalNotificationsPlugin? android = plugin
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
-      >()
-      ?.requestNotificationsPermission();
-  return result ?? true;
+      >();
+  if (android != null) {
+    final bool? granted = await android.requestNotificationsPermission();
+    return granted ?? true;
+  }
+  return true;
 }
