@@ -4,7 +4,10 @@ import 'package:e1547/reply/reply.dart';
 
 class ReplyFilter extends FilterController<Reply> {
   ReplyFilter(this.client) {
-    client.traits.addListener(notifyListeners);
+    // invalidate flips the rechunk generation: notifyListeners alone
+    // rebuilds the widget but keeps serving the stale filtered list
+    // from the QueryFilter cache.
+    client.traits.addListener(invalidate);
   }
 
   final Client client;
@@ -18,7 +21,7 @@ class ReplyFilter extends FilterController<Reply> {
 
   @override
   void dispose() {
-    client.traits.removeListener(notifyListeners);
+    client.traits.removeListener(invalidate);
     super.dispose();
   }
 }

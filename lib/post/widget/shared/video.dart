@@ -1507,17 +1507,18 @@ class PostVideoRouteState extends State<PostVideoRoute> {
       } else if (!VideoService.hasActivePlayer) {
         unawaited(VideoWakelock.disable());
       }
-      // The release only frees the old player — nothing schedules the
-      // fetch of the new post's one: release's notify reaches the
-      // refused keys only, and didChangeDependencies does not re-run
-      // for a widget update. The state sat here unleased until an
-      // unrelated notify — evictable by any background prefetch, so
-      // the video the reader was watching could be stopped under them.
-      // The dependencies body is the acquisition; run it directly
-      // (_carriedPosition was reset above, so the new post opens from
-      // its own start).
-      didChangeDependencies();
     }
+    // The dependencies body is the acquisition; run it for every post
+    // change, not only when a previous player existed. A recycled state
+    // that watched an image (or a refused video) has no player to
+    // release — and because getVideo returned before it registered any
+    // inherited dependency, the framework would never re-run
+    // didChangeDependencies on its own. Without the fetch the new post's
+    // player stayed unleased: evictable mid-playback by any background
+    // prefetch, unbound from the wakelock and from progress saving, and
+    // still sounding after the route popped, since dispose had nothing
+    // to release or pause.
+    didChangeDependencies();
   }
 
   @override

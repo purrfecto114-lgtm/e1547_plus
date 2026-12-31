@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:e1547/history/history.dart';
 import 'package:e1547/identity/identity.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,8 @@ class HistoryServer with Disposable {
   final HistoryRepository repository;
   final Identity identity;
   final ValueNotifier<Traits> traits;
+
+  static final Logger _logger = Logger('HistoryServer');
 
   Timer? _trimTimer;
 
@@ -75,7 +78,13 @@ class HistoryServer with Disposable {
     _trimTimer?.cancel();
     _trimTimer = Timer(const Duration(minutes: 1), () async {
       _trimTimer = null;
-      await _performTrim();
+      try {
+        await _performTrim();
+      } on Object catch (e, s) {
+        // A failed trim must not escape into the zone as an unhandled
+        // async error; the next history entry reschedules it anyway.
+        _logger.warn('History trim failed', null, e, s);
+      }
     });
   }
 

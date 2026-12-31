@@ -34,6 +34,10 @@ class ActionController extends ChangeNotifier {
     errorTimer = Timer(errorTimeout, () {
       isForgiven = true;
       _notify();
+      // Subclasses hook here to react to the timeout (the prompt
+      // controller closes its sheet); skipping the call used to leave
+      // the error state cleared but the sheet stuck open forever.
+      onForgive();
     });
   }
 
@@ -60,9 +64,13 @@ class ActionController extends ChangeNotifier {
     } on ActionControllerException catch (e) {
       error = e;
       forgive();
+    } finally {
+      // A non-action exception must still clear the loading state, or
+      // the fab stays disabled and the text field stays read-only
+      // forever.
+      isLoading = false;
+      _notify();
     }
-    isLoading = false;
-    _notify();
   }
 
   @protected

@@ -33,7 +33,10 @@ abstract final class InvalidFavoritesCleaner {
       final batch = await client.posts.page(
         page: page,
         limit: maxPageLimit,
-        query: {'tags': 'fav:$username'},
+        // status:any keeps deleted posts in the scan: the posts index
+        // hides them by default, so the favorites cleanup would never
+        // see the tombstones the favorites list itself shows.
+        query: {'tags': 'fav:$username status:any'},
         cancelToken: cancelToken,
       );
       if (batch.isEmpty) {

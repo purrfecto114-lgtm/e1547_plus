@@ -73,4 +73,36 @@ void main() {
     expect(controller.isError, isFalse);
     expect(controller.isLoading, isFalse);
   });
+
+  test('the forgive timer calls the onForgive hook', () async {
+    var forgiven = false;
+    final controller = HookedActionController(
+      onForgiven: () => forgiven = true,
+    )..errorTimeout = const Duration(milliseconds: 10);
+
+    unawaited(
+      run(
+        controller,
+        () => Future.error(const ActionControllerException(message: 'boom')),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    // The hook fires when the timeout lands, not when the error does.
+    expect(forgiven, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(forgiven, isTrue);
+  });
+}
+
+class HookedActionController extends ActionController {
+  HookedActionController({this.onForgiven});
+
+  final void Function()? onForgiven;
+
+  @override
+  void onForgive() {
+    super.onForgive();
+    onForgiven?.call();
+  }
 }

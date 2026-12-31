@@ -105,7 +105,13 @@ class _FollowEditorState extends State<FollowEditor> {
                 .map(
                   (e) => MapEntry(
                     e.key,
-                    e.value!.split('\n').whereNot((e) => e.isEmpty).toList(),
+                    // Trimming keeps ' dog ' from becoming a tag that
+                    // never matches any post and stalls the whole sync
+                    // batch on the duplicate check.
+                    e.value!.split('\n')
+                        .map((line) => line.trim())
+                        .whereNot((e) => e.isEmpty)
+                        .toList(),
                   ),
                 ),
           );

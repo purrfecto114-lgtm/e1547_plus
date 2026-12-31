@@ -18,6 +18,8 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 const String followsBackgroundTaskKey = 'net.clynamic.e1547.follows';
 
+final Logger _logger = Logger('FollowNotificationsBackground');
+
 Future<void> runFollowUpdates({
   required AppStorage storage,
   required FlutterLocalNotificationsPlugin notifications,
@@ -35,7 +37,6 @@ Future<void> runFollowUpdates({
 
   for (final identity in identities) {
     TraitsClient traits = TraitsClient(database: storage.sqlite);
-    await traits.activate(identity.id);
 
     final client = clientFactory.create(
       ClientConfig(
@@ -46,17 +47,26 @@ Future<void> runFollowUpdates({
     );
 
     try {
+      await traits.activate(identity.id);
       await runClientFollowUpdate(
         client: client,
         database: storage.sqlite,
         notifications: notifications,
         cancelToken: cancelToken,
       );
+    } on Object catch (e, s) {
+      // One broken identity must not starve the others: the loop used
+      // to rethrow, killing every identity queued after the failure in
+      // this round and skipping the re-registration below.
+      _logger.warn('Follow update failed', {'identity': identity.id}, e, s);
     } finally {
       // The factory hands out a full client stack per identity; without
       // disposing it, every background run leaks its connections until
-      // the isolate dies.
+      // the isolate dies. The traits stack holds a live database watch
+      // while activated — leaking that accumulated one subscription per
+      // identity per run.
       client.dispose();
+      traits.dispose();
     }
   }
 
@@ -262,7 +272,7 @@ Future<void> updateFollowNotifications({
           ),
         );
       } else {
-        notifications.cancel(id: followsBackgroundTaskKey.hashCode);
+        await notifications.cancel(id: followsBackgroundTaskKey.hashCode);
       }
     }
 
@@ -273,7 +283,7 @@ Future<void> updateFollowNotifications({
   }
 
   for (final follow in seen) {
-    notifications.cancel(id: follow.id);
+    await notifications.cancel(id: follow.id);
   }
 }
 

@@ -228,12 +228,19 @@ class FollowRepository extends DatabaseAccessor<GeneratedDatabase>
     });
   }
 
-  Future<void> markAllSeen({List<int>? ids, int? identity}) =>
-      (update(followsTable)
-            ..where((tbl) => _identityQuery(tbl, identity))
-            ..where((tbl) => Variable(ids).isNull() | tbl.id.isIn(ids ?? []))
-            ..where((tbl) => (tbl.unseen.isBiggerThanValue(0))))
-          .write(const FollowCompanion(unseen: Value(0)));
+  Future<void> markAllSeen({List<int>? ids, int? identity}) {
+    final query = update(followsTable)
+      ..where((tbl) => _identityQuery(tbl, identity))
+      ..where((tbl) => (tbl.unseen.isBiggerThanValue(0)));
+    // A plain isIn keeps the optional list in SQL terms. Binding the
+    // bare list to a Variable only worked by accident: sqlite treats
+    // the List as an opaque blob for the IS NULL probe, which drift
+    // never promised to accept.
+    if (ids != null) {
+      query.where((tbl) => tbl.id.isIn(ids));
+    }
+    return query.write(const FollowCompanion(unseen: Value(0)));
+  }
 
   Future<void> replace(Follow item) => ((update(
     followsTable,
