@@ -112,6 +112,12 @@ class FakePlatformPlayer extends PlatformPlayer {
     errorController.add('the media failed');
   }
 
+  /// Simulates the transport logging a message, the way the native
+  /// player's log stream would carry it.
+  void log(String prefix, String level, String text) {
+    logController.add(PlayerLog(prefix: prefix, level: level, text: text));
+  }
+
   // We have no ref to a native player so we pretend it never arrives
   @override
   Future<int> get handle => Completer<int>().future;

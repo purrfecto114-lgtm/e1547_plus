@@ -192,6 +192,16 @@ class FileCacheProvider extends SubProvider<AppStorage, BaseCacheManager> {
           // stored value at once, and a smaller budget frees its
           // over-budget tail immediately.
           manager.bindBudget(context.read<Settings>().cacheSize);
+          // The video pool's fallback channel. It can only be wired
+          // here, where the cache exists and the pool — which sits
+          // higher in the tree — is readable: a player whose own
+          // transport cannot reach a host asks this channel about the
+          // url and plays the media through it when it answers, with
+          // the fetched copy landing in the shared cache.
+          context.read<VideoService>().mediaFallback = VideoMediaFallback(
+            probe: manager.serves,
+            download: (url) async => (await manager.getSingleFile(url)).path,
+          );
           return manager;
         },
         dispose: (context, manager) => manager.dispose(),
