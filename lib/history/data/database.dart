@@ -241,19 +241,27 @@ class HistoryRepository extends DatabaseAccessor<GeneratedDatabase>
     required int maxAmount,
     required Duration maxAge,
     int? identity,
-  }) => transaction(
-    () =>
-        (delete(historiesTable)
-              ..where((tbl) => _identityQuery(tbl, identity))
-              ..where(
-                (tbl) => tbl.id.isNotInQuery(
-                  _querySelect(
-                    limit: maxAmount,
-                    maxAge: maxAge,
-                    identity: identity,
-                  ),
-                ),
-              ))
-            .go(),
-  );
+  }) => transaction(() async {
+    // The keep subquery must project exactly one column: drift's
+    // isNotInQuery asserts that at construction time, and feeding it
+    // the full-row select used to throw before the delete ever
+    // reached SQLite — the trim then silently deleted nothing.
+    final keep = selectOnly(historiesTable)
+      ..addColumns([historiesTable.id])
+      ..where(_identityQuery(historiesTable, identity))
+      ..where(
+        historiesTable.visitedAt.isBiggerThanValue(
+          DateTime.now().subtract(maxAge),
+        ),
+      )
+      ..orderBy([
+        OrderingTerm(expression: historiesTable.visitedAt, mode: OrderingMode.desc),
+      ])
+      ..limit(maxAmount);
+
+    await (delete(historiesTable)
+          ..where((tbl) => _identityQuery(tbl, identity))
+          ..where((tbl) => tbl.id.isNotInQuery(keep)))
+        .go();
+  });
 }

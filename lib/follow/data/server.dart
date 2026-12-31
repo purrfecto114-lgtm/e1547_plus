@@ -116,8 +116,15 @@ class FollowServer with Disposable {
     );
   }
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    // A second dispose would add to the closed sync stream and throw;
+    // dispose cycles (identity switches racing page teardown) make
+    // re-entry possible, so guard it.
+    if (_disposed) return;
+    _disposed = true;
     super.dispose();
     _currentSync?.cancel();
     _currentSync = null;

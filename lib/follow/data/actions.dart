@@ -89,7 +89,10 @@ extension Updating on Follow {
         // tally correct for any order.
         int length = posts.where((e) => e.id > updated.latest!).length;
         if (length > 0) {
-          updated = updated.copyWith(unseen: updated.unseen! + length);
+          // A fresh follow can carry latest without unseen (the server
+          // writes them independently); the bare ! used to kill the
+          // whole sync round on that shape.
+          updated = updated.copyWith(unseen: (updated.unseen ?? 0) + length);
         }
       } else {
         updated = updated.copyWith(unseen: 0);

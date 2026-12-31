@@ -105,6 +105,11 @@ class FollowClient {
         ))..where((tbl) => tbl.id.equals(id))).write(
           FollowCompanion(
             tags: Value(tags!),
+            // A rename that kept the old alias kept resolving through it
+            // forever: the sync matches posts with alias ?? tags, and the
+            // alias repair only reaches follows that matched nothing,
+            // which a stale alias never does.
+            alias: const Value(null),
             updated: const Value(null),
             unseen: const Value(null),
             thumbnail: const Value(null),

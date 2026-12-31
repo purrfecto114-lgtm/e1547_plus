@@ -19,7 +19,10 @@ class TopicFilter extends FilterController<Topic>
   set value(TopicFilterValue value) {
     if (_value == value) return;
     _value = value;
-    notifyListeners();
+    // invalidate flips the rechunk generation (and notifies): the
+    // QueryFilter cache must not keep serving the old filtered list
+    // after the switch changed what gets filtered out.
+    invalidate();
   }
 
   @override

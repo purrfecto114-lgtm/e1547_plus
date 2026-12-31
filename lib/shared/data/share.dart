@@ -62,7 +62,10 @@ abstract final class Share {
     } else {
       final messenger = ScaffoldMessenger.of(context);
       final AppLocalizations localizations = AppLocalizations.of(context);
-      String content = await file.readAsString();
+      // Media files are binary: a string round trip would either die on
+      // an invalid UTF-8 sequence or write a file full of replacement
+      // runes. Copy the bytes untouched.
+      final Uint8List bytes = await file.readAsBytes();
       if (!context.mounted) return;
 
       String? outputFile = await FilePicker.platform.saveFile(
@@ -71,7 +74,7 @@ abstract final class Share {
       );
       if (outputFile == null) return;
 
-      await File(outputFile).writeAsString(content);
+      await File(outputFile).writeAsBytes(bytes);
       messenger.showSnackBar(
         SnackBar(
           duration: shortSnackBarDuration,
