@@ -1,0 +1,1 @@
+Remote videos open through the player transport again: the network budget 22.14.2 raised to thirty seconds was written in the wrong unit, and the value could not be applied at all — every open failed before a socket was attempted, and every video took a full download before it would play (#71).

@@ -1,5 +1,15 @@
 # Changelog
 
+## [22.14.5] - 2026-12-31
+
+### Fixed
+- remote videos open through the player transport again: the network
+  budget 22.14.2 raised to thirty seconds was written in milliseconds
+  where mpv takes plain seconds, and the oversized value could not be
+  applied at all — every open failed before a socket was even
+  attempted, and every video took the app channel's full download
+  before it would play (#71)
+
 ## [22.14.4] - 2026-12-31
 
 ### Fixed
@@ -3922,3 +3932,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.1+296...22.14.2+297
 [22.14.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.2+297...22.14.3+298
 [22.14.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.3+298...22.14.4+299
+[22.14.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.4+299...22.14.5+300
