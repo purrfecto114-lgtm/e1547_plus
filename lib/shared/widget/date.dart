@@ -17,6 +17,10 @@ String _intlLocale(BuildContext context) {
 /// with the app language instead of the platform default.
 String localizedDateName(BuildContext context, DateTime date) {
   final l10n = AppLocalizations.of(context);
+  // API dates arrive as UTC instants while "today" is a local
+  // calendar day; without the conversion, dates west of UTC shift a
+  // day around midnight.
+  date = date.toLocal();
   final today = DateUtils.dateOnly(DateTime.now());
   if (today.isAtSameMomentAs(DateUtils.dateOnly(date))) {
     return l10n.dateToday;

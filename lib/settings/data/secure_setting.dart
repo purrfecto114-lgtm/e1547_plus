@@ -31,6 +31,8 @@ class SecureStringSetting extends ValueNotifier<String?> {
   final FlutterSecureStorage _storage;
 
   bool _loaded = false;
+  bool _hasPendingWrite = false;
+  String? _pendingValue;
 
   /// Completes once the initial value arrived from secure storage (or
   /// its absence was established). Tests await this before asserting.
@@ -49,6 +51,16 @@ class SecureStringSetting extends ValueNotifier<String?> {
       // Unavailable storage degrades to the in-memory value.
     } finally {
       _loaded = true;
+      // A write that raced the load never reached the storage: the
+      // setter skips persisting until the load settles. Flushing it
+      // here keeps a racing clear from being revived by the stored
+      // value on the next boot.
+      if (_hasPendingWrite) {
+        _hasPendingWrite = false;
+        final pending = _pendingValue;
+        _pendingValue = null;
+        unawaited(_persist(pending));
+      }
       if (!loaded.isCompleted) loaded.complete();
     }
   }
@@ -56,7 +68,13 @@ class SecureStringSetting extends ValueNotifier<String?> {
   @override
   set value(String? newValue) {
     super.value = newValue;
-    if (!_loaded) return;
+    if (!_loaded) {
+      // Remember the racing write so it can be flushed once the load
+      // settles; the stored value read later must not win over it.
+      _hasPendingWrite = true;
+      _pendingValue = newValue;
+      return;
+    }
     unawaited(_persist(newValue));
   }
 

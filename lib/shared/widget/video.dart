@@ -105,6 +105,14 @@ class VideoPlayer extends Player {
     _subscriptions.addAll([
       stream.videoParams.listen((event) {
         _hasParams = event.w != null && event.h != null;
+        // A pooled controller's one-shot first-frame completer is
+        // already decided once it has shown anything, so its re-arm
+        // cannot wait for the real first frame again. The params of
+        // the new media are then the closest Dart-side signal that
+        // the reload is ready to draw.
+        if (_everRendered && _hasParams && !_rendered) {
+          _rendered = true;
+        }
         _update();
       }),
       stream.error.listen((error) {
@@ -160,6 +168,10 @@ class VideoPlayer extends Player {
     unawaited(
       controller.waitUntilFirstFrameRendered
           .then((_) {
+            // Marks this controller as one that has shown something:
+            // its completer is one-shot, so [load] must not count on
+            // waiting for it a second time.
+            _everRendered = true;
             _rendered = true;
             _update();
           })
@@ -226,6 +238,13 @@ class VideoPlayer extends Player {
   );
 
   bool _rendered = false;
+
+  /// Whether this controller has ever rendered a frame.
+  ///
+  /// `waitUntilFirstFrameRendered` completes exactly once per
+  /// controller, so a pooled player cannot lean on it again; this
+  /// flag tells [load] when that signal is spent.
+  bool _everRendered = false;
   ProxyConfig? _appliedProxy;
 
   /// Announces a load that failed before its first frame, once per
@@ -330,23 +349,47 @@ class VideoPlayer extends Player {
     // The headers of the last load are reused when a deferred player is
     // started through [play], which has no headers of its own.
     _headers = headers ?? _headers;
-    await open(
-      Media(media, start: position, httpHeaders: _headers),
-      play: play,
-    );
+    try {
+      await open(
+        Media(media, start: position, httpHeaders: _headers),
+        play: play,
+      );
+    } on Object catch (e, s) {
+      // media_kit's open can fail on the Dart side before any command
+      // reaches mpv (a temp file it cannot write, a disposed player).
+      // No transport error event will arrive for it, so without this
+      // the card would wait forever with _failed already reset. This
+      // is not a transport failure, so the app-channel fallback is
+      // not asked for a second opinion.
+      _logger.warn('the open could not be issued', {
+        'media': _media,
+        'error': '$e',
+      }, e, s);
+      _failed = true;
+      _update();
+      return;
+    }
     // The constructor's first-frame answer named the video this pooled
     // player played before: without a re-arm per open, `initialized`
     // flipped true the moment the new media's params arrived — the
     // sample image dropped for a transparent surface and the play
     // arrow replaced the hexagon for the whole pre-first-frame window.
-    unawaited(
-      controller.waitUntilFirstFrameRendered
-          .then((_) {
-            _rendered = true;
-            _update();
-          })
-          .catchError((_) {}),
-    );
+    // A controller that already rendered once has its completer spent:
+    // awaiting it again completes immediately and would flip the flag
+    // before the new media even opens, swallowing its open failures
+    // and keeping the fallback channel from ever arming. The params
+    // listener above hands those loads their first-frame signal.
+    if (!_everRendered) {
+      unawaited(
+        controller.waitUntilFirstFrameRendered
+            .then((_) {
+              _everRendered = true;
+              _rendered = true;
+              _update();
+            })
+            .catchError((_) {}),
+      );
+    }
   }
 
   @override

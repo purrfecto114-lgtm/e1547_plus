@@ -65,9 +65,14 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
       if (apikey == OmittedPasswordTextInputFormatter.passwordOmitted) {
         apikey = parseBasicAuth(headers[HttpHeaders.authorizationHeader])?.$2;
         if (apikey == null) {
-          throw StateError(
-            'Login failed: API key was omitted but could not be recovered',
-          );
+          // The omitted key could not be recovered from the stored
+          // headers. Throwing here used to leave the blocking dialog
+          // up forever, since login itself is never awaited; failing
+          // through the same channel as a rejected check keeps the
+          // form usable for a retry.
+          await navigator.maybePop();
+          widget.onError?.call(l10n.identityCredentialsRejected);
+          return;
         }
       }
       headers[HttpHeaders.authorizationHeader] = encodeBasicAuth(
@@ -119,7 +124,16 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
       if (error is SqliteException && error.extendedResultCode == 2067) {
         // Reuse an existing anonymous identity so picking Guest is idempotent.
         if (identity == null && username == null) {
-          List<Identity> all = await client.page(page: 1, limit: 9999);
+          List<Identity> all;
+          try {
+            all = await client.page(page: 1, limit: 9999);
+          } on Object {
+            // The duplicate lookup failing must not wedge the dialog
+            // either; report the failure and let the user retry.
+            await navigator.maybePop();
+            widget.onError?.call(null);
+            return;
+          }
           Iterable<Identity> matches = all.where(
             (e) =>
                 e.username == null &&
@@ -136,6 +150,14 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
       }
       await navigator.maybePop();
       widget.onError?.call(reason);
+      return;
+    } on Object {
+      // A login that fails any other way must still release the
+      // blocking dialog instead of wedging the form forever: the
+      // catch above only covers drift's remote wrapper, while the
+      // verifier and the credential storage can throw their own.
+      await navigator.maybePop();
+      widget.onError?.call(null);
       return;
     }
     await navigator.maybePop();

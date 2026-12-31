@@ -127,9 +127,14 @@ class _ReasonReportScreenState extends State<ReasonReportScreen> {
                             ),
                           );
                         }
-                        setState(() {
-                          isLoading = false;
-                        });
+                        // The awaits above may have popped this screen
+                        // (the success path itself pops; the user can
+                        // also back out during the request).
+                        if (mounted) {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
                       }
                     },
               child: const Icon(Icons.check),
