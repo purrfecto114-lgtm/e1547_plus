@@ -1,5 +1,15 @@
 # Changelog
 
+## [22.14.5-ios14] - 2026-12-31
+
+### Fixed
+- remote videos open through the player transport again: the network
+  budget 22.14.2 raised to thirty seconds was written in milliseconds
+  where mpv takes plain seconds, and the oversized value could not be
+  applied at all — every open failed before a socket was even
+  attempted, and every video took the app channel's full download
+  before it would play (#71)
+
 ## [22.14.4-ios14] - 2026-12-31
 
 ### Fixed
@@ -3884,10 +3894,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.13.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.0+286...22.13.1+287
 [22.13.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.1+287...22.13.2+288
 [22.14.0-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.0-ios14%2B294
-[22.14.1-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.1-ios14%2B295
+[22.14.1-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.2-ios14%2B296
 [22.14.2-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.2-ios14%2B296
 [22.14.3-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.3-ios14%2B297
 [22.14.4-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.4-ios14%2B298
+[22.14.5-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.5-ios14%2B299
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
