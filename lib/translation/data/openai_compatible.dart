@@ -99,7 +99,7 @@ class OpenAiCompatibleService implements TranslationService {
       );
     } on DioException catch (error) {
       throw TranslationException(
-        'endpoint request failed: ${error.message}',
+        'endpoint request failed: ${translationTransportFailure(error)}',
         // 429 from a rate-limited endpoint dooms the run's remaining
         // requests: the retry burst would only feed the limit window.
         kind: translationFailureKindOf(error),

@@ -75,7 +75,7 @@ class EdgeTranslationService implements TranslationService {
       );
     } on DioException catch (error) {
       throw TranslationException(
-        'edge request failed: ${error.message}',
+        'edge request failed: ${translationTransportFailure(error)}',
         kind: translationFailureKindOf(error),
       );
     }

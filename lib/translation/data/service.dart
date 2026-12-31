@@ -124,6 +124,27 @@ TranslationFailureKind translationFailureKindOf(DioException error) {
   };
 }
 
+/// Says what a translation engine's transport actually failed with.
+///
+/// dio's [DioException.message] is null for every failure that arrives
+/// without one of dio's own wrappers — a TLS handshake the peer cut
+/// (the common shape of a filtered network), a connection reset after
+/// the request left, a native adapter's client error — and an engine
+/// that prints it prints "null". Those failures carry their cause in
+/// [DioException.error] instead; dio's own words keep their place when
+/// it has any, and a status code speaks for an HTTP answer without
+/// the default text's wall of words.
+String translationTransportFailure(DioException error) {
+  final status = error.response?.statusCode;
+  if (status != null) return 'HTTP $status';
+  final message = error.message;
+  if (message != null && message.isNotEmpty) return message;
+  return switch (error.error) {
+    null => 'connection failed (${error.type.name})',
+    final cause => '$cause',
+  };
+}
+
 /// How many answers the controller holds in memory at most.
 ///
 /// The pages keep coming and their answers never expire on their

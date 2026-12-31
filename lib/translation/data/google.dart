@@ -145,7 +145,7 @@ class GoogleTranslationService implements TranslationService {
       // the endpoint's own (rate limit, unreachable), while a shape
       // error below means the primary answered and the answer is bad.
       throw _GoogleTransportException(
-        'google request failed: ${error.message}',
+        'google request failed: ${translationTransportFailure(error)}',
         kind: translationFailureKindOf(error),
       );
     }
