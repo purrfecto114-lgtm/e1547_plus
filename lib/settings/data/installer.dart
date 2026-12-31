@@ -178,7 +178,14 @@ class UpdateInstaller {
         onProgress(received, asset.size);
       } else if (offset > 0 && statusCode == HttpStatus.partialContent) {
         // Server returned a mismatched range; restart cleanly from 0.
+        // The body of this response carries the server's bytes from
+        // wherever its range actually starts, not from our offset, so
+        // the request itself must be re-issued — writing this body at
+        // 0 produced a corrupt download that only the digest gate
+        // caught. The 416 branch above does the same dance.
         await _deleteQuietly(partial);
+        await _deleteQuietly(metaFile);
+        offset = 0;
         await metaFile.writeAsString(
           jsonEncode({
             'url': asset.url,
@@ -186,6 +193,11 @@ class UpdateInstaller {
             'size': asset.size,
           }),
           flush: true,
+        );
+        response = await _openAssetStream(
+          url: asset.url,
+          offset: 0,
+          cancelToken: request,
         );
       }
 

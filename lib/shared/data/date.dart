@@ -22,19 +22,23 @@ abstract final class DateFormatting {
   static String date(DateTime date) =>
       DateFormat.yMd(Platform.localeName).format(date);
   static String named(DateTime date) {
+    // API dates arrive as UTC instants while "today" is a local
+    // calendar day: bucketing the raw UTC value put every date west
+    // of UTC one day off around midnight. Normalize once.
+    DateTime local = date.toLocal();
     DateTime today = DateUtils.dateOnly(DateTime.now());
-    if (today.isAtSameMomentAs(DateUtils.dateOnly(date))) {
+    if (today.isAtSameMomentAs(DateUtils.dateOnly(local))) {
       return 'Today';
     }
     if (today
         .subtract(const Duration(days: 1))
-        .isAtSameMomentAs(DateUtils.dateOnly(date))) {
+        .isAtSameMomentAs(DateUtils.dateOnly(local))) {
       return 'Yesterday';
     }
-    if (today.subtract(const Duration(days: 7)).isBefore(date)) {
-      return DateFormat.EEEE().format(date);
+    if (today.subtract(const Duration(days: 7)).isBefore(local)) {
+      return DateFormat.EEEE().format(local);
     }
-    return DateFormatting.date(date);
+    return DateFormatting.date(local);
   }
 
   static String time(DateTime time) =>

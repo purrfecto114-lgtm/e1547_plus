@@ -509,7 +509,12 @@ jobs:
           echo "$KEYSTORE" > android/keys/playstore.json
 
       - name: publish to Play Store
-        if: ${{ github.event.inputs.skip_playstore != 'true' && github.event.inputs.test_release != 'true' }}
+        # A version with a prerelease suffix (rc/test) must never reach
+        # the store: Play ranks by versionCode alone and would offer the
+        # rc to every production user if the skip_playstore input is
+        # forgotten on an rc dispatch. The test_release input already
+        # guards the manual test lane; this pins the version shape too.
+        if: ${{ github.event.inputs.skip_playstore != 'true' && github.event.inputs.test_release != 'true' && !contains(env.VERSION, '-') }}
         run: bundle exec fastlane android upload validate_only:${{ github.event.inputs.dry_run }}
 
       - name: compute test tag
@@ -548,6 +553,11 @@ jobs:
         with:
           token: ${{ steps.publisher.outputs.token || secrets.GITHUB_TOKEN }}
           tag_name: ${{ env.VERSION }}
+          # Without an explicit target, a tag GitHub creates for the
+          # release lands on the default branch's head — which may have
+          # moved past the commit these artifacts were built from. The
+          # run's own SHA is exactly what the build checked out.
+          target_commitish: ${{ github.sha }}
           name: ${{ env.RELEASE_TITLE }}
           body_path: ./fastlane/metadata/android/en-US/changelogs/${{ env.BUILD_NUMBER }}.txt
           prerelease: ${{ contains(env.VERSION, '-') }}

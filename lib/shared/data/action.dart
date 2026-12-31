@@ -54,6 +54,10 @@ class ActionController extends ChangeNotifier {
   @mustCallSuper
   @protected
   Future<void> execute(ActionControllerCallback submit) async {
+    // A retry inside the forgive window must cancel the pending
+    // forgive timer: firing it would close the sheet over a retry
+    // still running and drop its result.
+    errorTimer?.cancel();
     error = null;
     isForgiven = false;
     isLoading = true;

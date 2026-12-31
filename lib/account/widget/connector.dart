@@ -36,7 +36,16 @@ class AccountConnector extends StatelessWidget {
         keys: [client],
         child: SubValueListener(
           listenable: client.traits,
-          listener: (traits) => client.accounts.push(traits: traits),
+          listener: (traits) {
+            // The pull above swallows its errors by design; the push
+            // must too: a rejected or unreachable server would
+            // otherwise escape this listener as an unhandled async
+            // error with no context, and the optimistic traits would
+            // sit unsynced without any trace.
+            unawaited(
+              client.accounts.push(traits: traits).catchError((Object _) {}),
+            );
+          },
           builder: (context, _) => child,
         ),
       ),

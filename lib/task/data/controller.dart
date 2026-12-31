@@ -527,17 +527,26 @@ class TasksController extends ChangeNotifier {
 
   Future<void> _drainApi() async {
     while (!_disposed) {
-      final Task? next = await repository.claimNext(
-        identity: identity,
-        actions: const {TaskAction.favorite, TaskAction.unfavorite},
-      );
-      if (next == null) break;
-      if (_disposed) {
-        // give the claimed task back so the next controller can pick it up
-        await repository.release(next.id);
-        break;
+      try {
+        final Task? next = await repository.claimNext(
+          identity: identity,
+          actions: const {TaskAction.favorite, TaskAction.unfavorite},
+        );
+        if (next == null) break;
+        if (_disposed) {
+          // give the claimed task back so the next controller can pick it up
+          await repository.release(next.id);
+          break;
+        }
+        await _process(next);
+      } on Object catch (e, s) {
+        // Same contract as the download worker above: a claim or a
+        // verdict that threw inside _process's own failure handling
+        // must not kill the lane — its death would leave every later
+        // favorite of this controller queued, with the claimed task
+        // stuck running until the next controller start resets it.
+        _logger.warn('Api worker failed', null, e, s);
       }
-      await _process(next);
     }
     // the api lane is idle again; favorite lists need one revalidation for
     // the whole batch, not one per task

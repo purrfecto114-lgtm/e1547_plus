@@ -68,6 +68,9 @@ class _DTextEditorBarState extends State<DTextEditorBar> {
     void enclose(String blockTag, {String? endTag}) {
       int base = widget.controller.selection.baseOffset;
       int extent = widget.controller.selection.extentOffset;
+      // An unfocused field carries a collapsed selection at -1;
+      // enclosing there used to throw a RangeError out of the tap.
+      if (base < 0 || extent < 0) return;
 
       int start;
       int end;
