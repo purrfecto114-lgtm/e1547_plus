@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
@@ -53,9 +55,9 @@ class EdgeTranslationService implements TranslationService {
     if (_ownDio) {
       _lastProxy = syncTranslationProxy(_dio, _lastProxy);
     }
-    final Response<List<dynamic>> response;
+    final Response<dynamic> response;
     try {
-      response = await _dio.post<List<dynamic>>(
+      response = await _dio.post<dynamic>(
         _translateUrl,
         cancelToken: cancelToken,
         queryParameters: {
@@ -79,8 +81,30 @@ class EdgeTranslationService implements TranslationService {
         kind: translationFailureKindOf(error),
       );
     }
-    final data = response.data;
-    if (data == null || data.length != request.texts.length) {
+    // The endpoint answers its JSON with a `text/plain` content type,
+    // and the transport only decodes answers that say `json` — so the
+    // body arrives as the raw string it was sent as. The engine
+    // decodes it itself. A body that is not JSON at all — a block page
+    // a network put in the answer's place, a bare error message —
+    // says what it is instead of crashing on a cast nobody can read.
+    Object? data = response.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } on FormatException {
+        throw TranslationException(
+          'edge sent a non-JSON answer ${describeTranslationAnswer(response)}',
+          kind: TranslationFailureKind.structure,
+        );
+      }
+    }
+    if (data is! List) {
+      throw TranslationException(
+        'edge sent an unexpected answer ${describeTranslationAnswer(response)}',
+        kind: TranslationFailureKind.structure,
+      );
+    }
+    if (data.length != request.texts.length) {
       throw const TranslationException(
         'edge sent a wrong number of answers',
         kind: TranslationFailureKind.structure,
