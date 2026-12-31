@@ -71,7 +71,7 @@ class DeeplTranslationService implements TranslationService {
       );
     } on DioException catch (error) {
       throw TranslationException(
-        'deepl request failed: ${error.message}',
+        'deepl request failed: ${translationTransportFailure(error)}',
         // 456 is the free tier's own "allowance ran out": every request
         // behind it answers the same, so the run stops instead of
         // walking the remaining batches into the same wall.

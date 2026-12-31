@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter/foundation.dart';
@@ -26,6 +27,8 @@ class TranslationController extends ChangeNotifier {
     this.categoryEnabledByDefault = _allCategories,
     this.cacheLimit = defaultTranslationCacheLimit,
   });
+
+  static final Logger _logger = Logger('Translation');
 
   /// The engine. Mutable: the user picks the engine in the settings, and
   /// the controller was built long before that.
@@ -386,6 +389,11 @@ class TranslationController extends ChangeNotifier {
           } on TranslationException catch (error) {
             if (epoch == _epoch) {
               _error = error;
+              _logger.warn('a translation batch failed', {
+                'engine': service.id,
+                'kind': error.kind.name,
+                'failure': error.toString(),
+              });
             } else {
               // The configuration changed under this run: the texts
               // it still holds belong to a screen nobody is looking
@@ -440,6 +448,11 @@ class TranslationController extends ChangeNotifier {
                 } on TranslationException catch (error) {
                   if (epoch == _epoch) {
                     _error = error;
+                    _logger.warn('a translation retry failed', {
+                      'engine': service.id,
+                      'kind': error.kind.name,
+                      'failure': error.toString(),
+                    });
                   }
                 }
               }

@@ -79,13 +79,13 @@ class MicrosoftTranslationService implements TranslationService {
         ],
       );
     } on DioException catch (error) {
-      final status = error.response?.statusCode;
       final data = error.response?.data;
       final details = microsoftErrorDetails(data);
-      final statusText = status == null ? '' : ' (HTTP $status)';
-      final suffix = details.isEmpty ? error.message : details;
+      final suffix = details.isEmpty
+          ? translationTransportFailure(error)
+          : details;
       throw TranslationException(
-        'microsoft request failed$statusText: $suffix',
+        'microsoft request failed: $suffix',
         // A 403 names a terminal refusal — the allowance is spent or
         // the credentials are wrong — and a 429 means the same for
         // this run: every request behind either answers the same, so

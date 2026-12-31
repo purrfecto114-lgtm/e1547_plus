@@ -143,7 +143,7 @@ class MyMemoryTranslationService implements TranslationService {
         );
       }
       throw TranslationException(
-        'mymemory request failed (${error.response?.statusCode ?? 'network'})',
+        'mymemory request failed: ${translationTransportFailure(error)}',
         kind: translationFailureKindOf(error),
       );
     }

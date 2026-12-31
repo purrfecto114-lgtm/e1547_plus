@@ -84,7 +84,7 @@ class LibreTranslateService implements TranslationService {
       );
     } on DioException catch (error) {
       throw TranslationException(
-        'endpoint request failed: ${error.message}',
+        'endpoint request failed: ${translationTransportFailure(error)}',
         kind: translationFailureKindOf(error),
       );
     }
