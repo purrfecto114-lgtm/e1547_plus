@@ -70,26 +70,10 @@ class AppDatabase extends $AppDatabase {
       });
     },
     onUpgrade: (m, from, to) async {
-      if (from < 12) {
-        // The placeholder runes the engines mangle (issue #59: the
-        // closing rune answers as the opening one, a pair answers
-        // displaced from its content) left cached translations with
-        // empty container pairs — the bare frame, its text outside —
-        // and with stray private-use runes the older restores kept.
-        // A cached row bypasses the restore on every read, so the
-        // only way a reader stops seeing one is a re-translation,
-        // which starts by forgetting the row.
-        await customStatement('''
-              DELETE FROM translations_table
-              WHERE translation LIKE '%' || char(57344) || '%'
-                 OR translation LIKE '%' || char(57345) || '%'
-                 OR replace(translation, ' ', '') LIKE '%[quote][/quote]%'
-                 OR replace(translation, ' ', '') LIKE '%[spoiler][/spoiler]%'
-                 OR replace(translation, ' ', '') LIKE '%[spoilers][/spoilers]%'
-                 OR replace(translation, ' ', '') LIKE '%[section][/section]%'
-                 OR replace(translation, ' ', '') LIKE '%[code][/code]%';
-              ''');
-      }
+      // The stale-translation sweep below must run after the v11 block
+      // creates translations_table: databases upgrading straight from
+      // v10 or older do not have the table yet, and the sweep used to
+      // kill their entire upgrade before it started.
       if (from < 4) {
         await customStatement('''
               DELETE FROM identities_table
@@ -164,6 +148,26 @@ class AppDatabase extends $AppDatabase {
           'CREATE UNIQUE INDEX IF NOT EXISTS tag_dictionary_lookup '
           'ON tag_dictionary_table (language, tag)',
         );
+      }
+      if (from < 12) {
+        // The placeholder runes the engines mangle (issue #59: the
+        // closing rune answers as the opening one, a pair answers
+        // displaced from its content) left cached translations with
+        // empty container pairs — the bare frame, its text outside —
+        // and with stray private-use runes the older restores kept.
+        // A cached row bypasses the restore on every read, so the
+        // only way a reader stops seeing one is a re-translation,
+        // which starts by forgetting the row.
+        await customStatement('''
+              DELETE FROM translations_table
+              WHERE translation LIKE '%' || char(57344) || '%'
+                 OR translation LIKE '%' || char(57345) || '%'
+                 OR replace(translation, ' ', '') LIKE '%[quote][/quote]%'
+                 OR replace(translation, ' ', '') LIKE '%[spoiler][/spoiler]%'
+                 OR replace(translation, ' ', '') LIKE '%[spoilers][/spoilers]%'
+                 OR replace(translation, ' ', '') LIKE '%[section][/section]%'
+                 OR replace(translation, ' ', '') LIKE '%[code][/code]%';
+              ''');
       }
       if (from < 13) {
         // The hot query paths — query-storage eviction and expiry,
