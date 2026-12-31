@@ -108,7 +108,8 @@ class _FollowEditorState extends State<FollowEditor> {
                     // Trimming keeps ' dog ' from becoming a tag that
                     // never matches any post and stalls the whole sync
                     // batch on the duplicate check.
-                    e.value!.split('\n')
+                    e.value!
+                        .split('\n')
                         .map((line) => line.trim())
                         .whereNot((e) => e.isEmpty)
                         .toList(),

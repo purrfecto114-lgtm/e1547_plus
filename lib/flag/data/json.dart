@@ -14,7 +14,8 @@ abstract final class E621PostFlag {
       isDeletion: pick('is_deletion').asBoolOrThrow(),
       // A flag type the client does not know yet must not fail the whole
       // page; the plain flag category is the closest safe stand-in.
-      type: PostFlagType.values.asNameMap()[pick('type').asStringOrThrow()] ??
+      type:
+          PostFlagType.values.asNameMap()[pick('type').asStringOrThrow()] ??
           PostFlagType.flag,
     ),
   );

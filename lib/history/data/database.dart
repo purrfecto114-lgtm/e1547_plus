@@ -255,7 +255,10 @@ class HistoryRepository extends DatabaseAccessor<GeneratedDatabase>
         ),
       )
       ..orderBy([
-        OrderingTerm(expression: historiesTable.visitedAt, mode: OrderingMode.desc),
+        OrderingTerm(
+          expression: historiesTable.visitedAt,
+          mode: OrderingMode.desc,
+        ),
       ])
       ..limit(maxAmount);
 

@@ -76,9 +76,8 @@ void main() {
 
   test('the forgive timer calls the onForgive hook', () async {
     var forgiven = false;
-    final controller = HookedActionController(
-      onForgiven: () => forgiven = true,
-    )..errorTimeout = const Duration(milliseconds: 10);
+    final controller = HookedActionController(onForgiven: () => forgiven = true)
+      ..errorTimeout = const Duration(milliseconds: 10);
 
     unawaited(
       run(
