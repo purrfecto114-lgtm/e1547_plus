@@ -96,6 +96,10 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          # Without an explicit target, a tag GitHub creates for the
+          # release lands on the default branch's head - the
+          # 22.14.2-ios14 tag still points at a master commit.
+          target_commitish: ios14-support
           tag_name: ${{ env.VERSION }}
           name: ${{ env.RELEASE_TITLE || format('iOS 14 support line {0}', env.VERSION) }}
           body_path: ./version_changelog.md
