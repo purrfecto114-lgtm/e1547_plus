@@ -96,6 +96,97 @@ void main() {
       expect(result.texts, ['ok']);
     });
 
+    test('a text/plain answer decodes and translates', () async {
+      // The endpoint answers its JSON with a text/plain content type,
+      // which the transport leaves undecoded — the engine must decode
+      // it itself or every request on every network fails.
+      final dio = Dio()
+        ..httpClientAdapter = _FakeAdapter(
+          (options) => ResponseBody.fromString(
+            jsonEncode([
+              {
+                'detectedLanguage': {'language': 'en'},
+                'translations': [
+                  {'text': 'tr:hello'},
+                ],
+              },
+            ]),
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['text/plain; charset=utf-8'],
+            },
+          ),
+        );
+
+      final service = EdgeTranslationService(dio: dio);
+      final result = await service.translate(
+        const TranslationRequest(texts: ['hello'], targetLanguage: 'zh'),
+      );
+      expect(result.texts, ['tr:hello']);
+      expect(result.sourceLanguage, 'en');
+    });
+
+    test('a non-JSON answer says what it is', () async {
+      final dio = Dio()
+        ..httpClientAdapter = _FakeAdapter(
+          (options) => ResponseBody.fromString(
+            '<html><body>Blocked by your network</body></html>',
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+            },
+          ),
+        );
+
+      final service = EdgeTranslationService(dio: dio);
+      await expectLater(
+        service.translate(
+          const TranslationRequest(texts: ['hi'], targetLanguage: 'zh'),
+        ),
+        throwsA(
+          isA<TranslationException>()
+              .having(
+                (e) => e.toString(),
+                'message',
+                allOf(
+                  contains('non-JSON'),
+                  contains('HTTP 200'),
+                  contains('text/html'),
+                  contains('Blocked by your network'),
+                ),
+              )
+              .having((e) => e.kind, 'kind', TranslationFailureKind.structure),
+        ),
+      );
+    });
+
+    test('a decoded non-array answer says its shape', () async {
+      final dio = Dio()
+        ..httpClientAdapter = _FakeAdapter(
+          (options) => ResponseBody.fromString(
+            jsonEncode({'error': 'quota'}),
+            200,
+            headers: {
+              Headers.contentTypeHeader: ['application/json'],
+            },
+          ),
+        );
+
+      final service = EdgeTranslationService(dio: dio);
+      await expectLater(
+        service.translate(
+          const TranslationRequest(texts: ['hi'], targetLanguage: 'zh'),
+        ),
+        throwsA(
+          isA<TranslationException>().having(
+            (e) => e.toString(),
+            'message',
+            allOf(contains('unexpected answer'), contains('_Map')),
+          ),
+        ),
+      );
+    });
+
     test('an error response surfaces as a translation error', () async {
       final dio = Dio()
         ..httpClientAdapter = _FakeAdapter(

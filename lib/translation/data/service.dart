@@ -145,6 +145,35 @@ String translationTransportFailure(DioException error) {
   };
 }
 
+/// Says what a translation engine's answer actually was, for the
+/// failure it throws when the answer is not the shape it speaks.
+///
+/// The words name what arrived — nothing, a short text, or a decoded
+/// value's own type — beside the status and the content type, so a
+/// failure on someone's network says whether the endpoint answered an
+/// error page, a bare message or nothing at all, instead of the type
+/// the answer failed to be.
+String describeTranslationAnswer(Response<dynamic> response) {
+  final status = response.statusCode ?? 'no status';
+  final contentType =
+      response.headers.value(Headers.contentTypeHeader) ?? 'no content type';
+  final Object? data = response.data;
+  final String body;
+  if (data == null) {
+    body = 'an empty body';
+  } else if (data is String) {
+    final String text = data.trim();
+    body = text.isEmpty
+        ? 'an empty body'
+        : text.length > 80
+        ? 'a text body starting "${text.substring(0, 80)}"'
+        : 'a text body "$text"';
+  } else {
+    body = 'a ${data.runtimeType} body';
+  }
+  return '(HTTP $status, $contentType, $body)';
+}
+
 /// How many answers the controller holds in memory at most.
 ///
 /// The pages keep coming and their answers never expire on their
