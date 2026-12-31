@@ -144,9 +144,7 @@ Future<void> _unhideWithFeedback(
       ),
     );
   } on Object {
-    messenger?.showSnackBar(
-      SnackBar(content: Text(l10n.taskUnhideFailed)),
-    );
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.taskUnhideFailed)));
   }
 }
 

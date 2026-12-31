@@ -221,9 +221,7 @@ class _LockToggleButton extends StatelessWidget {
           child: IconButton(
             tooltip: locked ? l10n.videoUnlockTooltip : l10n.videoLockTooltip,
             color: Colors.white,
-            icon: Icon(
-              locked ? Icons.lock_rounded : Icons.lock_open_rounded,
-            ),
+            icon: Icon(locked ? Icons.lock_rounded : Icons.lock_open_rounded),
             onPressed: onPressed,
           ),
         ),

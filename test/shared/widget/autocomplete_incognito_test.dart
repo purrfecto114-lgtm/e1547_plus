@@ -49,15 +49,19 @@ void main() {
     expect(field.enableIMEPersonalizedLearning, isFalse);
   });
 
-  testWidgets('the strict mode restores the password keyboard', (tester) async {
-    settings.incognitoKeyboard.value = true;
-    settings.incognitoKeyboardStrict.value = true;
-    await show(tester);
+  testWidgets(
+    'the strict mode restores the password keyboard',
+    (tester) async {
+      settings.incognitoKeyboard.value = true;
+      settings.incognitoKeyboardStrict.value = true;
+      await show(tester);
 
-    final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.keyboardType, TextInputType.visiblePassword);
-    expect(field.enableIMEPersonalizedLearning, isFalse);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.keyboardType, TextInputType.visiblePassword);
+      expect(field.enableIMEPersonalizedLearning, isFalse);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets('strict without a private field leaves the keyboard alone', (
     tester,

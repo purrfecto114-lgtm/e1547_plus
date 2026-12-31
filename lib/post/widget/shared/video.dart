@@ -336,10 +336,7 @@ class _VideoBarState extends State<VideoBar> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Colors.transparent,
-              Color(0xB3000000),
-            ],
+            colors: [Colors.transparent, Color(0xB3000000)],
           ),
         ),
         child: SafeArea(
@@ -471,12 +468,7 @@ class _VideoBarState extends State<VideoBar> {
         formatVideoDuration(value),
         style: const TextStyle(
           color: Colors.white,
-          shadows: [
-            Shadow(
-              color: Color(0xCC000000),
-              blurRadius: 4,
-            ),
-          ],
+          shadows: [Shadow(color: Color(0xCC000000), blurRadius: 4)],
         ),
       ),
     ),
@@ -551,58 +543,61 @@ class _VideoBarState extends State<VideoBar> {
         overlayColor: const Color(0x33FFFFFF),
       ),
       child: Slider(
-      max: duration.inMilliseconds.toDouble(),
-      value: position.inMilliseconds.toDouble().clamp(
-        0.0,
-        duration.inMilliseconds.toDouble(),
-      ),
-      secondaryTrackValue: buffer.inMilliseconds.toDouble().clamp(
-        0.0,
-        duration.inMilliseconds.toDouble(),
-      ),
-      onChangeStart: (e) {
-        _wasPlayingBeforeScrub = widget.player.state.playing;
-        if (_wasPlayingBeforeScrub) {
-          unawaited(widget.player.pause());
-        }
-        setState(() {
-          seeking = true;
-          _scrubFraction = duration.inMilliseconds > 0
-              ? (e / duration.inMilliseconds).clamp(0.0, 1.0)
-              : 0.0;
-        });
-        ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: true);
-      },
-      // A loaded video can be seeked before its first step: gate on the
-      // known duration instead of the playhead, which starts at zero.
-      onChanged: duration.inMilliseconds > 0
-          ? (e) {
-              final Duration target = Duration(milliseconds: e ~/ 1);
-              setState(() {
-                position = target;
-                _scrubFraction = (e / duration.inMilliseconds).clamp(0.0, 1.0);
-              });
-              _schedulePreviewCapture(target);
-            }
-          : null,
-      onChangeEnd: (e) {
-        final Duration target = Duration(milliseconds: e ~/ 1);
-        // The scrub is over: captures it left in flight are stale, and
-        // their seeks must not land after the release's own.
-        _previewDebounceTimer?.cancel();
-        _previewDebounceTimer = null;
-        _previewEpoch++;
-        setState(() {
-          seeking = false;
-          _scrubFraction = null;
-        });
-        unawaited(widget.player.seek(target));
-        if (_wasPlayingBeforeScrub) {
-          unawaited(widget.player.play());
-        }
-        _wasPlayingBeforeScrub = false;
-        ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: false);
-      },
+        max: duration.inMilliseconds.toDouble(),
+        value: position.inMilliseconds.toDouble().clamp(
+          0.0,
+          duration.inMilliseconds.toDouble(),
+        ),
+        secondaryTrackValue: buffer.inMilliseconds.toDouble().clamp(
+          0.0,
+          duration.inMilliseconds.toDouble(),
+        ),
+        onChangeStart: (e) {
+          _wasPlayingBeforeScrub = widget.player.state.playing;
+          if (_wasPlayingBeforeScrub) {
+            unawaited(widget.player.pause());
+          }
+          setState(() {
+            seeking = true;
+            _scrubFraction = duration.inMilliseconds > 0
+                ? (e / duration.inMilliseconds).clamp(0.0, 1.0)
+                : 0.0;
+          });
+          ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: true);
+        },
+        // A loaded video can be seeked before its first step: gate on the
+        // known duration instead of the playhead, which starts at zero.
+        onChanged: duration.inMilliseconds > 0
+            ? (e) {
+                final Duration target = Duration(milliseconds: e ~/ 1);
+                setState(() {
+                  position = target;
+                  _scrubFraction = (e / duration.inMilliseconds).clamp(
+                    0.0,
+                    1.0,
+                  );
+                });
+                _schedulePreviewCapture(target);
+              }
+            : null,
+        onChangeEnd: (e) {
+          final Duration target = Duration(milliseconds: e ~/ 1);
+          // The scrub is over: captures it left in flight are stale, and
+          // their seeks must not land after the release's own.
+          _previewDebounceTimer?.cancel();
+          _previewDebounceTimer = null;
+          _previewEpoch++;
+          setState(() {
+            seeking = false;
+            _scrubFraction = null;
+          });
+          unawaited(widget.player.seek(target));
+          if (_wasPlayingBeforeScrub) {
+            unawaited(widget.player.play());
+          }
+          _wasPlayingBeforeScrub = false;
+          ScaffoldFrame.maybeOf(context)?.toggleFrame(shown: false);
+        },
       ),
     );
   }

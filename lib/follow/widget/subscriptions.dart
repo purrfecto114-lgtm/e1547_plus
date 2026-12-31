@@ -91,8 +91,9 @@ class _FollowsSubscriptionsPageState extends State<FollowsSubscriptionsPage> {
                       ],
                     ),
                     floatingActionButton: AddTagFab(
-                      title: AppLocalizations.of(context)
-                          .followAddToSubscriptions,
+                      title: AppLocalizations.of(
+                        context,
+                      ).followAddToSubscriptions,
                       onSubmit: (value) async {
                         value = value.trim();
                         if (value.isEmpty) return;
@@ -206,8 +207,9 @@ class _FollowsSubscriptionsPageState extends State<FollowsSubscriptionsPage> {
                                                       follow: item,
                                                     ),
                                             onEmpty: Text(
-                                              AppLocalizations.of(context)
-                                                  .followNoSubscriptions,
+                                              AppLocalizations.of(
+                                                context,
+                                              ).followNoSubscriptions,
                                             ),
                                             onError: Text(
                                               AppLocalizations.of(
@@ -215,8 +217,9 @@ class _FollowsSubscriptionsPageState extends State<FollowsSubscriptionsPage> {
                                               ).followFailedToLoadSubscriptions,
                                             ),
                                           ),
-                                      crossAxisCount: TileLayout.of(gridContext)
-                                          .crossAxisCount,
+                                      crossAxisCount: TileLayout.of(
+                                        gridContext,
+                                      ).crossAxisCount,
                                     ),
                                   ),
                                 ),
