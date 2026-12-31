@@ -1,5 +1,25 @@
 # Changelog
 
+## [22.14.3] - 2026-12-31
+
+### Fixed
+- reports finally reach the site: the server answers any request that
+  carries account credentials on a bare html path with 401 before the
+  report is even looked at, so every report failed — the client now
+  posts to the .json route the credentials are accepted on, with the
+  report reason in the form body instead of a request line (#77)
+- a failed translation says what failed: the transport reports a cut
+  handshake or a refused connection without any words of its own, and
+  the engines printed "null" at the user instead — every engine now
+  names the actual cause, and translation failures also land in the
+  app log (#75)
+- a video that fails to open gets a second opinion: the player's
+  network stack is its own, and a host it cannot reach may still answer
+  the app's download channel — a failed open probes that channel once
+  and plays the media through it when it answers, the transport's own
+  words about a failure are quoted in the app log, and a failed video
+  stops re-loading in a storm on every rebuild (#71)
+
 ## [22.14.2] - 2026-12-29
 
 ### Fixed
@@ -3890,3 +3910,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.0-rc.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.4+293...22.14.0-rc.5+294
 [22.14.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0+295...22.14.1+296
 [22.14.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.1+296...22.14.2+297
+[22.14.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.2+297...22.14.3+298
