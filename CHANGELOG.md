@@ -1,5 +1,25 @@
 # Changelog
 
+## [22.14.3-ios14] - 2026-12-31
+
+### Fixed
+- reports finally reach the site: the server answers any request that
+  carries account credentials on a bare html path with 401 before the
+  report is even looked at, so every report failed — the client now
+  posts to the .json route the credentials are accepted on, with the
+  report reason in the form body instead of a request line (#77)
+- a failed translation says what failed: the transport reports a cut
+  handshake or a refused connection without any words of its own, and
+  the engines printed "null" at the user instead — every engine now
+  names the actual cause, and translation failures also land in the
+  app log (#75)
+- a video that fails to open gets a second opinion: the player's
+  network stack is its own, and a host it cannot reach may still answer
+  the app's download channel — a failed open probes that channel once
+  and plays the media through it when it answers, the transport's own
+  words about a failure are quoted in the app log, and a failed video
+  stops re-loading in a storm on every rebuild (#71)
+
 ## [22.14.2-ios14] - 2026-12-29
 
 Carries the `22.14.2` fix sweep onto the support line on its
@@ -3856,6 +3876,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.0-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.0-ios14%2B294
 [22.14.1-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.1-ios14%2B295
 [22.14.2-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.2-ios14%2B296
+[22.14.3-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.3-ios14%2B297
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
