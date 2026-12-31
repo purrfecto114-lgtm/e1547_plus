@@ -1,5 +1,15 @@
 # Changelog
 
+## [22.14.4-ios14] - 2026-12-31
+
+### Fixed
+- the Edge translation engine translates again: its endpoint answers
+  with a text/plain content type, which the transport leaves
+  undecoded, and the engine crashed reading the raw text as the array
+  it expected — the engine has not worked since the endpoint switch.
+  It now decodes the answer itself, and a body that is not the
+  endpoint's own says what it is (#75)
+
 ## [22.14.3-ios14] - 2026-12-31
 
 ### Fixed
@@ -3877,6 +3887,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.1-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.1-ios14%2B295
 [22.14.2-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.2-ios14%2B296
 [22.14.3-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.3-ios14%2B297
+[22.14.4-ios14]: https://github.com/purrfecto114-lgtm/e1547_plus/releases/tag/22.14.4-ios14%2B298
 [22.13.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.2+288...22.13.3+289
 [22.14.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.13.3+289...22.14.0-rc.1+290
 [22.14.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.0-rc.1+290...22.14.0-rc.2+291
