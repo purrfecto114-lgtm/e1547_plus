@@ -1,0 +1,1 @@
+The Edge translation engine translates again: its endpoint answers with a text/plain content type the transport leaves undecoded, and the engine crashed reading the raw text as the array it expected — it had not worked since the endpoint switch (#75). A body that is not the endpoint's own now says what it is.
