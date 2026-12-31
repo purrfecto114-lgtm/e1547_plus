@@ -23,6 +23,10 @@ void main() {
     probeAnswers = [];
     downloadGate = Completer<String>()..complete('/local/copy');
     videos = VideoService(
+      // The player pool is process-global and previous tests leave
+      // their leases behind; a roomy pool keeps this file's getVideo
+      // calls from being refused outright.
+      maxLoaded: 12,
       failedReopenCooldown: const Duration(hours: 1),
       createPlayer: () => VideoPlayer(platformPlayer: FakePlatformPlayer()),
     );
@@ -106,6 +110,57 @@ void main() {
 
     expect(localOpensOf(platform), isEmpty);
     expect(player.media, 'https://example.invalid/elsewhere');
+  });
+
+  test('a player that recovered on its own is not interrupted', () async {
+    downloadGate = Completer<String>();
+    final player = videos.getVideo('https://example.invalid/recovered')!;
+    final platform = platformOf(player);
+    videos.acquire(player);
+    platform.fail();
+    await settle();
+
+    // The automatic reload after the failure succeeded: the media
+    // reports its shape and is on its way to the screen while the
+    // download is still running.
+    videos.getVideo('https://example.invalid/recovered');
+    platform.setVideoParams(width: 1920, height: 1080);
+    await settle();
+
+    downloadGate.complete('/local/copy');
+    await settle();
+
+    expect(localOpensOf(platform), isEmpty);
+    expect(player.failed, isFalse);
+    expect(player.hasRecovered, isTrue);
+  });
+
+  test('an evicted url serves its cached copy again', () async {
+    const url = 'https://example.invalid/evicted';
+    final player = videos.getVideo(url)!;
+    final platform = platformOf(player);
+    videos.acquire(player);
+    platform.fail();
+    await settle();
+    expect(localOpensOf(platform), ['/local/copy']);
+    expect(probed, [url]);
+
+    // The pool gave the player away; the url is back with a fresh
+    // transport failure. The cached copy answers without another
+    // probe.
+    videos.unloadVideo(url);
+    await settle();
+    final second = videos.getVideo(url)!;
+    final secondPlatform = platformOf(second);
+    // The pool may hand back the very player it just recycled, which
+    // already played the cached copy once — count from where it is.
+    final int localBefore = localOpensOf(secondPlatform).length;
+    secondPlatform.fail();
+    await settle();
+
+    expect(probed, [url]);
+    expect(localOpensOf(secondPlatform).length, localBefore + 1);
+    expect(second.media, url);
   });
 
   test('the automatic reload of a failed url waits out its cooldown', () async {

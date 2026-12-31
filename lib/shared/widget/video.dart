@@ -259,6 +259,14 @@ class VideoPlayer extends Player {
   /// errored and no frame will arrive until a retry opens it again.
   bool get failed => _failed;
 
+  /// Whether a load that once failed is back on its feet.
+  ///
+  /// A reload that worked reports the media's shape before its first
+  /// frame, which is early enough for a pending fallback to stand
+  /// down: landing then would interrupt playback instead of rescuing
+  /// it.
+  bool get hasRecovered => !_failed && _hasParams;
+
   String? _media;
   String? get media => _media;
 
@@ -742,42 +750,56 @@ class VideoService extends ChangeNotifier {
     final VideoMediaFallback? fallback = mediaFallback;
     if (url == null || fallback == null) return;
     if (!url.startsWith('http')) return;
-    if (_probedMediaUrls.contains(url)) return;
-    _probedMediaUrls.add(url);
-    final Stopwatch watch = Stopwatch()..start();
-    bool reachable;
-    try {
-      reachable = await fallback.probe(url);
-    } on Object catch (error) {
-      _logger.warn('the media probe failed', {
+    final bool cached = _fallbackMediaUrls.contains(url);
+    if (cached) {
+      // This url already played through the app channel once, and its
+      // copy sits in the shared cache. A pool eviction that took the
+      // player away must not strand it there — the next failure serves
+      // the cached copy without paying for another probe.
+      _logger.warn('serving the media from the app channel again', {
         'media': url,
-        'error': error.toString(),
+        'cause': 'the cached copy answers without another probe',
       });
-      return;
-    }
-    if (!reachable) {
-      _logger.warn('the media probe failed', {
+    } else {
+      if (_probedMediaUrls.contains(url)) return;
+      _probedMediaUrls.add(url);
+      final Stopwatch watch = Stopwatch()..start();
+      bool reachable;
+      try {
+        reachable = await fallback.probe(url);
+      } on Object catch (error) {
+        _logger.warn('the media probe failed', {
+          'media': url,
+          'error': error.toString(),
+        });
+        return;
+      }
+      if (!reachable) {
+        _logger.warn('the media probe failed', {
+          'media': url,
+          'cause': 'the app channel cannot reach the host',
+        });
+        return;
+      }
+      _logger.warn('the media probe answered', {
         'media': url,
-        'cause': 'the app channel cannot reach the host',
+        'duration': '${watch.elapsedMilliseconds}ms',
+        'cause': 'only the player transport cannot reach the host',
       });
-      return;
     }
-    _logger.warn('the media probe answered', {
-      'media': url,
-      'duration': '${watch.elapsedMilliseconds}ms',
-      'cause': 'only the player transport cannot reach the host',
-    });
-    if (_fallbackMediaUrls.contains(url)) return;
     _fallbackMediaUrls.add(url);
     try {
       final String local = await fallback.download(url);
       // The player moved on while the download ran — evicted to
-      // another url, or unloaded outright. Its local copy stays in
-      // the cache for whoever asks for the url next.
-      if (player.media != url) {
+      // another url, unloaded outright, or back on its feet with a
+      // reload that now shows the media. Its local copy stays in the
+      // cache for whoever asks for the url next.
+      if (player.media != url || player.hasRecovered) {
         _logger.warn('the media was fetched but not played', {
           'media': url,
-          'cause': 'the player moved on',
+          'cause': player.media == url
+              ? 'the player recovered on its own'
+              : 'the player moved on',
         });
         return;
       }
