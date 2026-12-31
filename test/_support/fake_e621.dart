@@ -124,7 +124,7 @@ class FakeE621 {
     ..get('/post_flags.json', _listFlags)
     ..post('/post_flags.json', _createFlag)
     ..post('/uploads.json', _createUpload)
-    ..post('/tickets', _createTicket);
+    ..post('/tickets.json', _createTicket);
 
   Response _list(List<Map<String, Object?>> items, Request request) =>
       _json(_paginate(items, request.url.queryParameters));
