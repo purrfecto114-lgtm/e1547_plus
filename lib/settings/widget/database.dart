@@ -265,6 +265,11 @@ class DatabaseExportTile extends StatelessWidget {
 
       Uint8List? outputBytes;
       String? outputFile;
+      // The desktop + password branch streams the ciphertext straight to
+      // the picked target: no copy step must run afterwards, or it would
+      // either crash on the null snapshot or overwrite the ciphertext
+      // with the plaintext one.
+      bool wroteDirectly = false;
       if (!streamToFile && password.isNotEmpty && desktop) {
         outputFile = await FilePicker.platform.saveFile(
           dialogTitle: l10n.databaseExportTitle,
@@ -292,6 +297,7 @@ class DatabaseExportTile extends StatelessWidget {
             rethrow;
           }
         }
+        wroteDirectly = true;
         await tempFile.delete();
         tempFile = null;
         if (outputFile == null) {
@@ -335,7 +341,7 @@ class DatabaseExportTile extends StatelessWidget {
         allowedExtensions: ['db'],
         bytes: outputBytes,
       );
-      if (outputFile != null && outputBytes == null) {
+      if (outputFile != null && outputBytes == null && !wroteDirectly) {
         try {
           await tempFile!.copy(outputFile);
         } on Object {
@@ -355,7 +361,9 @@ class DatabaseExportTile extends StatelessWidget {
       if (outputFile != null) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.databaseExported)));
       }
-    } on Exception catch (e) {
+    } on Object catch (e) {
+      // Errors are caught too: a stray TypeError must pop the blocking
+      // progress dialog instead of wedging the UI forever.
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.databaseExportFailed)),
@@ -411,7 +419,12 @@ class DatabaseImportTile extends StatelessWidget {
         allowedExtensions: Platform.isIOS ? null : ['db'],
       );
 
-      final path = result?.files.single.path;
+      // A picker can answer with zero or several files on some
+      // platforms; .single would throw a StateError the catch clauses
+      // below never see (it is an Error, not an Exception).
+      final path = result?.files.isEmpty == true
+          ? null
+          : result?.files.single.path;
 
       if (path == null) return;
       if (!context.mounted) return;
@@ -509,10 +522,11 @@ class DatabaseImportTile extends StatelessWidget {
         if (context.mounted) {
           await _showRestartDialog(context, hosts: hosts);
         }
-      } on Exception catch (e) {
+      } on Object catch (e) {
         // The staged candidate is dropped even if it had already passed
         // validation: a file the restart did not confirm must never be
-        // adopted by the next boot.
+        // adopted by the next boot. Errors are caught too: a stray
+        // TypeError must pop the blocking dialog instead of wedging it.
         await discardStagedImport();
         navigator.pop();
         messenger.showSnackBar(
@@ -788,7 +802,14 @@ class _PasswordPromptDialogState extends State<_PasswordPromptDialog> {
             autocorrect: false,
             enableSuggestions: false,
             autofocus: true,
-            onSubmitted: (_) => popDialog(context, controller.text),
+            onSubmitted: (_) {
+              // Keyboard submit obeys the same minimum as the confirm
+              // button: a too-short password would only fail the
+              // decryption later with a vaguer message.
+              if (controller.text.isEmpty || controller.text.length >= 4) {
+                popDialog(context, controller.text);
+              }
+            },
             decoration: InputDecoration(
               labelText: widget.label,
               helperText: widget.helper,

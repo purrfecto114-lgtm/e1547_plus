@@ -49,4 +49,27 @@ void main() {
 
     expect(await indexNames(db), containsAll(hotPathIndexes));
   });
+
+  test('a v10 database upgrades past the stale-translation sweep', () async {
+    final dir = await Directory.systemTemp.createTemp('e1547-migration-test');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}${Platform.pathSeparator}db.sqlite');
+
+    // Create the current schema, then rewind to the v10 state: drop the
+    // tables the v11 upgrade introduces and reset the version, so
+    // reopening walks every step a real <= v10 -> 13 upgrade walks.
+    // Regression: the sweep of corrupted translation caches used to run
+    // before the table it sweeps existed, killing the whole upgrade.
+    final created = AppDatabase(NativeDatabase(file));
+    await created.customStatement('DROP TABLE translations_table');
+    await created.customStatement('DROP TABLE tag_dictionary_table');
+    await created.customStatement('PRAGMA user_version = 10');
+    await created.close();
+
+    final db = AppDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    await db.customSelect('SELECT 1').get();
+
+    expect(await indexNames(db), containsAll(hotPathIndexes));
+  });
 }

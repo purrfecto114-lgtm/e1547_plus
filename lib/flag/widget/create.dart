@@ -83,7 +83,10 @@ class _PostFlagScreenState extends State<PostFlagScreen> {
       try {
         await context.read<Client>().flags.create(
           widget.post.id,
-          type!.title,
+          // The API expects the canonical snake_case reason name; the
+          // localized title was rejected by the server as an unknown
+          // reason, and the parent id never got sent with it.
+          type!.id,
           parent: int.tryParse(parentController.text),
         );
         if (context.mounted) {
@@ -104,9 +107,13 @@ class _PostFlagScreenState extends State<PostFlagScreen> {
           ),
         );
       }
-      setState(() {
-        isLoading = false;
-      });
+      // The awaits above may have popped this screen; the loading
+      // switch must not touch a defunct state.
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
