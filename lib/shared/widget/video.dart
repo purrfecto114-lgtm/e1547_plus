@@ -68,13 +68,20 @@ class VideoPlayer extends Player {
     applyProxy(systemProxy.value);
     // media_kit's defaults give the network stack five seconds — a
     // first connection through a proxy or a slow handshake often
-    // needs more, and the app's own dio budget is thirty.
+    // needs more, and the app's own dio budget is thirty. mpv takes
+    // the property in plain seconds: a budget written in another
+    // unit overflows the microseconds ffmpeg's tcp layer accepts,
+    // and every open fails before a socket is even attempted.
     final Object? platformPlayer = platform;
     if (platformPlayer is NativePlayer) {
       unawaited(
         platformPlayer
-            .setProperty('network-timeout', '30000')
-            .catchError((Object _) {}),
+            .setProperty('network-timeout', '$networkTimeoutSeconds')
+            .catchError((Object e) {
+              _logger.warn('the network budget could not be applied', {
+                'error': '$e',
+              });
+            }),
       );
     }
     // The error stream drops everything the transport log knows but
@@ -198,6 +205,15 @@ class VideoPlayer extends Player {
   /// ignoring media_kit's synthetic `auto` and `no` selector pseudo-tracks.
   static bool hasRealAudioTrack(List<AudioTrack> tracks) =>
       tracks.any((track) => track.id != 'auto' && track.id != 'no');
+
+  /// The network budget the player transport opens with, in seconds.
+  ///
+  /// mpv takes `network-timeout` in plain seconds and hands the value
+  /// to ffmpeg as microseconds capped at int32: a budget written in
+  /// another unit cannot be applied at all, and 22.14.2 shipped
+  /// exactly that mistake — every remote open failed and took the
+  /// fallback channel instead. A test keeps this value in range.
+  static const int networkTimeoutSeconds = 30;
 
   bool? get hasAudio =>
       isInitialized ? hasRealAudioTrack(state.tracks.audio) : null;
