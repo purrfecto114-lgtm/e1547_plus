@@ -361,10 +361,12 @@ class VideoPlayer extends Player {
       // the card would wait forever with _failed already reset. This
       // is not a transport failure, so the app-channel fallback is
       // not asked for a second opinion.
-      _logger.warn('the open could not be issued', {
-        'media': _media,
-        'error': '$e',
-      }, e, s);
+      _logger.warn(
+        'the open could not be issued',
+        {'media': _media, 'error': '$e'},
+        e,
+        s,
+      );
       _failed = true;
       _update();
       return;
