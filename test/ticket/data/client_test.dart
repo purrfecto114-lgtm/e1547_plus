@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,11 +41,18 @@ void main() {
     );
   });
 
-  QueryMap sent() => adapter.captured!.queryParameters.map(
-    (key, value) => MapEntry(key, value.toString()),
-  );
+  Map<String, String> sent() => {
+    for (final field in (adapter.captured!.data as FormData).fields)
+      field.key: field.value,
+  };
 
-  test('sends the ticket type and item', () async {
+  test('speaks the api format the site accepts credentials on', () async {
+    await client.create(type: TicketType.forum, item: 123, reason: 'spam');
+
+    expect(adapter.captured!.path, '/tickets.json');
+  });
+
+  test('carries the ticket in the form body', () async {
     await client.create(type: TicketType.forum, item: 123, reason: 'spam');
 
     expect(sent(), {
@@ -54,6 +60,8 @@ void main() {
       'ticket[disp_id]': '123',
       'ticket[reason]': 'spam',
     });
+    // A long report reason must not have to fit a request line.
+    expect(adapter.captured!.queryParameters, isEmpty);
   });
 
   test('sends the post report reason as its id', () async {
@@ -76,8 +84,8 @@ void main() {
     );
   });
 
-  test('treats a form page as a failed ticket', () async {
-    adapter.status = 200;
+  test('treats a rejected answer as a failed ticket', () async {
+    adapter.status = 406;
 
     await expectLater(
       client.create(type: TicketType.post, item: 123, reason: 'spam'),
@@ -85,8 +93,8 @@ void main() {
     );
   });
 
-  test('a rejected creation still throws', () async {
-    adapter.status = 422;
+  test('bad credentials still fail the report', () async {
+    adapter.status = 401;
 
     await expectLater(
       client.create(type: TicketType.forum, item: 1, reason: 'spam'),
@@ -94,7 +102,7 @@ void main() {
         isA<DioException>().having(
           (e) => e.response?.statusCode,
           'statusCode',
-          422,
+          401,
         ),
       ),
     );
