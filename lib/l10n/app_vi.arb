@@ -357,6 +357,9 @@
   "databaseImportWarning": "Điều này sẽ thay thế cơ sở dữ liệu hiện tại. \nTất cả dữ liệu sẽ mất. Không thể hoàn tác!",
   "databaseImportNewerFile": "Tệp này được tạo bởi phiên bản ứng dụng mới hơn và không thể nhập.",
   "databaseImportSanitized": "Để an toàn, thông tin đăng nhập đã được xóa khỏi tệp đã nhập.",
+  "databaseImportKeepLoginsTitle": "Khôi phục các đăng nhập đã lưu?",
+  "databaseImportKeepLoginsBody": "Tệp này đã được mở khóa bằng mật khẩu, nên có thể chứa thông tin đăng nhập đã lưu của tài khoản đã xuất nó. Khôi phục trên thiết bị này? Nếu không, mọi tài khoản trong tệp sẽ ở trạng thái đã đăng xuất.",
+  "databaseImportLoginsRestored": "Đã khôi phục các đăng nhập đã lưu từ tệp được mã hóa.",
   "databaseImportHostsWarning": "Cảnh báo: tệp đã nhập chứa tài khoản trên các trang khác: {hosts}",
   "@databaseImportHostsWarning": {
     "placeholders": {

@@ -810,6 +810,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per sicurezza, gli accessi salvati sono stati rimossi dal file importato.';
 
   @override
+  String get databaseImportKeepLoginsTitle =>
+      'Ripristinare gli accessi salvati?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Questo file è stato sbloccato con la sua password, quindi potrebbe contenere gli accessi salvati dell\'account che lo ha esportato. Ripristinarli su questo dispositivo? Senza di essi, tutti gli account del file resteranno disconnessi.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Gli accessi salvati del file cifrato sono stati ripristinati.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Attenzione: il file importato contiene account su altri siti: $hosts';
   }

@@ -783,6 +783,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get databaseImportSanitized => '안을 위해, 가져온 파일에서 저장된 로그인 정보가 제거되었습니다.';
 
   @override
+  String get databaseImportKeepLoginsTitle => '저장된 로그인 정보를 복원할까요?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      '이 파일은 비밀번호로 잠금 해제되었으므로 내보낸 계정의 저장된 로그인 정보가 포함되어 있을 수 있습니다. 이 기기에서 복원할까요? 복원하지 않으면 파일의 모든 계정은 로그아웃 상태로 유지됩니다.';
+
+  @override
+  String get databaseImportLoginsRestored => '암호화된 파일에 저장된 로그인 정보를 복원했습니다.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return '경고: 가져온 파일에 다른 사이트의 계정이 포함되어 있습니다: $hosts';
   }

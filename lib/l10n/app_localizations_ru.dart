@@ -812,6 +812,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'В целях безопасности сохранённые логины были удалены из импортированного файла.';
 
   @override
+  String get databaseImportKeepLoginsTitle => 'Восстановить сохранённые входы?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Этот файл был разблокирован паролем, поэтому может содержать сохранённые данные входа аккаунта, который его экспортировал. Восстановить их на этом устройстве? Без них все аккаунты из файла останутся вышедшими из системы.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Сохранённые данные входа из зашифрованного файла были восстановлены.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Внимание: в импортированном файле есть аккаунты других сайтов: $hosts';
   }

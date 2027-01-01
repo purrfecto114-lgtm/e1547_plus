@@ -391,6 +391,9 @@
   "databaseImportWarning": "This will replace your current database. \nAll data will be lost. This cannot be undone!",
   "databaseImportNewerFile": "This file was created by a newer app version and cannot be imported.",
   "databaseImportSanitized": "For safety, saved logins were removed from the imported file.",
+  "databaseImportKeepLoginsTitle": "Restore saved logins?",
+  "databaseImportKeepLoginsBody": "This file was unlocked with its password, so it may carry the saved logins of the account that exported it. Restore them on this device? Without them, every account in the file stays signed out.",
+  "databaseImportLoginsRestored": "The saved logins from the encrypted file were restored.",
   "databaseImportHostsWarning": "Warning: the imported file contains accounts on other sites: {hosts}",
   "@databaseImportHostsWarning": {
     "placeholders": {

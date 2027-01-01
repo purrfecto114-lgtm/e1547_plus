@@ -1529,6 +1529,24 @@ abstract class AppLocalizations {
   /// **'For safety, saved logins were removed from the imported file.'**
   String get databaseImportSanitized;
 
+  /// No description provided for @databaseImportKeepLoginsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore saved logins?'**
+  String get databaseImportKeepLoginsTitle;
+
+  /// No description provided for @databaseImportKeepLoginsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was unlocked with its password, so it may carry the saved logins of the account that exported it. Restore them on this device? Without them, every account in the file stays signed out.'**
+  String get databaseImportKeepLoginsBody;
+
+  /// No description provided for @databaseImportLoginsRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved logins from the encrypted file were restored.'**
+  String get databaseImportLoginsRestored;
+
   /// No description provided for @databaseImportHostsWarning.
   ///
   /// In en, this message translates to:

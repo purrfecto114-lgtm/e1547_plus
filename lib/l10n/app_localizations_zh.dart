@@ -773,6 +773,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseImportSanitized => '为安全起见，已从导入的文件中移除保存的登录信息。';
 
   @override
+  String get databaseImportKeepLoginsTitle => '恢复已保存的登录信息？';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      '该文件已通过密码解锁，因此可能携带导出它的账户所保存的登录信息。要在此设备上恢复它们吗？若不恢复，文件中的所有账户都保持未登录状态。';
+
+  @override
+  String get databaseImportLoginsRestored => '已恢复加密文件中保存的登录信息。';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return '警告：导入的文件包含其他站点的账户：$hosts';
   }
@@ -4182,6 +4192,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get databaseImportSanitized => '為安全起見，已從匯入的檔案中移除儲存的登入資訊。';
+
+  @override
+  String get databaseImportKeepLoginsTitle => '恢復已儲存的登入資訊？';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      '該檔案已透過密碼解鎖，因此可能帶有匯出它的帳戶所儲存的登入資訊。要在此裝置上恢復它們嗎？若不恢復，檔案中的所有帳戶都保持未登入狀態。';
+
+  @override
+  String get databaseImportLoginsRestored => '已恢復加密檔案中儲存的登入資訊。';
 
   @override
   String databaseImportHostsWarning(String hosts) {

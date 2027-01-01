@@ -803,6 +803,17 @@ class AppLocalizationsVi extends AppLocalizations {
       'Để an toàn, thông tin đăng nhập đã được xóa khỏi tệp đã nhập.';
 
   @override
+  String get databaseImportKeepLoginsTitle => 'Khôi phục các đăng nhập đã lưu?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Tệp này đã được mở khóa bằng mật khẩu, nên có thể chứa thông tin đăng nhập đã lưu của tài khoản đã xuất nó. Khôi phục trên thiết bị này? Nếu không, mọi tài khoản trong tệp sẽ ở trạng thái đã đăng xuất.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Đã khôi phục các đăng nhập đã lưu từ tệp được mã hóa.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Cảnh báo: tệp đã nhập chứa tài khoản trên các trang khác: $hosts';
   }

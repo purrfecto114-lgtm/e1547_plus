@@ -810,6 +810,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Por seguridad, los datos de sesión guardados se eliminaron del archivo importado.';
 
   @override
+  String get databaseImportKeepLoginsTitle =>
+      '¿Restaurar los inicios de sesión guardados?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Este archivo se desbloqueó con su contraseña, por lo que puede contener los inicios de sesión guardados de la cuenta que lo exportó. ¿Restaurarlos en este dispositivo? Sin ellos, todas las cuentas del archivo permanecerán con la sesión cerrada.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Se restauraron los inicios de sesión guardados del archivo cifrado.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Atención: el archivo importado contiene cuentas de otros sitios: $hosts';
   }
