@@ -173,25 +173,115 @@ void main() {
     );
   });
 
-  test('a truncated segment file resumes instead of restarting', () async {
+  test('a canceled segmented download resumes its proven bytes', () async {
     final fake = await FakeE621.start();
     addTearDown(fake.stop);
     final payload = sizedPayload(9 * 1024 * 1024);
     fake.dataPayload = payload;
+    fake.dataEtag = 'v1';
+    // the drip holds the segments mid-stream for the cancel to land
+    fake.dataDrip = const Duration(milliseconds: 20);
 
-    final url = '${fake.url}/data/59/80/truncated-segment.bin';
+    final url = '${fake.url}/data/59/80/resumed-segments.bin';
     final cached = await cachedDownloadFile(url);
-    // half of the first segment's bytes are already on disk, exactly as a
-    // canceled earlier attempt left them
-    final int firstSegmentBytes = payload.length ~/ 4;
-    File('${cached.path}.seg.0.part').createSync(recursive: true);
-    File(
-      '${cached.path}.seg.0.part',
-    ).writeAsBytesSync(payload.sublist(0, firstSegmentBytes ~/ 2));
+    final token = CancelToken();
+    final Future<File> first = fetchFileToTemp(url, token, null);
+    for (var i = 0; i < 500; i++) {
+      final seg = File('${cached.path}.seg.0.part');
+      if (seg.existsSync() && seg.lengthSync() > 0) break;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    token.cancel();
+    await expectLater(first, throwsA(isA<DioException>()));
+    final int kept = File('${cached.path}.seg.0.part').lengthSync();
+    expect(kept, greaterThan(0));
 
+    fake.dataDrip = null;
+    final int requestsBefore = fake.requests.length;
     final file = await fetchFileToTemp(url, CancelToken(), null);
 
     expect(file.readAsBytesSync(), payload);
+    // the manifest vouches that the leftover bytes belong to this entity,
+    // so the first segment continued from where the cancel stopped it
+    final resumed = fake.requests
+        .skip(requestsBefore)
+        .where(
+          (r) =>
+              r.headers[HttpHeaders.rangeHeader]?.startsWith('bytes=$kept-') ==
+              true,
+        );
+    expect(resumed, isNotEmpty);
+  });
+
+  test('a segment left by an older file version is never spliced in', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final v1 = sizedPayload(9 * 1024 * 1024);
+    fake.dataPayload = v1;
+    fake.dataEtag = 'v1';
+    fake.dataDrip = const Duration(milliseconds: 20);
+
+    final url = '${fake.url}/data/59/80/spliced-version.bin';
+    final cached = await cachedDownloadFile(url);
+    final token = CancelToken();
+    final Future<File> first = fetchFileToTemp(url, token, null);
+    for (var i = 0; i < 500; i++) {
+      final seg = File('${cached.path}.seg.0.part');
+      if (seg.existsSync() && seg.lengthSync() > 0) break;
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    token.cancel();
+    await expectLater(first, throwsA(isA<DioException>()));
+
+    // the same url now serves different content of exactly the same length
+    final v2 = Uint8List.fromList([
+      for (int i = 0; i < v1.length; i++) (i * 7 + 13) % 251,
+    ]);
+    fake.dataPayload = v2;
+    fake.dataEtag = 'v2';
+    fake.dataDrip = null;
+    final int requestsBefore = fake.requests.length;
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    expect(file.readAsBytesSync(), v2);
+    // the stale segment was discarded, so the first segment restarted at 0
+    // instead of resuming from the old version's offset
+    final restartedFromZero = fake.requests
+        .skip(requestsBefore)
+        .any(
+          (r) =>
+              r.headers[HttpHeaders.rangeHeader]?.startsWith('bytes=0-') ==
+              true,
+        );
+    expect(restartedFromZero, isTrue);
+  });
+
+  test('a refused range falls back to a single-stream download', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(9 * 1024 * 1024);
+    fake.dataPayload = payload;
+    fake.dataEtag = 'v1';
+    // the cdn sheds every range request but still serves plain GETs
+    fake.dataRangeFailures = 4;
+
+    final url = '${fake.url}/data/59/80/refused-ranges.bin';
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    expect(file.readAsBytesSync(), payload);
+    final base = file.path.split('/').last;
+    expect(
+      Directory(file.parent.path).listSync().whereType<File>().where(
+        (f) => f.path.split('/').last.startsWith('$base.seg.'),
+      ),
+      isEmpty,
+    );
+    expect(
+      fake.requests.where(
+        (r) => r.method == 'GET' && r.headers[HttpHeaders.rangeHeader] == null,
+      ),
+      isNotEmpty,
+    );
   });
 
   test('a canceled segmented download keeps its segment files', () async {
@@ -330,6 +420,50 @@ void main() {
     expect(file.lengthSync(), payload.length);
     expect(file.readAsBytesSync(), payload);
     expect(fake.requests.last.headers[HttpHeaders.ifRangeHeader], isNull);
+    expect(fake.requests.last.headers[HttpHeaders.rangeHeader], isNull);
+  });
+
+  test('a partial file without a saved validator is not resumed', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(8 * 1024);
+    fake.dataPayload = payload;
+    fake.dataEtag = 'v2';
+
+    final url = '${fake.url}/data/59/80/resume-unproven.bin';
+    final cached = await cachedDownloadFile(url);
+    // bytes of an older version, with no sidecar to vouch for them
+    File('${cached.path}.part')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(List.filled(4096, 255));
+
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    expect(file.readAsBytesSync(), payload);
+    // the unproven prefix was dropped before any request, so the whole
+    // file came fresh instead of being spliced onto the stale bytes
+    final ranged = fake.requests.where(
+      (r) => r.headers[HttpHeaders.rangeHeader] != null,
+    );
+    expect(ranged, isEmpty);
+  });
+
+  test('a 206 without a validator does not continue a saved prefix', () async {
+    final fake = await FakeE621.start();
+    addTearDown(fake.stop);
+    final payload = sizedPayload(8 * 1024);
+    fake.dataPayload = payload;
+    // the server offers no validator on any response
+    fake.dataEtag = null;
+
+    final url = '${fake.url}/data/59/80/resume-validatorless.bin';
+    await partialState(url, List.filled(4096, 255), payload.length, '"v1"');
+
+    final file = await fetchFileToTemp(url, CancelToken(), null);
+
+    expect(file.readAsBytesSync(), payload);
+    // the validator-less 206 was treated as a mismatch and the restart
+    // fetched the whole file instead of appending to the saved prefix
     expect(fake.requests.last.headers[HttpHeaders.rangeHeader], isNull);
   });
 

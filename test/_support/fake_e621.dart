@@ -298,6 +298,10 @@ class FakeE621 {
   /// tests can cancel a segmented transfer while it is still running.
   Duration? dataDrip;
 
+  /// Answers the next [dataRangeFailures] /data Range requests with 503,
+  /// the way an overloaded cdn sheds range traffic; plain GETs still work.
+  int dataRangeFailures = 0;
+
   Stream<List<int>> _drip(Uint8List slice, Duration interval) async* {
     const int chunkSize = 64 * 1024;
     for (int offset = 0; offset < slice.length; offset += chunkSize) {
@@ -334,6 +338,10 @@ class FakeE621 {
         : RegExp(r'^bytes=(\d*)-(\d*)$').firstMatch(range.trim());
     if (ignoreRange || match == null) {
       return Response.ok(body, headers: _imageHeaders());
+    }
+    if (dataRangeFailures > 0) {
+      dataRangeFailures--;
+      return Response(HttpStatus.serviceUnavailable, body: 'busy');
     }
     // A resume carries If-Range; an honest cdn whose content changed
     // since answers with the full body instead of a stale slice.
