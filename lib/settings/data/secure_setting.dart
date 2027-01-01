@@ -46,8 +46,10 @@ class SecureStringSetting extends ValueNotifier<String?> {
     try {
       final stored = await _storage.read(key: _key);
       // A write that raced the load wins: only apply the stored value
-      // when nothing was set in the meantime.
-      if (!_loaded && value == null) {
+      // when nothing was set in the meantime - and that includes a
+      // clear, whose pending null write must not be revived here by the
+      // stored value from the previous boot.
+      if (!_loaded && value == null && !_hasPendingWrite) {
         value = stored;
       }
     } on Object catch (e, s) {

@@ -15,12 +15,24 @@ class QueryErrorObserver implements QueryObserver {
 
   @override
   void onChange(Cacheable<dynamic> query, QueryState<dynamic> nextState) {
-    if (nextState is! QueryError) return;
+    // Infinite queries carry their failure in a sibling class, not in
+    // QueryError: skipping it would leave the feed, comments, pools,
+    // wiki, topics, replies, history and follow - every page-backed
+    // list - without a line.
+    final (Object? error, StackTrace? stackTrace) = switch (nextState) {
+      QueryError(:final error, :final stackTrace) => (error, stackTrace),
+      InfiniteQueryError(:final error, :final stackTrace) => (
+        error,
+        stackTrace,
+      ),
+      _ => (null, null),
+    };
+    if (error == null) return;
     _logger.warn(
       'Query ${query.key} failed',
       {'query': query.key},
-      nextState.error,
-      nextState.stackTrace,
+      error,
+      stackTrace,
     );
   }
 
