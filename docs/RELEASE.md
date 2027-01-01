@@ -107,6 +107,25 @@ then creates the GitHub release from the tag with the fastlane changelog as
 the body and attaches the seven release binaries (the AAB stays a workflow
 artifact for the Play Store job). Pre-release marking is automatic.
 
+### Release Watch
+
+The *Release Watch* workflow babysits one main-line release run: it re-runs
+transiently failed jobs, publishes a partial release after six hours of
+starvation, verifies the seven assets and the `latest` pointer on success, and
+then **disables itself**. It is aimed at exactly one run, so before the next
+release:
+
+1. After dispatching, copy the new run id (Actions → *Application Release*).
+2. Edit `.github/workflows/release-watch.yml`: set `RUN_ID` to the new run id
+   and `TAG` to the version being released (the `env:` block near the top).
+3. Re-enable the workflow: Actions → *Release Watch* → *Enable workflow* (or
+   `PUT /repos/<owner>/<repo>/actions/workflows/release-watch.yml/enable`).
+
+Skipping step 2 leaves the watch aimed at the previous run: it finds a
+completed run, passes at once, and disables itself again without having
+watched anything. The iOS 14 line has no watch; its release is a single
+macOS job behind the validation gate.
+
 ## Known pipeline behavior
 
 - **Transient iOS failures**: the macOS runner sometimes times out
