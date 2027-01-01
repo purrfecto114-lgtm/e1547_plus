@@ -45,6 +45,7 @@ Future<bool> writeComment({
       builder: (context) => DTextEditor(
         title: Text(l10n.commentEditorTitle(postId)),
         content: text ?? (comment?.body),
+        draftKey: comment == null ? 'post_$postId' : 'comment_${comment.id}',
         onSubmitted: (text) async {
           final messenger = ScaffoldMessenger.of(context);
           final client = context.read<Client>();

@@ -72,7 +72,10 @@ class _FollowsSubscriptionsPageState extends State<FollowsSubscriptionsPage> {
                         title: Text(
                           AppLocalizations.of(context).navSubscriptions,
                         ),
-                        actions: const [ContextDrawerButton()],
+                        actions: const [
+                          FollowMarkReadButton(),
+                          ContextDrawerButton(),
+                        ],
                       ),
                     ),
                     drawer: const RouterDrawer(),

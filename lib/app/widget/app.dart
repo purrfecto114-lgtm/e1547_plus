@@ -110,39 +110,43 @@ class App extends StatelessWidget {
                                                   navigatorKey: navigatorKey,
                                                   child: NotificationHandler(
                                                     navigatorKey: navigatorKey,
-                                                    child: AppBubbleOverlay(
+                                                    child: FeedbackPromptGate(
                                                       navigatorKey:
                                                           navigatorKey,
-                                                      // Mirrors the layout
-                                                      // below the MaterialApp,
-                                                      // whose own
-                                                      // Directionality from
-                                                      // the locale would
-                                                      // override a mirror
-                                                      // above it.
-                                                      child: LayoutMirrorScope(
-                                                        // iOS 14 runs
-                                                        // without the
-                                                        // translation
-                                                        // feature: the
-                                                        // holder stays
-                                                        // unmounted, so
-                                                        // every scope reads
-                                                        // null and the
-                                                        // widgets behind it
-                                                        // show the original.
-                                                        child:
-                                                            PlatformCapabilities
-                                                                .hasTranslation
-                                                            ? TranslationHolder(
-                                                                // Above the
-                                                                // navigator, so
-                                                                // every route
-                                                                // reads the same
-                                                                // controller.
-                                                                child: child!,
-                                                              )
-                                                            : child!,
+                                                      child: AppBubbleOverlay(
+                                                        navigatorKey:
+                                                            navigatorKey,
+                                                        // Mirrors the layout
+                                                        // below the MaterialApp,
+                                                        // whose own
+                                                        // Directionality from
+                                                        // the locale would
+                                                        // override a mirror
+                                                        // above it.
+                                                        child: LayoutMirrorScope(
+                                                          // iOS 14 runs
+                                                          // without the
+                                                          // translation
+                                                          // feature: the
+                                                          // holder stays
+                                                          // unmounted, so
+                                                          // every scope reads
+                                                          // null and the
+                                                          // widgets behind it
+                                                          // show the original.
+                                                          child:
+                                                              PlatformCapabilities
+                                                                  .hasTranslation
+                                                              ? TranslationHolder(
+                                                                  // Above the
+                                                                  // navigator, so
+                                                                  // every route
+                                                                  // reads the same
+                                                                  // controller.
+                                                                  child: child!,
+                                                                )
+                                                              : child!,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),

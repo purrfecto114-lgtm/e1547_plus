@@ -83,28 +83,11 @@ class _TagListActionsState extends State<TagListActions> {
                   : FollowType.notify;
 
               Future<void> applyFollowMutation(FollowType type) async {
-                if (hasFollow) {
-                  if (follow.type == type) {
-                    await client.follows.delete(follow.id);
-                  } else if (follow.type == FollowType.notify &&
-                      type == FollowType.update) {
-                    await client.follows.delete(follow.id);
-                  } else {
-                    await client.follows.update(id: follow.id, type: type);
-                  }
-                } else {
-                  await client.follows.create(tags: tag, type: type);
-                  if (denied) {
-                    client.traits.value = traits.copyWith(
-                      // the denylist is an unmodifiable view; mutating it
-                      // in place threw the moment a new follow also
-                      // unblocked its tag
-                      denylist: traits.denylist
-                          .whereNot((element) => element == tag)
-                          .toList(),
-                    );
-                  }
-                }
+                await client.toggleTagFollow(
+                  tags: tag,
+                  type: type,
+                  follow: follow,
+                );
                 query.invalidate();
               }
 

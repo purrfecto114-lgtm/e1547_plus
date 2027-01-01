@@ -8,6 +8,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:intl/intl.dart';
 
+/// The follows of the current query with their unseen tally, and the "mark
+/// as seen" that clears exactly that tally: the repository's `null` means
+/// every follow of the identity, which the count on screen never included.
+class FollowUnseenBuilder extends StatelessWidget {
+  const FollowUnseenBuilder({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, List<Follow>? follows, int unseen)
+  builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final Client client = context.watch<Client>();
+    final FollowParamsController controller = context
+        .watch<FollowParamsController>();
+    return QueryBuilder(
+      query: client.follows.useAll(query: controller.value.toQuery()),
+      builder: (context, state) {
+        final List<Follow>? follows = state.data;
+        return builder(
+          context,
+          follows,
+          follows?.fold<int>(0, (a, b) => a + (b.unseen ?? 0)) ?? 0,
+        );
+      },
+    );
+  }
+}
+
+void _markSeen(Client client, List<Follow>? follows) => client.follows
+    .markAllSeen(follows?.map((f) => f.id).toList() ?? const <int>[]);
+
+/// The subscriptions app bar's "mark read": a badge with the unseen count.
+class FollowMarkReadButton extends StatelessWidget {
+  const FollowMarkReadButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return FollowUnseenBuilder(
+      builder: (context, follows, unseen) {
+        final AppLocalizations l10n = AppLocalizations.of(context);
+        return IconButton(
+          icon: unseen > 0
+              ? Badge.count(
+                  count: unseen,
+                  child: const Icon(Icons.mark_email_read),
+                )
+              : const Icon(Icons.drafts),
+          tooltip: unseen > 0
+              ? l10n.followMarkPostsSeen(unseen)
+              : l10n.followNoUnseenPosts,
+          onPressed: unseen > 0
+              ? () => _markSeen(context.read<Client>(), follows)
+              : null,
+        );
+      },
+    );
+  }
+}
+
+/// The drawer's worded twin of [FollowMarkReadButton].
 class FollowMarkReadTile extends StatelessWidget {
   const FollowMarkReadTile({super.key, this.onTap});
 
@@ -15,35 +75,28 @@ class FollowMarkReadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final client = context.watch<Client>();
-    final controller = context.watch<FollowParamsController>();
-    return QueryBuilder(
-      query: client.follows.useAll(query: controller.value.toQuery()),
-      builder: (context, state) {
-        int unseenCount =
-            state.data?.fold<int>(0, (a, b) => a + (b.unseen ?? 0)) ?? 0;
-        return ListTile(
-          enabled: unseenCount > 0,
-          leading: Icon(unseenCount > 0 ? Icons.mark_email_read : Icons.drafts),
-          title: Text(AppLocalizations.of(context).followUnseenPosts),
-          subtitle: unseenCount > 0
-              ? TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: unseenCount),
-                  duration: defaultAnimationDuration,
-                  builder: (context, value, child) {
-                    return Text(
-                      AppLocalizations.of(context).followMarkPostsSeen(value),
-                    );
-                  },
-                )
-              : Text(AppLocalizations.of(context).followNoUnseenPosts),
-          onTap: () {
-            Scaffold.of(context).closeEndDrawer();
-            client.follows.markAllSeen(null);
-            onTap?.call();
-          },
-        );
-      },
+    return FollowUnseenBuilder(
+      builder: (context, follows, unseen) => ListTile(
+        enabled: unseen > 0,
+        leading: Icon(unseen > 0 ? Icons.mark_email_read : Icons.drafts),
+        title: Text(AppLocalizations.of(context).followUnseenPosts),
+        subtitle: unseen > 0
+            ? TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: unseen),
+                duration: defaultAnimationDuration,
+                builder: (context, value, child) => Text(
+                  AppLocalizations.of(context).followMarkPostsSeen(value),
+                ),
+              )
+            : Text(AppLocalizations.of(context).followNoUnseenPosts),
+        onTap: unseen > 0
+            ? () {
+                Scaffold.of(context).closeEndDrawer();
+                _markSeen(context.read<Client>(), follows);
+                onTap?.call();
+              }
+            : null,
+      ),
     );
   }
 }

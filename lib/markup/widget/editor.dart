@@ -14,12 +14,14 @@ class DTextEditor extends StatelessWidget {
     required this.onSubmitted,
     this.onClosed,
     this.content,
+    this.draftKey,
   });
 
   final Widget? title;
   final String? content;
   final TextEditorSubmit onSubmitted;
   final VoidCallback? onClosed;
+  final String? draftKey;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class DTextEditor extends StatelessWidget {
       onClosed: onClosed,
       title: title,
       content: content,
+      draftKey: draftKey,
       toolbar: (context, controller) => DTextEditorBar(controller: controller),
       preview: (context, controller) => Card(
         child: Padding(

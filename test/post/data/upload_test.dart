@@ -110,4 +110,27 @@ void main() {
       expect(result.uploadId, 4242);
     });
   });
+
+  group('sanitizeUploadTags', () {
+    test('drops negations and search metatags, keeps category prefixes', () {
+      final ({String cleaned, List<String> removed}) result =
+          sanitizeUploadTags('cat -dog rating:e artist:alice pool:12');
+      expect(result.cleaned, 'cat artist:alice');
+      expect(result.removed, ['-dog', 'rating:e', 'pool:12']);
+    });
+
+    test('folds duplicates regardless of case and whitespace', () {
+      final ({String cleaned, List<String> removed}) result =
+          sanitizeUploadTags('  Cat   cat\nDOG ');
+      expect(result.cleaned, 'cat dog');
+      expect(result.removed, ['cat']);
+    });
+
+    test('leaves a clean tag string alone', () {
+      final ({String cleaned, List<String> removed}) result =
+          sanitizeUploadTags('cat dog');
+      expect(result.cleaned, 'cat dog');
+      expect(result.removed, isEmpty);
+    });
+  });
 }

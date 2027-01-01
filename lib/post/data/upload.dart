@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:e1547/logs/logs.dart';
+import 'package:e1547/tag/tag.dart';
 import 'package:path/path.dart' as p;
 
 final Logger _logger = Logger('PostUpload');
@@ -33,6 +34,31 @@ enum PostUploadError {
   noTags,
   badRating,
   badParentId,
+}
+
+/// Strips what an upload's tag string must not carry (#68): negations
+/// (`-tag`), search metatags (`rating:e`, `pool:123`) and duplicates.
+/// Category prefixes (`artist:name`) stay, the server files those.
+///
+/// Returns the cleaned string and the tokens that were removed, so the form
+/// can say what it dropped: the server would drop them without a word.
+({String cleaned, List<String> removed}) sanitizeUploadTags(String raw) {
+  final Set<String> seen = {};
+  final List<String> kept = [];
+  final List<String> removed = [];
+  for (final String token in raw.split(RegExp(r'\s+'))) {
+    final String tag = token.trim().toLowerCase();
+    if (tag.isEmpty) continue;
+    final int colon = tag.indexOf(':');
+    final bool metatag =
+        colon > 0 && metatagNames.contains(tag.substring(0, colon));
+    if (tag.startsWith('-') || metatag || !seen.add(tag)) {
+      removed.add(tag);
+    } else {
+      kept.add(tag);
+    }
+  }
+  return (cleaned: kept.join(' '), removed: removed);
 }
 
 /// A validation failure: the error names the problem and the optional

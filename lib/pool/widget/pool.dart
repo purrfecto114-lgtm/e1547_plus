@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/l10n/app_localizations.dart';
@@ -51,6 +52,7 @@ class PoolPage extends StatelessWidget {
                       child: DefaultAppBar(
                         title: TranslatableText(tagToName(pool.name)),
                         actions: [
+                          PoolFollowButton(pool: pool),
                           ValueListenableBuilder(
                             valueListenable: client.traits,
                             builder: (context, traits, child) {
@@ -267,6 +269,104 @@ class PoolChapterBar extends StatelessWidget {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+class PoolFollowButton extends StatefulWidget {
+  const PoolFollowButton({super.key, required this.pool});
+
+  final Pool pool;
+
+  @override
+  State<PoolFollowButton> createState() => _PoolFollowButtonState();
+}
+
+class _PoolFollowButtonState extends State<PoolFollowButton> {
+  bool _busy = false;
+
+  Future<void> _guard(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } on Object catch (e, s) {
+      _logger.warn('Pool follow toggle failed', {'pool': widget.pool.id}, e, s);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Client client = context.watch<Client>();
+    final String token = 'pool:${widget.pool.id}';
+    final query = client.follows.useAll(
+      query: FollowsQuery(tags: token).toQuery(),
+    );
+    return QueryBuilder(
+      query: query,
+      builder: (context, state) {
+        final Follow? follow = state.data?.firstWhereOrNull(
+          (f) => f.tags.toLowerCase() == token,
+        );
+        final bool isFollowing =
+            follow != null && follow.type != FollowType.bookmark;
+        final bool isNotifying =
+            follow != null && follow.type == FollowType.notify;
+        final bool isBookmarked =
+            follow != null && follow.type == FollowType.bookmark;
+
+        final AppLocalizations l10n = AppLocalizations.of(context);
+        final ThemeData theme = Theme.of(context);
+        final IconData icon = switch (follow?.type) {
+          FollowType.notify => Icons.notifications_active,
+          FollowType.update => Icons.star,
+          FollowType.bookmark => Icons.bookmark,
+          null => Icons.star_border,
+        };
+        // The tooltip names what a tap does: a subscription ends, a
+        // bookmark becomes a subscription again.
+        final String tooltip = isBookmarked
+            ? l10n.followSubscribe
+            : isFollowing
+            ? l10n.actionUnfollow
+            : l10n.actionFollow;
+
+        return IconButton(
+          icon: GestureDetector(
+            // Inside the button the long press wins against the tooltip's own.
+            onLongPress: isFollowing
+                ? () => _guard(() async {
+                    await client.follows.update(
+                      id: follow.id,
+                      type: isNotifying ? FollowType.update : FollowType.notify,
+                    );
+                    query.invalidate();
+                  })
+                : null,
+            child: Icon(
+              icon,
+              color: isFollowing ? theme.colorScheme.primary : null,
+            ),
+          ),
+          tooltip: tooltip,
+          onPressed: _busy
+              ? null
+              : () => _guard(() async {
+                  // An inactive pool is kept as a bookmark, as the sync files it.
+                  await client.toggleTagFollow(
+                    tags: token,
+                    type: widget.pool.active
+                        ? FollowType.update
+                        : FollowType.bookmark,
+                    follow: follow,
+                    title: tagToName(widget.pool.name),
+                  );
+                  query.invalidate();
+                }),
         );
       },
     );

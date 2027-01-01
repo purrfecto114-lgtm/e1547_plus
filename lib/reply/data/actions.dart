@@ -40,6 +40,7 @@ Future<bool> writeReply({
       builder: (context) => DTextEditor(
         title: Text(l10n.replyEditorTitle(topicId)),
         content: text ?? (reply?.body),
+        draftKey: reply == null ? 'topic_$topicId' : 'reply_${reply.id}',
         onSubmitted: (text) async {
           final messenger = ScaffoldMessenger.of(context);
           final client = context.read<Client>();

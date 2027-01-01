@@ -2,6 +2,7 @@ export 'app.dart';
 export 'bubbles.dart';
 export 'display.dart';
 export 'eyecare.dart';
+export 'feedback_prompt.dart';
 export 'link.dart';
 export 'loading.dart';
 export 'lock.dart';

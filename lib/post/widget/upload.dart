@@ -6,6 +6,7 @@ import 'package:e1547/l10n/app_localizations.dart';
 import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
+import 'package:e1547/tag/tag.dart';
 import 'package:e1547/task/task.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,7 @@ class _PostUploadPageState extends State<PostUploadPage> {
   bool _asPending = false;
   bool _uploading = false;
   bool _processing = false;
+  String? _tagNotice;
   double? _progress;
   String? _error;
   CancelToken? _cancelToken;
@@ -93,7 +95,30 @@ class _PostUploadPageState extends State<PostUploadPage> {
     return e.toString();
   }
 
+  /// Cleans the tag field and reports what was dropped; returns the text
+  /// the upload will carry.
+  String _applyTagSanitization(AppLocalizations l10n) {
+    final ({String cleaned, List<String> removed}) result = sanitizeUploadTags(
+      _tagsController.text,
+    );
+    if (result.cleaned != _tagsController.text.trim()) {
+      _tagsController.text = result.cleaned;
+      _tagsController.selection = TextSelection.collapsed(
+        offset: _tagsController.text.length,
+      );
+    }
+    if (mounted) {
+      setState(() {
+        _tagNotice = result.removed.isEmpty
+            ? null
+            : l10n.uploadTagsSanitized(result.removed.join(', '));
+      });
+    }
+    return result.cleaned;
+  }
+
   Future<void> _submit(Client client, AppLocalizations l10n) async {
+    final String cleanedTags = _applyTagSanitization(l10n);
     final String rawParent = _parentController.text.trim();
     final int? parentId = rawParent.isEmpty ? null : int.tryParse(rawParent);
     if (rawParent.isNotEmpty && (parentId == null || parentId <= 0)) {
@@ -103,7 +128,7 @@ class _PostUploadPageState extends State<PostUploadPage> {
 
     final request = PostUploadRequest(
       filePath: _filePath ?? '',
-      tagString: _tagsController.text,
+      tagString: cleanedTags,
       rating: _rating,
       sources: _sourcesController.text
           .split('\n')
@@ -277,16 +302,37 @@ class _PostUploadPageState extends State<PostUploadPage> {
                   : (values) => setState(() => _rating = values.first),
             ),
             const SizedBox(height: 12),
-            TextField(
+            // Suggestions are plain tags only: a search metatag has no
+            // place in an upload and is stripped on submit.
+            TagInput(
               controller: _tagsController,
-              enabled: !_uploading,
-              minLines: 2,
+              autofocus: false,
               maxLines: 4,
+              readOnly: _uploading,
               decoration: InputDecoration(
                 labelText: l10n.uploadTagsLabel,
                 border: const OutlineInputBorder(),
               ),
+              submit: (_) => _applyTagSanitization(l10n),
             ),
+            if (_tagNotice != null) ...[
+              const SizedBox(height: 6),
+              ColoredCard(
+                icon: Icons.info_outline,
+                color: Theme.of(context).colorScheme.secondary,
+                trailing: IconButton(
+                  icon: const Icon(Icons.close, size: 18),
+                  onPressed: () => setState(() => _tagNotice = null),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    _tagNotice!,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
               controller: _sourcesController,
