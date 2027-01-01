@@ -1,8 +1,20 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+
+/// How long to wait before asking a throttling api again: the pause its
+/// Retry-After names (bounded, so a hostile value cannot park the lookup),
+/// or a short backoff when it names none.
+Duration _throttlePause(Response<dynamic>? response, int attempt) {
+  final int? seconds = int.tryParse(
+    response?.headers.value(HttpHeaders.retryAfterHeader) ?? '',
+  );
+  final int pause = seconds == null || seconds < 1 ? attempt : min(seconds, 5);
+  return Duration(seconds: pause);
+}
 
 class TagClient {
   TagClient({required this.dio});
@@ -70,6 +82,7 @@ class TagClient {
     } else {
       return page(
         limit: limit,
+        cancelToken: cancelToken,
         query: {
           'search[name_matches]': '$search*',
           'search[category]': category,
@@ -110,36 +123,51 @@ class TagClient {
     Future<void> worker() async {
       while (next < chunks.length) {
         final chunk = chunks[next++];
-        try {
-          final response = await dio.get(
-            '/tags.json',
-            queryParameters: {
-              'search[name]': chunk.join(','),
-              'limit': chunk.length,
-            },
-            cancelToken: cancelToken,
-          );
-          final tags = unwrapRailsArray(response).data as List<dynamic>;
-          for (final tag in tags) {
-            final parsed = E621Tag.fromJson(tag);
-            _categoryCache[parsed.name] = parsed.category;
+        var attempts = 0;
+        while (true) {
+          attempts++;
+          try {
+            final response = await dio.get(
+              '/tags.json',
+              queryParameters: {
+                'search[name]': chunk.join(','),
+                'limit': chunk.length,
+              },
+              cancelToken: cancelToken,
+            );
+            final tags = unwrapRailsArray(response).data as List<dynamic>;
+            for (final tag in tags) {
+              final parsed = E621Tag.fromJson(tag);
+              _categoryCache[parsed.name] = parsed.category;
+            }
+            // A name the lookup answered without is one the server does
+            // not know: remembering it as general keeps every later page
+            // from re-asking for the same missing tag.
+            for (final name in chunk) {
+              _categoryCache.putIfAbsent(name, () => 0);
+            }
+            break;
+          } on DioException catch (error) {
+            if (CancelToken.isCancel(error)) {
+              // The cancellation is rethrown once every worker has
+              // stopped; rethrowing here directly would orphan the
+              // errors of the workers still running.
+              cancellation ??= error;
+              return;
+            }
+            // The api sheds a burst it cannot serve with 503 (429 on some
+            // fronts). Waiting out its Retry-After and asking once more
+            // costs a pause; giving up costs the chunk, which every later
+            // page would then request again in another burst.
+            final int? status = error.response?.statusCode;
+            final bool throttled =
+                status == HttpStatus.serviceUnavailable ||
+                status == HttpStatus.tooManyRequests;
+            if (!throttled || attempts > 2) break;
+            await Future<void>.delayed(
+              _throttlePause(error.response, attempts),
+            );
           }
-          // A name the lookup answered without is one the server does
-          // not know: remembering it as general keeps every later page
-          // from re-asking for the same missing tag.
-          for (final name in chunk) {
-            _categoryCache.putIfAbsent(name, () => 0);
-          }
-        } on DioException catch (error) {
-          if (CancelToken.isCancel(error)) {
-            // The cancellation is rethrown once every worker has
-            // stopped; rethrowing here directly would orphan the
-            // errors of the workers still running.
-            cancellation ??= error;
-            return;
-          }
-          // A failed lookup leaves those names uncategorized for now; a
-          // later page retries them through the cache miss.
         }
       }
     }

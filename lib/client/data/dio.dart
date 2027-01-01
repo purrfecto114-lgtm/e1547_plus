@@ -17,23 +17,28 @@ import 'package:e1547/shared/shared.dart';
 /// one of them finish its teardown, so closing the engine afterwards
 /// is clean instead of an exception.
 class InFlightInterceptor extends Interceptor {
-  final Set<CancelToken> _tokens = {};
+  /// Live requests per cancel token. Several requests may share the token
+  /// their caller handed them, and every one of them counts until it
+  /// finishes, so the first completion cannot retire the others.
+  final Map<CancelToken, int> _requests = {};
 
   /// The requests this interceptor has seen start and not finish.
-  int get count => _tokens.length;
+  int get count => _requests.values.fold(0, (sum, running) => sum + running);
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     // A request whose caller already holds a token is tracked through
     // it; everything else gets one of ours so it can still be stopped.
     final CancelToken token = options.cancelToken ??= CancelToken();
-    if (_tokens.add(token)) {
+    final int running = (_requests[token] ?? 0) + 1;
+    _requests[token] = running;
+    if (running == 1) {
       // dio unrolls the interceptor chain with copies of the options —
       // an error's requestOptions does not even carry the token — so a
       // cancelled request removes itself through its own token instead
       // of by what the chain hands back. The remaining bookkeeping for
       // requests that finish normally lives in onResponse/onError.
-      token.whenCancel.then((_) => _tokens.remove(token));
+      token.whenCancel.then((_) => _requests.remove(token));
     }
     handler.next(options);
   }
@@ -54,7 +59,14 @@ class InFlightInterceptor extends Interceptor {
     // Null when the options copy an error unwound with dropped the
     // token; a token the caller replaced stays tracked by its own
     // request's completion or cancellation.
-    if (token != null) _tokens.remove(token);
+    if (token == null) return;
+    final int? running = _requests[token];
+    if (running == null) return;
+    if (running <= 1) {
+      _requests.remove(token);
+    } else {
+      _requests[token] = running - 1;
+    }
   }
 
   /// Cancels every tracked request.
@@ -65,9 +77,71 @@ class InFlightInterceptor extends Interceptor {
   /// engine disappearing under them. Cancelling also removes each
   /// token from tracking, which is what brings [count] back to zero.
   void cancelAll() {
-    for (final token in List.of(_tokens)) {
+    for (final token in List.of(_requests.keys)) {
       token.cancel();
     }
+  }
+}
+
+/// Spaces the starts of a dio's requests so a burst stays inside the
+/// api's request budget instead of racing it into throttling answers.
+///
+/// e621 allows two requests a second and asks sustained traffic to stay
+/// under one. A cold page fires posts, tag categories, and pools at once,
+/// and the follow sync adds more behind it. The pacer lets [burst]
+/// requests start at once and releases one more start every
+/// [minInterval]; the requests in between wait their turn rather than
+/// arriving together.
+class PacerInterceptor extends Interceptor {
+  PacerInterceptor({
+    this.minInterval = const Duration(milliseconds: 600),
+    this.burst = 2,
+  });
+
+  final Duration minInterval;
+  final int burst;
+  int _credits = 0;
+  DateTime? _lastRefill;
+
+  /// Reserves the next start slot and returns how long to wait for it.
+  Duration _reserve() {
+    final DateTime now = DateTime.now();
+    final DateTime? last = _lastRefill;
+    if (last == null) {
+      _credits = burst;
+      _lastRefill = now;
+    } else if (_credits < burst) {
+      final int refills =
+          now.difference(last).inMilliseconds ~/
+          (minInterval.inMilliseconds == 0 ? 1 : minInterval.inMilliseconds);
+      if (refills > 0) {
+        _credits = _credits + refills > burst ? burst : _credits + refills;
+        _lastRefill = last.add(minInterval * refills);
+      }
+    }
+    if (_credits > 0) {
+      _credits--;
+      return Duration.zero;
+    }
+    // No credit left: the next refill moment becomes this request's
+    // start, and the credit it grants is consumed right here.
+    final DateTime start = _lastRefill!.add(minInterval);
+    _lastRefill = start;
+    return start.difference(now);
+  }
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final Duration wait = minInterval == Duration.zero
+        ? Duration.zero
+        : _reserve();
+    if (wait == Duration.zero) {
+      handler.next(options);
+      return;
+    }
+    // dio keeps the request pending until the handler hears back, so a
+    // delayed next only postpones the start.
+    Future<void>.delayed(wait).whenComplete(() => handler.next(options));
   }
 }
 
@@ -132,6 +206,7 @@ Dio createDefaultDio(
   // a proxy is known, the io adapter routes through it instead.
   dio.httpClientAdapter = proxyAwareAdapter(proxy);
   dio.interceptors.add(InFlightInterceptor());
+  dio.interceptors.add(PacerInterceptor(minInterval: apiRequestInterval));
   dio.interceptors.add(NewlineReplaceInterceptor());
   dio.interceptors.add(LoggingDioInterceptor());
   dio.interceptors.add(ClientExceptionInterceptor());

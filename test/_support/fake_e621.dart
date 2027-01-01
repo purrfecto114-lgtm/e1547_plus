@@ -133,6 +133,10 @@ class FakeE621 {
   /// comma-separated `search[name]` lookup returns every tag whose name is
   /// listed; other queries return all tags unfiltered.
   Response _listTags(Request request) {
+    if (tagsFailures > 0) {
+      tagsFailures--;
+      return Response(HttpStatus.serviceUnavailable, body: 'busy');
+    }
     final query = request.url.queryParameters;
     final names = query['search[name]']?.split(',');
     var tags = state.tags;
@@ -301,6 +305,10 @@ class FakeE621 {
   /// Answers the next [dataRangeFailures] /data Range requests with 503,
   /// the way an overloaded cdn sheds range traffic; plain GETs still work.
   int dataRangeFailures = 0;
+
+  /// Answers the next [tagsFailures] /tags.json requests with 503, the
+  /// way the api sheds a burst it cannot serve.
+  int tagsFailures = 0;
 
   Stream<List<int>> _drip(Uint8List slice, Duration interval) async* {
     const int chunkSize = 64 * 1024;
