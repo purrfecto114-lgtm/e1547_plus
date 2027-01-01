@@ -168,7 +168,14 @@ class HistoryRepository extends DatabaseAccessor<GeneratedDatabase>
 
   StreamFuture<List<DateTime>> days({int? identity}) {
     final Expression<DateTime> time = historiesTable.visitedAt;
-    final Expression<String> date = historiesTable.visitedAt.date;
+    // The bucket is the local day, the same one the Dart side below and
+    // the page filter map rows onto. Drift's `.date` would bucket by the
+    // UTC day (it adds 'unixepoch' for int-stored datetimes, but no
+    // 'localtime'), which files a UTC+8 user's early-morning visits under
+    // the previous — or no — day.
+    const Expression<String> date = CustomExpression<String>(
+      "DATE(visited_at, 'unixepoch', 'localtime')",
+    );
     final Expression<bool> identified = _identityQuery(
       historiesTable,
       identity,

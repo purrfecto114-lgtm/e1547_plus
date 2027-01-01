@@ -38,6 +38,8 @@ class _FollowEditorState extends State<FollowEditor> {
     List<String>? subscriptions,
     List<String>? bookmarks,
   }) async {
+    // Resolved up front, the context must not cross async gaps.
+    final l10n = AppLocalizations.of(context);
     List<Follow> allRemoved = [];
     List<FollowRequest> allAdded = [];
 
@@ -91,9 +93,7 @@ class _FollowEditorState extends State<FollowEditor> {
       // The action controller shows an ActionControllerException and
       // keeps the page open; any other exception leaves it showing a
       // blank dialog instead.
-      throw const ActionControllerException(
-        message: 'Failed to update follows',
-      );
+      throw ActionControllerException(message: l10n.followEditFailed);
     }
   }
 

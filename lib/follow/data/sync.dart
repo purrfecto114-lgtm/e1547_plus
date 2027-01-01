@@ -180,11 +180,11 @@ class FollowSync {
 
         List<Follow> singles = follows.where((e) => e.isSingle).toList();
         if (singles.isNotEmpty) {
-          List<Follow> updates = await _refreshSingles(singles);
+          final updates = await _refreshSingles(singles);
           if (cancelled) break;
           await repository.transaction(() async {
-            for (final update in updates) {
-              await repository.replace(update);
+            for (final (:stale, :fresh) in updates) {
+              await repository.replaceSynced(stale, fresh);
             }
           });
           continue;
@@ -194,7 +194,7 @@ class FollowSync {
         if (multiples.isNotEmpty) {
           Follow update = await _refreshMultiples(multiples);
           if (cancelled) break;
-          await repository.replace(update);
+          await repository.replaceSynced(multiples.first, update);
           continue;
         }
 
@@ -214,8 +214,16 @@ class FollowSync {
     }
   }
 
-  Future<List<Follow>> _refreshSingles(List<Follow> singles) async {
+  /// The refreshed rows of [singles], each beside the row the sync read
+  /// before its request flew: the write merges the two (see
+  /// `replaceSynced`) so edits made meanwhile survive.
+  Future<List<({Follow stale, Follow fresh})>> _refreshSingles(
+    List<Follow> singles,
+  ) async {
     List<Follow> follows = singles.take(40).toList();
+    // The alias step below swaps a follow for a copy with the alias set,
+    // so the row as read is looked up by id when the pair is built.
+    final staleById = {for (final follow in follows) follow.id: follow};
     List<String> tags = follows.map((e) => e.tags).toList();
     _checkNoDuplicates(tags);
 
@@ -279,14 +287,14 @@ class FollowSync {
         if (alias != follow.alias) {
           Follow updated = follow.copyWith(alias: alias);
           updates[updated] = updates.remove(follow)!;
-          await repository.replace(updated);
+          await repository.replaceSynced(follow, updated);
           updates = assign(updates.keys.toList(), allPosts);
           if (!hasLeftovers()) break;
         }
       }
     }
 
-    List<Follow> result = [];
+    final result = <({Follow stale, Follow fresh})>[];
     for (final update in updates.entries) {
       Follow follow = update.key;
       List<Post> posts = update.value;
@@ -295,7 +303,10 @@ class FollowSync {
       bool depleted = allPosts.length < limit;
       if ([limitReached, latestReached, depleted].any((e) => e)) {
         posts.removeWhere((e) => e.isDeniedBy(traits.value.denylist));
-        result.add(follow.withUnseen(posts));
+        result.add((
+          stale: staleById[follow.id]!,
+          fresh: follow.withUnseen(posts),
+        ));
       }
     }
     return result;

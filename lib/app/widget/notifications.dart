@@ -132,8 +132,10 @@ class _NotificationHandlerState extends State<NotificationHandler>
     );
     if (granted) {
       if (denied.value) denied.value = false;
-      followTaskRegistered = true;
       await registerFollowBackgroundTask(allFollows);
+      // Only a registration that went through counts as registered: a
+      // failed one must be retried by the next follow update, not skipped.
+      followTaskRegistered = true;
     } else if (prompt) {
       denied.value = true;
     }
@@ -178,7 +180,6 @@ class _NotificationHandlerState extends State<NotificationHandler>
     final FlutterLocalNotificationsPlugin plugin = await notifications;
     final bool granted = await hasNotificationPermission(plugin, prompt: false);
     if (granted == followTaskRegistered) return;
-    followTaskRegistered = granted;
     if (granted) {
       // A grant that arrived through the system settings clears a
       // remembered denial, the same way the prompt path does; leaving
@@ -189,6 +190,9 @@ class _NotificationHandlerState extends State<NotificationHandler>
     } else {
       await cancelFollowBackgroundTask();
     }
+    // Settled only once the (un)registration went through, so a failed
+    // one is retried by the next resume.
+    followTaskRegistered = granted;
   }
 
   Future<void> sendNotifications(List<Follow> follows, int identity) async {

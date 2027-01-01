@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
-import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/task/task.dart';
@@ -571,18 +570,9 @@ class TasksController extends ChangeNotifier {
     if (!_favoritesDirty) return;
     _favoritesDirty = false;
     try {
-      final CachedQuery cache = client.posts.queryCache;
-      await cache.invalidateKey([...client.posts.queryKey, 'favorites']);
-      final String? username = client.identity.username;
-      if (username != null) {
-        await cache.invalidateKey(
-          client.posts.queryKey,
-          where: (params) {
-            final Object? tags = params['tags'];
-            return tags is String && tags.contains('fav:$username');
-          },
-        );
-      }
+      // The same revalidation an interactive favorite change runs, so the
+      // batch and the single tap keep one list of keys to invalidate.
+      await client.posts.invalidateFavorites();
     } on Object catch (e, s) {
       _logger.warn('Invalidating favorites failed', null, e, s);
     }

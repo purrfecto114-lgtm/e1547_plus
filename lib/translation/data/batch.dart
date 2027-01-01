@@ -78,10 +78,17 @@ List<String> splitForEngine(String text, {required int limit}) {
   final target = limit - limit ~/ 5;
   final segments = <String>[];
   var start = 0;
-  while (start < text.length && byteLength(text.substring(start)) > limit) {
+  // The remainder's byte count is carried along instead of re-derived
+  // from `text.substring(start)` every iteration: re-encoding the whole
+  // tail is quadratic over a long text. The cut helpers never split a
+  // surrogate pair, so the segments' byte lengths sum to the whole.
+  var remaining = byteLength(text);
+  while (start < text.length && remaining > limit) {
     var cut = _sentenceCut(text, start, target);
     if (cut <= start) cut = _hardCut(text, start, target);
-    segments.add(text.substring(start, cut));
+    final segment = text.substring(start, cut);
+    segments.add(segment);
+    remaining -= byteLength(segment);
     start = cut;
   }
   if (start < text.length) segments.add(text.substring(start));

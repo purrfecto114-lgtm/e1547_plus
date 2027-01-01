@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
@@ -87,6 +90,43 @@ void main() {
       await client.accounts.push(traits: edited);
 
       expect(traits.value.denylist, ['gore']);
+    });
+
+    test('a queued push keeps a field a pull wrote while it waited', () async {
+      // Holds the first push's request so the second push queues behind
+      // it, the way a slow connection makes it wait.
+      final gate = Completer<void>();
+      final held = Completer<void>();
+      client.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.method == 'PUT' && !held.isCompleted) {
+              held.complete();
+              gate.future.whenComplete(() => handler.next(options));
+              return;
+            }
+            handler.next(options);
+          },
+        ),
+      );
+      final first = client.accounts.push(
+        traits: traits.value.copyWith(denylist: ['gore']),
+      );
+      await held.future;
+      final second = client.accounts.push(
+        traits: traits.value.copyWith(denylist: ['gore', 'scat']),
+      );
+      // A pull lands on the notifier while the second push waits.
+      const avatar = 'https://example.com/avatar.png';
+      traits.value = traits.value.copyWith(avatar: avatar);
+
+      gate.complete();
+      await Future.wait([first, second]);
+
+      expect(traits.value.avatar, avatar);
+      final puts = fake.requests.where((e) => e.method == 'PUT').toList();
+      expect(puts, hasLength(2));
+      expect(puts.last.body['user[blacklisted_tags]'], 'gore\nscat');
     });
   });
 }

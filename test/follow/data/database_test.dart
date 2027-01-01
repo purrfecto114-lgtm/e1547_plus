@@ -53,4 +53,59 @@ void main() {
       'a (b).c+d',
     );
   });
+
+  group('FollowRepository.replaceSynced', () {
+    Future<Follow> seed() async {
+      await repository.add(
+        const FollowRequest(tags: 'cat', title: 'Cats'),
+        identity,
+      );
+      return (await repository.getByTags('cat', identity))!;
+    }
+
+    test(
+      'keeps a markAllSeen and a title edit made while the sync ran',
+      () async {
+        final stale = (await seed()).copyWith(unseen: 4, latest: 100);
+        await repository.replace(stale);
+        // While the sync's request flew, two posts arrived (the sync adds
+        // them to the tally it read), the user read everything and renamed
+        // the follow.
+        await repository.replace(stale.copyWith(title: 'Cats!'));
+        await repository.markAllSeen(identity: identity);
+        final fresh = stale.copyWith(unseen: 6, latest: 102);
+
+        await repository.replaceSynced(stale, fresh);
+
+        final current = await repository.get(stale.id);
+        expect(current.unseen, 2, reason: 'only the sync\'s delta is added');
+        expect(current.title, 'Cats!');
+        expect(current.latest, 102);
+      },
+    );
+
+    test('never lets latest regress', () async {
+      final stale = (await seed()).copyWith(latest: 100);
+      await repository.replace(stale);
+      await repository.replace(
+        stale.copyWith(latest: 200, thumbnail: '/preview/200'),
+      );
+      final fresh = stale.copyWith(latest: 102, thumbnail: '/preview/102');
+
+      await repository.replaceSynced(stale, fresh);
+
+      final current = await repository.get(stale.id);
+      expect(current.latest, 200);
+      expect(current.thumbnail, '/preview/200');
+    });
+
+    test('returns early when the row was deleted meanwhile', () async {
+      final stale = await seed();
+      await repository.remove(stale.id);
+
+      await repository.replaceSynced(stale, stale.copyWith(unseen: 3));
+
+      expect(await repository.length(identity: identity), 0);
+    });
+  });
 }

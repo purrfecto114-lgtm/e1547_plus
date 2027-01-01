@@ -9,9 +9,9 @@ void main() {
   late HistoryRepository repository;
   late int identity;
 
-  Future<void> visit(String link) => repository.add(
+  Future<void> visit(String link, {DateTime? visitedAt}) => repository.add(
     HistoryRequest(
-      visitedAt: DateTime.utc(2020),
+      visitedAt: visitedAt ?? DateTime.utc(2020),
       link: link,
       category: HistoryCategory.items,
       type: HistoryType.posts,
@@ -78,6 +78,25 @@ void main() {
       await repository.add(request, other);
       expect(await repository.length(identity: identity), 1);
       expect(await repository.length(identity: other), 1);
+    });
+  });
+
+  group('HistoryRepository.days', () {
+    test('buckets visits by their local day', () async {
+      // 23:30 and the next 00:30 local time are one UTC day for every
+      // non-UTC zone, so a UTC bucket would file both visits under one
+      // day while the page filter (local dates) splits them.
+      await visit('/posts/1', visitedAt: DateTime(2020, 1, 1, 23, 30));
+      await visit('/posts/2', visitedAt: DateTime(2020, 1, 2, 0, 30));
+
+      final days = await repository.days(identity: identity);
+      expect(days, [DateTime(2020), DateTime(2020, 1, 2)]);
+
+      final second = await repository.page(
+        day: DateTime(2020, 1, 2),
+        identity: identity,
+      );
+      expect(second.map((e) => e.link), ['/posts/2']);
     });
   });
 }

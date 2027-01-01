@@ -53,12 +53,15 @@ class AccountClient {
 
   Future<void> _push(Traits traits, CancelToken? cancelToken) async {
     Traits previous = this.traits.value;
-    this.traits.value = traits;
+    // Only the denylist is this push's to write: a push that waited behind
+    // another one carries a snapshot from before its wait, and re-applying
+    // the whole of it would revert a field a pull wrote meanwhile.
+    _write(this.traits.value.copyWith(denylist: traits.denylist));
     if (identity.username == null) return;
     try {
       if (!listEquals(previous.denylist, traits.denylist)) {
         Map<String, dynamic> body = {
-          'user[blacklisted_tags]': traits.denylist.join('\n'),
+          'user[blacklisted_tags]': this.traits.value.denylist.join('\n'),
         };
 
         await dio.put(
@@ -91,11 +94,30 @@ class AccountClient {
       // value while the request was in flight, and restoring the
       // pre-push denylist would clobber it.
       if (listEquals(this.traits.value.denylist, traits.denylist)) {
-        this.traits.value = this.traits.value.copyWith(
-          denylist: previous.denylist,
-        );
+        _write(this.traits.value.copyWith(denylist: previous.denylist));
       }
       rethrow;
+    }
+  }
+
+  /// Whether this client is writing [traits] itself, right now.
+  ///
+  /// The traits notifier is answered with a push on every change (the
+  /// account connector does that), and a push writes its value into the
+  /// notifier — optimistically, and back again on a rollback. Those
+  /// writes are the push's own echo: pushing them again re-applies a
+  /// value whose push just failed, which fails and rolls back the same
+  /// way, for as long as the server refuses. The flag only holds during
+  /// the synchronous write, so no change of another origin is covered.
+  bool _writing = false;
+  bool get isWriting => _writing;
+
+  void _write(Traits value) {
+    _writing = true;
+    try {
+      traits.value = value;
+    } finally {
+      _writing = false;
     }
   }
 

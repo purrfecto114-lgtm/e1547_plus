@@ -118,9 +118,20 @@ class FakePlatformPlayer extends PlatformPlayer {
     logController.add(PlayerLog(prefix: prefix, level: level, text: text));
   }
 
-  // We have no ref to a native player so we pretend it never arrives
+  /// The native handle, handed out once a test calls [completeHandle].
+  ///
+  /// There is no native player to ask, so the future never completes on
+  /// its own; a test that needs the video controller past its handle
+  /// wait completes it explicitly.
+  final Completer<int> handleCompleter = Completer<int>();
+
+  /// Simulates the native player reporting its handle.
+  void completeHandle([int handle = 0]) {
+    if (!handleCompleter.isCompleted) handleCompleter.complete(handle);
+  }
+
   @override
-  Future<int> get handle => Completer<int>().future;
+  Future<int> get handle => handleCompleter.future;
 
   @override
   Future<void> open(Playable playable, {bool play = true}) async {

@@ -246,6 +246,36 @@ class FollowRepository extends DatabaseAccessor<GeneratedDatabase>
     followsTable,
   ))..where((tbl) => tbl.id.equals(item.id))).write(item.toInsertable());
 
+  /// Writes a row the sync refreshed from [stale] to [fresh], keeping the
+  /// edits made while the request was in flight.
+  ///
+  /// A whole-row [replace] would write the stale tally, title and type
+  /// back over a markAllSeen or a rename made meanwhile, and would move
+  /// `latest` back if the row advanced on its own. The sync owns what it
+  /// computed — the delta of [fresh] over [stale] — and the row keeps the
+  /// rest. Returns early when the row was deleted meanwhile.
+  Future<void> replaceSynced(Follow stale, Follow fresh) => transaction(
+    () async {
+      final Follow? current = await (select(
+        followsTable,
+      )..where((tbl) => tbl.id.equals(fresh.id))).getSingleOrNull();
+      if (current == null) return;
+      final bool advances = (fresh.latest ?? 0) > (current.latest ?? 0);
+      await replace(
+        current.copyWith(
+          latest: advances ? fresh.latest : current.latest,
+          thumbnail: advances ? fresh.thumbnail : current.thumbnail,
+          alias: fresh.alias != stale.alias ? fresh.alias : current.alias,
+          title: fresh.title != stale.title ? fresh.title : current.title,
+          type: fresh.type != stale.type ? fresh.type : current.type,
+          unseen:
+              (current.unseen ?? 0) + (fresh.unseen ?? 0) - (stale.unseen ?? 0),
+          updated: fresh.updated,
+        ),
+      );
+    },
+  );
+
   Future<void> remove(int id) =>
       (delete(followsTable)..where((tbl) => tbl.id.equals(id))).go();
 

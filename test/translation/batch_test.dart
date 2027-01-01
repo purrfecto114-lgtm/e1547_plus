@@ -119,5 +119,18 @@ void main() {
         expect(byteLength(segment), lessThanOrEqualTo(100));
       }
     });
+
+    test('splits a long CJK text without losing a byte', () {
+      // A few hundred sentences with a small limit: the remainder's byte
+      // count is carried along instead of re-encoded per segment.
+      final text = [for (var i = 0; i < 300; i++) '这是第$i句话。'].join();
+      const limit = 120;
+      final segments = splitForEngine(text, limit: limit);
+      expect(segments.length, greaterThan(1));
+      expect(segments.join(), text);
+      for (final segment in segments) {
+        expect(byteLength(segment), lessThanOrEqualTo(limit));
+      }
+    });
   });
 }

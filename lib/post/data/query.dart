@@ -41,13 +41,11 @@ extension PostQuerying on PostClient {
 
   CachedQuery get queryCache => dio.queryCache!;
 
-  QueryBridge<Post, int> get postCache => _postCacheBridges[this] ??= queryCache
-      .bridge(queryKey, fromJson: Post.fromJson);
+  QueryBridge<Post, int> get postCache =>
+      _postCacheBridges[this] ??= queryCache.bridge(queryKey);
 
-  QueryBridge<PartialPost, int> get partialPostCache => queryCache.bridge([
-    ...queryKey,
-    'partial',
-  ], fromJson: PartialPost.fromJson);
+  QueryBridge<PartialPost, int> get partialPostCache =>
+      queryCache.bridge([...queryKey, 'partial']);
 
   QueryLoader<int, Post> get postLoader => _postLoaders[this] ??= postCache
       .loader((ids) => byIds(ids: ids, hidden: true), limit: maxPageLimit);
@@ -74,7 +72,6 @@ extension PostQuerying on PostClient {
         cache: queryCache,
         key: [...queryKey, 'page_of_ids', ids.join(',')],
         getNextArg: (state) => state == null || state.args.isEmpty ? 1 : null,
-        config: pagedObjectIdConfig(),
         queryFn: (_) => byIds(ids: ids, hidden: true).then(postCache.savePage),
       );
 
@@ -134,7 +131,6 @@ extension PostQuerying on PostClient {
       getNextArg: (state) => cursor
           ? state.nextCursorPage()
           : state.nextPageArg(maxPage: maxSitePage),
-      config: pagedObjectIdConfig(),
       queryFn: (page) =>
           this.page(page: page, query: query).then(postCache.savePage),
     );
@@ -154,7 +150,6 @@ extension PostQuerying on PostClient {
       cache: queryCache,
       key: [...queryKey, 'recommended', query, mode.name, filterSeen],
       getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
-      config: pagedObjectIdConfig(),
       queryFn: (page) async {
         final TagMap baseTags = TagMap(query?['tags']);
         baseTags.remove('order');
@@ -277,16 +272,40 @@ extension PostQuerying on PostClient {
         cache: queryCache,
         key: [...queryKey, 'favorites'],
         getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage),
-        config: pagedObjectIdConfig(),
         queryFn: (page) => favorites(page: page).then(postCache.savePage),
       );
+
+  /// Revalidates every favorites list of this identity — the dedicated
+  /// list and every search on `fav:<username>` — after a favorite
+  /// changed outside those lists, so they agree with the item cache.
+  Future<void> invalidateFavorites() async {
+    await queryCache.invalidateKey([...queryKey, 'favorites']);
+    final String? username = identity.username;
+    if (username != null) {
+      await queryCache.invalidateKey(
+        queryKey,
+        where: (params) {
+          final Object? tags = params['tags'];
+          return tags is String && tags.contains('fav:$username');
+        },
+      );
+    }
+  }
+
+  /// Fires [invalidateFavorites] without holding the mutation open: the
+  /// favorite itself has already succeeded, so a failed revalidation
+  /// costs freshness and nothing else, and must not fail the mutation.
+  void _revalidateFavorites() {
+    invalidateFavorites().catchError((Object e) {
+      _logger.warn('Invalidating favorites failed', {'error': '$e'});
+    });
+  }
 
   InfiniteQuery<List<int>, Object> useByPool({required int id}) =>
       InfiniteQuery<List<int>, Object>(
         cache: queryCache,
         key: [...queryKey, 'by_pool', id],
         getNextArg: (state) => state.nextPageArg(),
-        config: pagedObjectIdConfig(),
         queryFn: (page) async {
           final poolQuery = pools.useGet(id: id);
           await poolQuery.fetch();
@@ -316,7 +335,6 @@ extension PostQuerying on PostClient {
         }
         return state.nextPageArg();
       },
-      config: pagedObjectIdConfig(),
       queryFn: (page) => this
           .page(page: page, limit: maxPageLimit, query: query)
           .then(postCache.savePage),
@@ -337,7 +355,6 @@ extension PostQuerying on PostClient {
       // The site page runs to where the round's mixed page numbers
       // still fit under the site's own cap.
       getNextArg: (state) => state.nextPageArg(maxPage: maxSitePage ~/ chunks),
-      config: pagedObjectIdConfig(),
       queryFn: (page) async {
         final site = page as int;
         final fetched = <Post>[];
@@ -457,6 +474,7 @@ extension PostQuerying on PostClient {
         }
       },
     ),
+    onSuccess: (_, _) => _revalidateFavorites(),
   );
 
   Mutation<void, int> useRemoveFavorite() => Mutation(
@@ -470,5 +488,6 @@ extension PostQuerying on PostClient {
         }
       },
     ),
+    onSuccess: (_, _) => _revalidateFavorites(),
   );
 }

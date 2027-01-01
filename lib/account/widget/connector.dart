@@ -49,6 +49,11 @@ class AccountConnector extends StatelessWidget {
         child: SubValueListener(
           listenable: client.traits,
           listener: (traits) {
+            // A push writes its value into the traits itself, optimistically
+            // and back again on a rollback; pushing that echo re-applies a
+            // value whose push just failed, for as long as the server
+            // refuses, so the client's own writes are not answered.
+            if (client.accounts.isWriting) return;
             // The pull above swallows its errors by design; the push
             // must too: a rejected or unreachable server would
             // otherwise escape this listener as an unhandled async

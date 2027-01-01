@@ -43,8 +43,17 @@ class DenyListEditor extends StatelessWidget {
           logFailure(e, s);
           return l10n.blacklistUpdateFailed;
         } on Object catch (e, s) {
-          logFailure(e, s);
-          rethrow;
+          // An unexpected failure must keep the edit on screen as
+          // unsaved too: a rethrown error leaves the action controller
+          // without an error, and the editor then closes the page as if
+          // the submit had carried the text home.
+          _logger.error(
+            'Denylist {action} failed',
+            {'action': 'bulk', 'count': tags.length},
+            e,
+            s,
+          );
+          return l10n.blacklistUpdateFailed;
         }
         return null;
       },

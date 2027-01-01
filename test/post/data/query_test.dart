@@ -75,6 +75,15 @@ void main() {
       if (request.path == path) request,
   ];
 
+  /// Waits until [condition] holds; fails the test if it never does.
+  Future<void> until(bool Function() condition) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 5));
+    while (!condition()) {
+      if (DateTime.now().isAfter(deadline)) fail('condition not met in time');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+  }
+
   group('order dispatch', () {
     test('id orders paginate by cursor', () {
       for (final tags in [null, 'order:new', 'order:id', 'order:id_desc']) {
@@ -169,34 +178,6 @@ void main() {
     });
   });
 
-  test('stored page args restore with and without cursors', () {
-    final restored = pagedObjectIdsFromJson({
-      'pages': [
-        [1, 2],
-        [3],
-      ],
-      'args': [1, 'b123'],
-    });
-    expect(restored.pages, [
-      [1, 2],
-      [3],
-    ]);
-    expect(restored.args, [1, 'b123']);
-
-    final legacy = pagedObjectIdsFromJson({
-      'pages': [
-        [1, 2],
-        [3],
-      ],
-      'args': [1, 2],
-    });
-    expect(legacy.pages, [
-      [1, 2],
-      [3],
-    ]);
-    expect(legacy.args, [1, 2]);
-  });
-
   test(
     'cursor searches request the first page, then the posts before it',
     () async {
@@ -262,6 +243,28 @@ void main() {
     await query.getNextPage();
     expect(listRequests('/favorites.json').last.query['page'], '2');
     expect(query.state.data!.pages.last, servedIds().skip(75).take(25));
+  });
+
+  test('an interactive favorite change refetches the favorites list', () async {
+    fake.state.favorites.addAll(servedIds().take(3));
+    final query = client.useFavorites();
+    // The revalidation only refetches a list someone is listening to.
+    final sub = query.stream.listen((_) {});
+    addTearDown(sub.cancel);
+    await query.fetch();
+    final fetchesBefore = listRequests('/favorites.json').length;
+
+    final int added = servedIds().last;
+    await client.useAddFavorite().mutate(added);
+
+    // The mutation fires the revalidation without waiting for it.
+    await until(
+      () =>
+          query.state.data?.pages.expand((page) => page).contains(added) ??
+          false,
+    );
+    // The cache may run the marked-stale refetch as more than one trip.
+    expect(listRequests('/favorites.json').length, greaterThan(fetchesBefore));
   });
 
   test('tag searches paginate by page numbers', () async {
