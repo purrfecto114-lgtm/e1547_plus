@@ -79,7 +79,13 @@ class OpenAiCompatibleService implements TranslationService {
         endpoint,
         cancelToken: cancelToken,
         options: Options(
-          headers: {'Authorization': 'Bearer $apiKey'},
+          // The key is optional for a local engine; a bare "Bearer "
+          // header is not anonymous to a strict gateway, it is a
+          // malformed credential.
+          headers: {
+            if (apiKey.trim().isNotEmpty)
+              'Authorization': 'Bearer ${apiKey.trim()}',
+          },
           // A hanging local model must not leave the page's
           // translating state spinning forever.
           receiveTimeout: const Duration(seconds: 30),
