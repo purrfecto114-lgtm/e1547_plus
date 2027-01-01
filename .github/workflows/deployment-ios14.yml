@@ -24,7 +24,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    # A release must never ship a branch state nothing tested: the main
+    # validation (format, analyze, tests, metadata, osv) runs first, on
+    # this branch's own checkout, so it uses the support line's Flutter
+    # pin exactly as the build below does.
+    uses: ./.github/workflows/validation.yml
+
   release:
+    needs: [validate]
     runs-on: macos-latest
     timeout-minutes: 45
     permissions:
@@ -36,7 +44,10 @@ jobs:
       - name: setup actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ios14-support
+          # The dispatch event's own commit: the build and the tag below
+          # must describe the same state even if the branch moves while
+          # the job runs.
+          ref: ${{ github.sha }}
 
       - name: parse flutter version
         # Reads the branch's own pubspec, so the checkout builds with the
@@ -96,10 +107,12 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          # Without an explicit target, a tag GitHub creates for the
-          # release lands on the default branch's head - the
-          # 22.14.2-ios14 tag still points at a master commit.
-          target_commitish: ios14-support
+          # The tag lands on the exact commit this job built. Without an
+          # explicit target it lands on the default branch's head (the
+          # 22.14.2-ios14 tag still points at a master commit), and a
+          # branch name would resolve to whatever the branch head is when
+          # the release step runs, minutes after the build began.
+          target_commitish: ${{ github.sha }}
           tag_name: ${{ env.VERSION }}
           name: ${{ env.RELEASE_TITLE || format('iOS 14 support line {0}', env.VERSION) }}
           body_path: ./version_changelog.md
