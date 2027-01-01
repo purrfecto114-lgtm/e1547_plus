@@ -105,6 +105,11 @@ class LogDeduplicator {
     entry.event,
     entry.level.name,
     entry.error?.type ?? '',
+    // Two failures that share an event but differ in message are two
+    // failures; without the message, ten distinct uncaught errors in one
+    // window collapsed into a single counted line and the other nine
+    // were lost.
+    entry.error?.message.hashCode ?? 0,
     const DeepCollectionEquality().hash(entry.attributes),
   ].join(' ');
 }

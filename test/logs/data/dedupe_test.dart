@@ -28,6 +28,20 @@ void main() {
   tearDown(() => dedupe.close());
 
   group('LogDeduplicator', () {
+    test('keeps failures that share an event but differ in message', () {
+      LogEntry failure(String message) => LogEntry(
+        time: DateTime(2026),
+        level: LogLevel.error,
+        source: 'Flutter',
+        event: 'Uncaught framework error',
+        error: LogError(type: 'StateError', message: message),
+      );
+      dedupe.add(failure('Bad state: first'));
+      dedupe.add(failure('Bad state: second'));
+
+      expect(emitted, hasLength(2));
+    });
+
     test('passes the first few of a kind through', () {
       for (int i = 0; i < 2; i++) {
         dedupe.add(at(i));

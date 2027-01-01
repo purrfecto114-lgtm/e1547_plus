@@ -46,6 +46,8 @@ Future<String> getAppDatabasePath() =>
 /// directory grow in between instead of trimming steadily.
 const int maxLogFiles = 10;
 
+final Logger _frameworkLogger = Logger('Flutter');
+
 /// Initializes the logger used by the app with default production values.
 Future<Logs> initializeLogger({
   String? path,
@@ -69,7 +71,7 @@ Future<Logs> initializeLogger({
 
   registerFlutterErrorHandler(
     (error, trace) =>
-        Logger('Flutter').error('Uncaught framework error', null, error, trace),
+        _frameworkLogger.error('Uncaught framework error', null, error, trace),
   );
   return logs;
 }
@@ -92,18 +94,33 @@ File createLogFile(String directoryPath, String? postfix) {
     dir.createSync(recursive: true);
   }
   List<({File file, DateTime date})> logFiles = [];
+  // A name without a parseable timestamp hides its file from the logs page;
+  // the modification date is the only age such a file has for the sweep.
+  List<File> undatedFiles = [];
   for (final entity in dir.listSync().whereType<File>()) {
     if (!entity.path.endsWith(logFileExtension)) continue;
     try {
       logFiles.add((file: entity, date: LogFileInfo.parse(entity.path).date));
     } on FormatException {
-      continue;
+      undatedFiles.add(entity);
     }
   }
 
   logFiles.sort((a, b) => b.date.compareTo(a.date));
 
   if (logFiles.length > maxLogFiles * 5) {
+    // The oldest file the sweep keeps marks the retention horizon: an
+    // undated file last written before it is as expired as the dated
+    // files below. The file this run is about to write is never touched.
+    final DateTime horizon = logFiles[maxLogFiles - 1].date;
+    for (final File stale in undatedFiles) {
+      if (stale.path == logFile.path) continue;
+      try {
+        if (stale.lastModifiedSync().isBefore(horizon)) stale.deleteSync();
+      } on FileSystemException {
+        continue;
+      }
+    }
     for (final old in logFiles.sublist(maxLogFiles)) {
       try {
         old.file.deleteSync();
@@ -184,6 +201,9 @@ Future<AppStorage> initializeAppStorage() async {
   );
   final CachedQuery queryCache = CachedQuery.asNewInstance()
     ..configFlutter(
+      // A query's failure lives only in its state; the observer is what
+      // gets it into the log, with the key that names the page.
+      observers: const [QueryErrorObserver()],
       config: const GlobalQueryConfig(
         staleDuration: Duration(minutes: 5),
         refetchOnResume: false,
@@ -335,7 +355,11 @@ Future<void> swapDatabase(File newDbFile, String dbPath) async {
     // The swap failed midway: put the backup back so the app keeps a
     // working database instead of none, and leave the staged candidate
     // for discardStagedImport to clean up.
-    if (!oldDbFile.existsSync() && backupFile.existsSync()) {
+    // False only when the backup holding the user's only copy cannot move
+    // back: the report below must not claim a restoration that did not
+    // happen.
+    bool restored = oldDbFile.existsSync() || !backupFile.existsSync();
+    if (!restored) {
       try {
         await backupFile.rename(dbPath);
         for (final suffix in companions) {
@@ -348,11 +372,28 @@ Future<void> swapDatabase(File newDbFile, String dbPath) async {
             }
           }
         }
-      } on FileSystemException {
-        // nothing left to restore; the error below reports the damage
+        restored = true;
+      } on FileSystemException catch (restoreError, restoreStack) {
+        // The backup is the only copy of the user's data; its failure to
+        // move back is logged with its own cause, then the outcome below.
+        logger.error(
+          'Restoring the previous database failed',
+          null,
+          restoreError,
+          restoreStack,
+        );
       }
     }
-    logger.warn('Failed to install the staged import', null, e, s);
+    // The import is discarded either way, so the user's import is lost:
+    // that is an error, not a warning.
+    logger.error(
+      restored
+          ? 'Staged import install failed; previous database restored, import discarded'
+          : 'Staged import install failed; the previous database could not be restored',
+      null,
+      e,
+      s,
+    );
   }
 }
 

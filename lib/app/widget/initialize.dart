@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
@@ -9,7 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 
-typedef _AppInitData = ({Logs logs, AppStorage storage, VoidCallback dispose});
+final Logger _logger = Logger('AppInit');
+
+typedef _AppInitData = ({
+  Logs logs,
+  AppStorage storage,
+  Future<void> Function() dispose,
+});
 
 class AppInit extends StatefulWidget {
   const AppInit({super.key, required this.child});
@@ -58,27 +65,40 @@ class AppInitState extends State<AppInit> with WidgetsBindingObserver {
     await DateFormatting.ensureInitialized();
     await initializeAppInfo();
     final logs = await initializeLogger();
-    // The first client picks its http adapter from the android system
-    // proxy, so it is resolved here, before the provider tree builds.
-    await resolveSystemProxy();
-    final storage = await initializeAppStorage();
-    await backfillOnboardingSeen(storage);
-    // Re-applied on every launch and on every return to the foreground,
-    // so a database imported, renamed, or given a new sidecar after the
-    // last check is covered too; the preferences plist (the pin hash)
-    // joins it for the same reason.
-    await excludeDatabaseFromBackup();
-    await excludePreferencesFromBackup();
-    unawaited(initializeBackgroundTasks());
-    VideoService.ensureInitialized();
-    return (
-      logs: logs,
-      storage: storage,
-      dispose: () {
-        logs.close();
-        storage.close();
-      },
-    );
+    // From here on a failure is reported through the logger that just
+    // opened, naming the step that failed; the error screen only says that
+    // initialization failed. The error is rethrown so that screen still
+    // appears.
+    String step = 'proxy';
+    try {
+      // The first client picks its http adapter from the android system
+      // proxy, so it is resolved here, before the provider tree builds.
+      await resolveSystemProxy();
+      step = 'storage';
+      final storage = await initializeAppStorage();
+      step = 'onboarding';
+      await backfillOnboardingSeen(storage);
+      step = 'backup';
+      // Re-applied on every launch and on every return to the foreground,
+      // so a database imported, renamed, or given a new sidecar after the
+      // last check is covered too; the preferences plist (the pin hash)
+      // joins it for the same reason.
+      await excludeDatabaseFromBackup();
+      await excludePreferencesFromBackup();
+      step = 'video';
+      unawaited(initializeBackgroundTasks());
+      VideoService.ensureInitialized();
+      return (
+        logs: logs,
+        storage: storage,
+        // Both closes start whatever the other one does, as they did before
+        // this callback could fail; the first failure is what gets reported.
+        dispose: () => Future.wait<void>([logs.close(), storage.close()]),
+      );
+    } on Object catch (e, s) {
+      _logger.warn('App initialization failed', {'step': step}, e, s);
+      rethrow;
+    }
   }
 
   @override
@@ -86,7 +106,13 @@ class AppInitState extends State<AppInit> with WidgetsBindingObserver {
     return SubFuture<_AppInitData>(
       create: _init,
       keys: [_key],
-      dispose: (future) => future.then((data) => data.dispose()).ignore(),
+      dispose: (future) => future.then((data) async {
+        try {
+          await data.dispose();
+        } on Object catch (e, s) {
+          _logger.error('Closing app resources failed', null, e, s);
+        }
+      }).ignore(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return MaterialApp(
