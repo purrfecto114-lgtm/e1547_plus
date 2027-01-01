@@ -29,7 +29,11 @@ if f"## [{base}]" not in changelog:
 if re.search(rf"^\[{re.escape(base)}\]:\s*\S", changelog, re.M) is None:
     errors.append(f"CHANGELOG.md has no [{base}]: link reference")
 lane = root / "fastlane/metadata/android/en-US/changelogs" / f"{build}.txt"
-if not lane.exists():
+if "-ios14" in base:
+    # The support line never uploads to the store: its release notes come
+    # from CHANGELOG.md, so it keeps no per-build store changelog.
+    pass
+elif not lane.exists():
     errors.append(f"changelogs/{build}.txt is missing (build {build})")
 else:
     text = lane.read_text(encoding="utf-8")
