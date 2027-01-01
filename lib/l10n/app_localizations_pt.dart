@@ -808,6 +808,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Por segurança, os logins salvos foram removidos do arquivo importado.';
 
   @override
+  String get databaseImportKeepLoginsTitle => 'Restaurar os logins salvos?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Este arquivo foi desbloqueado com a senha, então pode conter os logins salvos da conta que o exportou. Restaurá-los neste dispositivo? Sem eles, todas as contas do arquivo permanecem desconectadas.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Os logins salvos do arquivo criptografado foram restaurados.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Atenção: o arquivo importado contém contas em outros sites: $hosts';
   }

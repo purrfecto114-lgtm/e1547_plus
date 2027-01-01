@@ -781,6 +781,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '安全のため、インポートされたファイルから保存されたログイン情報を削除しました。';
 
   @override
+  String get databaseImportKeepLoginsTitle => '保存されたログイン情報を復元しますか？';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'このファイルはパスワードで解錠されたため、エクスポートしたアカウントの保存されたログイン情報が含まれている可能性があります。この端末で復元しますか？復元しない場合、ファイル内のすべてのアカウントはログアウトされたままになります。';
+
+  @override
+  String get databaseImportLoginsRestored => '暗号化されたファイルに保存されたログイン情報を復元しました。';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return '警告：インポートされたファイルには他のサイトのアカウントが含まれています：$hosts';
   }

@@ -479,6 +479,17 @@ class DatabaseImportTile extends StatelessWidget {
         if (!context.mounted) return;
       }
 
+      // Only a file unlocked with its password can carry logins, and
+      // even then they come along only when the user says so: a backup
+      // handed over together with its password would otherwise install
+      // its account on this device unnoticed. A plain import never asks.
+      var keepLogins = false;
+      if (decryptedFile != null) {
+        if (!context.mounted) return;
+        keepLogins = await _showKeepLoginsDialog(context);
+        if (!context.mounted) return;
+      }
+
       // A plain database is staged with a full copy and then vacuumed;
       // a bound keeps a mistakenly picked multi-gigabyte file from
       // spending the disk twice before the first schema check runs.
@@ -515,12 +526,19 @@ class DatabaseImportTile extends StatelessWidget {
 
       showBlockingProgressDialog(context, l10n.databaseImporting);
       try {
-        final hosts = await stageImportCandidate(sourcePath);
+        final hosts = await stageImportCandidate(
+          sourcePath,
+          keepLogins: keepLogins,
+        );
         await excludeDatabaseFromBackup();
 
         navigator.pop();
         if (context.mounted) {
-          await _showRestartDialog(context, hosts: hosts);
+          await _showRestartDialog(
+            context,
+            hosts: hosts,
+            loginsRestored: keepLogins,
+          );
         }
       } on Object catch (e) {
         // The staged candidate is dropped even if it had already passed
@@ -578,9 +596,41 @@ class DatabaseImportTile extends StatelessWidget {
     ),
   ).then((value) => value ?? false);
 
+  /// Asks whether an unlocked export's saved logins may come along.
+  ///
+  /// Declining — the default — keeps every account in the file signed
+  /// out, exactly like a plain import.
+  Future<bool> _showKeepLoginsDialog(BuildContext context) => showDialog<bool>(
+    context: context,
+    builder: (context) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: AlertDialog(
+          title: Text(
+            AppLocalizations.of(context).databaseImportKeepLoginsTitle,
+          ),
+          content: Text(
+            AppLocalizations.of(context).databaseImportKeepLoginsBody,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => popDialog(context, false),
+              child: Text(AppLocalizations.of(context).actionCancel),
+            ),
+            TextButton(
+              onPressed: () => popDialog(context, true),
+              child: Text(AppLocalizations.of(context).actionImport),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ).then((value) => value ?? false);
+
   Future<void> _showRestartDialog(
     BuildContext context, {
     required Set<String> hosts,
+    bool loginsRestored = false,
   }) async {
     // Whether the user pressed restart. Every other exit from this
     // dialog — the system back key popping the route, a process death —
@@ -604,7 +654,11 @@ class DatabaseImportTile extends StatelessWidget {
                 children: [
                   Text(l10n.databaseRestartBody),
                   const SizedBox(height: 12),
-                  Text(l10n.databaseImportSanitized),
+                  Text(
+                    loginsRestored
+                        ? l10n.databaseImportLoginsRestored
+                        : l10n.databaseImportSanitized,
+                  ),
                   if (foreignHosts.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(

@@ -126,8 +126,10 @@ class IdentityRepository extends DatabaseAccessor<GeneratedDatabase>
 
   /// Strips credential-like headers and usernames from every identity row.
   ///
-  /// Used by database export and import, so account credentials never
-  /// travel through database files.
+  /// Used by database export and import whenever the user did not opt
+  /// into carrying logins inside an encrypted export (and, on import,
+  /// into restoring them), so account credentials never travel through
+  /// database files unnoticed.
   Future<int> removeCredentials() async {
     final rows = await select(identitiesTable).get();
     // Clearing a credential row's username turns it into an anonymous

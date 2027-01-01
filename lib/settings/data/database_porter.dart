@@ -386,8 +386,14 @@ Future<List<String>> schemaMismatches(AppDatabase db) async {
 ///
 /// Throws when the file is not a complete e1547 database; the staged
 /// copy is removed again in that case. Returns the hosts its identities
-/// live on, with credentials already stripped from the staged file.
-Future<Set<String>> stageImportCandidate(String sourcePath) async {
+/// live on, with credentials stripped from the staged file. Only a
+/// candidate the caller unlocked with its password may ask to
+/// [keepLogins] — after the user confirmed restoring them — so a plain
+/// file, or one nobody vouched for, never installs an account.
+Future<Set<String>> stageImportCandidate(
+  String sourcePath, {
+  bool keepLogins = false,
+}) async {
   final newDbPath = await pendingImportPath();
   final newDbFile = File(newDbPath);
   if (newDbFile.existsSync()) await newDbFile.delete();
@@ -420,10 +426,11 @@ Future<Set<String>> stageImportCandidate(String sourcePath) async {
       final hosts = await IdentityRepository(db).hosts();
       // Strip untrusted credentials in the installed copy — history and
       // follows survive staging because the export UI lets a device opt
-      // into carrying them, while logins never do.
+      // into carrying them, while logins only do for a file the user
+      // unlocked and then chose to restore.
       await sanitizeDatabase(
         db,
-        keep: const ExportSelection(history: true, follows: true),
+        keep: ExportSelection(history: true, follows: true, logins: keepLogins),
       );
       return hosts;
     });

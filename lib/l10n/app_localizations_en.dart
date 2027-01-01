@@ -803,6 +803,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'For safety, saved logins were removed from the imported file.';
 
   @override
+  String get databaseImportKeepLoginsTitle => 'Restore saved logins?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'This file was unlocked with its password, so it may carry the saved logins of the account that exported it. Restore them on this device? Without them, every account in the file stays signed out.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'The saved logins from the encrypted file were restored.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Warning: the imported file contains accounts on other sites: $hosts';
   }

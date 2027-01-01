@@ -809,6 +809,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aus Sicherheitsgründen wurden gespeicherte Zugangsdaten aus der importierten Datei entfernt.';
 
   @override
+  String get databaseImportKeepLoginsTitle =>
+      'Gespeicherte Logins wiederherstellen?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Diese Datei wurde mit ihrem Passwort entsperrt und kann daher die gespeicherten Logins des exportierenden Kontos enthalten. Auf diesem Gerät wiederherstellen? Ohne sie bleiben alle Konten der Datei abgemeldet.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Die gespeicherten Logins aus der verschlüsselten Datei wurden wiederhergestellt.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Warnung: Die importierte Datei enthält Konten anderer Seiten: $hosts';
   }

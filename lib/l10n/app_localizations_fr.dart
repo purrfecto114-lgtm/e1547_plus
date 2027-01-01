@@ -814,6 +814,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Par sécurité, les identifiants enregistrés ont été retirés du fichier importé.';
 
   @override
+  String get databaseImportKeepLoginsTitle =>
+      'Restaurer les identifiants enregistrés ?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Ce fichier a été déverrouillé avec son mot de passe et peut donc contenir les identifiants enregistrés du compte qui l\'a exporté. Les restaurer sur cet appareil ? Sinon, tous les comptes du fichier restent déconnectés.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Les identifiants enregistrés du fichier chiffré ont été restaurés.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Attention : le fichier importé contient des comptes sur d\'autres sites : $hosts';
   }

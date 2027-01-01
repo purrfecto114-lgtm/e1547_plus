@@ -357,6 +357,9 @@
   "databaseImportWarning": "Questo sostituirà il tuo database corrente. \nTutti i dati andranno persi. Questa operazione non può essere annullata!",
   "databaseImportNewerFile": "Questo file è stato creato con una versione più recente dell'app e non può essere importato.",
   "databaseImportSanitized": "Per sicurezza, gli accessi salvati sono stati rimossi dal file importato.",
+  "databaseImportKeepLoginsTitle": "Ripristinare gli accessi salvati?",
+  "databaseImportKeepLoginsBody": "Questo file è stato sbloccato con la sua password, quindi potrebbe contenere gli accessi salvati dell'account che lo ha esportato. Ripristinarli su questo dispositivo? Senza di essi, tutti gli account del file resteranno disconnessi.",
+  "databaseImportLoginsRestored": "Gli accessi salvati del file cifrato sono stati ripristinati.",
   "databaseImportHostsWarning": "Attenzione: il file importato contiene account su altri siti: {hosts}",
   "@databaseImportHostsWarning": {
     "placeholders": {

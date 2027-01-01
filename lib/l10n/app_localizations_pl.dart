@@ -815,6 +815,18 @@ class AppLocalizationsPl extends AppLocalizations {
       'Dla bezpieczeństwa, zapisane logowania zostały usunięte z zaimportowanego pliku.';
 
   @override
+  String get databaseImportKeepLoginsTitle =>
+      'Przywrócić zapisane dane logowania?';
+
+  @override
+  String get databaseImportKeepLoginsBody =>
+      'Ten plik został odblokowany hasłem, więc może zawierać zapisane dane logowania konta, które go wyeksportowało. Przywrócić je na tym urządzeniu? Bez nich wszystkie konta z pliku pozostaną wylogowane.';
+
+  @override
+  String get databaseImportLoginsRestored =>
+      'Przywrócono zapisane dane logowania z zaszyfrowanego pliku.';
+
+  @override
   String databaseImportHostsWarning(String hosts) {
     return 'Ostrzeżenie: zaimportowany plik zawiera konta na innych stronach: $hosts';
   }

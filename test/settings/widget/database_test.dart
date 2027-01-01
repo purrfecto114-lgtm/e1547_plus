@@ -472,6 +472,32 @@ void main() {
       );
     });
 
+    test('a candidate the user unlocked keeps its logins on request', () async {
+      // The export UI lets a device carry its logins inside an encrypted
+      // file; the import asks before bringing them along, and the answer
+      // reaches staging. The loop must actually close: the staged copy
+      // then still carries the account.
+      final source = AppDatabase(NativeDatabase(File(candidatePath)));
+      await source.customSelect('SELECT 1').get();
+      await source.customStatement(
+        'INSERT INTO identities_table (host, username, headers) VALUES '
+        "('e621.net', 'tester', '{\"authorization\": \"Basic dXNlcjprZXk=\"}')",
+      );
+      await source.close();
+
+      await stageImportCandidate(candidatePath, keepLogins: true);
+
+      final staged = AppDatabase(
+        NativeDatabase(File(await pendingImportPath())),
+      );
+      addTearDown(staged.close);
+      final kept = await staged
+          .customSelect('SELECT username, headers FROM identities_table')
+          .getSingle();
+      expect(kept.read<String>('username'), 'tester');
+      expect(kept.read<String?>('headers') ?? '{}', contains('authorization'));
+    });
+
     test('staging drops triggers before drift can run on them', () async {
       // stripForeignTriggers runs on a bare sqlite3 connection before
       // withIsolatedDatabase opens the candidate. Without it, anything
