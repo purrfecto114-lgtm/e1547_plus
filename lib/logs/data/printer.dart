@@ -73,37 +73,90 @@ class Logs {
 }
 
 class JsonLogPrinter extends LogPrinter {
-  JsonLogPrinter(this.file, {this.flushInterval = const Duration(seconds: 5)}) {
+  JsonLogPrinter(
+    this.file, {
+    this.flushInterval = const Duration(seconds: 5),
+    IOSink Function(File file)? openSink,
+  }) : _openSink = openSink ?? _openFile {
     _writing = _write();
   }
 
+  static IOSink _openFile(File file) => file.openWrite(mode: FileMode.append);
+
   final File file;
   final Duration flushInterval;
+  final IOSink Function(File file) _openSink;
 
   final StreamController<LogEntry> _stream = StreamController();
   late final Future<void> _writing;
 
-  Future<void> _write() async {
-    final IOSink sink = file.openWrite(mode: FileMode.append);
-    await for (final List<LogEntry> batch
-        in _stream.stream
-            .bufferTime(flushInterval)
-            .where((e) => e.isNotEmpty)) {
-      try {
-        for (final LogEntry entry in batch) {
-          sink.writeln(jsonEncode(entry.toJson()));
-        }
-        await sink.flush();
-      } on Object {
-        continue;
-      }
+  /// Batches the file could not take even after a fresh sink was opened.
+  int get droppedBatches => _droppedBatches;
+  int _droppedBatches = 0;
+
+  IOSink _open() => _openSink(file);
+
+  /// Opens the sink, or answers null when the file cannot be opened right
+  /// now (an evicted temp directory, a full disk); the next batch retries.
+  IOSink? _tryOpen() {
+    try {
+      return _open();
+    } on Object {
+      return null;
     }
+  }
+
+  Future<void> _closeQuietly(IOSink? sink) async {
+    if (sink == null) return;
     try {
       await sink.flush();
       await sink.close();
     } on Object {
-      return;
+      // the failed sink may refuse to close; the handle goes with it
     }
+  }
+
+  Future<void> _writeBatch(IOSink sink, List<LogEntry> batch) async {
+    for (final LogEntry entry in batch) {
+      sink.writeln(jsonEncode(entry.toJson()));
+    }
+    await sink.flush();
+  }
+
+  Future<void> _write() async {
+    IOSink? sink = _tryOpen();
+    await for (final List<LogEntry> batch
+        in _stream.stream
+            .bufferTime(flushInterval)
+            .where((e) => e.isNotEmpty)) {
+      sink ??= _tryOpen();
+      if (sink == null) {
+        _droppedBatches++;
+        continue;
+      }
+      try {
+        await _writeBatch(sink, batch);
+      } on Object {
+        // A sink that failed once (disk full, the temp dir evicted, the
+        // file deleted underneath) stays failed: every later flush would
+        // throw the same way and the file would silently stop receiving
+        // entries for the rest of the session. Close it, open a fresh
+        // one, and let the batch ride that — a transient failure then
+        // costs nothing, and a lasting one costs one batch, not the log.
+        await _closeQuietly(sink);
+        sink = _tryOpen();
+        if (sink == null) {
+          _droppedBatches++;
+          continue;
+        }
+        try {
+          await _writeBatch(sink, batch);
+        } on Object {
+          _droppedBatches++;
+        }
+      }
+    }
+    await _closeQuietly(sink);
   }
 
   @override

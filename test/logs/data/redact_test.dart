@@ -21,6 +21,44 @@ void main() {
       expect(result.attributes['user'], 'tester');
     });
 
+    test('redacts credential shapes inside error messages', () {
+      final LogEntry result = redactor.apply(
+        LogEntry(
+          time: DateTime(2026),
+          level: LogLevel.error,
+          source: 'Test',
+          event: 'test.event',
+          error: const LogError(
+            type: 'DioException',
+            message:
+                'Authorization: Basic dXNlcjpwYXNz; Bearer eyJhbGciOiJ9; '
+                'api_key=abc123; {"password": "hunter2"}',
+          ),
+        ),
+      );
+      final String message = result.error!.message;
+      expect(message, isNot(contains('dXNlcjpwYXNz')));
+      expect(message, isNot(contains('eyJhbGciOiJ9')));
+      expect(message, isNot(contains('abc123')));
+      expect(message, isNot(contains('hunter2')));
+      expect(message, contains('[redacted]'));
+    });
+
+    test('leaves ordinary failure text alone', () {
+      const String text =
+          'expected 3 answers for 2 texts: why? a? (e621.net/posts/1)';
+      final LogEntry result = redactor.apply(
+        LogEntry(
+          time: DateTime(2026),
+          level: LogLevel.error,
+          source: 'Test',
+          event: 'test.event',
+          error: const LogError(type: 'FormatException', message: text),
+        ),
+      );
+      expect(result.error!.message, text);
+    });
+
     test('matches keys regardless of case and separators', () {
       for (final String key in [
         'api_key',

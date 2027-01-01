@@ -47,6 +47,12 @@ class Logger {
     StackTrace? stackTrace,
   ]) {
     if (!_logger.isLoggable(level.level)) return;
+    // A warning or an error without a caller-provided trace still gets
+    // one: the frame that reports a failure is the first thing a log
+    // reader needs, and the capture costs nothing on these rare paths.
+    if (stackTrace == null && level.index >= LogLevel.warn.index) {
+      stackTrace = StackTrace.current;
+    }
     _logger.log(
       level.level,
       LogEvent(event, {...context, ...?attributes}),

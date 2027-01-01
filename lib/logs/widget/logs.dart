@@ -9,6 +9,9 @@ import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
+import 'package:path/path.dart';
+
+final Logger _logger = Logger('LogFiles');
 
 class LogsPage extends StatefulWidget {
   const LogsPage({super.key});
@@ -73,15 +76,25 @@ class LogFileList extends StatefulWidget {
 class _LogFileListState extends State<LogFileList> {
   Key _key = UniqueKey();
 
-  Future<List<LogFileInfo>> _read(String path) => Directory(path)
-      .list()
-      .where(
-        (e) =>
-            FileSystemEntity.isFileSync(e.path) &&
-            e.path.endsWith(logFileExtension),
-      )
-      .map((e) => LogFileInfo.parse(e.path))
-      .toList();
+  Future<List<LogFileInfo>> _read(String path) async {
+    final List<LogFileInfo> files = [];
+    await for (final FileSystemEntity entity in Directory(path).list()) {
+      if (!FileSystemEntity.isFileSync(entity.path) ||
+          !entity.path.endsWith(logFileExtension)) {
+        continue;
+      }
+      try {
+        files.add(LogFileInfo.parse(entity.path));
+      } on FormatException {
+        // A file whose name carries no timestamp can neither be listed nor
+        // opened; one stray file must not cost the page all the others.
+        _logger.debug('Skipped a log file with an unparsable name', {
+          'file': basename(entity.path),
+        });
+      }
+    }
+    return files;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +116,19 @@ class _LogFileListState extends State<LogFileList> {
               appBar: LogFileSelectionAppBar(
                 child: DefaultAppBar(title: Text(l10n.logFilesTitle)),
                 onDelete: (files) async {
-                  await Future.wait(files.map((e) => File(e.path).delete()));
+                  // Each deletion reports its own failure: one file the
+                  // system refuses to remove must not hide the others.
+                  await Future.wait(
+                    files.map((file) async {
+                      try {
+                        await File(file.path).delete();
+                      } on FileSystemException catch (e) {
+                        _logger.warn('Log file could not be deleted', {
+                          'file': basename(file.path),
+                        }, e);
+                      }
+                    }),
+                  );
                   if (!context.mounted) return;
                   setState(() => _key = UniqueKey());
                 },

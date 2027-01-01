@@ -7,6 +7,7 @@ export 'interceptor.dart';
 export 'level.dart';
 export 'logger.dart';
 export 'printer.dart';
+export 'query_observer.dart';
 export 'redact.dart';
 export 'routes.dart';
 export 'source.dart';

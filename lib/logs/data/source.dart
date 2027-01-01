@@ -8,6 +8,8 @@ import 'dart:typed_data';
 import 'package:e1547/logs/logs.dart';
 import 'package:flutter/foundation.dart';
 
+final Logger _logger = Logger('LogFile');
+
 abstract class LogSource extends ChangeNotifier {
   final List<LogEntry> internalEntries = [];
 
@@ -95,7 +97,17 @@ class LogFileSource extends LogSource {
     try {
       _watch = file
           .watch(events: FileSystemEvent.modify)
-          .listen((_) => _tail(), onError: (_) {});
+          .listen(
+            // The read is fire-and-forget: an error leaving it would be
+            // unhandled, so it is reported here. The guard in _tail resets
+            // either way, so the next event reads again.
+            (_) => _tail().catchError((Object e, StackTrace s) {
+              _logger.error('Reading the log file tail failed', null, e, s);
+            }),
+            onError: (Object e) {
+              _logger.debug('Log file watch failed', {'error': '$e'});
+            },
+          );
     } on FileSystemException {
       return;
     }

@@ -27,7 +27,7 @@ class LogRedactor {
         ? null
         : LogError(
             type: entry.error!.type,
-            message: redactUrl(entry.error!.message),
+            message: redactSecrets(redactUrl(entry.error!.message)),
           ),
   );
 
@@ -47,12 +47,43 @@ class LogRedactor {
     null || bool() || num() => value,
     Map() => _redactMap(value.map((k, v) => MapEntry(k.toString(), v))),
     List() => value.map(_redactValue).toList(),
-    String() => redactUrl(value),
+    String() => redactSecrets(redactUrl(value)),
     Uri() => redactUrl(value.toString()),
     // Unknown objects (e.g. models whose toString() prints auth headers)
     // must not leak raw fields into logs; replace them with the placeholder.
     _ => placeholder,
   };
+
+  // Credentials that reach the log outside a url query: an authorization
+  // header an error echoed, a bare scheme token, a key=value pair or a
+  // json body. Each shape is matched whole, so the secret itself never
+  // has to be recognised.
+  static final List<RegExp> _secretShapes = [
+    // Authorization: Basic dXNlcjpwYXNz / Cookie: _e621_session=abc
+    RegExp(
+      r'\b((?:proxy-)?authorization|cookie|set-cookie)\s*[:=]\s*[^\r\n]+',
+      caseSensitive: false,
+    ),
+    // Bearer eyJhbGciOiJIUzI1NiJ9 / Basic dXNlcjpwYXNz
+    RegExp(r'\b(Basic|Bearer)\s+[A-Za-z0-9\-._~+/=]+'),
+    // api_key=xxx, "password": "xxx", token: xxx
+    RegExp(
+      r'["]?\b(api[_-]?key|apikey|password|passwd|secret|token|session|'
+      r'credential|auth)["]?\s*[:=]\s*("[^"]*"|[^\s,;&}\]]+)',
+      caseSensitive: false,
+    ),
+  ];
+
+  String redactSecrets(String value) {
+    if (!value.contains(':') && !value.contains('=')) return value;
+    for (final RegExp shape in _secretShapes) {
+      value = value.replaceAllMapped(
+        shape,
+        (match) => '${match.group(1) ?? ''} $placeholder',
+      );
+    }
+    return value;
+  }
 
   // The scan visits each whitespace delimited token exactly once. The
   // previous query-shaped pattern re-matched inside every long token,

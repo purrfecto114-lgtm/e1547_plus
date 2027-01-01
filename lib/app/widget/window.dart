@@ -1,10 +1,13 @@
 import 'package:e1547/app/app.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sub_provider/developer.dart';
 import 'package:window_manager/window_manager.dart';
+
+final Logger _logger = Logger('Window');
 
 class WindowFrame extends StatefulWidget {
   const WindowFrame({super.key, required this.child});
@@ -247,10 +250,14 @@ class _WindowProviderState extends SingleChildState<WindowProvider> {
   @override
   void initState() {
     super.initState();
-    initializeWindowManager().then((manager) {
-      if (!mounted) return;
-      setState(() => this.manager = manager);
-    });
+    initializeWindowManager()
+        .then((manager) {
+          if (!mounted) return;
+          setState(() => this.manager = manager);
+        })
+        .catchError((Object e, StackTrace s) {
+          _logger.warn('Window manager initialization failed', null, e, s);
+        });
   }
 
   @override
