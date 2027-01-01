@@ -211,6 +211,52 @@ void _writePartMeta(File metaFile, {String? validator, int? total}) {
   }
 }
 
+/// Whether the `.seg` manifest on disk vouches that the leftover segment
+/// bytes belong to the entity this attempt's HEAD request describes.
+bool _segmentManifestMatches(
+  Map<String, Object?>? manifest, {
+  required String? validator,
+  required int total,
+  required List<({int start, int end})> ranges,
+}) {
+  if (manifest == null || validator == null) return false;
+  if (manifest['validator'] != validator || manifest['total'] != total) {
+    return false;
+  }
+  final Object? entries = manifest['ranges'];
+  if (entries is! List || entries.length != ranges.length) return false;
+  for (int i = 0; i < ranges.length; i++) {
+    final Object? entry = entries[i];
+    if (entry is! List || entry.length != 2) return false;
+    if (entry[0] != ranges[i].start || entry[1] != ranges[i].end) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void _writeSegmentManifest(
+  File manifestFile, {
+  required String validator,
+  required int total,
+  required List<({int start, int end})> ranges,
+}) {
+  try {
+    manifestFile.writeAsStringSync(
+      jsonEncode({
+        'validator': validator,
+        'total': total,
+        'ranges': [
+          for (final ({int start, int end}) range in ranges)
+            [range.start, range.end],
+        ],
+      }),
+    );
+  } on FileSystemException {
+    // Best-effort provenance sidecar; without it the next attempt restarts.
+  }
+}
+
 void _deleteIfExists(File file) {
   if (!file.existsSync()) return;
   try {
@@ -304,10 +350,26 @@ Future<File> fetchFileToTemp(
       _ => null,
     };
 
+    // A partial file without a saved validator cannot prove which entity its
+    // bytes belong to: a fresh 206 could be a different version, and appending
+    // it would splice two files together. The unproven prefix is discarded
+    // instead of resumed.
+    if (offset > 0 && (savedValidator == null || savedValidator.isEmpty)) {
+      _deleteIfExists(partFile);
+      _deleteIfExists(metaFile);
+      offset = 0;
+      savedValidator = null;
+      savedTotal = null;
+    }
+
     var response = await openStream(offset, ifRangeValidator: savedValidator);
     if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable &&
         offset > 0) {
       // Stale or oversized partial file: discard and restart from zero once.
+      final ResponseBody? staleBody = response.data;
+      if (staleBody != null) {
+        await staleBody.stream.drain<void>().catchError((Object _) {});
+      }
       _deleteIfExists(partFile);
       _deleteIfExists(metaFile);
       offset = 0;
@@ -328,10 +390,11 @@ Future<File> fetchFileToTemp(
       final int? responseLength = int.tryParse(
         response.headers.value(HttpHeaders.contentLengthHeader) ?? '',
       );
+      // A 206 that carries no validator cannot prove it continues the saved
+      // prefix: RFC 9110 asks a 206 to carry the validator a 200 would, so a
+      // missing one is a mismatch rather than bytes safe to append.
       final bool validatorMismatch =
-          savedValidator != null &&
-          responseValidator != null &&
-          responseValidator != savedValidator;
+          savedValidator != null && responseValidator != savedValidator;
       final bool totalMismatch =
           savedTotal != null &&
           parsedRange?.total != null &&
@@ -514,6 +577,29 @@ Future<File?> _trySegmentedDownload({
     for (int i = 0; i < ranges.length; i++)
       File('${finalFile.path}.seg.$i.part'),
   ];
+  final File manifestFile = File('${finalFile.path}.seg.manifest');
+  // Leftover segments are only bytes of this entity when a manifest recorded
+  // which validator, length, and boundaries produced them; without that
+  // proof a retry could splice an old version into a new one, so the
+  // leftovers are wiped and the download starts over.
+  if (!_segmentManifestMatches(
+    _readPartMeta(manifestFile),
+    validator: ifRangeValidator,
+    total: total,
+    ranges: ranges,
+  )) {
+    for (final segFile in segFiles) {
+      _deleteIfExists(segFile);
+    }
+  }
+  if (ifRangeValidator != null) {
+    _writeSegmentManifest(
+      manifestFile,
+      validator: ifRangeValidator,
+      total: total,
+      ranges: ranges,
+    );
+  }
   final List<int> segReceived = [
     for (final file in segFiles)
       if (file.existsSync()) file.lengthSync() else 0,
@@ -551,17 +637,28 @@ Future<File?> _trySegmentedDownload({
       if (ifRangeValidator != null && ifRangeValidator.isNotEmpty)
         HttpHeaders.ifRangeHeader: ifRangeValidator,
     };
-    final Response<ResponseBody> response = await dio.get<ResponseBody>(
-      url,
-      cancelToken: cancelToken,
-      options: Options(
-        responseType: ResponseType.stream,
-        headers: reqHeaders,
-        validateStatus: (status) =>
-            status != null &&
-            (status == HttpStatus.partialContent || status == HttpStatus.ok),
-      ),
-    );
+    final Response<ResponseBody> response;
+    try {
+      response = await dio.get<ResponseBody>(
+        url,
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: reqHeaders,
+          validateStatus: (status) =>
+              status != null &&
+              (status == HttpStatus.partialContent || status == HttpStatus.ok),
+        ),
+      );
+    } on DioException catch (e) {
+      if (CancelToken.isCancel(e)) rethrow;
+      // A range the server refuses (503, 429, 403, 416) must reach the
+      // single-stream fallback below exactly like a refused range does.
+      // Transport failures keep propagating so finished segments stay
+      // resumable.
+      if (e.type == DioExceptionType.badResponse) return false;
+      rethrow;
+    }
     if (response.statusCode != HttpStatus.partialContent) {
       // Server ignored Range mid-flight; drain the unwanted body so the
       // connection is released, then fall back to single-stream safely.
@@ -574,15 +671,19 @@ Future<File?> _trySegmentedDownload({
     final parsedRange = parseContentRange(
       response.headers.value(HttpHeaders.contentRangeHeader),
     );
-    final String? segEtag = _strongEtagOf(response.headers);
     final bool badRange =
         parsedRange == null ||
         parsedRange.start != requestStart ||
         parsedRange.end != range.end ||
         (parsedRange.total != null && parsedRange.total != total);
-    final bool badEtag =
-        strongEtag != null && segEtag != null && segEtag != strongEtag;
-    if (badRange || badEtag) {
+    // The slice must come from the entity the HEAD request identified,
+    // whichever validator kind the server offers.
+    final String? segValidator = _resumeValidatorOf(response.headers);
+    final bool badValidator =
+        ifRangeValidator != null &&
+        segValidator != null &&
+        segValidator != ifRangeValidator;
+    if (badRange || badValidator) {
       final ResponseBody? invalidBody = response.data;
       if (invalidBody != null) {
         await invalidBody.stream.drain<void>().catchError((Object _) {});
@@ -614,6 +715,7 @@ Future<File?> _trySegmentedDownload({
     for (int i = 0; i < ranges.length; i++) fetchSegment(i),
   ]);
   if (results.any((ok) => !ok)) {
+    _deleteIfExists(manifestFile);
     for (final segFile in segFiles) {
       if (segFile.existsSync()) {
         try {
@@ -637,6 +739,10 @@ Future<File?> _trySegmentedDownload({
     await out.close();
   }
 
+  // Each segment proved its own byte count; the merged file must also add
+  // up to the entity length the manifest recorded before it may replace the
+  // cache copy.
+  final bool assembledCompletely = assembled.lengthSync() == total;
   for (final segFile in segFiles) {
     if (segFile.existsSync()) {
       try {
@@ -645,6 +751,11 @@ Future<File?> _trySegmentedDownload({
         // best-effort cleanup after merge
       }
     }
+  }
+  _deleteIfExists(manifestFile);
+  if (!assembledCompletely) {
+    _deleteIfExists(assembled);
+    return null;
   }
   if (finalFile.existsSync()) {
     try {
