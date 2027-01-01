@@ -28,7 +28,6 @@ void main() {
       final query = InfiniteQuery<List<int>, Object>(
         cache: cache,
         key: 'fuzz-$seed',
-        config: pagedObjectIdConfig(),
         getNextArg: (state) => state.nextPageArg(maxPage: 750),
         queryFn: (page) async {
           // every network round trip crosses a microtask boundary

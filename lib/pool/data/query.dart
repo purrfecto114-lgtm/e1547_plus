@@ -14,8 +14,7 @@ extension PoolQuerying on PoolClient {
 
   CachedQuery get queryCache => dio.queryCache!;
 
-  QueryBridge<Pool, int> get poolCache =>
-      queryCache.bridge(queryKey, fromJson: Pool.fromJson);
+  QueryBridge<Pool, int> get poolCache => queryCache.bridge(queryKey);
 
   QueryLoader<int, Pool> get poolLoader => _poolLoaders[this] ??= poolCache
       .loader((ids) => byIds(ids: ids), limit: maxPageLimit);
@@ -32,7 +31,6 @@ extension PoolQuerying on PoolClient {
         cache: queryCache,
         key: [...queryKey, query],
         getNextArg: (state) => state.nextPage,
-        config: pagedIdConfig(),
         queryFn: (key) =>
             page(page: key, query: query).then(poolCache.savePage),
       );

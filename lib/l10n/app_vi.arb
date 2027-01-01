@@ -46,29 +46,6 @@
   "saveFile": "Lưu file",
   "filterTooltip": "Lọc",
   "rangeInvalidFormat": "Định dạng không hợp lệ",
-  "itemProgress": "Mục {current}/{total}",
-  "@itemProgress": {
-    "description": "Progress of processing items.",
-    "placeholders": {
-      "current": {
-        "type": "num"
-      },
-      "total": {
-        "type": "num"
-      }
-    }
-  },
-  "taskCancelled": "Đã hủy tác vụ",
-  "taskFailedAt": "Thất bại ở mục {index}",
-  "@taskFailedAt": {
-    "description": "Item processing failure.",
-    "placeholders": {
-      "index": {
-        "type": "num"
-      }
-    }
-  },
-  "taskDone": "Hoàn thành",
   "failedToInitialize": "Khởi tạo thất bại",
   "navHome": "Trang chủ",
   "navHot": "Nổi bật",
@@ -345,7 +322,6 @@
   "aboutPlaystore": "Playstore",
   "aboutDonors": "Người tài trợ",
   "aboutDonorsThanks": "Cảm ơn vì đã giúp tôi tiếp tục phát triển!",
-  "aboutNoDonors": "Chưa có người tài trợ",
   "aboutDonorsFailed": "Không thể lấy danh sách người tài trợ",
   "aboutDonorsNotListed": "Không có trong danh sách? Liên hệ với chúng tôi!",
   "developerUnlocked": "Bạn giờ là nhà phát triển!",
@@ -2882,5 +2858,17 @@
   "settingsDisableFullscreenVideoSwipeOn": "Tránh vuốt nhầm sang bài đăng khác",
   "settingsDisableFullscreenVideoSwipeOff": "Vuốt trái/phải để chuyển bài đăng",
   "videoLockTooltip": "Khóa điều khiển video",
-  "videoUnlockTooltip": "Mở khóa điều khiển video"
+  "videoUnlockTooltip": "Mở khóa điều khiển video",
+  "uploadTagsSanitized": "Đã loại bỏ thẻ không hợp lệ hoặc trùng lặp: {tags}",
+  "editorDraftsTooltip": "Bản nháp (tối đa {max})",
+  "editorDraftsTitle": "Bản nháp ({count}/{max})",
+  "editorDraftsSaveCurrent": "Lưu bản nháp hiện tại",
+  "editorDraftsEmpty": "Chưa có bản nháp đã lưu",
+  "feedbackPromptTitle": "Bạn thích ứng dụng chứ?",
+  "feedbackPromptBody": "Bạn đã dùng {appName} một thời gian. Nếu thấy hữu ích, hãy tặng một Star trên GitHub.",
+  "feedbackPromptSettingsHint": "Bạn luôn có thể gửi phản hồi tại trang \"Giới thiệu\" trong menu bên.",
+  "feedbackPromptNever": "Không hiển thị lại",
+  "feedbackPromptReportBug": "Báo lỗi",
+  "feedbackPromptStar": "Tặng Star trên GitHub",
+  "followEditFailed": "Cập nhật theo dõi thất bại!"
 }

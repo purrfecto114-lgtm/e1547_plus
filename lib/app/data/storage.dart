@@ -50,7 +50,6 @@ const String identityCascadeTriggers = '''
     FollowsIdentitiesTable,
     TasksTable,
     TasksIdentitiesTable,
-    QueryStorageTable,
     FileCacheTable,
     TranslationsTable,
     TagDictionaryTable,
@@ -60,7 +59,7 @@ class AppDatabase extends $AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,9 +114,6 @@ class AppDatabase extends $AppDatabase {
       if (from >= 6 && from < 7) {
         await m.addColumn(tasksTable, tasksTable.metadata);
       }
-      if (from < 8) {
-        await m.createTable(queryStorageTable);
-      }
       if (from < 9) {
         await m.createTable(fileCacheTable);
         // createTable does not create indexes, unlike createAll.
@@ -170,20 +166,11 @@ class AppDatabase extends $AppDatabase {
               ''');
       }
       if (from < 13) {
-        // The hot query paths — query-storage eviction and expiry,
-        // task queueing, deduplication and claiming, follow lookups —
-        // sort or range-filter their tables, so indexes keep them from
-        // scanning on every write. Written by hand instead of m.create,
-        // because the generated index objects are only available after
-        // the next build run.
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS query_storage_created_at '
-          'ON query_storage_table (created_at)',
-        );
-        await customStatement(
-          'CREATE INDEX IF NOT EXISTS query_storage_expires_at '
-          'ON query_storage_table (expires_at)',
-        );
+        // The hot query paths — task queueing, deduplication and claiming,
+        // follow lookups — sort or range-filter their tables, so indexes
+        // keep them from scanning on every write. Written by hand instead
+        // of m.create, because the generated index objects are only
+        // available after the next build run.
         await customStatement(
           'CREATE INDEX IF NOT EXISTS tasks_post_action_status '
           'ON tasks_table (post_id, action, status)',
@@ -196,6 +183,12 @@ class AppDatabase extends $AppDatabase {
           'CREATE INDEX IF NOT EXISTS follows_tags '
           'ON follows_table (tags)',
         );
+      }
+      if (from < 14) {
+        // No tagged release ever wrote a row into the query storage table:
+        // the cache never wired a storage, so every store returned early.
+        // Its indexes go with it.
+        await customStatement('DROP TABLE IF EXISTS query_storage_table');
       }
     },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),

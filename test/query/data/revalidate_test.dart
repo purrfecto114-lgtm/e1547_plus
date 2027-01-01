@@ -189,7 +189,6 @@ void main() {
         final query = InfiniteQuery<List<int>, Object>(
           cache: cache,
           key: 'revalidate-infinite-race',
-          config: pagedObjectIdConfig(),
           getNextArg: (state) => state.nextCursorPage(),
           queryFn: (page) async {
             networkCalls++;
@@ -227,7 +226,6 @@ void main() {
       final query = InfiniteQuery<List<int>, Object>(
         cache: cache,
         key: 'revalidate-infinite-race-ok',
-        config: pagedObjectIdConfig(),
         getNextArg: (state) => state.nextCursorPage(),
         queryFn: (page) async {
           networkCalls++;

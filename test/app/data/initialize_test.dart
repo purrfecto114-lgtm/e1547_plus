@@ -76,7 +76,6 @@ void main() {
       'follows_identities_table',
       'tasks_table',
       'tasks_identities_table',
-      'query_storage_table',
       'file_cache_table',
       'translations_table',
       'tag_dictionary_table',

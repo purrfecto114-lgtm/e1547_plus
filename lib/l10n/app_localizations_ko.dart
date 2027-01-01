@@ -94,22 +94,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rangeInvalidFormat => '잘못된 형식';
 
   @override
-  String itemProgress(num current, num total) {
-    return '항목 $current/$total';
-  }
-
-  @override
-  String get taskCancelled => '작업이 취소됨';
-
-  @override
-  String taskFailedAt(num index) {
-    return '항목 $index에서 실패';
-  }
-
-  @override
-  String get taskDone => '완료';
-
-  @override
   String get failedToInitialize => '초기화 실패';
 
   @override
@@ -744,9 +728,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutDonorsThanks => '개발을 계속하는 데 도와주셔서 감사합니다!';
-
-  @override
-  String get aboutNoDonors => '후원자가 아직 없습니다';
 
   @override
   String get aboutDonorsFailed => '후원자 정보를 가져오지 못했습니다';
@@ -3466,4 +3447,49 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => '동영상 제어 잠금 해제';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return '유효하지 않거나 중복된 태그를 제거했습니다: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return '임시저장 (최대 $max개)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return '임시저장 ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => '현재 초안 저장';
+
+  @override
+  String get editorDraftsEmpty => '저장된 임시저장 글이 없습니다';
+
+  @override
+  String get feedbackPromptTitle => '앱이 마음에 드시나요?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return '그동안 $appName 사용해 주셔서 감사합니다. 도움이 되었다면 GitHub에서 Star를 눌러 주세요.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      '피드백은 언제든지 사이드 메뉴의 앱 정보에서 보낼 수 있습니다.';
+
+  @override
+  String get feedbackPromptNever => '다시 표시 안 함';
+
+  @override
+  String get feedbackPromptReportBug => '버그 신고';
+
+  @override
+  String get feedbackPromptStar => 'GitHub에서 Star하기';
+
+  @override
+  String get followEditFailed => '팔로우 업데이트 실패!';
 }

@@ -97,22 +97,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get rangeInvalidFormat => 'Ungültiges Format';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Element $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Aufgabe abgebrochen';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Fehler bei Element $index';
-  }
-
-  @override
-  String get taskDone => 'Fertig';
-
-  @override
   String get failedToInitialize => 'Initialisierung fehlgeschlagen';
 
   @override
@@ -767,9 +751,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aboutDonorsThanks =>
       'Danke an alle, die die Entwicklung möglich machen!';
-
-  @override
-  String get aboutNoDonors => 'Noch keine Unterstützer';
 
   @override
   String get aboutDonorsFailed => 'Unterstützer konnten nicht geladen werden';
@@ -3586,4 +3567,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Videosteuerung entsperren';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Ungültige oder doppelte Tags entfernt: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Entwürfe (bis zu $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Entwürfe ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Aktuellen Entwurf speichern';
+
+  @override
+  String get editorDraftsEmpty => 'Keine gespeicherten Entwürfe';
+
+  @override
+  String get feedbackPromptTitle => 'Gefällt dir die App?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Du nutzt $appName schon eine Weile. Wenn sie dir hilft, lass gerne einen Star auf GitHub da.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Feedback kannst du jederzeit über die Seite „Über“ im Seitenmenü senden.';
+
+  @override
+  String get feedbackPromptNever => 'Nicht mehr anzeigen';
+
+  @override
+  String get feedbackPromptReportBug => 'Fehler melden';
+
+  @override
+  String get feedbackPromptStar => 'Auf GitHub einen Star geben';
+
+  @override
+  String get followEditFailed => 'Abos konnten nicht aktualisiert werden!';
 }

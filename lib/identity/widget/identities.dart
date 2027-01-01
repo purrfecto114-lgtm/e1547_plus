@@ -85,7 +85,6 @@ class IdentitiesPage extends StatelessWidget {
                               final identities = context.read<IdentityClient>();
                               removeIdentityQueries(
                                 cache: storage.queryCache,
-                                database: storage.sqlite,
                                 identity: identity.id,
                               ).catchError((Object e, StackTrace s) {
                                 _logger.warn(

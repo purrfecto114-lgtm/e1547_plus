@@ -16,7 +16,6 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notified_preferences/notified_preferences.dart';
-import 'package:provider/provider.dart';
 import 'package:relative_time/relative_time.dart';
 
 import '../_support/fake_e621.dart';
@@ -446,8 +445,10 @@ void main() {
         pump: false,
       );
 
-      // the request has not landed yet, so the page starts out "empty"
-      expect(find.text('找不到帖子'), findsOneWidget);
+      // the request is in flight: the page says so instead of claiming
+      // the post is missing before the server answered
+      expect(find.text('找不到帖子'), findsNothing);
+      expect(find.byType(HexagonalLoadingIndicator), findsOneWidget);
 
       // a missing post turns the page into its error state
       await settle(tester);

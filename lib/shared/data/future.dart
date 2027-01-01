@@ -36,22 +36,6 @@ class StreamFuture<T> extends DelegatingFuture<T> {
   /// Mirrors both `Stream.value` and `Future.value`.
   factory StreamFuture.value(T value) => StreamFuture(Stream<T>.value(value));
 
-  /// Creates a [StreamFuture] from a [future] that completes with a [Stream].
-  ///
-  /// This is useful for situations where a Stream
-  /// depends on a one-time Future for its creation.
-  factory StreamFuture.resolve(Future<Stream<T>> Function() future) {
-    final controller = StreamController<T>.broadcast();
-    future().then((stream) {
-      stream.listen(
-        controller.add,
-        onError: controller.addError,
-        onDone: controller.close,
-      );
-    });
-    return controller.stream.future;
-  }
-
   StreamFuture._(Stream<T> stream)
     : assert(
         stream.isBroadcast,

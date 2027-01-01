@@ -98,22 +98,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rangeInvalidFormat => 'Неверный формат';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Элемент $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Задача отменена';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Сбой на элементе $index';
-  }
-
-  @override
-  String get taskDone => 'Готово';
-
-  @override
   String get failedToInitialize => 'Не удалось инициализировать';
 
   @override
@@ -770,9 +754,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get aboutDonorsThanks =>
       'Спасибо, что помогаете мне продолжать разработку!';
-
-  @override
-  String get aboutNoDonors => 'Донатеров пока нет';
 
   @override
   String get aboutDonorsFailed => 'Не удалось загрузить список донатеров';
@@ -3598,4 +3579,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Разблокировать управление видео';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Удалены недопустимые или повторяющиеся теги: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Черновики (до $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Черновики ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Сохранить текущий черновик';
+
+  @override
+  String get editorDraftsEmpty => 'Нет сохранённых черновиков';
+
+  @override
+  String get feedbackPromptTitle => 'Нравится приложение?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Вы пользуетесь $appName уже некоторое время. Если оно полезно, поставьте звезду на GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Оставить отзыв всегда можно на странице «О приложении» в боковом меню.';
+
+  @override
+  String get feedbackPromptNever => 'Больше не показывать';
+
+  @override
+  String get feedbackPromptReportBug => 'Сообщить об ошибке';
+
+  @override
+  String get feedbackPromptStar => 'Звезда на GitHub';
+
+  @override
+  String get followEditFailed => 'Не удалось обновить подписки!';
 }

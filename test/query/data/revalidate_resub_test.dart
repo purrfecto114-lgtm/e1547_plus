@@ -16,7 +16,6 @@ void main() {
     final query = InfiniteQuery<List<int>, Object>(
       cache: cache,
       key: 'resub-min',
-      config: pagedObjectIdConfig(),
       getNextArg: (state) => state.nextPageArg(maxPage: 750),
       queryFn: (page) async {
         await Future<void>.delayed(Duration.zero);

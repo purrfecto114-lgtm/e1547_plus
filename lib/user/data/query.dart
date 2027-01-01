@@ -11,13 +11,10 @@ extension UserQuerying on UserClient {
 
   CachedQuery get queryCache => dio.queryCache!;
 
-  QueryBridge<User, int> get userCache =>
-      queryCache.bridge(queryKey, fromJson: User.fromJson);
+  QueryBridge<User, int> get userCache => queryCache.bridge(queryKey);
 
-  QueryBridge<PartialUser, int> get partialUserCache => queryCache.bridge([
-    ...queryKey,
-    'partial',
-  ], fromJson: PartialUser.fromJson);
+  QueryBridge<PartialUser, int> get partialUserCache =>
+      queryCache.bridge([...queryKey, 'partial']);
 
   QueryLoader<int, PartialUser> get partialUserLoader =>
       _partialUserLoaders[this] ??= partialUserCache.loader(

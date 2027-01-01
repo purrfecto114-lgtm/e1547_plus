@@ -13,7 +13,7 @@ import 'package:sqlite3/sqlite3.dart';
 ///
 /// Files from newer versions are rejected by the import. Keep in sync with
 /// AppDatabase.schemaVersion; test/app/data/initialize_test.dart guards it.
-const int supportedSchemaVersion = 13;
+const int supportedSchemaVersion = 14;
 
 /// How an import candidate's schema version classifies.
 enum ImportSchemaGate { ok, tooNew, empty }
@@ -46,7 +46,6 @@ const Set<String> appTables = {
   'follows_identities_table',
   'tasks_table',
   'tasks_identities_table',
-  'query_storage_table',
   'file_cache_table',
   'translations_table',
   'tag_dictionary_table',
@@ -219,15 +218,14 @@ class ExportSelection {
 
 /// The tables whose rows are attacker-controllable content caches.
 ///
-/// Translations, tag dictionary entries and query storage blobs are all
-/// filled from responses to user content and rebuilt on demand; a crafted
-/// import that preloads them poisons what the app renders (a translated
-/// post body, a tag description, a cached query result) long after the
-/// import installed. They are dropped on import like the file cache.
+/// Translations and tag dictionary entries are both filled from responses
+/// to user content and rebuilt on demand; a crafted import that preloads
+/// them poisons what the app renders (a translated post body, a tag
+/// description) long after the import installed. They are dropped on import
+/// like the file cache.
 const Set<String> importedCacheTables = {
   'translations_table',
   'tag_dictionary_table',
-  'query_storage_table',
 };
 
 /// Drops every trigger from the database file at [path] through a plain
@@ -303,12 +301,12 @@ Future<void> sanitizeDatabase(
   }
   await db.customStatement(identityCascadeTriggers);
   await db.customStatement('DELETE FROM file_cache_table');
-  // Content caches are as untrusted as the file cache: translations, tag
-  // dictionary entries and stored query blobs all render attacker-made
-  // strings if a crafted import preloads them. Their rows cost a request
-  // to rebuild, never data, so the import starts them empty. Dropping
-  // the whole rows (not just their content) also keeps the unique
-  // lookup indexes from colliding with anything the import carried.
+  // Content caches are as untrusted as the file cache: translations and
+  // tag dictionary entries render attacker-made strings if a crafted
+  // import preloads them. Their rows cost a request to rebuild, never
+  // data, so the import starts them empty. Dropping the whole rows (not
+  // just their content) also keeps the unique lookup indexes from
+  // colliding with anything the import carried.
   for (final table in importedCacheTables) {
     await db.customStatement('DELETE FROM $table');
   }

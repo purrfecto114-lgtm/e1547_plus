@@ -96,22 +96,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rangeInvalidFormat => 'Formato inválido';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Item $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Tarefa cancelada';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Falhou no item $index';
-  }
-
-  @override
-  String get taskDone => 'Concluído';
-
-  @override
   String get failedToInitialize => 'Falha ao inicializar';
 
   @override
@@ -765,9 +749,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aboutDonorsThanks =>
       'Obrigado por ajudar a manter o desenvolvimento!';
-
-  @override
-  String get aboutNoDonors => 'Ainda sem apoiadores';
 
   @override
   String get aboutDonorsFailed => 'Falha ao carregar os apoiadores';
@@ -3568,4 +3549,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Desbloquear controles de vídeo';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Tags inválidas ou duplicadas removidas: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Rascunhos (até $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Rascunhos ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Salvar rascunho atual';
+
+  @override
+  String get editorDraftsEmpty => 'Nenhum rascunho salvo';
+
+  @override
+  String get feedbackPromptTitle => 'Está gostando do app?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Você já usa o $appName há algum tempo. Se ele for útil, considere dar uma estrela no GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Você sempre pode enviar feedback pela página \"Sobre\" no menu lateral.';
+
+  @override
+  String get feedbackPromptNever => 'Não mostrar novamente';
+
+  @override
+  String get feedbackPromptReportBug => 'Relatar bug';
+
+  @override
+  String get feedbackPromptStar => 'Dar Star no GitHub';
+
+  @override
+  String get followEditFailed => 'Falha ao atualizar as inscrições!';
 }

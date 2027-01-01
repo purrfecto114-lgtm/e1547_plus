@@ -31,7 +31,6 @@ void main() {
         final query = InfiniteQuery<List<int>, Object>(
           cache: cache,
           key: 'fuzz-$i',
-          config: pagedObjectIdConfig(),
           getNextArg: (state) => state.nextCursorPage(),
           queryFn: (page) async {
             networkCalls++;

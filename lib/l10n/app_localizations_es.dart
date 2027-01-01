@@ -96,22 +96,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rangeInvalidFormat => 'Formato no válido';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Elemento $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Tarea cancelada';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Falló en el elemento $index';
-  }
-
-  @override
-  String get taskDone => 'Listo';
-
-  @override
   String get failedToInitialize => 'No se pudo inicializar';
 
   @override
@@ -767,9 +751,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aboutDonorsThanks =>
       '¡Gracias a todos los que hacen posible el desarrollo!';
-
-  @override
-  String get aboutNoDonors => 'Aún no hay donantes';
 
   @override
   String get aboutDonorsFailed => 'No se pudo cargar la lista de donantes';
@@ -3580,4 +3561,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Desbloquear controles de video';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Se eliminaron etiquetas no válidas o duplicadas: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Borradores (hasta $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Borradores ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Guardar borrador actual';
+
+  @override
+  String get editorDraftsEmpty => 'No hay borradores guardados';
+
+  @override
+  String get feedbackPromptTitle => '¿Te gusta la aplicación?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Llevas un tiempo usando $appName. Si te resulta útil, considera darle una estrella en GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Siempre puedes enviar comentarios desde la página «Acerca de» en el menú lateral.';
+
+  @override
+  String get feedbackPromptNever => 'No volver a mostrar';
+
+  @override
+  String get feedbackPromptReportBug => 'Informar error';
+
+  @override
+  String get feedbackPromptStar => 'Dar Star en GitHub';
+
+  @override
+  String get followEditFailed =>
+      '¡No se pudieron actualizar las suscripciones!';
 }

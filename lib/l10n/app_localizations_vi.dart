@@ -96,22 +96,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rangeInvalidFormat => 'Định dạng không hợp lệ';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Mục $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Đã hủy tác vụ';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Thất bại ở mục $index';
-  }
-
-  @override
-  String get taskDone => 'Hoàn thành';
-
-  @override
   String get failedToInitialize => 'Khởi tạo thất bại';
 
   @override
@@ -760,9 +744,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aboutDonorsThanks => 'Cảm ơn vì đã giúp tôi tiếp tục phát triển!';
-
-  @override
-  String get aboutNoDonors => 'Chưa có người tài trợ';
 
   @override
   String get aboutDonorsFailed => 'Không thể lấy danh sách người tài trợ';
@@ -3540,4 +3521,49 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Mở khóa điều khiển video';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Đã loại bỏ thẻ không hợp lệ hoặc trùng lặp: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Bản nháp (tối đa $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Bản nháp ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Lưu bản nháp hiện tại';
+
+  @override
+  String get editorDraftsEmpty => 'Chưa có bản nháp đã lưu';
+
+  @override
+  String get feedbackPromptTitle => 'Bạn thích ứng dụng chứ?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Bạn đã dùng $appName một thời gian. Nếu thấy hữu ích, hãy tặng một Star trên GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Bạn luôn có thể gửi phản hồi tại trang \"Giới thiệu\" trong menu bên.';
+
+  @override
+  String get feedbackPromptNever => 'Không hiển thị lại';
+
+  @override
+  String get feedbackPromptReportBug => 'Báo lỗi';
+
+  @override
+  String get feedbackPromptStar => 'Tặng Star trên GitHub';
+
+  @override
+  String get followEditFailed => 'Cập nhật theo dõi thất bại!';
 }

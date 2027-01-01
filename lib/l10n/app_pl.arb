@@ -46,29 +46,6 @@
   "saveFile": "Zapisz plik",
   "filterTooltip": "Filtr",
   "rangeInvalidFormat": "Nieprawidłowy format",
-  "itemProgress": "Element {current}/{total}",
-  "@itemProgress": {
-    "description": "Progress of processing items.",
-    "placeholders": {
-      "current": {
-        "type": "num"
-      },
-      "total": {
-        "type": "num"
-      }
-    }
-  },
-  "taskCancelled": "Zadanie anulowane",
-  "taskFailedAt": "Niepowodzenie przy elemencie {index}",
-  "@taskFailedAt": {
-    "description": "Item processing failure.",
-    "placeholders": {
-      "index": {
-        "type": "num"
-      }
-    }
-  },
-  "taskDone": "Zakończono",
   "failedToInitialize": "Nie udało się zainicjować",
   "navHome": "Strona główna",
   "navHot": "Popularne",
@@ -345,7 +322,6 @@
   "aboutPlaystore": "Playstore",
   "aboutDonors": "Darczyńcy",
   "aboutDonorsThanks": "Dzięki za pomoc w dalszym rozwoju!",
-  "aboutNoDonors": "Brak darczyńców",
   "aboutDonorsFailed": "Nie udało się pobrać listy darczyńców",
   "aboutDonorsNotListed": "Nie na liście? Skontaktuj się z nami!",
   "developerUnlocked": "Jesteś teraz deweloperem!",
@@ -2882,5 +2858,17 @@
   "settingsDisableFullscreenVideoSwipeOn": "Zapobiega przypadkowemu przełączaniu postów",
   "settingsDisableFullscreenVideoSwipeOff": "Przesuń, aby przełączyć posty",
   "videoLockTooltip": "Zablokuj sterowanie wideo",
-  "videoUnlockTooltip": "Odblokuj sterowanie wideo"
+  "videoUnlockTooltip": "Odblokuj sterowanie wideo",
+  "uploadTagsSanitized": "Usunięto nieprawidłowe lub zduplikowane tagi: {tags}",
+  "editorDraftsTooltip": "Szkice (do {max})",
+  "editorDraftsTitle": "Szkice ({count}/{max})",
+  "editorDraftsSaveCurrent": "Zapisz bieżący szkic",
+  "editorDraftsEmpty": "Brak zapisanych szkiców",
+  "feedbackPromptTitle": "Podoba Ci się aplikacja?",
+  "feedbackPromptBody": "Korzystasz z {appName} już od jakiegoś czasu. Jeśli jest pomocna, rozważ dodanie gwiazdki na GitHubie.",
+  "feedbackPromptSettingsHint": "Opinię możesz zawsze wysłać ze strony „O aplikacji” w menu bocznym.",
+  "feedbackPromptNever": "Nie pokazuj ponownie",
+  "feedbackPromptReportBug": "Zgłoś błąd",
+  "feedbackPromptStar": "Gwiazdka na GitHubie",
+  "followEditFailed": "Nie udało się zaktualizować obserwowanych!"
 }

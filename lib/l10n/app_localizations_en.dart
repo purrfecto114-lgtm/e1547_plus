@@ -94,22 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rangeInvalidFormat => 'Invalid format';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Item $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Cancelled task';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Failed at item $index';
-  }
-
-  @override
-  String get taskDone => 'Done';
-
-  @override
   String get failedToInitialize => 'Failed to initialize';
 
   @override
@@ -761,9 +745,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDonorsThanks => 'Thanks for helping me keep up development!';
-
-  @override
-  String get aboutNoDonors => 'No donors yet';
 
   @override
   String get aboutDonorsFailed => 'Failed to fetch donors';
@@ -3541,4 +3522,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Unlock video controls';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Removed invalid or duplicate tags: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Drafts (up to $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Drafts ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Save current';
+
+  @override
+  String get editorDraftsEmpty => 'No saved drafts';
+
+  @override
+  String get feedbackPromptTitle => 'Enjoying the app?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'You have been using $appName for a while. If you find it helpful, consider giving it a Star on GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'You can always send feedback from the About page in the side menu.';
+
+  @override
+  String get feedbackPromptNever => 'Don\'t show again';
+
+  @override
+  String get feedbackPromptReportBug => 'Report bug';
+
+  @override
+  String get feedbackPromptStar => 'Star on GitHub';
+
+  @override
+  String get followEditFailed => 'Failed to update follows';
 }

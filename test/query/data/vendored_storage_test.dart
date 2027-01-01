@@ -1,37 +1,86 @@
-import 'package:drift/native.dart';
-import 'package:e1547/app/app.dart';
+import 'dart:convert';
+
 import 'package:e1547/query/query.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// An in-memory [StorageInterface].
+///
+/// The vendored cache restores from whatever storage its config carries;
+/// a map keeps that path under test without a database behind it. Data
+/// round-trips through json, as it did through the sql storage, so the
+/// deserializers read the maps a real storage hands them.
+class MemoryStorage implements StorageInterface {
+  final Map<String, StoredQuery> entries = {};
+
+  @override
+  Future<StoredQuery?> get(String key) async {
+    final stored = entries[key];
+    return stored?.copyWith(data: jsonDecode(stored.data! as String));
+  }
+
+  @override
+  void put(StoredQuery query) {
+    entries[query.key] = query.copyWith(data: jsonEncode(query.data));
+  }
+
+  @override
+  void delete(String key) {
+    entries.remove(key);
+  }
+
+  @override
+  void deleteAll() {
+    entries.clear();
+  }
+
+  @override
+  void close() {}
+}
+
+/// Reads stored pages of ids back the way the paged queries stored them.
+InfiniteQueryData<List<int>, int> pagedIdsFromJson(dynamic json) =>
+    InfiniteQueryData<List<int>, int>.fromJson(
+      json,
+      pagesConverter: (pages) =>
+          pages.map((page) => (page as List).cast<int>()).toList(),
+      argsConverter: (args) => args.cast<int>(),
+    );
+
+/// Stores every result for a day and reads it back through [fromJson].
+///
+/// A vendored query never fetches, so its data can only come from storage.
+QueryConfig<T> storedConfig<T>({
+  bool vendored = false,
+  Deserializer<T>? fromJson,
+}) => QueryConfig<T>(
+  shouldFetch: QueryBridge.vendorFetch<T>(vendored),
+  storeQuery: true,
+  storageDuration: const Duration(days: 1),
+  storageDeserializer: fromJson,
+);
+
 void main() {
-  late AppDatabase sqlite;
+  late MemoryStorage storage;
   late CachedQuery cache;
 
+  CachedQuery cacheWithStorage() =>
+      CachedQuery.asNewInstance()..config(storage: storage);
+
   setUp(() {
-    sqlite = AppDatabase(NativeDatabase.memory());
-    cache = CachedQuery.asNewInstance()
-      ..config(
-        storage: DriftQueryStorage(
-          repository: QueryStorageRepository(database: sqlite),
-        ),
-      );
+    storage = MemoryStorage();
+    cache = cacheWithStorage();
   });
 
-  tearDown(() async {
-    await cache.dispose();
-    await sqlite.close();
-  });
+  tearDown(() => cache.dispose());
 
-  Query<Map<String, dynamic>> build({required bool vendored, int fetches = 0}) {
+  Query<Map<String, dynamic>> build({required bool vendored}) {
     return Query<Map<String, dynamic>>(
       cache: cache,
       key: const ['ident', 1, 'posts', 5],
       queryFn: () async => {'id': 5, 'source': 'network'},
-      config: QueryConfig(
-        shouldFetch: QueryBridge.vendorFetch<Map<String, dynamic>>(vendored),
-        storeQuery: true,
-        storageDuration: const Duration(days: 1),
-        storageDeserializer: (json) => (json as Map).cast<String, dynamic>(),
+      config: storedConfig<Map<String, dynamic>>(
+        vendored: vendored,
+        fromJson: (json) => (json as Map).cast<String, dynamic>(),
       ),
     );
   }
@@ -40,12 +89,7 @@ void main() {
     await build(vendored: false).fetch();
     await cache.dispose();
 
-    cache = CachedQuery.asNewInstance()
-      ..config(
-        storage: DriftQueryStorage(
-          repository: QueryStorageRepository(database: sqlite),
-        ),
-      );
+    cache = cacheWithStorage();
 
     final restored = build(vendored: false);
     await restored.fetch();
@@ -56,12 +100,7 @@ void main() {
     await build(vendored: false).fetch();
     await cache.dispose();
 
-    cache = CachedQuery.asNewInstance()
-      ..config(
-        storage: DriftQueryStorage(
-          repository: QueryStorageRepository(database: sqlite),
-        ),
-      );
+    cache = cacheWithStorage();
 
     final restored = build(vendored: true);
     await restored.fetch();
@@ -74,11 +113,11 @@ void main() {
 
   test('an infinite query restores its pages from storage', () async {
     QueryBridge<Map<String, dynamic>, int> bridgeFor(CachedQuery cache) =>
-        cache.bridge<Map<String, dynamic>, int>(
-          const ['ident', 1, 'posts'],
-          getId: (item) => item['id'] as int,
-          fromJson: (json) => (json as Map).cast<String, dynamic>(),
-        );
+        cache.bridge<Map<String, dynamic>, int>(const [
+          'ident',
+          1,
+          'posts',
+        ], getId: (item) => item['id'] as int);
 
     InfiniteQuery<List<int>, int> pageFor(
       CachedQuery cache, {
@@ -87,7 +126,9 @@ void main() {
       cache: cache,
       key: const ['ident', 1, 'posts', 'page'],
       getNextArg: (state) => (state?.pages.isEmpty ?? true) ? 1 : null,
-      config: pagedIdConfig(),
+      config: storedConfig<InfiniteQueryData<List<int>, int>>(
+        fromJson: pagedIdsFromJson,
+      ),
       queryFn: (page) async {
         if (offline) throw StateError('network is unavailable');
         return bridgeFor(cache).savePage([
@@ -99,12 +140,7 @@ void main() {
     await pageFor(cache, offline: false).fetch();
     await cache.dispose();
 
-    cache = CachedQuery.asNewInstance()
-      ..config(
-        storage: DriftQueryStorage(
-          repository: QueryStorageRepository(database: sqlite),
-        ),
-      );
+    cache = cacheWithStorage();
 
     final restored = pageFor(cache, offline: true);
     await restored.fetch();
@@ -114,11 +150,11 @@ void main() {
   });
 
   test('savePage persists the items it vendors', () async {
-    final bridge = cache.bridge<Map<String, dynamic>, int>(
-      const ['ident', 1, 'posts'],
-      getId: (item) => item['id'] as int,
-      fromJson: (json) => (json as Map).cast<String, dynamic>(),
-    );
+    final bridge = cache.bridge<Map<String, dynamic>, int>(const [
+      'ident',
+      1,
+      'posts',
+    ], getId: (item) => item['id'] as int);
     bridge.savePage([
       {'id': 5, 'source': 'vendored'},
     ]);
@@ -126,11 +162,13 @@ void main() {
     Query<Map<String, dynamic>>(
       cache: cache,
       key: const ['ident', 1, 'posts', 5],
-      config: bridge.getConfig(vendored: true),
+      config: storedConfig<Map<String, dynamic>>(
+        vendored: true,
+        fromJson: (json) => (json as Map).cast<String, dynamic>(),
+      ),
       queryFn: () async => {'id': 5, 'source': 'network'},
     );
 
-    final storage = cache.storage!;
     final stored = await storage.get('["ident",1,"posts",5]');
     expect(
       stored,

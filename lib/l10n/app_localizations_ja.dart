@@ -93,22 +93,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get rangeInvalidFormat => '形式が無効です';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'アイテム $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'タスクをキャンセルしました';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'アイテム $index で失敗しました';
-  }
-
-  @override
-  String get taskDone => '完了';
-
-  @override
   String get failedToInitialize => '初期化に失敗しました';
 
   @override
@@ -740,9 +724,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutDonorsThanks => '開発を続けられるのは皆さんのおかげです。ありがとうございます！';
-
-  @override
-  String get aboutNoDonors => 'まだ支援者がいません';
 
   @override
   String get aboutDonorsFailed => '支援者の取得に失敗しました';
@@ -3449,4 +3430,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => '動画操作のロックを解除';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return '無効または重複しているタグを削除しました：$tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return '下書き（最大 $max 件）';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return '下書き（$count/$max）';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => '現在の内容を保存';
+
+  @override
+  String get editorDraftsEmpty => '保存された下書きはありません';
+
+  @override
+  String get feedbackPromptTitle => '使い心地はいかがですか？';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return '$appName をしばらくお使いいただきありがとうございます。よろしければ GitHub でスターをお願いします。';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint => 'フィードバックはいつでもサイドメニューの「アプリ情報」から送れます。';
+
+  @override
+  String get feedbackPromptNever => '今後表示しない';
+
+  @override
+  String get feedbackPromptReportBug => '不具合を報告';
+
+  @override
+  String get feedbackPromptStar => 'GitHub でスターを付ける';
+
+  @override
+  String get followEditFailed => 'フォローの更新に失敗しました';
 }

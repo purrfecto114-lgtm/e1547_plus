@@ -46,29 +46,6 @@
   "saveFile": "Salva file",
   "filterTooltip": "Filtra",
   "rangeInvalidFormat": "Formato non valido",
-  "itemProgress": "Elemento {current}/{total}",
-  "@itemProgress": {
-    "description": "Progress of processing items.",
-    "placeholders": {
-      "current": {
-        "type": "num"
-      },
-      "total": {
-        "type": "num"
-      }
-    }
-  },
-  "taskCancelled": "Task annullato",
-  "taskFailedAt": "Fallito all'elemento {index}",
-  "@taskFailedAt": {
-    "description": "Item processing failure.",
-    "placeholders": {
-      "index": {
-        "type": "num"
-      }
-    }
-  },
-  "taskDone": "Completato",
   "failedToInitialize": "Inizializzazione fallita",
   "navHome": "Home",
   "navHot": "Popolari",
@@ -345,7 +322,6 @@
   "aboutPlaystore": "Playstore",
   "aboutDonors": "Donatori",
   "aboutDonorsThanks": "Grazie per aiutarmi a continuare lo sviluppo!",
-  "aboutNoDonors": "Ancora nessun donatore",
   "aboutDonorsFailed": "Impossibile recuperare i donatori",
   "aboutDonorsNotListed": "Non sei nella lista? Contattaci!",
   "developerUnlocked": "Ora sei uno sviluppatore!",
@@ -2882,5 +2858,17 @@
   "settingsDisableFullscreenVideoSwipeOn": "Impedisce di passare accidentalmente ad altri post",
   "settingsDisableFullscreenVideoSwipeOff": "Scorri per cambiare post",
   "videoLockTooltip": "Blocca controlli video",
-  "videoUnlockTooltip": "Sblocca controlli video"
+  "videoUnlockTooltip": "Sblocca controlli video",
+  "uploadTagsSanitized": "Tag non validi o duplicati rimossi: {tags}",
+  "editorDraftsTooltip": "Bozze (fino a {max})",
+  "editorDraftsTitle": "Bozze ({count}/{max})",
+  "editorDraftsSaveCurrent": "Salva bozza corrente",
+  "editorDraftsEmpty": "Nessuna bozza salvata",
+  "feedbackPromptTitle": "Ti piace l'app?",
+  "feedbackPromptBody": "Usi {appName} da un po'. Se ti è utile, considera di lasciare una stella su GitHub.",
+  "feedbackPromptSettingsHint": "Puoi sempre inviare feedback dalla pagina \"Informazioni\" nel menu laterale.",
+  "feedbackPromptNever": "Non mostrare più",
+  "feedbackPromptReportBug": "Segnala bug",
+  "feedbackPromptStar": "Stella su GitHub",
+  "followEditFailed": "Aggiornamento dei seguiti non riuscito!"
 }

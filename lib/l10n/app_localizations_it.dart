@@ -96,22 +96,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rangeInvalidFormat => 'Formato non valido';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Elemento $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Task annullato';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Fallito all\'elemento $index';
-  }
-
-  @override
-  String get taskDone => 'Completato';
-
-  @override
   String get failedToInitialize => 'Inizializzazione fallita';
 
   @override
@@ -767,9 +751,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aboutDonorsThanks =>
       'Grazie per aiutarmi a continuare lo sviluppo!';
-
-  @override
-  String get aboutNoDonors => 'Ancora nessun donatore';
 
   @override
   String get aboutDonorsFailed => 'Impossibile recuperare i donatori';
@@ -3564,4 +3545,49 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Sblocca controlli video';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Tag non validi o duplicati rimossi: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Bozze (fino a $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Bozze ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Salva bozza corrente';
+
+  @override
+  String get editorDraftsEmpty => 'Nessuna bozza salvata';
+
+  @override
+  String get feedbackPromptTitle => 'Ti piace l\'app?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Usi $appName da un po\'. Se ti è utile, considera di lasciare una stella su GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Puoi sempre inviare feedback dalla pagina \"Informazioni\" nel menu laterale.';
+
+  @override
+  String get feedbackPromptNever => 'Non mostrare più';
+
+  @override
+  String get feedbackPromptReportBug => 'Segnala bug';
+
+  @override
+  String get feedbackPromptStar => 'Stella su GitHub';
+
+  @override
+  String get followEditFailed => 'Aggiornamento dei seguiti non riuscito!';
 }

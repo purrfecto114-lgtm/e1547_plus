@@ -38,7 +38,6 @@ export 'scroll.dart';
 export 'scroll_settle_gate.dart';
 export 'selection.dart';
 export 'skeletons.dart';
-export 'snackbar.dart';
 export 'style.dart';
 export 'system_gesture_scroll.dart';
 export 'text_editor.dart';

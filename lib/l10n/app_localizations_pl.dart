@@ -98,22 +98,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rangeInvalidFormat => 'Nieprawidłowy format';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Element $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Zadanie anulowane';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Niepowodzenie przy elemencie $index';
-  }
-
-  @override
-  String get taskDone => 'Zakończono';
-
-  @override
   String get failedToInitialize => 'Nie udało się zainicjować';
 
   @override
@@ -773,9 +757,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aboutDonorsThanks => 'Dzięki za pomoc w dalszym rozwoju!';
-
-  @override
-  String get aboutNoDonors => 'Brak darczyńców';
 
   @override
   String get aboutDonorsFailed => 'Nie udało się pobrać listy darczyńców';
@@ -3602,4 +3583,49 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Odblokuj sterowanie wideo';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Usunięto nieprawidłowe lub zduplikowane tagi: $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Szkice (do $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Szkice ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Zapisz bieżący szkic';
+
+  @override
+  String get editorDraftsEmpty => 'Brak zapisanych szkiców';
+
+  @override
+  String get feedbackPromptTitle => 'Podoba Ci się aplikacja?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Korzystasz z $appName już od jakiegoś czasu. Jeśli jest pomocna, rozważ dodanie gwiazdki na GitHubie.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Opinię możesz zawsze wysłać ze strony „O aplikacji” w menu bocznym.';
+
+  @override
+  String get feedbackPromptNever => 'Nie pokazuj ponownie';
+
+  @override
+  String get feedbackPromptReportBug => 'Zgłoś błąd';
+
+  @override
+  String get feedbackPromptStar => 'Gwiazdka na GitHubie';
+
+  @override
+  String get followEditFailed => 'Nie udało się zaktualizować obserwowanych!';
 }

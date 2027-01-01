@@ -269,30 +269,6 @@ abstract class AppLocalizations {
   /// **'Invalid format'**
   String get rangeInvalidFormat;
 
-  /// Progress of processing items.
-  ///
-  /// In en, this message translates to:
-  /// **'Item {current}/{total}'**
-  String itemProgress(num current, num total);
-
-  /// No description provided for @taskCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled task'**
-  String get taskCancelled;
-
-  /// Item processing failure.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed at item {index}'**
-  String taskFailedAt(num index);
-
-  /// No description provided for @taskDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get taskDone;
-
   /// No description provided for @failedToInitialize.
   ///
   /// In en, this message translates to:
@@ -1456,12 +1432,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Thanks for helping me keep up development!'**
   String get aboutDonorsThanks;
-
-  /// No description provided for @aboutNoDonors.
-  ///
-  /// In en, this message translates to:
-  /// **'No donors yet'**
-  String get aboutNoDonors;
 
   /// No description provided for @aboutDonorsFailed.
   ///
@@ -6220,6 +6190,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock video controls'**
   String get videoUnlockTooltip;
+
+  /// Snackbar text shown after upload tags were sanitized. {tags} is the comma-separated list of removed tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed invalid or duplicate tags: {tags}'**
+  String uploadTagsSanitized(String tags);
+
+  /// {max} is the maximum number of drafts that are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts (up to {max})'**
+  String editorDraftsTooltip(int max);
+
+  /// {count} is the number of saved drafts, {max} is the maximum number of drafts that are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts ({count}/{max})'**
+  String editorDraftsTitle(int count, int max);
+
+  /// No description provided for @editorDraftsSaveCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current'**
+  String get editorDraftsSaveCurrent;
+
+  /// No description provided for @editorDraftsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved drafts'**
+  String get editorDraftsEmpty;
+
+  /// No description provided for @feedbackPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying the app?'**
+  String get feedbackPromptTitle;
+
+  /// {appName} is the localized app name.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been using {appName} for a while. If you find it helpful, consider giving it a Star on GitHub.'**
+  String feedbackPromptBody(String appName);
+
+  /// No description provided for @feedbackPromptSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can always send feedback from the About page in the side menu.'**
+  String get feedbackPromptSettingsHint;
+
+  /// No description provided for @feedbackPromptNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get feedbackPromptNever;
+
+  /// No description provided for @feedbackPromptReportBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Report bug'**
+  String get feedbackPromptReportBug;
+
+  /// No description provided for @feedbackPromptStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star on GitHub'**
+  String get feedbackPromptStar;
+
+  /// Shown when editing a follow fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update follows'**
+  String get followEditFailed;
 }
 
 class _AppLocalizationsDelegate

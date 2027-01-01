@@ -10,57 +10,17 @@ bool _liveFetch(Object key, Object? data, DateTime createdAt) => true;
 
 bool _vendoredFetch(Object key, Object? data, DateTime createdAt) => false;
 
-const Duration queryStorageDuration = Duration(days: 1);
-
-InfiniteQueryData<List<int>, int> pagedIdsFromJson(dynamic json) =>
-    InfiniteQueryData<List<int>, int>.fromJson(
-      json,
-      pagesConverter: (pages) =>
-          pages.map((page) => (page as List).cast<int>()).toList(),
-      argsConverter: (args) => args.cast<int>(),
-    );
-
-QueryConfig<InfiniteQueryData<List<int>, int>> pagedIdConfig() =>
-    const QueryConfig(
-      storeQuery: true,
-      storageDuration: queryStorageDuration,
-      storageDeserializer: pagedIdsFromJson,
-    );
-
-/// Like [pagedIdsFromJson], but for queries whose page arguments may be either
-/// a page number or a server cursor.
-///
-/// Args stored as ints by older versions deserialize unchanged, since casting
-/// to [Object] keeps them as they are.
-InfiniteQueryData<List<int>, Object> pagedObjectIdsFromJson(dynamic json) =>
-    InfiniteQueryData<List<int>, Object>.fromJson(
-      json,
-      pagesConverter: (pages) =>
-          pages.map((page) => (page as List).cast<int>()).toList(),
-      argsConverter: (args) => args.cast<Object>(),
-    );
-
-QueryConfig<InfiniteQueryData<List<int>, Object>> pagedObjectIdConfig() =>
-    const QueryConfig(
-      storeQuery: true,
-      storageDuration: queryStorageDuration,
-      storageDeserializer: pagedObjectIdsFromJson,
-    );
-
 /// Cache normalisation intermediary
 class QueryBridge<T, K> {
   QueryBridge({
     required this.cache,
     required this.baseKey,
     required this.getId,
-    this.fromJson,
   });
 
   final CachedQuery cache;
   final List<Object> baseKey;
   final K Function(T) getId;
-
-  final Deserializer<T>? fromJson;
 
   Query<T>? _getQuery(K id) => cache.getQuery<Query<T>>([...baseKey, id]);
 
@@ -69,12 +29,8 @@ class QueryBridge<T, K> {
   static ShouldFetch<T> vendorFetch<T>(bool? vendored) =>
       (vendored ?? false) ? _vendoredFetch : _liveFetch;
 
-  QueryConfig<T> getConfig({bool? vendored}) => QueryConfig(
-    shouldFetch: vendorFetch<T>(vendored),
-    storeQuery: fromJson != null,
-    storageDuration: fromJson != null ? queryStorageDuration : null,
-    storageDeserializer: fromJson,
-  );
+  QueryConfig<T> getConfig({bool? vendored}) =>
+      QueryConfig(shouldFetch: vendorFetch<T>(vendored));
 
   T? get(K id) {
     final itemQuery = _getQuery(id);
@@ -170,6 +126,43 @@ class QueryBridge<T, K> {
   }
 }
 
+/// Whether a cached entry is one of [identity]'s queries.
+///
+/// Identity-scoped keys start with the identity tag and id (see
+/// `identityQueryKey`), so the first two key elements name the owner.
+bool _isIdentityQuery(Object unencoded, int identity) =>
+    unencoded is List &&
+    unencoded.length >= 2 &&
+    unencoded[0] == identityKeyTag &&
+    unencoded[1] == identity;
+
+/// Deletes every cached query of [identity] from [cache].
+Future<void> removeIdentityQueries({
+  required CachedQuery cache,
+  required int identity,
+}) async {
+  cache.deleteCache(
+    filterFn: (unencoded, _) => _isIdentityQuery(unencoded, identity),
+  );
+}
+
+/// Marks every cached query of [identity] stale instead of deleting it.
+///
+/// An account switch cancels the switched-away identity's in-flight
+/// requests, and a cancellation that unwinds as an error latches onto
+/// the query's state; the reader switching back sees the failure
+/// instead of the data. Invalidating keeps the stored pages — an
+/// offline reader still gets them — while the error clears and the
+/// next mount refetches.
+Future<void> invalidateIdentityQueries({
+  required CachedQuery cache,
+  required int identity,
+}) {
+  return cache.invalidateCache(
+    filterFn: (unencoded, _) => _isIdentityQuery(unencoded, identity),
+  );
+}
+
 extension QueryCacheBridging on CachedQuery {
   static K _dynamicGetId<T, K>(T item) {
     try {
@@ -183,16 +176,8 @@ extension QueryCacheBridging on CachedQuery {
     }
   }
 
-  QueryBridge<T, K> bridge<T, K>(
-    List<Object> key, {
-    K Function(T)? getId,
-    Deserializer<T>? fromJson,
-  }) => QueryBridge(
-    cache: this,
-    baseKey: key,
-    getId: getId ?? _dynamicGetId,
-    fromJson: fromJson,
-  );
+  QueryBridge<T, K> bridge<T, K>(List<Object> key, {K Function(T)? getId}) =>
+      QueryBridge(cache: this, baseKey: key, getId: getId ?? _dynamicGetId);
 
   Future<void> invalidateKey(
     List<Object> key, {

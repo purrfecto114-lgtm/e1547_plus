@@ -6,9 +6,8 @@ import 'package:e1547/traits/data/database.drift.dart' as i2;
 import 'package:e1547/history/data/database.drift.dart' as i3;
 import 'package:e1547/follow/data/database.drift.dart' as i4;
 import 'package:e1547/task/data/database.drift.dart' as i5;
-import 'package:e1547/query/data/storage.drift.dart' as i6;
-import 'package:e1547/files/data/storage.drift.dart' as i7;
-import 'package:e1547/query/data/translation_storage.drift.dart' as i8;
+import 'package:e1547/files/data/storage.drift.dart' as i6;
+import 'package:e1547/query/data/translation_storage.drift.dart' as i7;
 
 abstract class $AppDatabase extends i0.GeneratedDatabase {
   $AppDatabase(i0.QueryExecutor e) : super(e);
@@ -27,14 +26,12 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
   late final i5.$TasksTableTable tasksTable = i5.$TasksTableTable(this);
   late final i5.$TasksIdentitiesTableTable tasksIdentitiesTable = i5
       .$TasksIdentitiesTableTable(this);
-  late final i6.$QueryStorageTableTable queryStorageTable = i6
-      .$QueryStorageTableTable(this);
-  late final i7.$FileCacheTableTable fileCacheTable = i7.$FileCacheTableTable(
+  late final i6.$FileCacheTableTable fileCacheTable = i6.$FileCacheTableTable(
     this,
   );
-  late final i8.$TranslationsTableTable translationsTable = i8
+  late final i7.$TranslationsTableTable translationsTable = i7
       .$TranslationsTableTable(this);
-  late final i8.$TagDictionaryTableTable tagDictionaryTable = i8
+  late final i7.$TagDictionaryTableTable tagDictionaryTable = i7
       .$TagDictionaryTableTable(this);
   @override
   Iterable<i0.TableInfo<i0.Table, Object?>> get allTables =>
@@ -49,7 +46,6 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
     followsIdentitiesTable,
     tasksTable,
     tasksIdentitiesTable,
-    queryStorageTable,
     fileCacheTable,
     translationsTable,
     tagDictionaryTable,
@@ -57,12 +53,10 @@ abstract class $AppDatabase extends i0.GeneratedDatabase {
     i4.followsTags,
     i5.tasksPostActionStatus,
     i5.tasksStatusCreatedAt,
-    i6.queryStorageCreatedAt,
-    i6.queryStorageExpiresAt,
-    i7.fileCacheLookup,
-    i7.fileCacheTouched,
-    i8.translationLookup,
-    i8.tagDictionaryLookup,
+    i6.fileCacheLookup,
+    i6.fileCacheTouched,
+    i7.translationLookup,
+    i7.tagDictionaryLookup,
   ];
   @override
   i0.StreamQueryUpdateRules
@@ -169,12 +163,10 @@ class $AppDatabaseManager {
       i5.$$TasksTableTableTableManager(_db, _db.tasksTable);
   i5.$$TasksIdentitiesTableTableTableManager get tasksIdentitiesTable =>
       i5.$$TasksIdentitiesTableTableTableManager(_db, _db.tasksIdentitiesTable);
-  i6.$$QueryStorageTableTableTableManager get queryStorageTable =>
-      i6.$$QueryStorageTableTableTableManager(_db, _db.queryStorageTable);
-  i7.$$FileCacheTableTableTableManager get fileCacheTable =>
-      i7.$$FileCacheTableTableTableManager(_db, _db.fileCacheTable);
-  i8.$$TranslationsTableTableTableManager get translationsTable =>
-      i8.$$TranslationsTableTableTableManager(_db, _db.translationsTable);
-  i8.$$TagDictionaryTableTableTableManager get tagDictionaryTable =>
-      i8.$$TagDictionaryTableTableTableManager(_db, _db.tagDictionaryTable);
+  i6.$$FileCacheTableTableTableManager get fileCacheTable =>
+      i6.$$FileCacheTableTableTableManager(_db, _db.fileCacheTable);
+  i7.$$TranslationsTableTableTableManager get translationsTable =>
+      i7.$$TranslationsTableTableTableManager(_db, _db.translationsTable);
+  i7.$$TagDictionaryTableTableTableManager get tagDictionaryTable =>
+      i7.$$TagDictionaryTableTableTableManager(_db, _db.tagDictionaryTable);
 }

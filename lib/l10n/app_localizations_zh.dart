@@ -93,22 +93,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rangeInvalidFormat => '格式无效';
 
   @override
-  String itemProgress(num current, num total) {
-    return '第 $current/$total 项';
-  }
-
-  @override
-  String get taskCancelled => '已取消下载任务';
-
-  @override
-  String taskFailedAt(num index) {
-    return '第 $index 项失败';
-  }
-
-  @override
-  String get taskDone => '完成';
-
-  @override
   String get failedToInitialize => '初始化失败';
 
   @override
@@ -735,9 +719,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutDonorsThanks => '感谢你们支持本项目的开发！';
-
-  @override
-  String get aboutNoDonors => '暂无捐赠者';
 
   @override
   String get aboutDonorsFailed => '获取捐赠者失败';
@@ -3424,6 +3405,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => '解锁视频控制';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return '已移除无效或重复的标签：$tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return '草稿箱（最多 $max 条）';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return '草稿箱（$count/$max）';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => '保存当前草稿';
+
+  @override
+  String get editorDraftsEmpty => '暂无本地草稿';
+
+  @override
+  String get feedbackPromptTitle => '用得还顺手吗？';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return '你已使用 $appName 一段时间，如果觉得好用，欢迎去 GitHub 点个 Star。';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint => '你也可以随时在侧边菜单的「关于」页面发送反馈。';
+
+  @override
+  String get feedbackPromptNever => '不再提示';
+
+  @override
+  String get feedbackPromptReportBug => 'Bug 反馈';
+
+  @override
+  String get feedbackPromptStar => '去点 Star';
+
+  @override
+  String get followEditFailed => '更新关注失败';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3513,22 +3538,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get rangeInvalidFormat => '格式無效';
-
-  @override
-  String itemProgress(num current, num total) {
-    return '第 $current/$total 項';
-  }
-
-  @override
-  String get taskCancelled => '已取消下載任務';
-
-  @override
-  String taskFailedAt(num index) {
-    return '第 $index 項失敗';
-  }
-
-  @override
-  String get taskDone => '完成';
 
   @override
   String get failedToInitialize => '初始化失敗';
@@ -4156,9 +4165,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutDonorsThanks => '感謝你們支持本專案的開發！';
-
-  @override
-  String get aboutNoDonors => '目前沒有捐贈者';
 
   @override
   String get aboutDonorsFailed => '取得捐贈者失敗';
@@ -6845,4 +6851,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoUnlockTooltip => '解鎖影片控制';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return '已移除無效或重複的標籤：$tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return '草稿箱（最多 $max 則）';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return '草稿箱（$count/$max）';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => '儲存目前草稿';
+
+  @override
+  String get editorDraftsEmpty => '尚無本機草稿';
+
+  @override
+  String get feedbackPromptTitle => '用得還順手嗎？';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return '你已使用 $appName 一段時間，如果覺得好用，歡迎到 GitHub 點個 Star。';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint => '你也可以隨時在側邊選單的「關於」頁面傳送意見回饋。';
+
+  @override
+  String get feedbackPromptNever => '不再提示';
+
+  @override
+  String get feedbackPromptReportBug => '回報錯誤';
+
+  @override
+  String get feedbackPromptStar => '前往點 Star';
+
+  @override
+  String get followEditFailed => '更新追蹤失敗';
 }

@@ -96,22 +96,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rangeInvalidFormat => 'Format invalide';
 
   @override
-  String itemProgress(num current, num total) {
-    return 'Élément $current/$total';
-  }
-
-  @override
-  String get taskCancelled => 'Tâche annulée';
-
-  @override
-  String taskFailedAt(num index) {
-    return 'Échec à l\'élément $index';
-  }
-
-  @override
-  String get taskDone => 'Terminé';
-
-  @override
   String get failedToInitialize => 'Échec de l\'initialisation';
 
   @override
@@ -770,9 +754,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aboutDonorsThanks =>
       'Merci de m\'aider à maintenir le développement !';
-
-  @override
-  String get aboutNoDonors => 'Pas encore de donateurs';
 
   @override
   String get aboutDonorsFailed => 'Échec de la récupération des donateurs';
@@ -3586,4 +3567,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get videoUnlockTooltip => 'Déverrouiller les contrôles vidéo';
+
+  @override
+  String uploadTagsSanitized(String tags) {
+    return 'Balises invalides ou en double supprimées : $tags';
+  }
+
+  @override
+  String editorDraftsTooltip(int max) {
+    return 'Brouillons (jusqu\'à $max)';
+  }
+
+  @override
+  String editorDraftsTitle(int count, int max) {
+    return 'Brouillons ($count/$max)';
+  }
+
+  @override
+  String get editorDraftsSaveCurrent => 'Enregistrer le brouillon actuel';
+
+  @override
+  String get editorDraftsEmpty => 'Aucun brouillon enregistré';
+
+  @override
+  String get feedbackPromptTitle => 'L\'application vous plaît ?';
+
+  @override
+  String feedbackPromptBody(String appName) {
+    return 'Vous utilisez $appName depuis un moment. Si elle vous est utile, pensez à lui mettre une étoile sur GitHub.';
+  }
+
+  @override
+  String get feedbackPromptSettingsHint =>
+      'Vous pouvez toujours envoyer un retour depuis la page « À propos » dans le menu latéral.';
+
+  @override
+  String get feedbackPromptNever => 'Ne plus afficher';
+
+  @override
+  String get feedbackPromptReportBug => 'Signaler un bug';
+
+  @override
+  String get feedbackPromptStar => 'Mettre une étoile';
+
+  @override
+  String get followEditFailed => 'Échec de la mise à jour des abonnements';
 }

@@ -46,29 +46,6 @@
   "saveFile": "파일 저장",
   "filterTooltip": "필터",
   "rangeInvalidFormat": "잘못된 형식",
-  "itemProgress": "항목 {current}/{total}",
-  "@itemProgress": {
-    "description": "Progress of processing items.",
-    "placeholders": {
-      "current": {
-        "type": "num"
-      },
-      "total": {
-        "type": "num"
-      }
-    }
-  },
-  "taskCancelled": "작업이 취소됨",
-  "taskFailedAt": "항목 {index}에서 실패",
-  "@taskFailedAt": {
-    "description": "Item processing failure.",
-    "placeholders": {
-      "index": {
-        "type": "num"
-      }
-    }
-  },
-  "taskDone": "완료",
   "failedToInitialize": "초기화 실패",
   "navHome": "홈",
   "navHot": "인기",
@@ -345,7 +322,6 @@
   "aboutPlaystore": "Play Store",
   "aboutDonors": "후원자",
   "aboutDonorsThanks": "개발을 계속하는 데 도와주셔서 감사합니다!",
-  "aboutNoDonors": "후원자가 아직 없습니다",
   "aboutDonorsFailed": "후원자 정보를 가져오지 못했습니다",
   "aboutDonorsNotListed": "목록에 없으신가요? 연락주세요!",
   "developerUnlocked": "이제 개발자입니다!",
@@ -2882,5 +2858,17 @@
   "settingsDisableFullscreenVideoSwipeOn": "다른 게시물로 실수로 넘어가는 것을 방지합니다",
   "settingsDisableFullscreenVideoSwipeOff": "좌우로 스와이프하여 게시물을 전환합니다",
   "videoLockTooltip": "동영상 제어 잠금",
-  "videoUnlockTooltip": "동영상 제어 잠금 해제"
+  "videoUnlockTooltip": "동영상 제어 잠금 해제",
+  "uploadTagsSanitized": "유효하지 않거나 중복된 태그를 제거했습니다: {tags}",
+  "editorDraftsTooltip": "임시저장 (최대 {max}개)",
+  "editorDraftsTitle": "임시저장 ({count}/{max})",
+  "editorDraftsSaveCurrent": "현재 초안 저장",
+  "editorDraftsEmpty": "저장된 임시저장 글이 없습니다",
+  "feedbackPromptTitle": "앱이 마음에 드시나요?",
+  "feedbackPromptBody": "그동안 {appName} 사용해 주셔서 감사합니다. 도움이 되었다면 GitHub에서 Star를 눌러 주세요.",
+  "feedbackPromptSettingsHint": "피드백은 언제든지 사이드 메뉴의 앱 정보에서 보낼 수 있습니다.",
+  "feedbackPromptNever": "다시 표시 안 함",
+  "feedbackPromptReportBug": "버그 신고",
+  "feedbackPromptStar": "GitHub에서 Star하기",
+  "followEditFailed": "팔로우 업데이트 실패!"
 }

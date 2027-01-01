@@ -575,12 +575,6 @@ class AboutDonations extends StatelessWidget {
                 child: HexagonalLoadingIndicator(),
               ),
             )
-          else if (donors.isEmpty)
-            // I dont like whining about no donors
-            ListTile(
-              title: Text(AppLocalizations.of(context).aboutNoDonors),
-              leading: aboutIcon(FontAwesomeIcons.heartCrack),
-            )
           else
             Donors(donors: donors),
         ],
