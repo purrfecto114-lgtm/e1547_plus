@@ -141,18 +141,17 @@ class MainActivity : FlutterFragmentActivity() {
                             } catch (e: Exception) {
                                 null
                             }
-                        val host: String? = probe {
+                        // Settings records the proxy as "host:port"; an ipv6
+                        // host arrives bracketed ("[::1]:8080"), which a
+                        // split on ":" would shred into an empty host.
+                        val proxy: String? = probe {
                             android.provider.Settings.Global.getString(
                                 contentResolver,
                                 android.provider.Settings.Global.HTTP_PROXY,
-                            )?.split(":")?.firstOrNull()?.takeIf { it.isNotEmpty() }
+                            )
                         } as String?
-                        val port: Int? = probe {
-                            android.provider.Settings.Global.getString(
-                                contentResolver,
-                                android.provider.Settings.Global.HTTP_PROXY,
-                            )?.split(":")?.getOrNull(1)?.toIntOrNull()
-                        } as Int?
+                        val host: String? = proxy?.let { proxyHost(it) }
+                        val port: Int? = proxy?.let { proxyPort(it) }
                         result.success(
                             mapOf(
                                 "host" to host,
@@ -232,6 +231,12 @@ class MainActivity : FlutterFragmentActivity() {
                         ) {
                             result.success(true)
                         } else {
+                            // A second request while one is pending answers
+                            // the first one as refused instead of leaving
+                            // its caller waiting on a reply that never comes.
+                            localNetworkResult?.let { stale ->
+                                runCatching { stale.success(false) }
+                            }
                             localNetworkResult = result
                             requestPermissions(arrayOf(permission), LOCAL_NETWORK_REQUEST)
                         }
@@ -403,6 +408,38 @@ class MainActivity : FlutterFragmentActivity() {
             localNetworkResult = null
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onDestroy() {
+        // A permission dialog still open when the activity goes away would
+        // otherwise leave the dart side waiting on an answer forever.
+        localNetworkResult?.let { pending ->
+            runCatching { pending.success(false) }
+        }
+        localNetworkResult = null
+        super.onDestroy()
+    }
+
+    // The proxy setting's host part: a bracketed ipv6 literal loses its
+    // brackets, a plain "host:port" keeps everything before the last colon.
+    private fun proxyHost(value: String): String? {
+        val text = value.trim().substringAfter("://")
+        if (text.startsWith("[")) {
+            return Regex("^\\[([^]]+)]").find(text)?.groupValues?.get(1)
+        }
+        return text.substringBeforeLast(':').takeIf { it.isNotEmpty() }
+    }
+
+    // The proxy setting's port part, or null when it names none (a bare
+    // host, or a pac url the setting does not carry as host:port at all).
+    private fun proxyPort(value: String): Int? {
+        val text = value.trim().substringAfter("://")
+        val port = if (text.startsWith("[")) {
+            text.substringAfter("]:", "")
+        } else {
+            text.substringAfterLast(':', "")
+        }
+        return port.toIntOrNull()
     }
 
     private companion object {
