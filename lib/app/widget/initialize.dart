@@ -25,8 +25,31 @@ class AppInit extends StatefulWidget {
   State<AppInit> createState() => AppInitState();
 }
 
-class AppInitState extends State<AppInit> {
+class AppInitState extends State<AppInit> with WidgetsBindingObserver {
   Key _key = UniqueKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // ios only applies the backup exclusion to files that exist when the
+    // flag is set, so a database sidecar written or an import swapped in
+    // since the last sweep is covered the next time the app comes back.
+    if (state == AppLifecycleState.resumed) {
+      unawaited(excludeDatabaseFromBackup());
+      unawaited(excludePreferencesFromBackup());
+    }
+  }
 
   void reinitialize() => setState(() => _key = UniqueKey());
 
@@ -40,9 +63,10 @@ class AppInitState extends State<AppInit> {
     await resolveSystemProxy();
     final storage = await initializeAppStorage();
     await backfillOnboardingSeen(storage);
-    // Re-applied on every launch, so a database imported or renamed
-    // after the last check is covered too; the preferences plist (the
-    // pin hash) joins it for the same reason.
+    // Re-applied on every launch and on every return to the foreground,
+    // so a database imported, renamed, or given a new sidecar after the
+    // last check is covered too; the preferences plist (the pin hash)
+    // joins it for the same reason.
     await excludeDatabaseFromBackup();
     await excludePreferencesFromBackup();
     unawaited(initializeBackgroundTasks());

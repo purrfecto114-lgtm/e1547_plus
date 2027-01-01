@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -73,6 +74,14 @@ bool isLocalNetworkHost(String host) {
   return address.rawAddress[0] & 0xfe == 0xfc;
 }
 
+/// Whether the local network permission was refused during this session.
+///
+/// Android answers every request with the dialog again after a refusal,
+/// so the connection probe's slow cadence would put the dialog back up
+/// on every cycle. A refusal is remembered until the next launch; a user
+/// who changes the answer in the system settings gets the proxy then.
+bool _localNetworkRefused = false;
+
 /// Asks android for the local network permission when [host] needs it.
 ///
 /// Returns whether the permission is granted, or null when the platform
@@ -85,10 +94,20 @@ Future<bool?> requestLocalNetworkPermission(String host) async {
   if (!Platform.isAndroid || !isLocalNetworkHost(host)) {
     return null;
   }
+  if (_localNetworkRefused) return false;
   try {
-    return await const MethodChannel(
-      'e1547/biometrics',
-    ).invokeMethod<bool>('requestLocalNetworkPermission', host);
+    final bool? granted =
+        await const MethodChannel(
+              'e1547/biometrics',
+              // The activity answers once the dialog closes. A reply that never
+              // comes must not hold the startup or the probe cycle forever.
+            )
+            .invokeMethod<bool>('requestLocalNetworkPermission', host)
+            .timeout(const Duration(minutes: 2));
+    if (granted == false) _localNetworkRefused = true;
+    return granted;
+  } on TimeoutException {
+    return false;
   } on PlatformException {
     return null;
   } on MissingPluginException {
