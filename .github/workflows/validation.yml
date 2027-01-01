@@ -2,7 +2,7 @@ name: Application Validation
 
 on:
   push:
-    branches: [master]
+    branches: [master, ios14-support]
   pull_request:
   workflow_call:
 
