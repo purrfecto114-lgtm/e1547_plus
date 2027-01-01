@@ -1,5 +1,74 @@
 # Changelog
 
+## [22.15.0-rc.1] - 2027-01-02
+
+### Added
+- engaged readers get one small dialog asking for a GitHub star or a bug
+  report — after a week and five launches, at most once every ninety days,
+  never over an open page, and "Don't show again" is permanent (#70)
+- comments, replies and forum posts keep drafts: a submit that fails saves
+  the text, a history button in the editor lists the saved drafts with
+  their time and restores them, and a submit that succeeds retires its
+  draft again (#74, #76)
+- a pool can be followed from its app bar: a tap subscribes (an inactive
+  pool is kept as a bookmark), a long press switches notifications on or
+  off, and following a pool lifts it from the denylist
+- the subscriptions page has a mark-read button in its app bar that shows
+  the unseen count and clears exactly the follows it counted
+- the upload form takes tags through the tag input with suggestions, and
+  strips negations, search metatags and duplicates before sending, naming
+  what it dropped (#68)
+- an export unlocked with its password can bring its saved logins back:
+  the import asks whether to restore them (the answer is no unless you
+  say otherwise), and a plain export never carries them
+
+### Fixed
+- downloads prove every resumed byte comes from the same file: a transfer
+  that changes underneath is discarded and fetched again, a segmented
+  transfer that answers an error falls back to the single stream, and a
+  finished file is checked against its full length
+- the api client spaces its request starts and backs off when the server
+  asks for a pause, so tag lookups no longer arrive three at a time; a
+  shared cancel token is counted per request, so one finished request no
+  longer cancels its siblings
+- the log file survives a failed write, no longer merges different errors
+  into one line, records the failures of every page-backed list, keeps
+  the stack trace of every warning, and redacts authorization headers,
+  bearer tokens, api keys and passwords; the failures features used to
+  swallow are written to the log
+- on Android the local network permission is answered on every exit of its
+  dialog and is not asked again within a session once refused; a proxy
+  host in IPv6 form is understood; on iOS the backup exclusion covers the
+  database's journal and staged import files and is reapplied when the
+  app returns to the foreground
+- DeepL translates to Traditional Chinese under the right code, translation
+  keys are trimmed once for every engine, and an empty key no longer sends
+  an authorization header
+- a refused denylist sync no longer turns into an endless series of
+  retries, and a queued account push keeps the fields a pull wrote while
+  it waited
+- the follow sync no longer overwrites a tally cleared or a title edited
+  while it was running; an interactive favorite refreshes the favorites
+  lists; history groups visits by the local day; a long translation
+  splits without recomputing the whole text for every segment
+- the follow editor names a failed update in the reader's language, a
+  denylist edit that fails unexpectedly no longer reads as saved, and the
+  follow background task is registered again after a failed attempt
+- a cleared secure setting is not revived from disk by the next start; a
+  misaligned resume in the installer restarts from the right offset; the
+  task engine's api lane no longer stalls after an error; dates and
+  registration times are shown in the local timezone; a reused video
+  player gets the first-frame fallback and a failed open shows a failure
+  card instead of an endless loader; the markup editor no longer crashes
+  on a bold or quote tap without a selection; the login dialog can no
+  longer lock its form forever; the report page no longer updates after
+  it closed; the action sheet's old error timer no longer closes a retry
+
+### Removed
+- internals nothing ran: a query storage that was never wired in (the
+  database schema drops its empty table), a legacy tag suggestion engine,
+  a notification type never shown, and two dependencies no file imported
+
 ## [22.14.5] - 2026-12-31
 
 ### Fixed
@@ -3933,3 +4002,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.3]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.2+297...22.14.3+298
 [22.14.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.3+298...22.14.4+299
 [22.14.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.4+299...22.14.5+300
+[22.15.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.5+300...22.15.0-rc.1+301
