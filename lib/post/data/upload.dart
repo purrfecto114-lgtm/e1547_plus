@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:path/path.dart' as p;
+
+final Logger _logger = Logger('PostUpload');
 
 /// Media extensions accepted by e621/e926 post uploads.
 const Set<String> allowedUploadExtensions = {
@@ -125,7 +128,10 @@ class PostUploadResult {
   const PostUploadResult({this.postId, this.uploadId, this.location});
 
   factory PostUploadResult.fromJson(Object? json) {
-    if (json is! Map) return const PostUploadResult();
+    if (json is! Map) {
+      _logger.warn('Upload response carried no post or upload id');
+      return const PostUploadResult();
+    }
     final rawPostId = json['post_id'];
     final int? postId = rawPostId is int
         ? rawPostId
@@ -134,6 +140,14 @@ class PostUploadResult {
     final int? uploadId = rawUploadId is int
         ? rawUploadId
         : (rawUploadId == null ? null : int.tryParse(rawUploadId.toString()));
+    if (postId == null && uploadId == null) {
+      // The upload page then stays on "processing" with nothing to point
+      // at; the field names say which shape the server answered with.
+      // (Not named "keys": the redactor treats that attribute as a secret.)
+      _logger.warn('Upload response carried no post or upload id', {
+        'fields': json.keys.join(','),
+      });
+    }
     return PostUploadResult(
       postId: postId,
       uploadId: uploadId,

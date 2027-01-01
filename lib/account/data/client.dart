@@ -128,6 +128,10 @@ class AccountClient {
         // must not fail the whole account pull, it merely leaves the
         // account without one. Cancellations abort the pull as usual.
         if (CancelToken.isCancel(e)) rethrow;
+        _logger.debug('Account avatar unavailable', {
+          'account': result.id,
+          'avatar': result.avatarId,
+        });
         avatar = null;
       }
     }

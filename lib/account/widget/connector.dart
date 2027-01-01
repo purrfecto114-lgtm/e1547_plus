@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:e1547/account/account.dart';
 import 'package:e1547/client/client.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
+
+final Logger _logger = Logger('Account');
 
 class AccountConnector extends StatelessWidget {
   const AccountConnector({
@@ -30,7 +33,16 @@ class AccountConnector extends StatelessWidget {
           // A failed pull leaves the traits as they are until the
           // next refresh; it must not surface as an unhandled
           // exception at startup.
-          unawaited(client.accounts.pull().catchError((_) {}));
+          unawaited(
+            client.accounts.pull().catchError((Object e, StackTrace s) {
+              _logger.warn(
+                'Account pull failed',
+                {'identity': client.identity.id},
+                e,
+                s,
+              );
+            }),
+          );
           return null;
         },
         keys: [client],
@@ -43,7 +55,17 @@ class AccountConnector extends StatelessWidget {
             // error with no context, and the optimistic traits would
             // sit unsynced without any trace.
             unawaited(
-              client.accounts.push(traits: traits).catchError((Object _) {}),
+              client.accounts.push(traits: traits).catchError((
+                Object e,
+                StackTrace s,
+              ) {
+                _logger.warn(
+                  'Denylist push failed; local edit rolled back',
+                  {'entries': traits.denylist.length},
+                  e,
+                  s,
+                );
+              }),
             );
           },
           builder: (context, _) => child,

@@ -9,6 +9,8 @@ import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
 
+final Logger _logger = Logger('Updater');
+
 /// Downloads and installs a release asset, in-app.
 ///
 /// The updater used to stop at `launch(releaseUrl)`: the browser took
@@ -291,7 +293,10 @@ class UpdateInstaller {
       final length = partial.lengthSync();
       if (length <= 0 || length > size) return 0;
       return length;
-    } on Object {
+    } on Object catch (e) {
+      _logger.debug('Update resume metadata discarded', {
+        'error': e.runtimeType.toString(),
+      });
       return 0;
     }
   }
@@ -335,7 +340,12 @@ class UpdateInstaller {
         return null;
       }
       return file.path;
-    } on FileSystemException {
+    } on FileSystemException catch (e) {
+      // The file is there but cannot be read; the flow downloads again.
+      _logger.debug('Update reuse probe failed', {
+        'asset': asset.name,
+        'error': e.message,
+      });
       return null;
     }
   }
@@ -378,11 +388,17 @@ class UpdateInstaller {
         _provenFiles[key] = fingerprint;
       }
       return true;
-    } on Object {
+    } on Object catch (e, s) {
       // A probe that cannot answer answers nothing: whatever kept the
       // target location from being read — a vanished storage volume, a
       // platform plugin a test never mocked — the flow downloads again
       // instead of failing.
+      _logger.warn(
+        'Pending install verification failed',
+        {'asset': record.asset, 'build': record.build},
+        e,
+        s,
+      );
       return false;
     }
   }
@@ -428,6 +444,12 @@ class PendingInstall {
 
   /// Where the verified file sits on disk.
   final String path;
+
+  /// The file name of [path], which is the asset the file came from.
+  ///
+  /// Logs name the pending install by it: the full path is an
+  /// app-private location that says nothing about which package waits.
+  String get asset => path.split(RegExp(r'[\\/]')).last;
 
   /// The build that downloaded the file. A running build at or past
   /// this number has already installed it.

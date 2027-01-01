@@ -4,12 +4,15 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/identity/identity.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
+
+final Logger _logger = Logger('Identity');
 
 class IdentitiesPage extends StatelessWidget {
   const IdentitiesPage({super.key});
@@ -33,7 +36,19 @@ class IdentitiesPage extends StatelessWidget {
             title: Text(identity.username ?? l10n.identityAnonymous),
             onTap: () {
               if (popDialog(context)) {
-                context.read<IdentityClient>().activate(identity.id);
+                context.read<IdentityClient>().activate(identity.id).catchError(
+                  (Object e, StackTrace s) {
+                    // The dialog is already gone; a failed switch
+                    // would otherwise surface only as an unhandled
+                    // async error, with no trace of the identity.
+                    _logger.warn(
+                      'Identity activation failed',
+                      {'id': identity.id},
+                      e,
+                      s,
+                    );
+                  },
+                );
               }
             },
             trailing: PopupMenuButton<VoidCallback>(
@@ -72,7 +87,14 @@ class IdentitiesPage extends StatelessWidget {
                                 cache: storage.queryCache,
                                 database: storage.sqlite,
                                 identity: identity.id,
-                              );
+                              ).catchError((Object e, StackTrace s) {
+                                _logger.warn(
+                                  'Identity removal cleanup failed',
+                                  {'id': identity.id},
+                                  e,
+                                  s,
+                                );
+                              });
                               // Follows whose owner this identity was are
                               // cascaded away by database triggers; this
                               // sweeps any follow left without an owner.
@@ -88,7 +110,15 @@ class IdentitiesPage extends StatelessWidget {
                                       (_) => FollowRepository(
                                         database: storage.sqlite,
                                       ).removeOrphans(),
-                                    ),
+                                    )
+                                    .catchError((Object e, StackTrace s) {
+                                      _logger.warn(
+                                        'Identity removal cleanup failed',
+                                        {'id': identity.id},
+                                        e,
+                                        s,
+                                      );
+                                    }),
                               );
                             }
                           },

@@ -1,6 +1,7 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
@@ -8,6 +9,8 @@ import 'package:e1547/ticket/ticket.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Comments');
 
 class CommentTile extends StatelessWidget {
   const CommentTile({super.key, required this.comment, this.hasActions = true});
@@ -163,7 +166,16 @@ class CommentVotes extends StatelessWidget {
                       upvote: true,
                       replace: !isLiked,
                     ));
-                    if (state.isError) {
+                    if (state case MutationError(
+                      :final error,
+                      :final stackTrace,
+                    )) {
+                      _logger.warn(
+                        'Comment vote failed',
+                        {'comment': comment.id, 'upvote': true},
+                        error,
+                        stackTrace,
+                      );
                       messenger.showSnackBar(
                         SnackBar(
                           duration: shortSnackBarDuration,
@@ -192,7 +204,16 @@ class CommentVotes extends StatelessWidget {
                       upvote: false,
                       replace: !isLiked,
                     ));
-                    if (state.isError) {
+                    if (state case MutationError(
+                      :final error,
+                      :final stackTrace,
+                    )) {
+                      _logger.warn(
+                        'Comment vote failed',
+                        {'comment': comment.id, 'upvote': false},
+                        error,
+                        stackTrace,
+                      );
                       messenger.showSnackBar(
                         SnackBar(
                           duration: shortSnackBarDuration,

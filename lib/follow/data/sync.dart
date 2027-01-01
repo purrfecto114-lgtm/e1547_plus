@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:async/async.dart';
@@ -51,24 +50,35 @@ class FollowSync {
   bool get cancelled => _operation?.isCanceled ?? false;
 
   void cancel() {
-    logger.debug('Sync cancelled for {user} on {host}');
+    final int? total = _total;
+    logger.info('Sync cancelled', {
+      'total': total,
+      'done': (total ?? 0) - (_remaining.valueOrNull ?? 0),
+    });
     _operation?.cancel();
   }
 
   Object? get error => _error;
   Object? _error;
 
-  Stream<double> get progress => _remaining.stream.map((e) {
-    // An empty first batch sets the total to zero — 0/0 answered
-    // NaN — and a later, larger batch pushed the remaining count
-    // past it, answering a value outside 0..1. Both readings are
-    // clamped to the range the progress listeners render.
-    final total = _total;
-    if (total == null || total <= 0) return 0.0;
-    return (e / total).clamp(0.0, 1.0);
-  });
+  Stream<double> get progress => _remaining.stream
+      // The controller's own listener below logs the error and records
+      // it; a progress listener takes numbers only, and the StreamBuilder
+      // reading this stream has no onError to receive one.
+      .handleError((Object _) {})
+      .map((e) {
+        // An empty first batch sets the total to zero — 0/0 answered
+        // NaN — and a later, larger batch pushed the remaining count
+        // past it, answering a value outside 0..1. Both readings are
+        // clamped to the range the progress listeners render.
+        final total = _total;
+        if (total == null || total <= 0) return 0.0;
+        return (e / total).clamp(0.0, 1.0);
+      });
 
-  late final StreamController<int> _remaining = BehaviorSubject()
+  // Typed as the concrete subject: cancel() and the done handler read
+  // the last remaining count back from it.
+  late final BehaviorSubject<int> _remaining = BehaviorSubject()
     ..stream.listen(
       (value) => logger.debug('Synced {done} of {total} follows', {
         'done': (_total ?? 0) - value,
@@ -93,9 +103,19 @@ class FollowSync {
           );
         }
       },
-      onDone: () => logger.info('Synced {total} follows for {user} on {host}', {
-        'total': _total,
-      }),
+      onDone: () {
+        if (_error != null) {
+          // The failure itself is logged above with its stack trace.
+          logger.warn('Sync finished with errors', {
+            'total': _total,
+            'done': (_total ?? 0) - (_remaining.valueOrNull ?? 0),
+          });
+        } else {
+          logger.info('Synced {total} follows for {user} on {host}', {
+            'total': _total,
+          });
+        }
+      },
     );
 
   int? _total;

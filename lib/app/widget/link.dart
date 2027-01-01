@@ -4,10 +4,13 @@ import 'package:app_links/app_links.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+final Logger _logger = Logger('DeepLinks');
 
 class AppLinkHandler extends StatefulWidget {
   const AppLinkHandler({
@@ -136,14 +139,29 @@ class _AppLinkHandlerState extends State<AppLinkHandler>
     }
   }
 
+  /// Reports a link that no entry point could handle.
+  ///
+  /// Both the initial-link future and the stream listener route their
+  /// failures here; the link itself is not logged, only the failure,
+  /// and the listener stays subscribed for the next link.
+  void _logLinkFailure(Object e, StackTrace s) {
+    _logger.warn('Handling a deep link failed', null, e, s);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (PlatformCapabilities.hasDeepLinks) {
       appLinks = AppLinks();
-      appLinks.getInitialLink().then((url) => _dispatch(url, coldStart: true));
-      linkListener = appLinks.uriLinkStream.listen(_dispatch);
+      appLinks
+          .getInitialLink()
+          .then((url) => _dispatch(url, coldStart: true))
+          .catchError(_logLinkFailure);
+      linkListener = appLinks.uriLinkStream.listen(
+        (url) => _dispatch(url).catchError(_logLinkFailure),
+        onError: _logLinkFailure,
+      );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_checkClipboard());

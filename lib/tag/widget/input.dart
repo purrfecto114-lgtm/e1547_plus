@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:e1547/client/client.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
@@ -7,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:intl/intl.dart';
+
+final Logger _logger = Logger('Tags');
 
 /// Locates the tag word a cursor offset points at.
 ///
@@ -197,14 +200,21 @@ class TagInput extends StatelessWidget {
               return suggestMetatagValues(raw);
             }
             final client = context.read<Client>();
-            return [
-              for (final tag in await client.tags.autocomplete(
-                search: raw,
-                category: category,
-                limit: 3,
-              ))
-                TagNameSuggestion(tag),
-            ];
+            try {
+              return [
+                for (final tag in await client.tags.autocomplete(
+                  search: raw,
+                  category: category,
+                  limit: 3,
+                ))
+                  TagNameSuggestion(tag),
+              ];
+            } on Object catch (e) {
+              // The typeahead shows its own error tile; the http line has
+              // the request, this one names the consumer.
+              _logger.debug('Tag autocomplete failed', {'error': '$e'});
+              rethrow;
+            }
           },
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/data/language.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,8 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart';
 import 'package:saf_stream/saf_stream.dart';
 import 'package:saf_util/saf_util.dart';
+
+final Logger _logger = Logger('Downloads');
 
 /// The outcome of a download directory preflight.
 enum DownloadDirectoryCheck {
@@ -168,8 +171,11 @@ abstract final class FileDownloader {
           try {
             final targetDir = await SafUtil().mkdirp(target, [folderName]);
             target = targetDir.uri;
-          } on Exception {
+          } on Exception catch (e) {
             // can't create app specific sub-folder.
+            _logger.debug('Download folder could not be created', {
+              'error': '$e',
+            });
           }
         }
 
@@ -360,10 +366,11 @@ abstract final class FileDownloader {
 
   /// Removes an export at the location [downloadFile] reported, for a
   /// cancellation that raced the write. Best-effort: a failed rollback
-  /// must never mask the original error.
-  static void deleteExported(String? location) {
+  /// must never mask the original error, and [deleteFile] keeps its own
+  /// failure on record.
+  static Future<void> deleteExported(String? location) async {
     if (location == null) return;
-    deleteFile(location).ignore();
+    await deleteFile(location);
   }
 
   /// Deletes a downloaded file at [location] (SAF URI or plain file path).
@@ -378,7 +385,13 @@ abstract final class FileDownloader {
       if (!file.existsSync()) return false;
       await file.delete();
       return true;
-    } on Object catch (_) {
+    } on Object catch (e, s) {
+      _logger.warn(
+        'Exported file could not be removed',
+        {'location': location},
+        e,
+        s,
+      );
       return false;
     }
   }

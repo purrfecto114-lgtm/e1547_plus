@@ -50,7 +50,11 @@ class _NotificationHandlerState extends State<NotificationHandler>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    initialize();
+    // Fire and forget: a plugin that fails to come up must not surface as
+    // an uncaught error, but it is the reason no notification ever shows.
+    initialize().catchError((Object e, StackTrace s) {
+      logger.warn('Notification plugin initialization failed', null, e, s);
+    });
   }
 
   @override
@@ -311,11 +315,18 @@ class _NotificationHandlerState extends State<NotificationHandler>
           .streamed,
       keys: [client],
       listener: (event) async {
-        await Future.wait([
-          setupFollowBackground(event),
-          sendNotifications(event, client.identity.id),
-        ]);
-        previousFollows = event;
+        // The stream subscription has no error channel of its own, so an
+        // update that threw would surface as an uncaught error; the
+        // previous follows only advance once the update went through.
+        try {
+          await Future.wait([
+            setupFollowBackground(event),
+            sendNotifications(event, client.identity.id),
+          ]);
+          previousFollows = event;
+        } on Object catch (e, s) {
+          logger.warn('Follow notification update failed', null, e, s);
+        }
       },
       builder: (context, stream) => widget.child,
     );

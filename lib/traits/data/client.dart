@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:async/async.dart';
 import 'package:drift/drift.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/foundation.dart';
+
+final Logger _logger = Logger('Traits');
 
 class TraitsClient extends TraitsRepository with ChangeNotifier {
   TraitsClient({required GeneratedDatabase database, this.onCreate})
@@ -21,6 +24,17 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
   int _generation = 0;
 
   Future<void> activate(int id) async {
+    try {
+      await _activate(id);
+    } on Object catch (e, s) {
+      // The provider layer shows the failure to the user, but nothing
+      // records which identity failed to activate or why.
+      _logger.warn('Traits activation failed', {'identity': id}, e, s);
+      rethrow;
+    }
+  }
+
+  Future<void> _activate(int id) async {
     final int generation = ++_generation;
     _subscription?.cancel();
     Traits? result;
@@ -42,7 +56,11 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
       if (_generation != generation) return;
     }
     _traits = result;
-    _subscription = stream.listen(_onChanged);
+    _subscription = stream.listen(
+      _onChanged,
+      onError: (Object e, StackTrace s) =>
+          _logger.warn('Traits stream failed', {'identity': id}, e, s),
+    );
     notifyListeners();
   }
 
@@ -53,7 +71,15 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
   Future<void> _onChanged(Traits? value) async {
     if (value == null) {
       if (_traits == null) return;
-      return activate(_traits!.id);
+      // A stream listener's failure has no caller to surface it, so the
+      // re-activation reports here instead of escaping into the zone.
+      final int id = _traits!.id;
+      try {
+        await _activate(id);
+      } on Object catch (e, s) {
+        _logger.warn('Traits re-activation failed', {'identity': id}, e, s);
+      }
+      return;
     }
     if (value == _traits) return;
     _traits = value;
@@ -74,8 +100,22 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
 
   @override
   Future<void> replace(Traits value) async {
-    await super.replace(value);
-    await _mirrorToSiblingIdentities(value);
+    try {
+      await super.replace(value);
+      await _mirrorToSiblingIdentities(value);
+    } on Object catch (e, s) {
+      // The in-memory value moves on regardless, so a failed write
+      // leaves the database behind it until the next one succeeds: a
+      // loss the log carries with the fields it concerned, never their
+      // values.
+      _logger.error(
+        'Traits write failed',
+        {'identity': value.id, 'fields': value.toJson().keys.toList()},
+        e,
+        s,
+      );
+      rethrow;
+    }
   }
 
   /// Copies the denylist and the account id onto the same account's
@@ -111,7 +151,8 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
   }
 
   ValueNotifier<Traits> get notifier {
-    Stream<Traits> stream = _find(traits.id).transform(
+    final int id = traits.id;
+    Stream<Traits> stream = _find(id).transform(
       StreamTransformer.fromHandlers(
         handleData: (value, sink) {
           // we drop null events. this is fine because [_onChanged] will
@@ -125,6 +166,8 @@ class TraitsClient extends TraitsRepository with ChangeNotifier {
       initial: traits,
       stream: stream,
       onChanged: replace,
+      onStreamError: (Object e, StackTrace s) =>
+          _logger.warn('Traits stream failed', {'identity': id}, e, s),
     );
     return result;
   }
@@ -145,19 +188,26 @@ class _StreamedValueNotifier<T> extends ValueNotifier<T> {
     required T initial,
     required this.stream,
     required this.onChanged,
+    required this.onStreamError,
   }) : super(initial) {
-    _subscription = stream.listen((value) => this.value = value);
+    _subscription = stream.listen(
+      (value) => this.value = value,
+      onError: onStreamError,
+    );
   }
 
   final Stream<T> stream;
-  final ValueSetter<T> onChanged;
+  final Future<void> Function(T) onChanged;
+  final void Function(Object error, StackTrace stackTrace) onStreamError;
 
   StreamSubscription<T>? _subscription;
 
   @override
   set value(T newValue) {
     if (newValue != value) {
-      onChanged(newValue);
+      // The write reports its own failure; the in-memory value must
+      // still update, so the rejection is swallowed here.
+      unawaited(onChanged(newValue).catchError((Object _) {}));
     }
     super.value = newValue;
   }

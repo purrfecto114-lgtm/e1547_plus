@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:e1547/app/app.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter/widgets.dart';
+
+final Logger _logger = Logger('Translation');
 
 /// Holds the [TranslationController] and its scope above the navigator.
 ///
@@ -65,10 +68,17 @@ class _TranslationHolderState extends State<TranslationHolder> {
     }
     // A cached translation costs one request to refetch; a row nobody
     // has read for a month only costs every database export its place.
+    // A prune that fails costs nothing but the rows: the next start
+    // asks again, and the failure is worth a line, not an unhandled
+    // error on the first frame.
     unawaited(
-      controller.repository.prune(
-        DateTime.now().subtract(const Duration(days: 30)),
-      ),
+      controller.repository
+          .prune(DateTime.now().subtract(const Duration(days: 30)))
+          .catchError((Object error) {
+            _logger.debug('Translation cache prune failed', {
+              'failure': error.toString(),
+            });
+          }),
     );
   }
 

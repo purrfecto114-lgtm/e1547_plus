@@ -1,5 +1,6 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
@@ -7,6 +8,8 @@ import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Pools');
 
 Future<void> showPoolPrompt({
   required BuildContext context,
@@ -86,9 +89,21 @@ class PoolActions extends StatelessWidget {
                             .where((e) => e.trim().toLowerCase() != token)
                             .toList()
                       : [...current.denylist, token];
-                  await client.accounts.push(
-                    traits: current.copyWith(denylist: nextDenylist),
-                  );
+                  try {
+                    await client.accounts.push(
+                      traits: current.copyWith(denylist: nextDenylist),
+                    );
+                  } on Object catch (e, s) {
+                    // The account client rolls the denylist back before it
+                    // rethrows, so the button reverts on its own; the error
+                    // itself must not escape the action unhandled.
+                    _logger.warn(
+                      'Pool block toggle failed',
+                      {'pool': pool.id, 'blocked': !blocked},
+                      e,
+                      s,
+                    );
+                  }
                 },
               );
             },

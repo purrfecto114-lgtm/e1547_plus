@@ -5,12 +5,15 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:rxdart/rxdart.dart';
+
+final Logger _logger = Logger('PostVideo');
 
 class VideoButton extends StatelessWidget {
   const VideoButton({super.key, required this.player, this.size = 54});
@@ -265,8 +268,12 @@ class _VideoBarState extends State<VideoBar> {
           _previewBytes -= evicted.length;
         }
       });
-    } on Object {
+    } on Object catch (e) {
       // Ignore screenshot failures on unsupported backends or uninitialized players.
+      _logger.debug('Video seek preview failed', {
+        'second': sec,
+        'error': '$e',
+      });
     } finally {
       _capturingPreview = false;
     }

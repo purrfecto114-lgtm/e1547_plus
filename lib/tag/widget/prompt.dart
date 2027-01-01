@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/history/history.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
@@ -10,6 +11,8 @@ import 'package:e1547/tag/tag.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:e1547/wiki/wiki.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Tags');
 
 Future<void> showTagSearchPrompt({
   required BuildContext context,
@@ -197,10 +200,16 @@ class _SearchTagDisplayState extends State<SearchTagDisplay> {
 
   Future<Wiki?> retrieveWiki() async {
     final client = context.read<Client>();
-    List<Wiki> results = await client.wikis.page(
-      query: {'search[title]': tagToRaw(widget.tag)},
-    );
-    return results.firstWhereOrNull((e) => e.title == tagToRaw(widget.tag));
+    try {
+      List<Wiki> results = await client.wikis.page(
+        query: {'search[title]': tagToRaw(widget.tag)},
+      );
+      return results.firstWhereOrNull((e) => e.title == tagToRaw(widget.tag));
+    } on Object catch (e, s) {
+      // The builder shows the failure; the log keeps what it was for.
+      _logger.warn('Tag wiki lookup failed', {'tag': widget.tag}, e, s);
+      rethrow;
+    }
   }
 
   /// The description to show: the bundled one, or the user's own.
@@ -211,27 +220,45 @@ class _SearchTagDisplayState extends State<SearchTagDisplay> {
   /// every turn. The tag prompt holds its wiki future the same way.
   late Future<String?> description = _retrieveDescription();
 
-  Future<String?> _retrieveDescription() => lookupTagDescription(
-    tagToRaw(widget.tag),
-    Localizations.maybeLocaleOf(context) ?? const Locale('en'),
-    TagDictionaryRepository(database: context.read<Client>().storage.sqlite),
-  );
+  Future<String?> _retrieveDescription() async {
+    try {
+      return await lookupTagDescription(
+        tagToRaw(widget.tag),
+        Localizations.maybeLocaleOf(context) ?? const Locale('en'),
+        TagDictionaryRepository(
+          database: context.read<Client>().storage.sqlite,
+        ),
+      );
+    } on Object catch (e) {
+      // A local description is a bonus on top of the wiki; losing it is
+      // worth a note, not a warning.
+      _logger.debug('Tag description lookup failed', {
+        'tag': widget.tag,
+        'error': '$e',
+      });
+      return null;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     // TODO: history connector?
     final client = context.read<Client>();
-    wiki.then((value) {
-      if (value != null) {
-        client.histories.add(WikiHistoryRequest.item(wiki: value));
-      } else {
-        client.histories.add(
-          WikiHistoryRequest.search(
+    // The lookup's own failure is logged where the request is made and
+    // shown by the builder; only the history write needs a handler here.
+    wiki.then((value) => _writeHistory(client, value), onError: (Object _) {});
+  }
+
+  /// A failed write must not escape as an unhandled async error.
+  Future<void> _writeHistory(Client client, Wiki? wiki) {
+    final HistoryRequest request = wiki != null
+        ? WikiHistoryRequest.item(wiki: wiki)
+        : WikiHistoryRequest.search(
             query: {'search[title]': tagToRaw(widget.tag)},
-          ),
-        );
-      }
+          );
+    return client.histories.add(request).catchError((Object e, StackTrace s) {
+      _logger.warn('Wiki history write failed', {'tag': widget.tag}, e, s);
     });
   }
 

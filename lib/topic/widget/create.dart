@@ -1,9 +1,13 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
+import 'package:e1547/query/query.dart';
 import 'package:e1547/reply/reply.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/topic/topic.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Topics');
 
 /// Page for creating a new forum topic (Issue #62).
 class TopicCreatePage extends StatefulWidget {
@@ -44,6 +48,15 @@ class _TopicCreatePageState extends State<TopicCreatePage> {
       ));
       if (!mounted) return;
       if (state.isError || state.data == null) {
+        _logger.warn(
+          'Topic creation failed',
+          {'category': _category.id},
+          state.error,
+          switch (state) {
+            MutationError(:final stackTrace) => stackTrace,
+            _ => null,
+          },
+        );
         messenger.showSnackBar(SnackBar(content: Text(l10n.topicCreateFailed)));
         setState(() => _submitting = false);
         return;
@@ -58,8 +71,9 @@ class _TopicCreatePageState extends State<TopicCreatePage> {
       navigator.pushReplacement(
         MaterialPageRoute(builder: (_) => TopicRepliesPage(topic: created)),
       );
-    } on Object {
+    } on Object catch (e, s) {
       if (!mounted) return;
+      _logger.warn('Topic creation failed', {'category': _category.id}, e, s);
       messenger.showSnackBar(SnackBar(content: Text(l10n.topicCreateFailed)));
       setState(() => _submitting = false);
     }

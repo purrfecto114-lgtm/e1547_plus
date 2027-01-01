@@ -1,9 +1,13 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
+import 'package:e1547/query/query.dart' show MutationError;
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostEdit');
 
 class PostEditPage extends StatefulWidget {
   const PostEditPage({super.key, required this.post});
@@ -144,6 +148,12 @@ class _PostEditPageState extends State<PostEditPage> {
           .mutate(editData);
 
       if (state.isError) {
+        _logger.warn(
+          'Post edit failed',
+          {'post_id': widget.post.id},
+          state.error,
+          state is MutationError ? state.stackTrace : null,
+        );
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.postUpdateFailed(widget.post.id))),
         );

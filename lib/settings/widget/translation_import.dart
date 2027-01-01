@@ -3,11 +3,14 @@ import 'dart:io';
 
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Settings');
 
 /// Parses an imported tag description file.
 ///
@@ -23,10 +26,15 @@ Map<String, String> parseTagDictionary(String json) {
       if (key is String && value is String) entries[key] = value;
     });
     return entries;
-  } on Object {
+  } on Object catch (e) {
     // FormatException covers malformed json; a deeply nested file can
     // instead exhaust the parser's stack, which surfaces as a
     // StackOverflowError and must fail the import just as quietly.
+    // Only the error type is logged: a FormatException's text quotes
+    // the file's contents.
+    _logger.debug('Tag dictionary unparsable', {
+      'error': e.runtimeType.toString(),
+    });
     return {};
   }
 }
@@ -85,14 +93,37 @@ class TranslationImportPage extends StatelessWidget {
       );
       return;
     }
-    final entries = parseTagDictionary(utf8.decode(bytes));
+    final Map<String, String> entries;
+    try {
+      entries = parseTagDictionary(utf8.decode(bytes));
+    } on Object catch (e, s) {
+      // A file that is not utf8 holds nothing readable either; the
+      // reader sees the same verdict a json file without entries gets.
+      _logger.warn('Tag dictionary import failed', null, e, s);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.translationImportEmpty)),
+      );
+      return;
+    }
     if (entries.isEmpty) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.translationImportEmpty)),
       );
       return;
     }
-    await TagDictionaryRepository(database: database).putAll(language, entries);
+    try {
+      await TagDictionaryRepository(
+        database: database,
+      ).putAll(language, entries);
+    } on Object catch (e, s) {
+      // The file was fine and the write failed: the reader must not
+      // take the silence for a completed import.
+      _logger.warn('Tag dictionary import failed', null, e, s);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.databaseImportFailed(e.toString()))),
+      );
+      return;
+    }
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.translationImportDone(entries.length))),
     );

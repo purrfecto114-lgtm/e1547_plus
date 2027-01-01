@@ -1,7 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter/services.dart' show rootBundle;
+
+final Logger _logger = Logger('Shared');
 
 /// The bundled modern root certificate store.
 ///
@@ -32,11 +35,12 @@ Future<SecurityContext?> loadTrustedRoots() async {
     final SecurityContext context = SecurityContext(withTrustedRoots: true)
       ..setTrustedCertificatesBytes(data.buffer.asUint8List());
     _trustedRoots = context;
-  } on Object {
+  } on Object catch (e, s) {
     // A missing or unreadable bundle leaves the system store in charge:
     // every current host validates against it except the ones that
     // rotated to a root the frozen store predates, which is exactly the
     // state before this existed.
+    _logger.warn('Trusted roots could not be loaded', null, e, s);
     _trustedRoots = null;
   }
   return _trustedRoots;

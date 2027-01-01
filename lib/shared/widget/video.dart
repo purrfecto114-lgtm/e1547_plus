@@ -59,6 +59,21 @@ double? displayAspectOf(VideoParams params) {
   return width / height;
 }
 
+final Logger _logger = Logger('Videos');
+
+/// Runs a fire-and-forget player command ([name]) and keeps a refusal on record.
+///
+/// mpv turns down some commands as a matter of course — a volume on a
+/// player between medias, a rate on a dead pipeline — so the refusal is
+/// a debug event rather than a warning, and never an unhandled error.
+void _command(String name, Future<void> future) {
+  unawaited(
+    future.catchError((Object e) {
+      _logger.debug('Player command failed', {'command': name, 'error': '$e'});
+    }),
+  );
+}
+
 class VideoPlayer extends Player {
   VideoPlayer({super.platformPlayer}) {
     // mpv's network stack ignores the android system proxy; behind one,
@@ -165,17 +180,16 @@ class VideoPlayer extends Player {
         _update();
       }),
     ]);
-    unawaited(
-      controller.waitUntilFirstFrameRendered
-          .then((_) {
-            // Marks this controller as one that has shown something:
-            // its completer is one-shot, so [load] must not count on
-            // waiting for it a second time.
-            _everRendered = true;
-            _rendered = true;
-            _update();
-          })
-          .catchError((_) {}),
+    _command(
+      'waitUntilFirstFrameRendered',
+      controller.waitUntilFirstFrameRendered.then((_) {
+        // Marks this controller as one that has shown something:
+        // its completer is one-shot, so [load] must not count on
+        // waiting for it a second time.
+        _everRendered = true;
+        _rendered = true;
+        _update();
+      }),
     );
   }
 
@@ -278,9 +292,17 @@ class VideoPlayer extends Player {
           ? ''
           : 'http://${proxy.host}:${proxy.port}';
       unawaited(
-        platformPlayer
-            .setProperty('http-proxy', value)
-            .catchError((Object _) {}),
+        platformPlayer.setProperty('http-proxy', value).catchError((
+          Object e,
+          StackTrace s,
+        ) {
+          _logger.warn(
+            'Player proxy could not be applied',
+            {'mirror': proxy != null},
+            e,
+            s,
+          );
+        }),
       );
     }
   }
@@ -382,14 +404,13 @@ class VideoPlayer extends Player {
     // and keeping the fallback channel from ever arming. The params
     // listener above hands those loads their first-frame signal.
     if (!_everRendered) {
-      unawaited(
-        controller.waitUntilFirstFrameRendered
-            .then((_) {
-              _everRendered = true;
-              _rendered = true;
-              _update();
-            })
-            .catchError((_) {}),
+      _command(
+        'waitUntilFirstFrameRendered',
+        controller.waitUntilFirstFrameRendered.then((_) {
+          _everRendered = true;
+          _rendered = true;
+          _update();
+        }),
       );
     }
   }
@@ -529,7 +550,7 @@ class VideoService extends ChangeNotifier {
   /// not stop it, so whatever plays would keep playing underneath.
   static void pauseAll() {
     for (final VideoPlayer player in _videos.values) {
-      unawaited(player.pause());
+      _command('pause', player.pause());
     }
   }
 
@@ -638,7 +659,7 @@ class VideoService extends ChangeNotifier {
     final double rate = videoRate;
     for (final VideoPlayer player in _videos.values) {
       if (player.isDeferred || player.failed) continue;
-      unawaited(player.setRate(rate).catchError((Object _) {}));
+      _command('setRate', player.setRate(rate));
     }
     notifyListeners();
   }
@@ -653,7 +674,9 @@ class VideoService extends ChangeNotifier {
 
   set muteVideos(bool value) {
     _muteVideos = value;
-    _videos.values.forEach((e) => e.setVolume(muteVideos ? 0 : 100));
+    _videos.values.forEach(
+      (e) => _command('setVolume', e.setVolume(muteVideos ? 0 : 100)),
+    );
     notifyListeners();
     _logger.debug('Videos muted: {muted}', {'muted': _muteVideos});
   }
@@ -725,18 +748,18 @@ class VideoService extends ChangeNotifier {
         } else {
           if (seekTo case Duration position) {
             if (position != player.state.position) {
-              unawaited(player.seek(position));
+              _command('seek', player.seek(position));
             }
           }
           if (resume && !player.state.playing) {
-            unawaited(player.play());
+            _command('play', player.play());
           }
         }
       }
       // A pooled player keeps the speed of its last video; the
       // setting speaks for every one of them.
       if (player.state.rate != videoRate) {
-        unawaited(player.setRate(videoRate));
+        _command('setRate', player.setRate(videoRate));
       }
       _refused.remove(key);
       return _videos[key] = player;
@@ -773,8 +796,8 @@ class VideoService extends ChangeNotifier {
     player.onFailedOpen = _handleFailedOpen;
     player.applyProxy(systemProxy.value);
     _videos[key] = player;
-    player.setPlaylistMode(PlaylistMode.single);
-    player.setVolume(_muteVideos ? 0 : 100);
+    _command('setPlaylistMode', player.setPlaylistMode(PlaylistMode.single));
+    _command('setVolume', player.setVolume(_muteVideos ? 0 : 100));
     if (autoLoad || resume) {
       unawaited(
         player.load(
@@ -792,7 +815,7 @@ class VideoService extends ChangeNotifier {
       _logger.debug('Deferred {video}', {'video': key});
     }
     if (player.state.rate != videoRate) {
-      unawaited(player.setRate(videoRate));
+      _command('setRate', player.setRate(videoRate));
     }
     return player;
   }
@@ -903,7 +926,7 @@ class VideoService extends ChangeNotifier {
     VideoPlayer? player = _videos.remove(key);
     if (player == null) return;
     _idle.add(player);
-    player.unload();
+    _command('unload', player.unload());
     _logger.debug('Unloaded {video}', {'video': key});
     // A page that watched this key still holds the player it lost;
     // the next notify re-runs its getVideo. Deferred for the same

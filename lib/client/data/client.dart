@@ -7,6 +7,7 @@ import 'package:e1547/flag/flag.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/history/history.dart';
 import 'package:e1547/identity/identity.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
@@ -21,6 +22,8 @@ import 'package:e1547/wiki/wiki.dart';
 import 'package:flutter/foundation.dart';
 
 export 'package:dio/dio.dart' show CancelToken;
+
+final Logger _logger = Logger('Recommendations');
 
 class Client with Disposable {
   Client({
@@ -112,8 +115,14 @@ class Client with Disposable {
           viewed.add(int.parse(postMatch.group(1)!));
         }
       }
-    } on Object {
+    } on Object catch (e, s) {
       // Ignore history read errors when filtering optional seen posts.
+      _logger.warn(
+        'Recommendation seeds unavailable',
+        {'source': 'history'},
+        e,
+        s,
+      );
     }
     return viewed;
   }
@@ -141,8 +150,14 @@ class Client with Disposable {
           ),
         );
       }
-    } on Object {
+    } on Object catch (e, s) {
       // Ignore database read errors when collecting optional local seeds.
+      _logger.warn(
+        'Recommendation seeds unavailable',
+        {'source': 'follows'},
+        e,
+        s,
+      );
     }
 
     try {
@@ -182,8 +197,14 @@ class Client with Disposable {
           ),
         );
       }
-    } on Object {
+    } on Object catch (e, s) {
       // Ignore history read errors when collecting optional local seeds.
+      _logger.warn(
+        'Recommendation seeds unavailable',
+        {'source': 'history'},
+        e,
+        s,
+      );
     }
 
     return seeds;

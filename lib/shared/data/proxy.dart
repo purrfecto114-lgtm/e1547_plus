@@ -3,10 +3,13 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/data/roots.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:native_dio_adapter/native_dio_adapter.dart';
+
+final Logger _logger = Logger('Shared');
 
 /// The system proxy configuration, as the clients resolve it.
 typedef ProxyConfig = ({String host, int port});
@@ -137,7 +140,8 @@ Future<ProxyConfig?> systemHttpProxy() async {
       return null;
     }
     return (host: host, port: port);
-  } on PlatformException {
+  } on PlatformException catch (e, s) {
+    _logger.warn('System proxy could not be read', null, e, s);
     return null;
   } on MissingPluginException {
     return null;

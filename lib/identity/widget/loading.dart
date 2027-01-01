@@ -4,8 +4,11 @@ import 'package:drift/isolate.dart';
 import 'package:drift/native.dart';
 import 'package:e1547/identity/identity.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Identity');
 
 class LoginLoadingDialog extends StatefulWidget {
   const LoginLoadingDialog({
@@ -70,6 +73,7 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
           // up forever, since login itself is never awaited; failing
           // through the same channel as a rejected check keeps the
           // form usable for a retry.
+          _logger.warn('Stored credentials unreadable', {'host': host});
           await navigator.maybePop();
           widget.onError?.call(l10n.identityCredentialsRejected);
           return;
@@ -117,7 +121,7 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
         );
         if (widget.activate) await client.activate(created.id);
       }
-    } on DriftRemoteException catch (e) {
+    } on DriftRemoteException catch (e, s) {
       Object error = e.remoteCause;
       String? reason;
       // Duplicate username/host combination
@@ -127,9 +131,10 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
           List<Identity> all;
           try {
             all = await client.page(page: 1, limit: 9999);
-          } on Object {
+          } on Object catch (e, s) {
             // The duplicate lookup failing must not wedge the dialog
             // either; report the failure and let the user retry.
+            _logger.error('Identity save failed', {'host': host}, e, s);
             await navigator.maybePop();
             widget.onError?.call(null);
             return;
@@ -147,15 +152,21 @@ class _LoginLoadingDialogState extends State<LoginLoadingDialog> {
           }
         }
         reason = l10n.identityDuplicate;
+      } else {
+        // Any other database failure loses the login the user just
+        // entered; the form reports it without a reason, so the log is
+        // the only record of what the database said.
+        _logger.error('Identity save failed', {'host': host}, error, s);
       }
       await navigator.maybePop();
       widget.onError?.call(reason);
       return;
-    } on Object {
+    } on Object catch (e, s) {
       // A login that fails any other way must still release the
       // blocking dialog instead of wedging the form forever: the
       // catch above only covers drift's remote wrapper, while the
       // verifier and the credential storage can throw their own.
+      _logger.error('Login failed', {'host': host}, e, s);
       await navigator.maybePop();
       widget.onError?.call(null);
       return;

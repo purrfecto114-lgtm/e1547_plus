@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 
@@ -9,6 +10,8 @@ import 'package:flutter/foundation.dart';
 
 // ignore: always_use_package_imports
 import 'storage.drift.dart';
+
+final Logger _logger = Logger('QueryStorage');
 
 // Eviction sorts the whole table by createdAt and expiry sweeps range-
 // filter expiresAt, so both columns carry an index.
@@ -143,7 +146,11 @@ class DriftQueryStorage extends StorageInterface {
     _estimatedEntries = await repository.count();
   }
 
-  void _enqueue(Future<void> Function() write, {bool boundary = false}) {
+  void _enqueue(
+    Future<void> Function() write, {
+    bool boundary = false,
+    String? key,
+  }) {
     _pending++;
     // The pending slot is released exactly once per turn — write and
     // commit outcomes alike — through whenComplete. A counter that
@@ -161,12 +168,15 @@ class DriftQueryStorage extends StorageInterface {
             await _commitStaged();
           }
         })
-        .catchError((_) {
+        .catchError((Object e, StackTrace s) {
           // A database error in this turn's write or commit is
           // swallowed — fire and forget like the writes themselves —
           // and the queue stays alive for later bursts. A failed commit
           // drops its staged writes; the next burst re-stages what it
           // still holds, and a fetch re-stores whatever the app needs.
+          // The query names the turn that was running; a commit failure
+          // drops every write staged before it, not only this one.
+          _logger.warn('Query cache write failed', {'query': ?key}, e, s);
         })
         .whenComplete(() {
           _pending--;
@@ -202,12 +212,12 @@ class DriftQueryStorage extends StorageInterface {
       duration: query.storageDuration?.inMilliseconds,
       expiresAt: query.expiry,
     );
-  });
+  }, key: query.key);
 
   @override
   void delete(String key) => _enqueue(() async {
     _staged[key] = null;
-  });
+  }, key: key);
 
   @override
   void deleteAll() => _enqueue(() async {

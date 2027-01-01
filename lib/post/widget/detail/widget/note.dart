@@ -1,8 +1,11 @@
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostNote');
 
 /// Displays a small note indicator badge on post tiles that carry a local note.
 class PostNoteBadge extends StatelessWidget {
@@ -56,7 +59,14 @@ Future<void> showPostNoteDialog(BuildContext context, int postId) async {
   );
   if (result == null) return;
   final bool hadExisting = store.hasNote(postId);
-  await store.setNote(postId, result);
+  // The store applies the note in memory before it saves; the snackbars
+  // below report that in-memory change, so only the persisted copy is lost
+  // when the save fails, and it reverts on the next start.
+  try {
+    await store.setNote(postId, result);
+  } on Object catch (e, s) {
+    _logger.warn('Post note failed to persist', {'post_id': postId}, e, s);
+  }
   // An empty result clears the note; only claim a save when something was
   // actually written, and say "deleted" when an existing note was removed.
   if (result.trim().isEmpty) {

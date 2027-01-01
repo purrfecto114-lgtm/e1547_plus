@@ -1,8 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
+final Logger _logger = Logger('PostImagePrefetch');
 
 enum PostImageSize { preview, sample, file }
 
@@ -26,18 +29,27 @@ Future<void> preloadPostImage({
     // at a capped size, once they are actually shown.
     try {
       await manager.getSingleFile(url);
-    } on Object {
+    } on Object catch (e) {
       // A failed prefetch must not break preloading; the image downloads
       // again when it is shown. Errors are caught too, not just
       // exceptions: cache managers surface missing capability as
       // noSuchMethod, which is an Error.
+      _logger.debug('Post image prefetch failed', {
+        'post_id': post.id,
+        'error': '$e',
+      });
     }
     return;
   }
   await precacheImage(
     CachedNetworkImageProvider(url, cacheManager: manager),
     context,
-    onError: (error, stack) {},
+    onError: (error, stack) {
+      _logger.debug('Post image prefetch failed', {
+        'post_id': post.id,
+        'error': '$error',
+      });
+    },
   );
 }
 

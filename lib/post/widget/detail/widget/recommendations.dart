@@ -1,9 +1,12 @@
 import 'package:e1547/client/client.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostRecommendations');
 
 class ArtistRecommendations extends StatelessWidget {
   const ArtistRecommendations({super.key, required this.post});
@@ -24,7 +27,15 @@ class ArtistRecommendations extends StatelessWidget {
       builder: (context, state) {
         final List<PartialPost>? found = state.data;
         if (found == null) {
-          if (state.isError) return const SizedBox.shrink();
+          // The row simply stays hidden; the query observer already has the
+          // failure, so this only adds which post's row dropped out.
+          if (state.isError) {
+            _logger.debug('Artist recommendations failed', {
+              'post_id': post.id,
+              'error': '${state.error}',
+            });
+            return const SizedBox.shrink();
+          }
           return ArtistRecommendationsRow(artists: artists, loading: true);
         }
         final List<PartialPost> shown = [

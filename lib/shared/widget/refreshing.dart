@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+
+final Logger _logger = Logger('Shared');
 
 class PullToRefresh extends StatelessWidget {
   const PullToRefresh({
@@ -97,7 +100,8 @@ class PullToRefresh extends StatelessWidget {
                 } else {
                   refreshController.refreshFailed();
                 }
-              } on Object {
+              } on Object catch (e, s) {
+                _logger.warn('Refresh failed', null, e, s);
                 // The refresh may outlive this element; only a mounted
                 // tree can still read the note.
                 if (context.mounted) {

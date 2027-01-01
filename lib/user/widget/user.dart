@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
@@ -11,6 +12,8 @@ import 'package:e1547/ticket/ticket.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:e1547/user/user.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('User');
 
 class UserPage extends StatelessWidget {
   const UserPage({super.key, required this.user, this.summary});
@@ -165,7 +168,12 @@ class UserPostRow extends StatelessWidget {
                 ],
               );
             }
-            if (state.error != null) return const SizedBox.shrink();
+            if (state.error != null) {
+              // The section hides rather than shows its failure; the
+              // query observer carries the error itself.
+              _logger.debug('User section failed', {'section': title});
+              return const SizedBox.shrink();
+            }
             return PostRowSection.loading(title: title, onAll: onAll);
           }
           if (posts.isEmpty) return const SizedBox.shrink();

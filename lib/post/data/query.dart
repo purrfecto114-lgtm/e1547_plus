@@ -1,10 +1,13 @@
 import 'dart:math';
 
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+
+final Logger _logger = Logger('PostQuery');
 
 /// The highest page number e621 serves, past which it rejects requests.
 const int maxSitePage = 750;
@@ -222,7 +225,13 @@ extension PostQuerying on PostClient {
                   )
                   // Discovery blend is best-effort; keep personal
                   // candidates when its request fails.
-                  .catchError((Object _) => const <Post>[])
+                  .catchError((Object e) {
+                    _logger.debug('Discovery page {page} failed', {
+                      'page': page,
+                      'error': '$e',
+                    });
+                    return const <Post>[];
+                  })
             : Future.value(const <Post>[]);
         final List<List<Post>> fetched = await Future.wait([
           personalFetch,
@@ -397,7 +406,17 @@ extension PostQuerying on PostClient {
         () => update(id: id, data: body),
       );
     },
-    onSuccess: (_, _) => get(id: id).then(postCache.set).ignore(),
+    // The refetch only refreshes the cached copy; the mutation has already
+    // succeeded, so a failure costs freshness and nothing else, and must
+    // not hold the mutation open or fail it.
+    onSuccess: (_, _) {
+      get(id: id).then(postCache.set).catchError((Object e) {
+        _logger.debug('Post {post_id} refetch after edit failed', {
+          'post_id': id,
+          'error': '$e',
+        });
+      });
+    },
   );
 
   Mutation<void, VoteRequest> useVote({required int id}) => Mutation(

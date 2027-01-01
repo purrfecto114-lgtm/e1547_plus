@@ -1,8 +1,28 @@
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostCollections');
+
+/// Runs a collection store write and logs a failure to persist. The store
+/// applies every change in memory before it saves, so the change shows in
+/// the UI either way; a failure loses only the saved copy, which the next
+/// start reverts to.
+Future<void> _write(String collection, Future<void> Function() write) async {
+  try {
+    await write();
+  } on Object catch (e, s) {
+    _logger.warn(
+      'Collection change failed to persist',
+      {'collection': collection},
+      e,
+      s,
+    );
+  }
+}
 
 /// Prompts for a collection name and returns the trimmed value, or null.
 Future<String?> _promptCollectionName(
@@ -109,10 +129,16 @@ Future<void> showPostCollectionsDialog(
                       value: postIds.every(col.postIds.contains),
                       onChanged: (checked) async {
                         if (checked == true) {
-                          await store.addPosts(col.id, postIds);
+                          await _write(
+                            col.name,
+                            () => store.addPosts(col.id, postIds),
+                          );
                         } else {
                           for (final id in postIds) {
-                            await store.removePost(col.id, id);
+                            await _write(
+                              col.name,
+                              () => store.removePost(col.id, id),
+                            );
                           }
                         }
                         changed = true;
@@ -128,8 +154,24 @@ Future<void> showPostCollectionsDialog(
                         title: l10n.collectionsCreate,
                       );
                       if (name == null) return;
-                      final created = await store.createCollection(name);
-                      await store.addPosts(created.id, postIds);
+                      // The created collection is needed by the write that
+                      // follows, so its own failure is caught here.
+                      final PostCollection created;
+                      try {
+                        created = await store.createCollection(name);
+                      } on Object catch (e, s) {
+                        _logger.warn(
+                          'Collection change failed to persist',
+                          {'collection': name},
+                          e,
+                          s,
+                        );
+                        return;
+                      }
+                      await _write(
+                        name,
+                        () => store.addPosts(created.id, postIds),
+                      );
                       changed = true;
                     },
                   ),
@@ -175,7 +217,7 @@ class PostCollectionsPage extends StatelessWidget {
             title: l10n.collectionsCreate,
           );
           if (name == null) return;
-          await store.createCollection(name);
+          await _write(name, () => store.createCollection(name));
         },
         child: const Icon(Icons.create_new_folder_outlined),
       ),
@@ -209,7 +251,10 @@ class PostCollectionsPage extends StatelessWidget {
                           initialValue: col.name,
                         );
                         if (name != null) {
-                          await store.renameCollection(col.id, name);
+                          await _write(
+                            col.name,
+                            () => store.renameCollection(col.id, name),
+                          );
                         }
                       } else if (action == 'delete') {
                         final confirm = await showDialog<bool>(
@@ -234,7 +279,10 @@ class PostCollectionsPage extends StatelessWidget {
                           ),
                         );
                         if (confirm == true) {
-                          await store.deleteCollection(col.id);
+                          await _write(
+                            col.name,
+                            () => store.deleteCollection(col.id),
+                          );
                         }
                       }
                     },
@@ -341,7 +389,10 @@ class PostCollectionDetailPage extends StatelessWidget {
                         trailing: IconButton(
                           tooltip: l10n.collectionsRemoveFrom,
                           icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () => store.removePost(col.id, postId),
+                          onPressed: () => _write(
+                            col.name,
+                            () => store.removePost(col.id, postId),
+                          ),
                         ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(

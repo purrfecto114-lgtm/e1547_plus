@@ -11,6 +11,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
+final Logger _logger = Logger('PostUpload');
+
 /// MVP page for uploading a local image or video to `POST /uploads.json`
 /// (issue #12).
 class PostUploadPage extends StatefulWidget {
@@ -164,7 +166,17 @@ class _PostUploadPageState extends State<PostUploadPage> {
                   e.message ??
                   e.toString());
       });
-    } on Object catch (e) {
+    } on Object catch (e, s) {
+      // Not a transport failure (those are DioExceptions above): a file
+      // that vanished, a request that failed to build, a decoder that
+      // choked on the answer. The page shows the text; the log keeps the
+      // trace.
+      _logger.warn(
+        'Post upload failed',
+        {'ext': p.extension(request.filePath), 'rating': request.rating},
+        e,
+        s,
+      );
       if (!mounted) return;
       setState(
         () => _error = e is ArgumentError

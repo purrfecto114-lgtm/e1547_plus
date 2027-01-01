@@ -3,8 +3,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:e1547/identity/identity.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
+
+final Logger _logger = Logger('Identity');
 
 String encodeBasicAuth(String username, String password) =>
     'Basic ${base64Encode(utf8.encode('$username:$password'))}';
@@ -179,7 +182,10 @@ Future<CredentialCheckResult> checkCredentials({
       return CredentialCheckResult.rejected;
     }
     return CredentialCheckResult.unavailable;
-  } on DioException {
+  } on DioException catch (e, s) {
+    // The default probe rides a bare client that no log interceptor
+    // watches; this line is the only trace its failure leaves.
+    _logger.warn('Credential check unavailable', {'host': host}, e, s);
     return CredentialCheckResult.unavailable;
   } finally {
     if (dio == null) client.close();

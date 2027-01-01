@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
@@ -9,6 +10,8 @@ import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/ticket/ticket.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Tickets');
 
 class PostReportImage extends StatelessWidget {
   const PostReportImage({
@@ -138,13 +141,27 @@ class _PostReportScreenState extends State<PostReportScreen> {
             behavior: SnackBarBehavior.floating,
           ),
         );
-      } on ClientException {
+      } on ClientException catch (e, s) {
+        _logger.warn(
+          'Post report failed',
+          {'post': widget.post.id, 'report_type': type?.id},
+          e,
+          s,
+        );
         messenger.showSnackBar(
           SnackBar(
             duration: shortSnackBarDuration,
             content: Text(l10n.reportPostFailed(widget.post.id)),
           ),
         );
+      } on Object catch (e, s) {
+        // Anything but a client failure is a crash: the fab gets its state
+        // back and the zone still sees the error.
+        _logger.error('Post report crashed', {'post': widget.post.id}, e, s);
+        if (mounted) {
+          setState(() => isLoading = false);
+        }
+        rethrow;
       }
       // The awaits above may have popped this screen; the loading
       // switch must not touch a defunct state.

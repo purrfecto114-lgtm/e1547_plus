@@ -3,10 +3,13 @@ import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/flag/flag.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/ticket/ticket.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostMenu');
 
 List<PopupMenuItem<VoidCallback>> postMenuPostActions(
   BuildContext context,
@@ -36,7 +39,15 @@ List<PopupMenuItem<VoidCallback>> postMenuPostActions(
     ),
     if (post.file != null)
       PopupMenuTile(
-        value: () => postDownloadingNotification(context, {post}),
+        // The enqueue is fire-and-forget from the menu; without a handler a
+        // failure would only surface as an uncaught error.
+        value: () async {
+          try {
+            await postDownloadingNotification(context, {post});
+          } on Object catch (e, s) {
+            _logger.warn('Download enqueue failed', {'post_id': post.id}, e, s);
+          }
+        },
         title: AppLocalizations.of(context).menuDownload,
         icon: Icons.download,
       ),
@@ -142,6 +153,7 @@ Future<void> _showPostDenylistDialog(BuildContext context, Post post) async {
       traits: current.copyWith(denylist: [...current.denylist, ...additions]),
     );
   } on Exception catch (error) {
+    _logger.warn('Denylist change failed', {'post_id': post.id}, error);
     if (!context.mounted) return;
     ScaffoldMessenger.of(
       context,

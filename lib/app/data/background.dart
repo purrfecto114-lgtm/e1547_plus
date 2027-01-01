@@ -48,7 +48,13 @@ void executeBackgroundTasks() => Workmanager().executeTask((
     logger.error('Task {task} failed', null, e, stack);
     rethrow;
   } finally {
-    await storage?.close();
+    try {
+      await storage?.close();
+    } on Object catch (e, stack) {
+      // A close that throws must not replace the task's own outcome: the
+      // error that reached this block, if any, is the one that matters.
+      logger.warn('Closing background resources failed', null, e, stack);
+    }
     logger.info('Finished {task}');
     await logs.close();
   }

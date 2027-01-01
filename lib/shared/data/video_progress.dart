@@ -1,7 +1,10 @@
 import 'dart:collection';
 import 'dart:convert';
 
+import 'package:e1547/logs/logs.dart';
 import 'package:notified_preferences/notified_preferences.dart';
+
+final Logger _logger = Logger('Shared');
 
 /// A persisted playback position for a single video post.
 class VideoProgressEntry {
@@ -75,8 +78,9 @@ class VideoProgressStore {
       while (_entries.length > maxEntries) {
         _entries.remove(_entries.keys.first);
       }
-    } on Object {
+    } on Object catch (e, s) {
       // Ignore corrupt preference data rather than crashing startup.
+      _logger.warn('Video progress discarded', null, e, s);
     }
   }
 

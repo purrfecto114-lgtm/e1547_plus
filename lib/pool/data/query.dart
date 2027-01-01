@@ -1,6 +1,9 @@
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
+
+final Logger _logger = Logger('Pools');
 
 final Expando<QueryLoader<int, Pool>> _poolLoaders = Expando();
 
@@ -75,7 +78,20 @@ extension PoolQuerying on PoolClient {
           final fetched = await get(id: id);
           poolCache.savePage([fetched]);
           return fetched;
-        } on Object {
+        } on Object catch (e) {
+          // A link to a pool the server no longer has is a dead end the
+          // chapter bar simply hides; anything else deserves a trace.
+          if (e is ClientException && e.response?.statusCode == 404) {
+            _logger.debug('Chapter link unresolved', {
+              'pool': pool.id,
+              'target': id,
+            });
+          } else {
+            _logger.warn('Chapter link unresolved', {
+              'pool': pool.id,
+              'target': id,
+            }, e);
+          }
           return null;
         }
       }

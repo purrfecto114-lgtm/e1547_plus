@@ -3,12 +3,15 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/history/history.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
+final Logger _logger = Logger('Pools');
 
 class PoolsPageFab extends StatelessWidget {
   const PoolsPageFab({super.key});
@@ -132,27 +135,34 @@ class PoolNameFilter extends StatelessWidget {
             suggestionsCallback: (value) async {
               value = value.trim();
               final client = context.read<Client>();
-              return (await client.histories.page(
-                    page: 1,
-                    query: HistoryParams(
-                      date: DateTime.now(),
-                      link: r'/pools/.*',
-                      title: RegExp.escape(value.replaceAll(' ', '_')),
-                    ).toQuery(),
-                    limit: 4,
-                  ))
-                  .where((e) => e.title != null)
-                  .map(
-                    (e) => _PoolSearchResult(
-                      time: e.visitedAt,
-                      name: e.title!.replaceAll('_', ' '),
-                      thumbnail: e.thumbnails.isNotEmpty
-                          ? e.thumbnails.first
-                          : null,
-                      link: e.link,
-                    ),
-                  )
-                  .toList();
+              try {
+                return (await client.histories.page(
+                      page: 1,
+                      query: HistoryParams(
+                        date: DateTime.now(),
+                        link: r'/pools/.*',
+                        title: RegExp.escape(value.replaceAll(' ', '_')),
+                      ).toQuery(),
+                      limit: 4,
+                    ))
+                    .where((e) => e.title != null)
+                    .map(
+                      (e) => _PoolSearchResult(
+                        time: e.visitedAt,
+                        name: e.title!.replaceAll('_', ' '),
+                        thumbnail: e.thumbnails.isNotEmpty
+                            ? e.thumbnails.first
+                            : null,
+                        link: e.link,
+                      ),
+                    )
+                    .toList();
+              } on Object catch (e) {
+                // The typeahead shows its own error tile; the history
+                // query is local, so no http line would name this one.
+                _logger.debug('Pool autocomplete failed', {'error': '$e'});
+                rethrow;
+              }
             },
             itemBuilder: (context, value) => ListTile(
               title: Text(value.name),

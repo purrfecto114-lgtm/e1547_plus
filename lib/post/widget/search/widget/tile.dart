@@ -4,6 +4,7 @@ import 'package:e1547/app/app.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
@@ -11,6 +12,8 @@ import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostTile');
 
 class PostImageTile extends StatelessWidget {
   const PostImageTile({
@@ -622,7 +625,20 @@ class PostFeedTile extends StatelessWidget {
         itemBuilder: (context) => [
           if (post.file != null)
             PopupMenuTile(
-              value: () => postDownloadingNotification(context, {post}),
+              // The enqueue is fire-and-forget from the menu; without a
+              // handler a failure would only surface as an uncaught error.
+              value: () async {
+                try {
+                  await postDownloadingNotification(context, {post});
+                } on Object catch (e, s) {
+                  _logger.warn(
+                    'Download enqueue failed',
+                    {'post_id': post.id},
+                    e,
+                    s,
+                  );
+                }
+              },
               title: AppLocalizations.of(context).menuDownload,
               icon: Icons.file_download,
             ),

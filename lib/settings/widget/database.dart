@@ -18,6 +18,20 @@ typedef DatabaseInfo = ({String name, String? size});
 
 final _logger = Logger('DbManagement');
 
+/// Discards a staged import candidate, logging a failure instead of
+/// raising it.
+///
+/// The discard runs inside cleanup paths — a caught import error, a
+/// cancelled restart — whose own outcome must not be replaced by a
+/// file the disk refused to delete.
+Future<void> _discardStagedImportQuietly() async {
+  try {
+    await discardStagedImport();
+  } on Object catch (e, s) {
+    _logger.warn('Staged import discard failed', null, e, s);
+  }
+}
+
 class DatabaseManagementPage extends StatelessWidget {
   const DatabaseManagementPage({super.key});
 
@@ -59,7 +73,7 @@ class DatabaseInfoDisplay extends StatelessWidget {
     final size = dbFile.existsSync()
         ? formatByteSize(dbFile.lengthSync())
         : null;
-
+    _logger.debug('Database info read', {'file': name, 'size': size});
     return (name: name, size: size);
   }
 
@@ -545,7 +559,7 @@ class DatabaseImportTile extends StatelessWidget {
         // validation: a file the restart did not confirm must never be
         // adopted by the next boot. Errors are caught too: a stray
         // TypeError must pop the blocking dialog instead of wedging it.
-        await discardStagedImport();
+        await _discardStagedImportQuietly();
         navigator.pop();
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.databaseInvalidFile(e.toString()))),
@@ -675,7 +689,7 @@ class DatabaseImportTile extends StatelessWidget {
                   onPressed: () async {
                     // Drop the staged import; the current database stays.
                     final messenger = ScaffoldMessenger.of(context);
-                    await discardStagedImport();
+                    await _discardStagedImportQuietly();
                     if (!context.mounted) return;
                     popDialog(context);
                     messenger.showSnackBar(
@@ -708,7 +722,7 @@ class DatabaseImportTile extends StatelessWidget {
     if (!restarting) {
       // The dialog went away without the restart: the staged candidate
       // must never reach the next boot as installable.
-      await discardStagedImport();
+      await _discardStagedImportQuietly();
     }
   }
 

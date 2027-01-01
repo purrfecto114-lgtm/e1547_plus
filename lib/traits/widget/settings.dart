@@ -1,10 +1,13 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Traits');
 
 class DenyListPage extends StatefulWidget {
   const DenyListPage({super.key});
@@ -81,10 +84,14 @@ class _DenyListPageState extends State<DenyListPage> {
                             denylist: denylist..add(value),
                           ),
                         );
-                      } on ClientException {
+                      } on ClientException catch (e, s) {
+                        _logDenylistFailure('add', 1, e, s);
                         throw ActionControllerException(
                           message: l10n.blacklistUpdateFailed,
                         );
+                      } on Object catch (e, s) {
+                        _logDenylistFailure('add', 1, e, s);
+                        rethrow;
                       }
                     },
                   ),
@@ -95,8 +102,9 @@ class _DenyListPageState extends State<DenyListPage> {
                         onRefresh: () async {
                           try {
                             await client.accounts.pull();
-                          } on ClientException {
+                          } on ClientException catch (e, s) {
                             // the pull failed; the next refresh retries.
+                            _logger.warn('Denylist refresh failed', null, e, s);
                           }
                           return null;
                         },
@@ -177,8 +185,14 @@ class _DenyListPageState extends State<DenyListPage> {
                                     onRefresh: () async {
                                       try {
                                         await client.accounts.pull();
-                                      } on ClientException {
+                                      } on ClientException catch (e, s) {
                                         // the pull failed; retry on the next refresh.
+                                        _logger.warn(
+                                          'Denylist refresh failed',
+                                          null,
+                                          e,
+                                          s,
+                                        );
                                       }
                                       return null;
                                     },
@@ -231,11 +245,28 @@ class _DenyListPageState extends State<DenyListPage> {
                                                       ),
                                                     );
                                                   }
-                                                } on ClientException {
+                                                } on ClientException catch (
+                                                  e,
+                                                  s
+                                                ) {
+                                                  _logDenylistFailure(
+                                                    'edit',
+                                                    1,
+                                                    e,
+                                                    s,
+                                                  );
                                                   throw ActionControllerException(
                                                     message: l10n
                                                         .blacklistUpdateFailed,
                                                   );
+                                                } on Object catch (e, s) {
+                                                  _logDenylistFailure(
+                                                    'edit',
+                                                    1,
+                                                    e,
+                                                    s,
+                                                  );
+                                                  rethrow;
                                                 }
                                               },
                                             ),
@@ -283,11 +314,15 @@ class _DenyListPageState extends State<DenyListPage> {
           denylist: List.of(traits.denylist)..addAll(missing),
         ),
       );
-    } on ClientException {
+    } on ClientException catch (e, s) {
+      _logDenylistFailure('preset', missing.length, e, s);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.blacklistUpdateFailed)),
       );
       return;
+    } on Object catch (e, s) {
+      _logDenylistFailure('preset', missing.length, e, s);
+      rethrow;
     }
     messenger.showSnackBar(SnackBar(content: Text(l10n.denylistPresetAiAdded)));
   }
@@ -309,11 +344,15 @@ class _DenyListPageState extends State<DenyListPage> {
           denylist: List.of(traits.denylist)..removeAt(position),
         ),
       );
-    } on ClientException {
+    } on ClientException catch (e, s) {
+      _logDenylistFailure('delete', 1, e, s);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.blacklistUpdateFailed)),
       );
       return;
+    } on Object catch (e, s) {
+      _logDenylistFailure('delete', 1, e, s);
+      rethrow;
     }
     messenger.showSnackBar(
       SnackBar(
@@ -345,12 +384,26 @@ class _DenyListPageState extends State<DenyListPage> {
             ..insert(position.clamp(0, current.denylist.length), tag),
         ),
       );
-    } on ClientException {
+    } on ClientException catch (e, s) {
+      _logDenylistFailure('undo', 1, e, s);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.blacklistUpdateFailed)),
       );
+    } on Object catch (e, s) {
+      _logDenylistFailure('undo', 1, e, s);
+      rethrow;
     }
   }
+
+  /// Reports a failed denylist action. The entries stay out of the log;
+  /// [count] is how many of them the action wrote.
+  void _logDenylistFailure(String action, int count, Object e, StackTrace s) =>
+      _logger.warn(
+        'Denylist {action} failed',
+        {'action': action, 'count': count},
+        e,
+        s,
+      );
 
   Widget buildEditTextField(
     BuildContext context, {

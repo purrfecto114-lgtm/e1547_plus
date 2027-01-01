@@ -1,14 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dio/dio.dart' show DioException, DioExceptionType;
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/topic/topic.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
+final Logger _logger = Logger('Updater');
 
 /// The leading icon of an about row.
 ///
@@ -655,6 +659,27 @@ List<Widget> _changelogEntries(BuildContext context, AppVersion release) {
   ];
 }
 
+/// Names the cause of a failed update download for the log.
+///
+/// The download exceptions carry their cause in prose, the same way the
+/// flow dialog's `_describeError` tells a digest mismatch apart; the
+/// installer folds file system errors into them, keeping only the
+/// platform's message.
+String _failureReason(Object error) {
+  if (error is UpdateDownloadException) {
+    final message = error.message;
+    if (message.contains('digest')) return 'digest';
+    if (message.contains('size') ||
+        message.contains('larger') ||
+        message.contains('incomplete')) {
+      return 'size';
+    }
+    return 'disk';
+  }
+  if (error is DioException) return 'network';
+  return 'other';
+}
+
 /// Walks an in-app update from download to install.
 ///
 /// Shows the download progress, reports a failed or tampered download
@@ -786,7 +811,21 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
         });
       });
       if (mounted) setState(() => _downloaded = path);
-    } on Object catch (e) {
+    } on Object catch (e, s) {
+      // A dismissed dialog cancels its own download; that is no failure.
+      final cancelled = e is DioException && e.type == DioExceptionType.cancel;
+      if (!cancelled) {
+        final reason = _failureReason(e);
+        final attributes = {'asset': widget.asset.name, 'reason': reason};
+        // A digest mismatch means the bytes that arrived are not the
+        // bytes GitHub served: tampering or a broken mirror, not a flaky
+        // connection, and worth more than a warning.
+        if (reason == 'digest') {
+          _logger.error('Update download failed', attributes, e, s);
+        } else {
+          _logger.warn('Update download failed', attributes, e, s);
+        }
+      }
       if (mounted) {
         final (message, detail) = _describeError(e);
         setState(() {
@@ -798,6 +837,14 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
   }
 
   Future<void> _install() async {
+    // A build number that is not a number (a packaging mistake) cannot
+    // order the pending record against the next build; the install
+    // itself is not affected, so no record is kept for it.
+    final rawBuild = AppInfo.instance.buildNumber;
+    final build = int.tryParse(rawBuild);
+    if (build == null) {
+      _logger.warn('Update build number invalid', {'build': rawBuild});
+    }
     setState(() {
       _installFailed = false;
       _installing = true;
@@ -807,12 +854,14 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
       // system installer is its own surface the user can dismiss. The
       // record is what lets the app notice, remind and offer the
       // install again without touching the network.
-      context.read<Settings>().pendingInstall.value = PendingInstall(
-        path: _downloaded!,
-        build: int.parse(AppInfo.instance.buildNumber),
-        digest: widget.asset.digest,
-        size: widget.asset.size,
-      ).encode();
+      context.read<Settings>().pendingInstall.value = build == null
+          ? null
+          : PendingInstall(
+              path: _downloaded!,
+              build: build,
+              digest: widget.asset.digest,
+              size: widget.asset.size,
+            ).encode();
       await widget.installer.install(_downloaded!);
       // The platform flow took over: android shows its own package
       // installer, the desktop its own handler. The dialog says so
@@ -827,7 +876,13 @@ class _UpdateFlowDialogState extends State<UpdateFlowDialog> {
           SnackBar(content: Text(l10n.updaterInstallHandedOver)),
         );
       }
-    } on Object catch (e) {
+    } on Object catch (e, s) {
+      _logger.warn(
+        'Update install failed',
+        {'asset': widget.asset.name, 'build': rawBuild},
+        e,
+        s,
+      );
       if (mounted) {
         // The platform refused the file: a record left behind would
         // re-offer the same refusal on every resume. The dialog's own

@@ -2,11 +2,14 @@ import 'dart:ffi';
 
 import 'package:e1547/app/app.dart';
 import 'package:e1547/files/data/cache_size.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:notified_preferences/notified_preferences.dart';
+
+final Logger _logger = Logger('Settings');
 
 /// The storage key behind `Settings.onboardingSeen`, so startup code
 /// can backfill the flag before any settings engine exists.
@@ -57,7 +60,8 @@ class Settings extends NotifiedSettings {
           key: 'translationApiKey',
           value: plain,
         );
-      } on Object {
+      } on Object catch (e, s) {
+        _logger.warn('Translation key migration deferred', null, e, s);
         return; // try again on the next boot
       }
     }
@@ -572,7 +576,10 @@ Future<bool> readHideNotificationContentPreference() async {
           Settings.hideNotificationContentKey,
         ) ??
         false;
-  } on Exception {
+  } on Exception catch (e) {
+    _logger.warn('Preference read failed', {
+      'setting': Settings.hideNotificationContentKey,
+    }, e);
     return false;
   }
 }
@@ -589,7 +596,10 @@ Future<int> readCacheBudgetPreference() async {
     );
     final size = CacheSize.values.asNameMap()[stored];
     return (size ?? CacheSize.platformDefault).maxBytes;
-  } on Exception {
+  } on Exception catch (e) {
+    _logger.warn('Preference read failed', {
+      'setting': Settings.cacheSizeKey,
+    }, e);
     return CacheSize.platformDefault.maxBytes;
   }
 }

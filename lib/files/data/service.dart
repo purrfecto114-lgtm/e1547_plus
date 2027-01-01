@@ -1,8 +1,18 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:mime/mime.dart';
+
+final Logger _logger = Logger('Files');
+
+/// The host and path of [url], never its query: media urls can carry
+/// signed access parameters there.
+String? _describeUrl(String url) {
+  final Uri? uri = Uri.tryParse(url);
+  return uri == null ? null : '${uri.host}${uri.path}';
+}
 
 class DioFileService extends FileService {
   DioFileService(this.dio, {this.receiveTimeout = const Duration(seconds: 30)});
@@ -15,18 +25,35 @@ class DioFileService extends FileService {
   Future<FileServiceResponse> get(
     String url, {
     Map<String, String>? headers,
-  }) async => DioFileServiceResponse(
-    await dio.get<ResponseBody>(
-      url,
-      options: Options(
-        responseType: ResponseType.stream,
-        headers: headers,
-        receiveTimeout: receiveTimeout,
-        // The cache reads the status itself, and evicts on 404.
-        validateStatus: (status) => true,
-      ),
-    ),
-  );
+  }) async {
+    try {
+      return DioFileServiceResponse(
+        await dio.get<ResponseBody>(
+          url,
+          options: Options(
+            responseType: ResponseType.stream,
+            headers: headers,
+            receiveTimeout: receiveTimeout,
+            // The cache reads the status itself, and evicts on 404.
+            validateStatus: (status) => true,
+          ),
+        ),
+      );
+    } on Object catch (e, s) {
+      // The cache passes the throw on to whoever asked for the file,
+      // stripped of the request's details; those are on record here.
+      _logger.warn(
+        'Media fetch failed',
+        {
+          'url': _describeUrl(url),
+          if (e is DioException) 'status': e.response?.statusCode,
+        },
+        e,
+        s,
+      );
+      rethrow;
+    }
+  }
 }
 
 class DioFileServiceResponse implements FileServiceResponse {

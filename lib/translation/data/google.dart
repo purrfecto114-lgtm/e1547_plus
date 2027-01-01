@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/translation/translation.dart';
+
+final Logger _logger = Logger('Translation');
 
 /// The bundled translation engine.
 ///
@@ -68,6 +71,14 @@ class GoogleTranslationService implements TranslationService {
       // it), and a cancelled run retries nothing.
       if (error is! _GoogleTransportException) rethrow;
       if (cancelToken?.isCancelled ?? false) rethrow;
+      // The fallback is the designed path, so the primary's refusal is
+      // a debug line: the class and the transport's own words name it
+      // — an HTTP status when there is one — and nothing about the
+      // texts does.
+      _logger.debug('Google primary endpoint failed', {
+        'kind': error.kind.name,
+        'failure': error.message,
+      });
       return _translate(request, fallback: true, cancelToken: cancelToken);
     }
   }
