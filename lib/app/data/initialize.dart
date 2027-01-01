@@ -203,7 +203,7 @@ Future<AppStorage> initializeAppStorage() async {
     ..configFlutter(
       // A query's failure lives only in its state; the observer is what
       // gets it into the log, with the key that names the page.
-      observers: const [QueryErrorObserver()],
+      observers: [const QueryErrorObserver()],
       config: const GlobalQueryConfig(
         staleDuration: Duration(minutes: 5),
         refetchOnResume: false,
