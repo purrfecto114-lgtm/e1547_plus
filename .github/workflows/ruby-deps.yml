@@ -30,7 +30,13 @@ jobs:
           bundler-cache: true
 
       - name: update the requested gems
-        run: bundle update ${{ github.event.inputs.gems }}
+        # bundler-cache installs the lock frozen; an update needs it thawed.
+        run: |
+          bundle config set frozen false
+          bundle config set deployment false || true
+          bundle update ${{ github.event.inputs.gems }}
+        env:
+          BUNDLE_FROZEN: "false"
 
       - name: show the resolved versions
         run: |
