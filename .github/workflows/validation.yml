@@ -68,7 +68,12 @@ jobs:
         # a missing ref, the same late way.
         run: python3 tool/check_release_metadata.py
 
+      # The support line's files follow the main line's formatter; its own
+      # Flutter pin ships an older dart format that disagrees on a handful
+      # of constructs, so the format gate stays a main-line check while
+      # analyze, tests, and metadata still run for every line.
       - name: verify formatting
+        if: github.ref != 'refs/heads/ios14-support'
         run: dart format --output=none --set-exit-if-changed .
 
       - name: analyze sources
