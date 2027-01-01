@@ -1,10 +1,5 @@
 # Advisories the OSV scan accepts until the constraints around them
-# change. Both fit inside the 2.x line: fastlane 2.241.0 already requires
-# the fixed versions (ruby >= 3.2, which the release jobs meet), so a
-# `bundle update fastlane excon rubyzip` retires them. Afterwards check
-# the lock really resolved excon >= 1.5.0 - the >= 1.0 constraint still
-# admits the vulnerable 1.x releases - and rubyzip >= 3.4.0.
-#   excon   0.112.0 -> 1.5.0
-#   rubyzip 2.4.1  -> 3.4.0
-GHSA-48rx-c7pg-q66r
-GHSA-47m2-wp7j-p9vc
+# change. None at the moment: the ruby lock update of 2027-01-02 retired
+# the two fastlane-chain advisories (the lock now resolves fastlane 2.243.1,
+# excon 1.26.0 and rubyzip 3.10.2; fastlane 2.243 needs ruby >= 3.3, which
+# the release jobs provide).
