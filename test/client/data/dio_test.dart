@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
@@ -128,6 +129,52 @@ void main() {
     expect(dio.interceptors.whereType<InFlightInterceptor>().first.count, 0);
   });
 
+  test(
+    'requests sharing a cancel token each count until they finish',
+    () async {
+      final adapter = _HoldOneAdapter();
+      final dio = Dio()..httpClientAdapter = adapter;
+      dio.interceptors.add(InFlightInterceptor());
+      final inFlight = dio.interceptors.whereType<InFlightInterceptor>().first;
+      final token = CancelToken();
+      final plain = Options(responseType: ResponseType.plain);
+
+      final second = dio.get('/held', cancelToken: token, options: plain);
+      await dio.get('/quick', cancelToken: token, options: plain);
+
+      // the first request finishing must not retire the one still in flight
+      expect(inFlight.count, 1);
+
+      adapter.release.complete();
+      await second;
+      expect(inFlight.count, 0);
+    },
+  );
+
+  test('a burst of requests starts inside the server budget', () async {
+    final adapter = _RecordingAdapter();
+    final dio = Dio()..httpClientAdapter = adapter;
+    dio.interceptors.add(
+      PacerInterceptor(minInterval: const Duration(milliseconds: 40)),
+    );
+    final plain = Options(responseType: ResponseType.plain);
+
+    await Future.wait([
+      for (var i = 0; i < 5; i++) dio.get('/$i', options: plain),
+    ]);
+
+    // the burst goes out at once; every request after it waits for its
+    // own slot
+    final starts = adapter.starts..sort();
+    expect(starts[1].difference(starts[0]).inMilliseconds, lessThan(30));
+    for (var i = 2; i < starts.length; i++) {
+      expect(
+        starts[i].difference(starts[i - 1]).inMilliseconds,
+        greaterThanOrEqualTo(30),
+      );
+    }
+  });
+
   group('the resolved proxy decides the http adapter', () {
     ({String host, int port})? saved;
 
@@ -166,4 +213,45 @@ void main() {
       expect(createMediaDio().httpClientAdapter, isA<IOHttpClientAdapter>());
     });
   });
+}
+
+/// Answers `/held` only once [release] completes; every other path at once.
+class _HoldOneAdapter implements HttpClientAdapter {
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.path == '/held') {
+      return ResponseBody(() async* {
+        await release.future;
+        yield Uint8List(0);
+      }(), 200);
+    }
+    return ResponseBody.fromBytes(const <int>[], 200);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Notes when each request reached the adapter.
+class _RecordingAdapter implements HttpClientAdapter {
+  final List<DateTime> starts = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    starts.add(DateTime.now());
+    return ResponseBody.fromBytes(const <int>[], 200);
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

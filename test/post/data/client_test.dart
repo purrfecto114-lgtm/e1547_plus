@@ -123,6 +123,33 @@ void main() {
     expect(requests.map((e) => e.query['limit']).toSet(), {'100', '50'});
   });
 
+  test('waits out a throttled chunk instead of losing it', () async {
+    fake.state.tags.addAll([
+      for (var i = 0; i < 150; i++)
+        {
+          'id': 20000 + i,
+          'name': 'throttled_tag_$i',
+          'post_count': 1,
+          'related_tags': '',
+          'category': 1,
+          'is_locked': false,
+          'created_at': '2020-03-05T05:49:37.994-05:00',
+          'updated_at': '2026-11-01T00:00:00.001-05:00',
+        },
+    ]);
+    // the api refuses one of the two chunks with 503
+    fake.tagsFailures = 1;
+
+    final categories = await client.tags.categories([
+      for (var i = 0; i < 150; i++) 'throttled_tag_$i',
+    ]);
+
+    // the refused chunk was asked again after the pause, so no name is
+    // left uncategorized for a later page to re-burst over
+    expect(categories.length, 150);
+    expect(fake.requests.where((e) => e.path == '/tags.json').length, 3);
+  });
+
   test('remembers unknown names instead of re-asking for them', () async {
     fake.state.tags.clear();
 

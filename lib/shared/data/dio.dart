@@ -134,6 +134,12 @@ Future<T> rateLimit<T>(Future<T> call, [Duration? duration]) => Future.wait([
   Future.delayed(duration ?? const Duration(milliseconds: 500)),
 ]).then((value) => value[0]);
 
+/// How far apart the api client spaces the starts of its requests, so a
+/// burst of page lookups stays inside the server's request budget (see
+/// the api client's pacer). Tests narrow it to zero: they drive a fake
+/// server and measure behaviour, not pacing.
+Duration apiRequestInterval = const Duration(milliseconds: 600);
+
 const String identityKeyTag = 'ident';
 
 extension QueryCacheDioExtension on Dio {

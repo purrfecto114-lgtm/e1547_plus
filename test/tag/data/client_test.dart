@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +31,18 @@ void main() {
     expect(tag.name, recorded['name']);
     expect(tag.count, recorded['post_count']);
     expect(tag.category, recorded['category']);
+  });
+
+  test('a categorised autocomplete carries the caller cancellation', () async {
+    final adapter = _TokenAdapter();
+    final token = CancelToken();
+    final client = TagClient(dio: Dio()..httpClientAdapter = adapter);
+
+    await client.autocomplete(search: 'tag', category: 0, cancelToken: token);
+
+    // the lookup used the caller's token, so a cancelled search cancels
+    // the request instead of leaving it to land on a stale screen
+    expect(adapter.tokens, [token]);
   });
 
   test('resolves an alias to its consequent', () async {
@@ -67,4 +82,29 @@ void main() {
     expect(bare.category, isNull);
     expect(bare.postCount, isNull);
   });
+}
+
+/// Records the cancel token each request carried and answers an empty
+/// tag page.
+class _TokenAdapter implements HttpClientAdapter {
+  final List<CancelToken?> tokens = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    tokens.add(options.cancelToken);
+    return ResponseBody.fromString(
+      '[]',
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

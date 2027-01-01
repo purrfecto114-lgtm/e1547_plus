@@ -23,6 +23,9 @@ Future<void> initializeTestApp() async {
       );
   // The test binding's HttpOverrides fails every request, loopback included.
   HttpOverrides.global = null;
+  // The api client spaces request starts for the live server's budget;
+  // tests drive the fake server and measure behaviour, not pacing.
+  apiRequestInterval = Duration.zero;
   PackageInfo.setMockInitialValues(
     appName: 'e1547',
     packageName: 'net.clynamic.e1547',
