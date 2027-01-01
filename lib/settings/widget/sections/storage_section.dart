@@ -1,9 +1,12 @@
 import 'package:e1547/files/files.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
+final Logger _logger = Logger('Settings');
 
 /// The tiles that manage the media the app keeps on disk.
 class SettingsStorageSection extends StatelessWidget {
@@ -91,7 +94,14 @@ class _CacheClearTileState extends State<CacheClearTile> {
     );
     if (confirmed ?? false) {
       final freed = await _usage ?? 0;
-      await manager.emptyCache();
+      try {
+        await manager.emptyCache();
+      } on Object catch (e, s) {
+        // The cache keeps its files; the tile keeps its size, and the
+        // success message is withheld.
+        _logger.warn('Cache clear failed', null, e, s);
+        return;
+      }
       if (!mounted) return;
       setState(() => _usage = _readUsage());
       ScaffoldMessenger.of(context).showSnackBar(

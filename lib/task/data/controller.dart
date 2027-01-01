@@ -290,33 +290,45 @@ class TasksController extends ChangeNotifier {
   }
 
   Future<void> _init() async {
-    await repository.resetRunning(identity: identity);
+    try {
+      await repository.resetRunning(identity: identity);
+    } on Object catch (e, s) {
+      // Tasks left as running stay that way until a later start resets
+      // them; the queue itself still comes up below.
+      _logger.warn('Resetting running tasks failed', null, e, s);
+    }
     // the controller may be disposed while the reset is in flight; leaving
     // now keeps the active watch from outliving the controller
     if (_disposed) return;
-    _activeSub = repository.active(identity: identity).stream.listen((list) {
-      final bool wasActive = _active.isNotEmpty;
-      _active = list;
-      if (!_seeded) {
-        _seeded = true;
-        if (list.isNotEmpty) {
-          _runningTotal = list.length;
-          _runningDone = 0;
+    // The watch has no error channel of its own: a database stream that
+    // fails is reported here instead of surfacing as an uncaught error.
+    _activeSub = repository.active(identity: identity).stream.listen(
+      (list) {
+        final bool wasActive = _active.isNotEmpty;
+        _active = list;
+        if (!_seeded) {
+          _seeded = true;
+          if (list.isNotEmpty) {
+            _runningTotal = list.length;
+            _runningDone = 0;
+          }
         }
-      }
-      if (list.isNotEmpty) {
-        _hideTimer?.cancel();
-        _hideTimer = null;
-        // a task may have been enqueued by a controller that was disposed
-        // before the insert landed; picking work up again here keeps such
-        // tasks from waiting for the next user action
-        if (!wasActive) _kick();
-      } else if (wasActive) {
-        _hideTimer?.cancel();
-        _hideTimer = Timer(_lingerForOutcome(), _resetCounters);
-      }
-      notifyListeners();
-    });
+        if (list.isNotEmpty) {
+          _hideTimer?.cancel();
+          _hideTimer = null;
+          // a task may have been enqueued by a controller that was disposed
+          // before the insert landed; picking work up again here keeps such
+          // tasks from waiting for the next user action
+          if (!wasActive) _kick();
+        } else if (wasActive) {
+          _hideTimer?.cancel();
+          _hideTimer = Timer(_lingerForOutcome(), _resetCounters);
+        }
+        notifyListeners();
+      },
+      onError: (Object e, StackTrace s) =>
+          _logger.warn('Watching active tasks failed', null, e, s),
+    );
     unawaited(_runSweep());
     _kick();
   }
@@ -650,7 +662,14 @@ class TasksController extends ChangeNotifier {
         unawaited(
           notifier
               .showFailed(taskId: task.id, fileName: task.metadata?.fileName)
-              .catchError((Object _) {}),
+              .catchError((Object e, StackTrace s) {
+                _logger.warn(
+                  'Download failure notification failed',
+                  {'task': task.id},
+                  e,
+                  s,
+                );
+              }),
         );
       case TaskStatus.canceled:
         unawaited(notifier.cancel(task.id).catchError((Object _) {}));
@@ -830,7 +849,12 @@ class TasksController extends ChangeNotifier {
         final DownloadNotificationHelper? startNotifier = notifications;
         if (startNotifier != null) {
           unawaited(
-            startNotifier.ensurePermission().catchError((Object _) => false),
+            startNotifier.ensurePermission().catchError((Object e) {
+              _logger.debug('Requesting the notification permission failed', {
+                'task': task.id,
+              });
+              return false;
+            }),
           );
         }
         file = await fileFetcher(url, cancelToken, (int count, int? total) {
@@ -853,7 +877,14 @@ class TasksController extends ChangeNotifier {
                     received: count,
                     total: total,
                   )
-                  .catchError((Object _) {}),
+                  .catchError((Object e) {
+                    // Fires per progress report; a device without
+                    // notifications would otherwise fill the log.
+                    _logger.debug(
+                      'Showing the download progress notification failed',
+                      {'task': task.id},
+                    );
+                  }),
             );
           }
         });
@@ -920,8 +951,14 @@ class TasksController extends ChangeNotifier {
                 // collect the stray one.
                 _deleteQuietly(fetched);
               }
-            } on Object {
+            } on Object catch (e, s) {
               // the local tab degrades to a missing-file entry
+              _logger.warn(
+                'Keeping a local copy of the download failed',
+                {'task': task.id},
+                e,
+                s,
+              );
             }
           }
           keepCacheFile = true;
@@ -943,7 +980,14 @@ class TasksController extends ChangeNotifier {
                     fileName: fileName,
                     total: size,
                   )
-                  .catchError((Object _) {}),
+                  .catchError((Object e, StackTrace s) {
+                    _logger.warn(
+                      'Download completion notification failed',
+                      {'task': task.id},
+                      e,
+                      s,
+                    );
+                  }),
             );
           }
         }
@@ -1183,9 +1227,22 @@ class TasksController extends ChangeNotifier {
           url,
           hideFromGallery: hidden,
         );
-        await FileDownloader.deleteFile(file.path);
-      } on Object {
+        // deleteFile also answers false for a copy that was never there,
+        // which is the usual case for one of the two paths; only a copy
+        // that existed and resisted counts as a failure.
+        if (file.existsSync() && !await FileDownloader.deleteFile(file.path)) {
+          _logger.warn('Deleting the cache copy of task {task} failed', {
+            'task': task.id,
+          });
+        }
+      } on Object catch (e, s) {
         // the file stays behind for the system's cache sweep
+        _logger.warn(
+          'Deleting the cache copy of task {task} failed',
+          {'task': task.id},
+          e,
+          s,
+        );
       }
     }
   }

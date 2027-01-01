@@ -13,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:xml/xml.dart';
 
+final Logger _logger = Logger('Updater');
+
 class AppInfoClient {
   AppInfoClient({required this.queryCache, Dio? dio, ProxyConfig? proxy})
     : _externalDio = dio,
@@ -142,7 +144,13 @@ class AppInfoClient {
               }
             }
             return versions;
-          } on PickException catch (e) {
+          } on PickException catch (e, s) {
+            _logger.warn(
+              'Update check response unparsable',
+              {'source': 'api'},
+              e,
+              s,
+            );
             throw AppUpdaterException(
               requestOptions: response.requestOptions,
               response: response,
@@ -195,7 +203,13 @@ class AppInfoClient {
               );
             }
             return versions;
-          } on XmlException catch (e) {
+          } on XmlException catch (e, s) {
+            _logger.warn(
+              'Update check response unparsable',
+              {'source': 'atom'},
+              e,
+              s,
+            );
             throw AppUpdaterException(
               requestOptions: response.requestOptions,
               response: response,
@@ -216,9 +230,17 @@ class AppInfoClient {
     bool force = false,
   }) async {
     List<AppVersion> versions = await getVersions(beta: beta, force: force);
-    AppVersion current = AppVersion(
-      version: Version.parse('${info.version}+${info.buildNumber}'),
-    );
+    final rawVersion = '${info.version}+${info.buildNumber}';
+    final AppVersion current;
+    try {
+      current = AppVersion(version: Version.parse(rawVersion));
+    } on FormatException catch (e) {
+      // The check cannot compare against an unparseable own version; the
+      // failure reaches the caller as a failed check, with the raw value
+      // named for the log reader.
+      _logger.warn('Update check version invalid', {'version': rawVersion}, e);
+      rethrow;
+    }
 
     // Remove prior versions
     versions.removeWhere(

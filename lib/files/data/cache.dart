@@ -5,10 +5,13 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/files/files.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+
+final Logger _logger = Logger('MediaCache');
 
 const String fileCacheKey = DefaultCacheManager.key;
 
@@ -33,10 +36,24 @@ class MediaCacheManager extends CacheManager {
   /// restart. Unsubscribes itself again on [dispose].
   void bindBudget(ValueListenable<CacheSize> budget) {
     _budgetSource?.removeListener(_budgetListener!);
-    _budgetListener = () => unawaited(updateBudget(budget.value.maxBytes));
+    _budgetListener = () => unawaited(_applyBudget(budget.value.maxBytes));
     budget.addListener(_budgetListener!);
     _budgetSource = budget;
-    unawaited(updateBudget(budget.value.maxBytes));
+    unawaited(_applyBudget(budget.value.maxBytes));
+  }
+
+  /// Applies a budget nobody waits on: a trim that fails (a store the OS
+  /// wiped, see [DriftFileCacheStorage]) is on record and otherwise
+  /// dropped, since there is no caller left to tell.
+  Future<void> _applyBudget(int maxBytes) {
+    return updateBudget(maxBytes).catchError((Object e, StackTrace s) {
+      _logger.warn(
+        'Cache budget could not be applied',
+        {'max_bytes': maxBytes},
+        e,
+        s,
+      );
+    });
   }
 
   /// Retunes the cache's byte budget and frees the over-budget tail.
@@ -89,7 +106,16 @@ class MediaCacheManager extends CacheManager {
         ),
       );
       return true;
-    } on Object {
+    } on Object catch (e, s) {
+      // The host and path only: a media url can carry signed access
+      // parameters in its query.
+      final Uri? uri = Uri.tryParse(url);
+      _logger.warn(
+        'Media channel probe failed',
+        {'url': uri == null ? null : '${uri.host}${uri.path}'},
+        e,
+        s,
+      );
       return false;
     }
   }
@@ -145,16 +171,23 @@ MediaCacheManager createFileCache({
   );
 }
 
+/// Deletes the index and files of the cache the database-backed store
+/// replaced. Best-effort: the leftover only costs disk space, so a
+/// failure must not take the startup down with it.
 Future<void> discardLegacyFileCache() async {
-  final File index = File(
-    join((await getApplicationSupportDirectory()).path, '$fileCacheKey.json'),
-  );
-  if (!index.existsSync()) return;
-  await index.delete();
-  final Directory files = Directory(
-    join((await getTemporaryDirectory()).path, fileCacheKey),
-  );
-  if (files.existsSync()) {
-    await files.delete(recursive: true);
+  try {
+    final File index = File(
+      join((await getApplicationSupportDirectory()).path, '$fileCacheKey.json'),
+    );
+    if (!index.existsSync()) return;
+    await index.delete();
+    final Directory files = Directory(
+      join((await getTemporaryDirectory()).path, fileCacheKey),
+    );
+    if (files.existsSync()) {
+      await files.delete(recursive: true);
+    }
+  } on Object catch (e, s) {
+    _logger.warn('Legacy cache could not be discarded', null, e, s);
   }
 }

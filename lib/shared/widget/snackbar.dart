@@ -1,6 +1,9 @@
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Shared');
 
 enum LoadingNotificationStatus { loading, cancelled, failed, done }
 
@@ -76,13 +79,19 @@ Future<void> loadingNotification<T>({
     ),
   );
 
-  for (T item in items) {
+  for (final (index, item) in items.indexed) {
     if (await process(item)) {
       await Future.delayed(timeout ?? defaultAnimationDuration);
       if (progress.value < items.length - 1) {
         progress.value++;
       }
     } else {
+      // The item itself stays out of the log: it is whatever the caller
+      // batched, and may carry more than a log should hold.
+      _logger.warn('Batch task failed', {
+        'index': index,
+        'total': items.length,
+      });
       status = LoadingNotificationStatus.failed;
       break;
     }

@@ -3,10 +3,13 @@ import 'dart:io' show Platform;
 import 'dart:math' show pi, sqrt;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
+final Logger _logger = Logger('PostImage');
 
 class PostImageWidget extends StatelessWidget {
   /// Displays the image of a post.
@@ -277,7 +280,19 @@ class RawPostImageWidget extends StatelessWidget {
         // is indistinguishable from "no content"; show the broken image
         // hint everywhere instead.
         errorWidget: (context, url, error) {
-          failedImageUrls.add(url);
+          // The provider reports the same failure on every rebuild of the
+          // failed tile, so only the first report per url is logged.
+          if (failedImageUrls.add(url)) {
+            // Host and path only: the query may carry a signed token.
+            final uri = Uri.tryParse(url);
+            final String target = uri == null
+                ? url.split('?').first
+                : '${uri.host}${uri.path}';
+            _logger.warn('Post image failed to load', {
+              'url': target,
+              'post_id': post.id,
+            }, error);
+          }
           load?.report(url, ImageFailed(error));
           return defaultErrorBuilder(context, url, error);
         },

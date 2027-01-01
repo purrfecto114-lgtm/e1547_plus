@@ -2,11 +2,14 @@ import 'package:collection/collection.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostTagActions');
 
 class TagListActions extends StatefulWidget {
   const TagListActions({super.key, required this.tag});
@@ -21,12 +24,21 @@ class _TagListActionsState extends State<TagListActions> {
   bool _busy = false;
 
   // Follow, notify, bookmark and block actions mutate the server; a second
-  // tap while a request is in flight would repeat the mutation.
-  Future<void> guard(Future<void> Function() action) async {
+  // tap while a request is in flight would repeat the mutation. A failure
+  // is logged as [event] with [attributes] and then goes on uncaught, as
+  // it did before: the row has no surface to report it on.
+  Future<void> guard(
+    String event,
+    Map<String, Object?> attributes,
+    Future<void> Function() action,
+  ) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
       await action();
+    } on Object catch (e, s) {
+      _logger.warn(event, attributes, e, s);
+      rethrow;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -65,6 +77,10 @@ class _TagListActionsState extends State<TagListActions> {
               final bool bookmarked =
                   hasFollow && follow.type == FollowType.bookmark;
               final bool denied = traits.denylist.contains(tag);
+              // The notify button flips between the two follow types.
+              final FollowType notifyToggle = notifying
+                  ? FollowType.update
+                  : FollowType.notify;
 
               Future<void> applyFollowMutation(FollowType type) async {
                 if (hasFollow) {
@@ -113,9 +129,10 @@ class _TagListActionsState extends State<TagListActions> {
                                 : Text(
                                     AppLocalizations.of(context).actionFollow,
                                   ),
-                            onTap: () => guard(
-                              () => applyFollowMutation(FollowType.update),
-                            ),
+                            onTap: () => guard('Tag follow change failed', {
+                              'tag': tag,
+                              'type': FollowType.update.name,
+                            }, () => applyFollowMutation(FollowType.update)),
                           ),
                           CrossFade(
                             showChild: following,
@@ -130,16 +147,18 @@ class _TagListActionsState extends State<TagListActions> {
                                   : Text(
                                       AppLocalizations.of(context).actionNotify,
                                     ),
-                              onTap: () => guard(() async {
-                                if (!hasFollow) return;
-                                await client.follows.update(
-                                  id: follow.id,
-                                  type: notifying
-                                      ? FollowType.update
-                                      : FollowType.notify,
-                                );
-                                query.invalidate();
-                              }),
+                              onTap: () => guard(
+                                'Tag follow change failed',
+                                {'tag': tag, 'type': notifyToggle.name},
+                                () async {
+                                  if (!hasFollow) return;
+                                  await client.follows.update(
+                                    id: follow.id,
+                                    type: notifyToggle,
+                                  );
+                                  query.invalidate();
+                                },
+                              ),
                             ),
                           ),
                           ActionButton(
@@ -155,9 +174,10 @@ class _TagListActionsState extends State<TagListActions> {
                                 : Text(
                                     AppLocalizations.of(context).actionBookmark,
                                   ),
-                            onTap: () => guard(
-                              () => applyFollowMutation(FollowType.bookmark),
-                            ),
+                            onTap: () => guard('Tag follow change failed', {
+                              'tag': tag,
+                              'type': FollowType.bookmark.name,
+                            }, () => applyFollowMutation(FollowType.bookmark)),
                           ),
                         ],
                       ),
@@ -173,27 +193,31 @@ class _TagListActionsState extends State<TagListActions> {
                         label: denied
                             ? Text(AppLocalizations.of(context).actionUnblock)
                             : Text(AppLocalizations.of(context).actionBlock),
-                        onTap: () => guard(() async {
-                          if (denied) {
-                            await client.accounts.push(
-                              traits: traits.copyWith(
-                                denylist: traits.denylist
-                                    .whereNot((element) => element == tag)
-                                    .toList(),
-                              ),
-                            );
-                          } else {
-                            if (hasFollow) {
-                              await client.follows.delete(follow.id);
-                              query.invalidate();
+                        onTap: () => guard(
+                          'Denylist change failed',
+                          {'tag': tag},
+                          () async {
+                            if (denied) {
+                              await client.accounts.push(
+                                traits: traits.copyWith(
+                                  denylist: traits.denylist
+                                      .whereNot((element) => element == tag)
+                                      .toList(),
+                                ),
+                              );
+                            } else {
+                              if (hasFollow) {
+                                await client.follows.delete(follow.id);
+                                query.invalidate();
+                              }
+                              await client.accounts.push(
+                                traits: traits.copyWith(
+                                  denylist: [...traits.denylist, tag],
+                                ),
+                              );
                             }
-                            await client.accounts.push(
-                              traits: traits.copyWith(
-                                denylist: [...traits.denylist, tag],
-                              ),
-                            );
-                          }
-                        }),
+                          },
+                        ),
                       ),
                     ),
                   ],

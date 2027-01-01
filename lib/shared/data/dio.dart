@@ -1,9 +1,12 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 
 export 'package:dio/dio.dart' show CancelToken;
+
+final Logger _logger = Logger('Client');
 
 // TODO: Controllers also throw database exceptions; those are a separate
 // failure family and still need their own handlers at the call sites.
@@ -120,7 +123,15 @@ Future<bool> validateCall(Future<void> Function() call) async {
   try {
     await call();
     return true;
-  } on ClientException {
+  } on ClientException catch (e, s) {
+    // The screens built on this helper only learn that the request failed;
+    // without this line the reason would stay inside the helper.
+    _logger.warn(
+      'Request validation failed',
+      {'status': e.response?.statusCode},
+      e,
+      s,
+    );
     return false;
   }
 }

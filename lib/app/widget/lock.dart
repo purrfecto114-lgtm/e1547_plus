@@ -5,12 +5,15 @@ import 'package:animations/animations.dart';
 import 'package:e1547/app/data/biometrics.dart';
 import 'package:e1547/app/data/pin.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sub/flutter_sub.dart';
 import 'package:local_auth/local_auth.dart';
+
+final Logger _logger = Logger('Lock');
 
 /// Closes the floating surfaces the lock finds open.
 ///
@@ -426,8 +429,10 @@ class _PinLockState extends State<PinLock> with SingleTickerProviderStateMixin {
     bool ok;
     try {
       ok = await widget.verify!(candidate);
-    } on Object {
-      // A hash failure must lock the user out, not crash the screen.
+    } on Object catch (e, s) {
+      // A hash failure must lock the user out, not crash the screen. The
+      // entry itself never reaches the log, only the failure.
+      _logger.warn('Pin verification threw', null, e, s);
       ok = false;
     }
     if (!mounted) return;
@@ -946,10 +951,11 @@ Future<void> tryLocalAuth({
       localizedReason: l10n.lockBiometricReason,
       persistAcrossBackgrounding: true,
     );
-  } on Object {
+  } on Object catch (e, s) {
     // local_auth maps its own errors onto LocalAuthException, but driver
     // level PlatformExceptions have been observed in the wild; failing
     // closed into the retry path beats crashing into a stuck lock.
+    _logger.warn('Biometric authentication failed', null, e, s);
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.lockBiometricFailure),

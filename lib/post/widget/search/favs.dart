@@ -1,5 +1,6 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
@@ -7,6 +8,8 @@ import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
 import 'package:e1547/traits/traits.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('PostFavorites');
 
 class FavPage extends StatelessWidget {
   const FavPage({super.key});
@@ -198,6 +201,9 @@ Future<void> _runInvalidFavoritesCleanup(
                 // A canceled scan needs no error dialog: the cancel button
                 // closed it already.
                 if (cancelToken.isCancelled) return;
+                _logger.warn('Favorites cleanup scan failed', {
+                  'pages': scannedPages,
+                }, error);
                 if (!dialogContext.mounted) return;
                 setState(() {
                   completed = true;

@@ -89,5 +89,7 @@ extension FollowSeeing on Client {
       );
     },
     onSuccess: (_, __) => follows.queryCache.invalidateKey(follows.queryKey),
+    onError: (request, e, __) =>
+        _logger.warn('Follow seen sync failed', {'tags': request.tags}, e),
   );
 }

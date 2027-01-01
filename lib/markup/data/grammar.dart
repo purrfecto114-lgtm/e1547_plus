@@ -1,3 +1,4 @@
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/data/types.dart';
 import 'package:petitparser/petitparser.dart';
 
@@ -22,6 +23,8 @@ import 'package:petitparser/petitparser.dart';
 //   2. On full parse failure we emit a single `raw_block_text` block
 //      holding the input verbatim, keeping the AST well-typed.
 class DTextGrammar {
+  static final Logger _logger = Logger('DText');
+
   late final Parser<DTextDocument> _document = _buildDocument();
 
   // Built once during _buildDocument, used by parse-time callbacks
@@ -77,6 +80,14 @@ class DTextGrammar {
     if (result is Success<DTextDocument>) {
       return _capThumbIdType(result.value);
     }
+    // The fallback below keeps the post readable, but silently: a
+    // document the grammar cannot parse is a bug in the grammar, and
+    // the position is where the reader of the log has to look. Only
+    // the length and the position go in, never the text.
+    _logger.warn('DText parse failed', {
+      'length': sanitised.length,
+      'position': result.position,
+    });
     return DTextDocument([DTextRawBlockText(sanitised)]);
   }
 

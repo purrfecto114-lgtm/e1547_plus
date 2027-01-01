@@ -2,12 +2,15 @@ import 'dart:io';
 
 import 'package:e1547/app/app.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/task/task.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:relative_time/relative_time.dart';
+
+final Logger _logger = Logger('Tasks');
 
 /// A finished download as a local cache entry.
 ///
@@ -143,7 +146,8 @@ Future<void> _unhideWithFeedback(
         ),
       ),
     );
-  } on Object {
+  } on Object catch (e, s) {
+    _logger.warn('Exporting a hidden download failed', {'task': task.id}, e, s);
     messenger?.showSnackBar(SnackBar(content: Text(l10n.taskUnhideFailed)));
   }
 }

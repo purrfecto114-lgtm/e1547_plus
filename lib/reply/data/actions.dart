@@ -1,9 +1,13 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
+import 'package:e1547/query/query.dart';
 import 'package:e1547/reply/reply.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Replies');
 
 Future<bool> quoteReply({required BuildContext context, required Reply reply}) {
   String body = reply.body;
@@ -45,7 +49,13 @@ Future<bool> writeReply({
             final state = reply == null
                 ? await client.replies.useCreate(topicId: topicId).mutate(text)
                 : await client.replies.useUpdate(id: reply.id).mutate(text);
-            if (state.isError) {
+            if (state case MutationError(:final error, :final stackTrace)) {
+              _logger.warn(
+                'Reply {op} failed',
+                {'op': reply == null ? 'create' : 'update', 'topic': topicId},
+                error,
+                stackTrace,
+              );
               return l10n.replySendFailed;
             }
             sent = true;

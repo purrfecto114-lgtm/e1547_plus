@@ -2,8 +2,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:e1547/tag/tag.dart';
+
+final Logger _logger = Logger('Tags');
 
 /// How long to wait before asking a throttling api again: the pause its
 /// Retry-After names (bounded, so a hostile value cannot park the lookup),
@@ -163,7 +166,17 @@ class TagClient {
             final bool throttled =
                 status == HttpStatus.serviceUnavailable ||
                 status == HttpStatus.tooManyRequests;
-            if (!throttled || attempts > 2) break;
+            if (!throttled || attempts > 2) {
+              // The http interceptor has the request itself; this names its
+              // cost: the chunk's names count as general until a later page
+              // asks for them again.
+              _logger.debug('Tag category chunk failed', {
+                'size': chunk.length,
+                'status': status,
+                'attempts': attempts,
+              });
+              break;
+            }
             await Future<void>.delayed(
               _throttlePause(error.response, attempts),
             );

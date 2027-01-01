@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_query_flutter/cached_query_flutter.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/foundation.dart';
+
+final Logger _logger = Logger('Connectivity');
 
 /// A single connectivity probe against one host.
 ///
@@ -44,9 +47,10 @@ Future<bool> defaultHostProbe(
     // not hold the probe open past the deadline.
     await request.close().timeout(timeout);
     return true;
-  } on Object {
+  } on Object catch (e) {
     // Everything that throws is a transport failure — unreachable host,
     // refused proxy, timeout — and reads as offline.
+    _logger.debug('Host probe failed', {'host': url.host, 'error': '$e'});
     return false;
   } finally {
     client.close(force: true);
@@ -120,6 +124,7 @@ Stream<ConnectionStatus> apiHostConnectionStream({
           : ConnectionStatus.disconnected;
       if (status != last) {
         last = status;
+        _logger.info('Connectivity changed', {'status': status.name});
         controller.add(status);
       }
     } finally {

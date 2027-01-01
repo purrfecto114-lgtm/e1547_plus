@@ -19,6 +19,14 @@ import 'package:flutter/foundation.dart';
 /// settings say otherwise.
 bool _allCategories(TranslationCategory category) => true;
 
+/// The name of a DText tag, without its brackets or its value: where a
+/// `[url=...]` tag points stays out of the log.
+String _tagName(String tag) {
+  final body = tag.substring(1, tag.length - 1);
+  final equals = body.indexOf('=');
+  return equals == -1 ? body : body.substring(0, equals);
+}
+
 class TranslationController extends ChangeNotifier {
   TranslationController({
     required this.service,
@@ -341,16 +349,52 @@ class TranslationController extends ChangeNotifier {
         Future<void> landSegment(String source, String answer) async {
           collected.putIfAbsent(source, () => []).add(answer);
           if (collected[source]!.length < segmentCounts[source]!) return;
-          final restored = protectors[source]!.restore(
-            collected[source]!.join(),
-          );
+          final protector = protectors[source]!;
+          final restored = protector.restore(collected[source]!.join());
           // A blank answer is not a translation: nothing here renders,
           // and the row it would leave turns the text into a hole for
           // every reader to come (issue #57). The text keeps its
           // original on the screen, nothing is stored, and the next
           // reader's run asks the engine again.
-          if (restored.trim().isEmpty) return;
-          await repository.put(service.cacheKey, target, source, restored);
+          if (restored.trim().isEmpty) {
+            _logger.warn('Translation blank answer', {
+              'engine': service.id,
+              'source_length': source.length,
+            });
+            return;
+          }
+          // The protector repairs what it can; a tag the answer no
+          // longer carries is gone from the screen — a quote without
+          // its frame, a bold run without its style. The source's tags
+          // the restored text lost name the loss, and only their names
+          // go into the log, never the text around them.
+          final kept = protector.extractTags(restored);
+          final lost = <String>[];
+          for (final tag in protector.extractTags(source)) {
+            if (kept.remove(tag)) continue;
+            final name = _tagName(tag);
+            if (!lost.contains(name)) lost.add(name);
+          }
+          if (lost.isNotEmpty) {
+            _logger.warn('Translation markup lost', {
+              'engine': service.id,
+              'lost': lost,
+            });
+          }
+          try {
+            await repository.put(service.cacheKey, target, source, restored);
+          } on Object catch (error, stackTrace) {
+            // The answer is on the screen either way; only its
+            // persistence is lost, and the next reader's run pays the
+            // engine for it again. A cache the database cannot write
+            // to must not cost the run its remaining batches.
+            _logger.error(
+              'Translation cache write failed',
+              {'engine': service.id},
+              error,
+              stackTrace,
+            );
+          }
           if (epoch == _epoch) {
             _remember(source, restored);
           }
@@ -486,6 +530,21 @@ class TranslationController extends ChangeNotifier {
       // Engines wrap their transport's cancellation in their own
       // exception type; a run stopped on purpose settles quietly.
       if (!cancelToken.isCancelled) rethrow;
+    } on Object catch (error, stackTrace) {
+      // A failure neither handler above knows — a cache the database
+      // cannot read, a disk that went away — used to unwind the run
+      // with no notice: nothing on the screen, nothing in the log. The
+      // texts that were not answered stay in their original language,
+      // and the error state names why, the way a failed batch does.
+      if (epoch == _epoch) {
+        _error = error;
+      }
+      _logger.warn(
+        'Translation run aborted',
+        {'engine': service.id},
+        error,
+        stackTrace,
+      );
     } finally {
       for (final text in pending) {
         if (_inFlight[text] == epoch) _inFlight.remove(text);

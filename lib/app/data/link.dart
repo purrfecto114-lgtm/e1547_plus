@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/pool/pool.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/reply/reply.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_custom_tabs/flutter_custom_tabs.dart' as tabs;
 import 'package:path_to_regexp/path_to_regexp.dart';
 import 'package:url_launcher/url_launcher.dart' as urls;
 
+final Logger _logger = Logger('Links');
+
 /// Opens [url] in a custom tab on mobile and in the system browser
 /// everywhere else.
 ///
@@ -22,6 +25,9 @@ import 'package:url_launcher/url_launcher.dart' as urls;
 /// links leave the app: the cookie webview already treats non-http
 /// schemes (`intent:`, `market:`, …) as phishing surface, and the same
 /// threat walks in through markup links and post sources.
+///
+/// A launch that fails is reported with the link's host and nothing
+/// else of it; the app stays where it was.
 Future<void> launch(String url, {BuildContext? context}) async {
   final Uri? parsed = Uri.tryParse(url);
   if (parsed == null) {
@@ -40,17 +46,31 @@ Future<void> launch(String url, {BuildContext? context}) async {
     }
     return;
   }
-  if ((Platform.isAndroid || Platform.isIOS) && isSiteHost(parsed.host)) {
-    await tabs.launchUrl(
-      parsed,
-      customTabsOptions: const tabs.CustomTabsOptions(
-        browser: tabs.CustomTabsBrowserConfiguration(
-          prefersDefaultBrowser: true,
+  try {
+    if ((Platform.isAndroid || Platform.isIOS) && isSiteHost(parsed.host)) {
+      await tabs.launchUrl(
+        parsed,
+        customTabsOptions: const tabs.CustomTabsOptions(
+          browser: tabs.CustomTabsBrowserConfiguration(
+            prefersDefaultBrowser: true,
+          ),
         ),
-      ),
+      );
+    } else if (!await urls.launchUrl(
+      parsed,
+      mode: urls.LaunchMode.externalApplication,
+    )) {
+      // No application took the link; the launcher answers false instead
+      // of throwing.
+      _logger.warn('Opening an external link failed', {'host': parsed.host});
+    }
+  } on Object catch (e, s) {
+    _logger.warn(
+      'Opening an external link failed',
+      {'host': parsed.host},
+      e,
+      s,
     );
-  } else {
-    await urls.launchUrl(parsed, mode: urls.LaunchMode.externalApplication);
   }
 }
 

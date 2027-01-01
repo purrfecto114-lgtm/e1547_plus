@@ -1,9 +1,13 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/comment/comment.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
+import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('Comments');
 
 Future<bool> replyComment({
   required BuildContext context,
@@ -52,7 +56,13 @@ Future<bool> writeComment({
                 : await client.comments
                       .useUpdate(id: comment.id, postId: postId)
                       .mutate(text);
-            if (state.isError) {
+            if (state case MutationError(:final error, :final stackTrace)) {
+              _logger.warn(
+                'Comment {op} failed',
+                {'op': comment == null ? 'create' : 'update', 'post': postId},
+                error,
+                stackTrace,
+              );
               return l10n.commentSendFailed;
             }
             sent = true;

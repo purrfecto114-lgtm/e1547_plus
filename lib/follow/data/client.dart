@@ -2,8 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/identity/identity.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/shared/shared.dart';
+
+final Logger _logger = Logger('FollowClient');
 
 class FollowTagsTakenException implements Exception {
   const FollowTagsTakenException(this.tags);
@@ -63,16 +66,29 @@ class FollowClient {
     );
   }
 
+  // The write methods log before they rethrow: the callers that drop
+  // the future (a popup menu entry, a mark-read tile) would otherwise
+  // leave no trace of a follow the repository did not take.
   Future<void> create({
     required String tags,
     required FollowType type,
     String? title,
     String? alias,
   }) async {
-    await repository.add(
-      FollowRequest(tags: tags, type: type, title: title, alias: alias),
-      identity.id,
-    );
+    try {
+      await repository.add(
+        FollowRequest(tags: tags, type: type, title: title, alias: alias),
+        identity.id,
+      );
+    } on Object catch (e, s) {
+      _logger.warn(
+        'Follow {op} failed',
+        {'op': 'create', 'tags': tags, 'type': type.name},
+        e,
+        s,
+      );
+      rethrow;
+    }
     _invalidateAll();
   }
 
@@ -82,54 +98,82 @@ class FollowClient {
     String? title,
     FollowType? type,
   }) async {
-    if (tags?.nullWhenEmpty case final String tags) {
-      final Follow? taken = await getByTags(tags: tags);
-      if (taken != null && taken.id != id) {
-        throw FollowTagsTakenException(tags);
+    try {
+      if (tags?.nullWhenEmpty case final String tags) {
+        final Follow? taken = await getByTags(tags: tags);
+        if (taken != null && taken.id != id) {
+          throw FollowTagsTakenException(tags);
+        }
       }
-    }
-    await repository.transaction(() async {
-      await ((repository.update(
-        repository.followsTable,
-      ))..where((tbl) => tbl.id.equals(id))).write(
-        FollowCompanion(
-          title: title != null
-              ? Value(title.nullWhenEmpty)
-              : const Value.absent(),
-          type: type != null ? Value(type) : const Value.absent(),
-        ),
-      );
-      if (tags?.nullWhenEmpty != null) {
+      await repository.transaction(() async {
         await ((repository.update(
           repository.followsTable,
         ))..where((tbl) => tbl.id.equals(id))).write(
           FollowCompanion(
-            tags: Value(tags!),
-            // A rename that kept the old alias kept resolving through it
-            // forever: the sync matches posts with alias ?? tags, and the
-            // alias repair only reaches follows that matched nothing,
-            // which a stale alias never does.
-            alias: const Value(null),
-            updated: const Value(null),
-            unseen: const Value(null),
-            thumbnail: const Value(null),
-            latest: const Value(null),
+            title: title != null
+                ? Value(title.nullWhenEmpty)
+                : const Value.absent(),
+            type: type != null ? Value(type) : const Value.absent(),
           ),
         );
-      }
-    });
+        if (tags?.nullWhenEmpty != null) {
+          await ((repository.update(
+            repository.followsTable,
+          ))..where((tbl) => tbl.id.equals(id))).write(
+            FollowCompanion(
+              tags: Value(tags!),
+              // A rename that kept the old alias kept resolving through it
+              // forever: the sync matches posts with alias ?? tags, and the
+              // alias repair only reaches follows that matched nothing,
+              // which a stale alias never does.
+              alias: const Value(null),
+              updated: const Value(null),
+              unseen: const Value(null),
+              thumbnail: const Value(null),
+              latest: const Value(null),
+            ),
+          );
+        }
+      });
+    } on FollowTagsTakenException {
+      // A rejected rename is an answer, not a failure; the caller shows it.
+      rethrow;
+    } on Object catch (e, s) {
+      _logger.warn(
+        'Follow {op} failed',
+        {'op': 'update', 'id': id, 'tags': tags},
+        e,
+        s,
+      );
+      rethrow;
+    }
     _invalidateAll();
   }
 
   Future<void> markSeen(int id) => markAllSeen([id]);
 
   Future<void> markAllSeen(List<int>? ids) async {
-    await repository.markAllSeen(ids: ids, identity: identity.id);
+    try {
+      await repository.markAllSeen(ids: ids, identity: identity.id);
+    } on Object catch (e, s) {
+      _logger.warn(
+        'Follow {op} failed',
+        {'op': 'markAllSeen', 'ids': ids},
+        e,
+        s,
+      );
+      rethrow;
+    }
     _invalidateAll();
   }
 
   Future<void> delete(int id) async {
-    await repository.remove(id);
+    try {
+      await repository.remove(id);
+    } on Object catch (e, s) {
+      _logger.warn('Follow {op} failed', {'op': 'delete', 'id': id}, e, s);
+      rethrow;
+    }
     _invalidateAll();
   }
 

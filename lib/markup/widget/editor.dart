@@ -1,8 +1,11 @@
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:overflow_view/overflow_view.dart';
+
+final Logger _logger = Logger('DText');
 
 class DTextEditor extends StatelessWidget {
   const DTextEditor({
@@ -70,7 +73,10 @@ class _DTextEditorBarState extends State<DTextEditorBar> {
       int extent = widget.controller.selection.extentOffset;
       // An unfocused field carries a collapsed selection at -1;
       // enclosing there used to throw a RangeError out of the tap.
-      if (base < 0 || extent < 0) return;
+      if (base < 0 || extent < 0) {
+        _logger.debug('DText editor enclose skipped');
+        return;
+      }
 
       int start;
       int end;

@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter/material.dart';
 
 typedef ActionControllerCallback = FutureOr<void> Function();
+
+final Logger _logger = Logger('Shared');
 
 class ActionControllerException implements Exception {
   const ActionControllerException({required this.message});
@@ -66,8 +69,16 @@ class ActionController extends ChangeNotifier {
       await submit();
       onSuccess();
     } on ActionControllerException catch (e) {
+      // The controller's own verdict: the message is shown to the user
+      // and the flow goes on from here, so it is a warning, not a crash.
+      _logger.warn('Action failed', {'message': e.message});
       error = e;
       forgive();
+    } on Object catch (e, s) {
+      // Any other exception is a bug in the action; the finally below
+      // still clears the loading state before the throw moves on.
+      _logger.error('Action crashed', null, e, s);
+      rethrow;
     } finally {
       // A non-action exception must still clear the loading state, or
       // the fab stays disabled and the text field stays read-only

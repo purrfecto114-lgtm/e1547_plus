@@ -3,7 +3,10 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter/foundation.dart';
+
+final Logger _logger = Logger('Lock');
 
 /// Salted, versioned hashing for the app pin.
 ///
@@ -149,12 +152,12 @@ Future<bool> verifyPin(String pin, String stored) async {
     return pin == stored;
   }
   final parts = stored.split(r'$');
-  if (parts.length != 4) return false;
+  if (parts.length != 4) return _corruptPinRecord('shape');
   final int? iterations = int.tryParse(parts[1]);
   if (iterations == null ||
       iterations < _minIterations ||
       iterations > _maxIterations) {
-    return false;
+    return _corruptPinRecord('iterations');
   }
   final Uint8List salt;
   final Uint8List expected;
@@ -162,13 +165,13 @@ Future<bool> verifyPin(String pin, String stored) async {
     salt = base64Decode(parts[2]);
     expected = base64Decode(parts[3]);
   } on FormatException {
-    return false;
+    return _corruptPinRecord('encoding');
   }
   // A record below these floors is corrupt or forged, never valid:
   // with an empty expected hash the derivation would yield an empty
   // key and compare equal to itself, silently unlocking for any pin.
   if (salt.length < _minSaltLength || expected.length < _minHashLength) {
-    return false;
+    return _corruptPinRecord('length');
   }
   final _SessionVerification? cached = _session;
   if (cached != null &&
@@ -199,6 +202,16 @@ Future<bool> verifyPin(String pin, String stored) async {
     );
   }
   return match;
+}
+
+/// Reports a stored record that cannot verify and answers false.
+///
+/// Nothing of the record reaches the log: neither its segments nor the
+/// error a failed decode throws, whose message quotes part of its input.
+/// Only the check that rejected it does.
+bool _corruptPinRecord(String reason) {
+  _logger.warn('Stored pin record is corrupt', {'reason': reason});
+  return false;
 }
 
 /// Lockout policy for failed pin attempts.

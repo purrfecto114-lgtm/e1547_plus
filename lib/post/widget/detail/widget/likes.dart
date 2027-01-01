@@ -1,11 +1,14 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/query/query.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
 import 'package:like_button/like_button.dart';
+
+final Logger _logger = Logger('PostLikes');
 
 class LikeDisplay extends StatelessWidget {
   const LikeDisplay({super.key, required this.post});
@@ -36,10 +39,15 @@ class LikeDisplay extends StatelessWidget {
                   // nothing.
                   onUpvote: enabled
                       ? (isLiked) async {
-                          if ((await mutate((
+                          final state = await mutate((
                             upvote: true,
                             replace: !isLiked,
-                          ))).isError) {
+                          ));
+                          if (state.isError) {
+                            _logger.warn('Vote failed', {
+                              'post_id': post.id,
+                              'upvote': true,
+                            }, state.error);
                             showVoteFailed(failure, post.id, upvote: true);
                             return isLiked;
                           }
@@ -55,10 +63,15 @@ class LikeDisplay extends StatelessWidget {
                         },
                   onDownvote: enabled
                       ? (isLiked) async {
-                          if ((await mutate((
+                          final state = await mutate((
                             upvote: false,
                             replace: !isLiked,
-                          ))).isError) {
+                          ));
+                          if (state.isError) {
+                            _logger.warn('Vote failed', {
+                              'post_id': post.id,
+                              'upvote': false,
+                            }, state.error);
                             showVoteFailed(failure, post.id, upvote: false);
                             return isLiked;
                           }
@@ -183,6 +196,10 @@ class FavoriteButton extends StatelessWidget {
                     // of caught.
                     final state = await mutate(post.id);
                     if (state.isError) {
+                      _logger.warn('Favorite change failed', {
+                        'post_id': post.id,
+                        'add': !isLiked,
+                      }, state.error);
                       messenger.showSnackBar(
                         SnackBar(
                           duration: shortSnackBarDuration,

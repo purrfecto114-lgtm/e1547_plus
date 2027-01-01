@@ -1,4 +1,7 @@
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter/services.dart';
+
+final Logger _logger = Logger('Shared');
 
 /// Platform bridge for fullscreen video gesture controls (issue #47):
 /// reads and adjusts window brightness and media volume without requiring
@@ -16,7 +19,8 @@ class PlayerPlatform {
       return (value ?? 0.5).clamp(0.0, 1.0);
     } on MissingPluginException {
       return 0.5;
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      _logger.debug('Brightness could not be read', {'error': '$e'});
       return 0.5;
     }
   }
@@ -30,8 +34,9 @@ class PlayerPlatform {
       });
     } on MissingPluginException {
       // No-op on platforms without a brightness channel.
-    } on PlatformException {
+    } on PlatformException catch (e) {
       // Ignore transient platform errors during gesture sweeps.
+      _logger.debug('Brightness could not be set', {'error': '$e'});
     }
   }
 
@@ -44,7 +49,8 @@ class PlayerPlatform {
       return value?.clamp(0.0, 1.0);
     } on MissingPluginException {
       return null;
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      _logger.debug('Volume could not be read', {'error': '$e'});
       return null;
     }
   }
@@ -59,7 +65,8 @@ class PlayerPlatform {
       return ok ?? false;
     } on MissingPluginException {
       return false;
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      _logger.debug('Volume could not be set', {'error': '$e'});
       return false;
     }
   }

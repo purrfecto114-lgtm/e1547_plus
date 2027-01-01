@@ -2,10 +2,38 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/settings/settings.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+final Logger _logger = Logger('DownloadFetcher');
+
+/// The part of a download url that may be logged: its host and path,
+/// never a query, which can carry a signed token.
+String _loggableUrl(String url) {
+  final Uri? uri = Uri.tryParse(url);
+  return uri == null ? '<invalid>' : '${uri.host}${uri.path}';
+}
+
+/// A partial file that is thrown away instead of resumed: its bytes were
+/// transferred for nothing and the download restarts from zero.
+void _logDiscardedPartial(String url, String reason) {
+  _logger.debug('Discarding partial download', {
+    'url': _loggableUrl(url),
+    'reason': reason,
+  });
+}
+
+/// A download that the segmented path gave up on; the single stream
+/// takes over from whatever the segments left behind.
+void _logSegmentedFallback(String url, String reason) {
+  _logger.debug('Segmented download unavailable, falling back', {
+    'url': _loggableUrl(url),
+    'reason': reason,
+  });
+}
 
 /// Fetches a file over the network into a temporary file.
 ///
@@ -355,6 +383,7 @@ Future<File> fetchFileToTemp(
     // it would splice two files together. The unproven prefix is discarded
     // instead of resumed.
     if (offset > 0 && (savedValidator == null || savedValidator.isEmpty)) {
+      _logDiscardedPartial(url, 'no saved validator');
       _deleteIfExists(partFile);
       _deleteIfExists(metaFile);
       offset = 0;
@@ -370,6 +399,7 @@ Future<File> fetchFileToTemp(
       if (staleBody != null) {
         await staleBody.stream.drain<void>().catchError((Object _) {});
       }
+      _logDiscardedPartial(url, 'range not satisfiable');
       _deleteIfExists(partFile);
       _deleteIfExists(metaFile);
       offset = 0;
@@ -414,6 +444,7 @@ Future<File> fetchFileToTemp(
         if (mismatchBody != null) {
           await mismatchBody.stream.drain<void>().catchError((Object _) {});
         }
+        _logDiscardedPartial(url, 'resume state mismatch');
         _deleteIfExists(partFile);
         _deleteIfExists(metaFile);
         offset = 0;
@@ -427,6 +458,7 @@ Future<File> fetchFileToTemp(
       }
     }
     if (!isPartial) {
+      if (offset > 0) _logDiscardedPartial(url, 'range ignored');
       _deleteIfExists(metaFile);
       offset = 0;
     }
@@ -548,7 +580,10 @@ Future<File?> _trySegmentedDownload({
     final String acceptRanges =
         (head.headers.value(HttpHeaders.acceptRangesHeader) ?? '')
             .toLowerCase();
-    if (!acceptRanges.contains('bytes')) return null;
+    if (!acceptRanges.contains('bytes')) {
+      _logSegmentedFallback(url, 'no range support');
+      return null;
+    }
     total = int.tryParse(
       head.headers.value(HttpHeaders.contentLengthHeader) ?? '',
     );
@@ -558,8 +593,10 @@ Future<File?> _trySegmentedDownload({
         head.headers.value(HttpHeaders.lastModifiedHeader)?.trim();
   } on DioException catch (e) {
     if (CancelToken.isCancel(e)) rethrow;
+    _logSegmentedFallback(url, 'head failed (${e.response?.statusCode})');
     return null;
   } on Object {
+    _logSegmentedFallback(url, 'head threw');
     return null;
   }
 
@@ -656,7 +693,13 @@ Future<File?> _trySegmentedDownload({
       // single-stream fallback below exactly like a refused range does.
       // Transport failures keep propagating so finished segments stay
       // resumable.
-      if (e.type == DioExceptionType.badResponse) return false;
+      if (e.type == DioExceptionType.badResponse) {
+        _logSegmentedFallback(
+          url,
+          'segment $index rejected (${e.response?.statusCode})',
+        );
+        return false;
+      }
       rethrow;
     }
     if (response.statusCode != HttpStatus.partialContent) {
@@ -715,6 +758,7 @@ Future<File?> _trySegmentedDownload({
     for (int i = 0; i < ranges.length; i++) fetchSegment(i),
   ]);
   if (results.any((ok) => !ok)) {
+    _logSegmentedFallback(url, 'a segment failed');
     _deleteIfExists(manifestFile);
     for (final segFile in segFiles) {
       if (segFile.existsSync()) {
@@ -754,6 +798,7 @@ Future<File?> _trySegmentedDownload({
   }
   _deleteIfExists(manifestFile);
   if (!assembledCompletely) {
+    _logSegmentedFallback(url, 'assembled length mismatch');
     _deleteIfExists(assembled);
     return null;
   }

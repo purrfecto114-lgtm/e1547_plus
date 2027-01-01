@@ -277,13 +277,25 @@ class _PostSelectionAppBarState extends State<PostSelectionAppBar> {
             onPressed: () async {
               final latest = client.traits.value;
               final removeSet = additions.map((e) => e.toLowerCase()).toSet();
-              await client.accounts.push(
-                traits: latest.copyWith(
-                  denylist: latest.denylist
-                      .where((e) => !removeSet.contains(e.toLowerCase()))
-                      .toList(),
-                ),
-              );
+              try {
+                await client.accounts.push(
+                  traits: latest.copyWith(
+                    denylist: latest.denylist
+                        .where((e) => !removeSet.contains(e.toLowerCase()))
+                        .toList(),
+                  ),
+                );
+              } on Object catch (e, s) {
+                // The snackbar's undo is fire-and-forget: without this the
+                // failure would only surface as an uncaught error, with the
+                // entries left blocked and the reader none the wiser.
+                logger.warn(
+                  'Denylist undo failed',
+                  {'count': additions.length},
+                  e,
+                  s,
+                );
+              }
             },
           ),
         ),

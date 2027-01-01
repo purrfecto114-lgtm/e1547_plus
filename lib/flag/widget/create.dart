@@ -1,6 +1,7 @@
 import 'package:e1547/client/client.dart';
 import 'package:e1547/flag/flag.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/markup/markup.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/settings/settings.dart';
@@ -9,6 +10,8 @@ import 'package:e1547/tag/tag.dart';
 import 'package:e1547/ticket/ticket.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+final Logger _logger = Logger('Flags');
 
 class PostFlagScreen extends StatefulWidget {
   const PostFlagScreen({super.key, required this.post});
@@ -99,7 +102,13 @@ class _PostFlagScreenState extends State<PostFlagScreen> {
             behavior: SnackBarBehavior.floating,
           ),
         );
-      } on ClientException {
+      } on ClientException catch (e, s) {
+        _logger.warn(
+          'Post flag failed',
+          {'post': widget.post.id, 'reason': type!.id},
+          e,
+          s,
+        );
         messenger.showSnackBar(
           SnackBar(
             duration: shortSnackBarDuration,

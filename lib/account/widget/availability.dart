@@ -34,7 +34,12 @@ class _AvailabilityCheckState extends State<AvailabilityCheck> {
   @override
   void initState() {
     super.initState();
-    check(context);
+    // A failure outside the ClientException branch of [check] — a resolver
+    // whose cookies could not be dropped, a programming error — has no
+    // caller to surface it; the log keeps its trace.
+    check(context).catchError((Object e, StackTrace s) {
+      logger.warn('Availability check failed', null, e, s);
+    });
   }
 
   Future<void> check(BuildContext context) async {
@@ -56,7 +61,17 @@ class _AvailabilityCheckState extends State<AvailabilityCheck> {
         offerResolve = true;
       } else {
         int? statusCode = e.response?.statusCode;
-        if (statusCode == null) return;
+        if (statusCode == null) {
+          // No status to act on, so no resolver is offered; the failure
+          // (a connection error, a timeout) still leaves a trace.
+          scope.warn(
+            'Availability check failed',
+            {'type': e.type.name},
+            e,
+            stacktrace,
+          );
+          return;
+        }
         switch (statusCode) {
           case HttpStatus.forbidden:
             scope.warn('Client denied access ({status}), failing silently', {

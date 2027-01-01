@@ -1,6 +1,9 @@
 import 'package:e1547/client/client.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/post/post.dart';
 import 'package:e1547/shared/shared.dart';
+
+final Logger _logger = Logger('PostCleanup');
 
 /// Scans and cleans deleted or undisplayable posts from a user's favorites,
 /// with support for restoring removed favorites (undo).
@@ -70,8 +73,9 @@ abstract final class InvalidFavoritesCleaner {
       try {
         await client.posts.removeFavorite(id, cancelToken: cancelToken);
         return true;
-      } on Object {
+      } on Object catch (e) {
         // Keep going for remaining items; caller can inspect returned IDs.
+        _logger.warn('Favorite removal failed', {'post_id': id}, e);
         return false;
       }
     });
@@ -89,8 +93,11 @@ abstract final class InvalidFavoritesCleaner {
     for (final id in postIds) {
       try {
         await client.posts.addFavorite(id);
-      } on Object {
-        // Best-effort undo for each item.
+      } on Object catch (e, s) {
+        // Best-effort undo for each item: a failure here loses the favorite
+        // for good, since the user already removed it and the undo is the
+        // only way back.
+        _logger.error('Favorite restore failed', {'post_id': id}, e, s);
       }
     }
   }

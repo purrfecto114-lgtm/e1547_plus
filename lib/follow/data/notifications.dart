@@ -87,7 +87,14 @@ Future<void> runClientFollowUpdate({
     (_) => client.followServer.currentSync?.cancel(),
   );
 
-  await client.followServer.sync();
+  // The notification check still runs on the follows as last synced;
+  // without this line a failed sync reads as a round with nothing new.
+  final bool synced = await client.followServer.sync();
+  if (!synced) {
+    _logger.warn('Sync failed before notification check', {
+      'identity': client.identity.id,
+    });
+  }
 
   List<Follow> updated = await client.follows.all(
     query: FollowsQuery(types: [FollowType.notify]),
@@ -234,45 +241,63 @@ Future<void> updateFollowNotifications({
     String title = content.title;
     String description = content.body;
 
-    await notifications.show(
-      id: follow.id,
-      title: title,
-      body: description,
-      notificationDetails: notificationDetails,
-      payload: json.encode(
-        NotificationPayload(
-          identity: identity,
-          type: 'follow',
-          query: {'tags': follow.tags},
-          id: unseen == 1 ? follow.latest : null,
+    try {
+      await notifications.show(
+        id: follow.id,
+        title: title,
+        body: description,
+        notificationDetails: notificationDetails,
+        payload: json.encode(
+          NotificationPayload(
+            identity: identity,
+            type: 'follow',
+            query: {'tags': follow.tags},
+            id: unseen == 1 ? follow.latest : null,
+          ),
         ),
-      ),
-    );
+      );
+    } on Object catch (e, s) {
+      // A follow the system refused to notify must not starve the
+      // follows queued behind it.
+      logger.error(
+        'Notification show failed',
+        {'tags': follow.tags, 'id': follow.id},
+        e,
+        s,
+      );
+      continue;
+    }
 
     if (Platform.isAndroid) {
-      List<ActiveNotification> active = await notifications
-          .getActiveNotifications();
+      try {
+        List<ActiveNotification> active = await notifications
+            .getActiveNotifications();
 
-      List<ActiveNotification> grouped = active
-          .where((e) => e.groupKey == followsBackgroundTaskKey)
-          .toList();
+        List<ActiveNotification> grouped = active
+            .where((e) => e.groupKey == followsBackgroundTaskKey)
+            .toList();
 
-      if (grouped.length > 3) {
-        NotificationDetails notificationDetails = _createNotificationDetails(
-          summary: true,
-          localizations: localizations,
-          hideContent: hideContent,
-        );
-        await notifications.show(
-          id: followsBackgroundTaskKey.hashCode,
-          title: localizations.followNotificationSummary,
-          notificationDetails: notificationDetails,
-          payload: json.encode(
-            NotificationPayload(identity: identity, type: 'follow'),
-          ),
-        );
-      } else {
-        await notifications.cancel(id: followsBackgroundTaskKey.hashCode);
+        if (grouped.length > 3) {
+          NotificationDetails notificationDetails = _createNotificationDetails(
+            summary: true,
+            localizations: localizations,
+            hideContent: hideContent,
+          );
+          await notifications.show(
+            id: followsBackgroundTaskKey.hashCode,
+            title: localizations.followNotificationSummary,
+            notificationDetails: notificationDetails,
+            payload: json.encode(
+              NotificationPayload(identity: identity, type: 'follow'),
+            ),
+          );
+        } else {
+          await notifications.cancel(id: followsBackgroundTaskKey.hashCode);
+        }
+      } on Object catch (e, s) {
+        // The follow's own notification is already up; only the group
+        // summary is affected.
+        logger.error('Notification group update failed', null, e, s);
       }
     }
 
@@ -283,7 +308,12 @@ Future<void> updateFollowNotifications({
   }
 
   for (final follow in seen) {
-    await notifications.cancel(id: follow.id);
+    try {
+      await notifications.cancel(id: follow.id);
+    } on Object catch (e, s) {
+      // The notification stays up; nothing else retries the cancel.
+      logger.error('Notification cancel failed', {'id': follow.id}, e, s);
+    }
   }
 }
 

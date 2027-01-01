@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:e1547/logs/logs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+final Logger _logger = Logger('SecureSettings');
 
 /// A [ValueNotifier] backed by the platform's secure storage.
 ///
@@ -47,8 +50,10 @@ class SecureStringSetting extends ValueNotifier<String?> {
       if (!_loaded && value == null) {
         value = stored;
       }
-    } on Object {
-      // Unavailable storage degrades to the in-memory value.
+    } on Object catch (e, s) {
+      // Unavailable storage degrades to the in-memory value. Only the
+      // setting's name is logged: its value is the secret itself.
+      _logger.warn('Secure setting load failed', {'setting': _key}, e, s);
     } finally {
       _loaded = true;
       // A write that raced the load never reached the storage: the
@@ -85,10 +90,12 @@ class SecureStringSetting extends ValueNotifier<String?> {
       } else {
         await _storage.write(key: _key, value: newValue);
       }
-    } on Object {
+    } on Object catch (e, s) {
       // A failed flush keeps the in-memory value; the next write or the
-      // next boot retries. Silent by design: the translation settings
-      // must keep working when secure storage misbehaves.
+      // next boot retries. The translation settings keep working when
+      // secure storage misbehaves; the log names the setting, never
+      // its value.
+      _logger.warn('Secure setting persist failed', {'setting': _key}, e, s);
     }
   }
 

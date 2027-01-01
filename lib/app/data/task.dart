@@ -14,8 +14,14 @@ final Logger _logger = Logger('BackgroundTasks');
 /// Registers background tasks for the app.
 Future<void> initializeBackgroundTasks() async {
   if (!PlatformCapabilities.hasBackgroundWorker) return;
-  await Workmanager().initialize(executeBackgroundTasks);
-  _logger.debug('Background worker initialized');
+  try {
+    await Workmanager().initialize(executeBackgroundTasks);
+    _logger.debug('Background worker initialized');
+  } on Object catch (e, s) {
+    // Without the worker no follow notification runs in the background;
+    // the app itself keeps working, so this is reported, not raised.
+    _logger.warn('Background worker initialization failed', null, e, s);
+  }
 }
 
 CancelToken createBackgroundCancelToken(String task) {
@@ -50,32 +56,38 @@ Future<void> registerFollowBackgroundTask(FollowRepository follows) async {
   if ((await follows.all(types: [FollowType.notify])).isEmpty) {
     return cancelFollowBackgroundTask();
   }
-  if (Platform.isIOS) {
-    _logger.debug('Registered {schedule} {task} on {platform}', {
-      'task': followsBackgroundTaskKey,
-      'platform': 'ios',
-      'schedule': 'one_off',
-    });
-    Workmanager().registerProcessingTask(
-      followsBackgroundTaskKey,
-      followsBackgroundTaskKey,
-      initialDelay: const Duration(hours: 1),
-      constraints: Constraints(networkType: NetworkType.connected),
-    );
-  } else if (Platform.isAndroid) {
-    _logger.debug('Registered {schedule} {task} on {platform}', {
-      'task': followsBackgroundTaskKey,
-      'platform': 'android',
-      'schedule': 'periodic',
-    });
-    await Workmanager().registerPeriodicTask(
-      followsBackgroundTaskKey,
-      followsBackgroundTaskKey,
-      initialDelay: const Duration(hours: 1),
-      frequency: const Duration(hours: 1),
-      existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
-      constraints: Constraints(networkType: NetworkType.connected),
-    );
+  // Both platforms are awaited so a refusal to register is seen here
+  // rather than as an unhandled error in the caller.
+  try {
+    if (Platform.isIOS) {
+      await Workmanager().registerProcessingTask(
+        followsBackgroundTaskKey,
+        followsBackgroundTaskKey,
+        initialDelay: const Duration(hours: 1),
+        constraints: Constraints(networkType: NetworkType.connected),
+      );
+      _logger.debug('Registered {schedule} {task} on {platform}', {
+        'task': followsBackgroundTaskKey,
+        'platform': 'ios',
+        'schedule': 'one_off',
+      });
+    } else if (Platform.isAndroid) {
+      await Workmanager().registerPeriodicTask(
+        followsBackgroundTaskKey,
+        followsBackgroundTaskKey,
+        initialDelay: const Duration(hours: 1),
+        frequency: const Duration(hours: 1),
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
+        constraints: Constraints(networkType: NetworkType.connected),
+      );
+      _logger.debug('Registered {schedule} {task} on {platform}', {
+        'task': followsBackgroundTaskKey,
+        'platform': 'android',
+        'schedule': 'periodic',
+      });
+    }
+  } on Object catch (e, s) {
+    _logger.warn('Registering the follow background task failed', null, e, s);
   }
 }
 

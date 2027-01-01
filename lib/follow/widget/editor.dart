@@ -2,8 +2,11 @@ import 'package:collection/collection.dart';
 import 'package:e1547/client/client.dart';
 import 'package:e1547/follow/follow.dart';
 import 'package:e1547/l10n/app_localizations.dart';
+import 'package:e1547/logs/logs.dart';
 import 'package:e1547/shared/shared.dart';
 import 'package:flutter/material.dart';
+
+final Logger _logger = Logger('FollowEditor');
 
 class FollowEditor extends StatefulWidget {
   const FollowEditor({super.key});
@@ -65,11 +68,32 @@ class _FollowEditorState extends State<FollowEditor> {
       await process(bookmarks, FollowType.bookmark);
     }
 
-    for (final follow in allRemoved) {
-      await client.follows.delete(follow.id);
-    }
-    for (final follow in allAdded) {
-      await client.follows.create(tags: follow.tags, type: follow.type);
+    // One write per follow, no transaction: a failure halfway leaves the
+    // edits partially applied, and the counts say how far it got.
+    int removed = 0;
+    int added = 0;
+    try {
+      for (final follow in allRemoved) {
+        await client.follows.delete(follow.id);
+        removed++;
+      }
+      for (final follow in allAdded) {
+        await client.follows.create(tags: follow.tags, type: follow.type);
+        added++;
+      }
+    } on Object catch (e, s) {
+      _logger.error(
+        'Follow edit failed',
+        {'removed': removed, 'added': added},
+        e,
+        s,
+      );
+      // The action controller shows an ActionControllerException and
+      // keeps the page open; any other exception leaves it showing a
+      // blank dialog instead.
+      throw const ActionControllerException(
+        message: 'Failed to update follows',
+      );
     }
   }
 
