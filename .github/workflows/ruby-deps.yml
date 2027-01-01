@@ -1,0 +1,48 @@
+name: Ruby dependencies
+
+# Regenerates Gemfile.lock on a machine that has ruby — the release
+# toolchain a development sandbox usually lacks. The fastlane line's two
+# parked advisories (tool/osv_baseline.txt) retire once the lock resolves
+# the fixed versions, and the scan below proves it: it fails while an
+# advisory is still present in the lock but missing from the baseline.
+# The new lock is uploaded for review; apply it with a normal commit and
+# drop the retired ids from the baseline in the same change.
+on:
+  workflow_dispatch:
+    inputs:
+      gems:
+        description: "Gems to update (space separated)"
+        required: false
+        default: "fastlane excon rubyzip"
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: setup actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: setup ruby
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: update the requested gems
+        run: bundle update ${{ github.event.inputs.gems }}
+
+      - name: show the resolved versions
+        run: |
+          bundle exec fastlane --version
+          grep -A1 -E "^    (excon|rubyzip) \(" Gemfile.lock || true
+
+      - name: scan the new lock
+        run: bash tool/osv_scan.sh
+
+      - name: upload the lock for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: gemfile-lock
+          path: Gemfile.lock
+          if-no-files-found: error
