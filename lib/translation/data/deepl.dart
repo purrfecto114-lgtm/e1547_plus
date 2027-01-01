@@ -5,16 +5,17 @@ import 'package:e1547/translation/translation.dart';
 /// The DeepL engine.
 ///
 /// The user's own key carries it: a free key — one that ends in ":fx" —
-/// rides the api-free host, a pro one the api host. The texts arrive
-/// plain, because the protector has already taken the markup out of
-/// them. DeepL has no traditional chinese and no vietnamese, so a
-/// reader in those languages sees the engine's own failure message.
+/// rides the api-free host, a pro one the api host. The key is trimmed
+/// first, so one pasted with trailing whitespace still lands on its own
+/// host. The texts arrive plain, because the protector has already
+/// taken the markup out of them.
 class DeeplTranslationService implements TranslationService {
   /// Builds the engine. A caller-provided [dio] keeps its adapter, so a
   /// test can hand in its own; the engine's own dio rides the app's
   /// proxy-aware adapter.
-  DeeplTranslationService({required this.apiKey, Dio? dio})
-    : _dio = dio ?? Dio(),
+  DeeplTranslationService({required String apiKey, Dio? dio})
+    : apiKey = apiKey.trim(),
+      _dio = dio ?? Dio(),
       _ownDio = dio == null {
     if (_ownDio) applyTranslationTimeouts(_dio);
   }
@@ -66,7 +67,7 @@ class DeeplTranslationService implements TranslationService {
           'text': request.texts,
           'target_lang': deeplLanguage(request.targetLanguage),
           if (request.sourceLanguage != 'auto')
-            'source_lang': deeplLanguage(request.sourceLanguage),
+            'source_lang': deeplSourceLanguage(request.sourceLanguage),
         },
       );
     } on DioException catch (error) {
@@ -88,13 +89,25 @@ class DeeplTranslationService implements TranslationService {
 String deeplHost(String apiKey) =>
     apiKey.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
 
-/// Maps an app language code onto DeepL's own.
+/// Maps an app language code onto the DeepL code a translation is asked
+/// for.
 ///
-/// DeepL speaks upper-case ISO codes and has no traditional chinese,
-/// so both of the app's scripts land on the one it has.
+/// DeepL speaks upper-case ISO codes and distinguishes the Chinese
+/// scripts by target code: `ZH` is the unspecified legacy variant that
+/// usually answers in simplified, so the traditional script asks for
+/// `ZH-HANT` and the simplified one for `ZH-HANS`.
 String deeplLanguage(String language) => switch (language) {
-  'zh' || 'zh_Hant' => 'ZH',
+  'zh' => 'ZH-HANS',
+  'zh_Hant' => 'ZH-HANT',
   _ => language.replaceAll('_', '-').toUpperCase(),
+};
+
+/// Maps an app language code onto the DeepL code for the source side,
+/// where the service takes the unspecified Chinese variant for both
+/// scripts.
+String deeplSourceLanguage(String language) => switch (language) {
+  'zh' || 'zh_Hant' => 'ZH',
+  _ => deeplLanguage(language),
 };
 
 /// Takes a response body apart and returns one answer per text; a

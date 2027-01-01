@@ -10,6 +10,12 @@ void main() {
     test('sends a pro key to the api host', () {
       expect(deeplHost('abc'), 'api.deepl.com');
     });
+
+    test('a key pasted with trailing whitespace keeps its host', () {
+      final service = DeeplTranslationService(apiKey: 'abc:fx \n');
+      expect(service.apiKey, 'abc:fx');
+      expect(service.cacheKey, 'deepl:api-free.deepl.com');
+    });
   });
 
   group('deeplLanguage', () {
@@ -22,9 +28,15 @@ void main() {
       expect(deeplLanguage('en_US'), 'EN-US');
     });
 
-    test('has no traditional chinese, so both scripts land on one', () {
-      expect(deeplLanguage('zh'), 'ZH');
-      expect(deeplLanguage('zh_Hant'), 'ZH');
+    test('asks each chinese script for its own target variant', () {
+      expect(deeplLanguage('zh'), 'ZH-HANS');
+      expect(deeplLanguage('zh_Hant'), 'ZH-HANT');
+    });
+
+    test('names the unspecified chinese variant as the source', () {
+      expect(deeplSourceLanguage('zh'), 'ZH');
+      expect(deeplSourceLanguage('zh_Hant'), 'ZH');
+      expect(deeplSourceLanguage('en'), 'EN');
     });
   });
 

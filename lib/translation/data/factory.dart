@@ -34,7 +34,9 @@ class TranslationServiceFactory {
   ) {
     final endpoint = settings.translationEndpoint.value;
     final model = settings.translationModel.value;
-    final apiKey = settings.translationApiKey.value;
+    // Keys arrive from a text field; one pasted with trailing whitespace
+    // must still reach the right host and header on every engine.
+    final apiKey = settings.translationApiKey.value?.trim();
     final region = settings.translationRegion.value ?? '';
     return switch (engineId) {
       'openai-compatible' => OpenAiCompatibleService(
