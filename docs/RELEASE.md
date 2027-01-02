@@ -138,6 +138,19 @@ macOS job behind the validation gate.
 
 ## Known pipeline behavior
 
+- **A release step that fails with `Resource not accessible by
+  integration` although the tag exists**: the workflow token has lost its
+  write access to the repository (2027-01-02: every `GITHUB_TOKEN` write
+  in this repository is refused, a token probe inside a run sees no
+  repository permission at all, and neither the workflow-permission
+  setting nor toggling Actions changes it). Until the integration is
+  repaired (GitHub support) or a GitHub App publisher is configured
+  (`PUBLISHER_APP_ID` and `PUBLISHER_PRIVATE_KEY` secrets, which the
+  workflow already prefers over its own token), publish the finished run
+  by hand: `python3 scripts/publish_release.py <run id> <tag> "<title>"`
+  downloads the run's artifacts, creates the release for the built commit
+  and uploads the seven assets with a token that has the permission.
+
 - **Transient iOS failures**: the macOS runner sometimes times out
   downloading the Flutter SDK (`curl: (56) Recv failure`). Re-run the failed
   jobs (Actions UI, or `POST .../runs/<id>/rerun-failed-jobs`) — no code
