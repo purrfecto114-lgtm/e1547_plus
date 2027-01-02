@@ -107,6 +107,14 @@ then creates the GitHub release from the tag with the fastlane changelog as
 the body and attaches the seven release binaries (the AAB stays a workflow
 artifact for the Play Store job). Pre-release marking is automatic.
 
+**The tag must already be on the remote when the run starts** (step 5 of
+the manual preparation). The workflow's own token may only create a tag
+that points at the default branch's head; a run that is still building
+when anything lands on master would otherwise fail at the very end with
+`Resource not accessible by integration`, after an hour of builds. The
+workflow checks for the tag first and fails at once when it is missing.
+Pushing to master while the run builds is harmless once the tag exists.
+
 ### Release Watch
 
 The *Release Watch* workflow babysits one main-line release run: it re-runs
@@ -118,6 +126,8 @@ release:
 1. After dispatching, copy the new run id (Actions → *Application Release*).
 2. Edit `.github/workflows/release-watch.yml`: set `RUN_ID` to the new run id
    and `TAG` to the version being released (the `env:` block near the top).
+   This is a push to master during the build — harmless, because the tag
+   was pushed before the dispatch (see above).
 3. Re-enable the workflow: Actions → *Release Watch* → *Enable workflow* (or
    `PUT /repos/<owner>/<repo>/actions/workflows/release-watch.yml/enable`).
 
