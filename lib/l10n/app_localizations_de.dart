@@ -3612,4 +3612,92 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Abos konnten nicht aktualisiert werden!';
+
+  @override
+  String get uploadDraftsTitle => 'Upload-Entwürfe';
+
+  @override
+  String get uploadDraftsEmpty => 'Keine gespeicherten Upload-Entwürfe';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max Entwürfe gespeichert';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Manuell';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Vorabprüfung';
+
+  @override
+  String get uploadDraftReasonQuota => 'Limit erreicht';
+
+  @override
+  String get uploadDraftSavedNotice => 'In Upload-Entwürfen gespeichert';
+
+  @override
+  String get uploadSaveDraftAction => 'Entwurf speichern';
+
+  @override
+  String get uploadSimulateAction => 'Vorschau';
+
+  @override
+  String get uploadSimulateTitle => 'Vorabprüfung & Vorschau';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Simulierte Veröffentlichung — es wird noch nichts gesendet.';
+
+  @override
+  String get uploadBackToEditAction => 'Zurück';
+
+  @override
+  String get uploadPrecheckPassed => 'Alle lokalen Prüfungen bestanden.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Hinweise',
+      one: '1 Hinweis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Nur $count Tags (mindestens $min empfohlen).';
+  }
+
+  @override
+  String get uploadWarningMissingSource =>
+      'Keine Quellen-URL angegeben (empfohlen).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'DNP-Hinweis-Tag erkannt: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'Meine ausstehenden Uploads';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Suche user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'Ausstehend';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'Ausstehend: $pending / Limit: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Upload-Limit: unbegrenzt';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Upload-Limit erreicht — automatisch als Entwurf gespeichert.';
 }

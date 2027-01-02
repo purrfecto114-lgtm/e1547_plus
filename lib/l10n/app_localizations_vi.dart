@@ -3566,4 +3566,85 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Cập nhật theo dõi thất bại!';
+
+  @override
+  String get uploadDraftsTitle => 'Bản nháp tải lên';
+
+  @override
+  String get uploadDraftsEmpty => 'Chưa có bản nháp nào';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return 'Đã lưu $count / $max bản nháp';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Thủ công';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Kiểm tra';
+
+  @override
+  String get uploadDraftReasonQuota => 'Đạt giới hạn';
+
+  @override
+  String get uploadDraftSavedNotice => 'Đã lưu vào bản nháp';
+
+  @override
+  String get uploadSaveDraftAction => 'Lưu nháp';
+
+  @override
+  String get uploadSimulateAction => 'Xem trước';
+
+  @override
+  String get uploadSimulateTitle => 'Kiểm tra và xem trước';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Mô phỏng đăng bài — chưa gửi lên máy chủ.';
+
+  @override
+  String get uploadBackToEditAction => 'Quay lại';
+
+  @override
+  String get uploadPrecheckPassed => 'Đã vượt qua tất cả kiểm tra cục bộ.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    return '$count lưu ý';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Chỉ có $count thẻ (nên có ít nhất $min).';
+  }
+
+  @override
+  String get uploadWarningMissingSource => 'Chưa có URL nguồn (khuyến nghị).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Phát hiện thẻ liên quan DNP: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'Bài đang chờ duyệt';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Tìm user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'Chờ duyệt';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'Chờ duyệt: $pending / Giới hạn: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Miễn giới hạn tải lên';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Đã đạt giới hạn — tự động lưu vào bản nháp.';
 }

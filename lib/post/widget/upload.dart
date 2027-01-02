@@ -14,10 +14,12 @@ import 'package:path/path.dart' as p;
 
 final Logger _logger = Logger('PostUpload');
 
-/// MVP page for uploading a local image or video to `POST /uploads.json`
-/// (issue #12).
+/// Page for uploading a local image or video to `POST /uploads.json`
+/// (issues #12, #68, #76).
 class PostUploadPage extends StatefulWidget {
-  const PostUploadPage({super.key});
+  const PostUploadPage({super.key, this.initialDraft});
+
+  final PostUploadDraft? initialDraft;
 
   @override
   State<PostUploadPage> createState() => _PostUploadPageState();
@@ -35,9 +37,25 @@ class _PostUploadPageState extends State<PostUploadPage> {
   bool _uploading = false;
   bool _processing = false;
   String? _tagNotice;
+  String? _draftNotice;
+  String? _activeDraftId;
+  int _draftCount = 0;
+  UploadQuotaStatus? _quota;
+  bool _quotaLoaded = false;
   double? _progress;
   String? _error;
   CancelToken? _cancelToken;
+
+  @override
+  void initState() {
+    super.initState();
+    final PostUploadDraft? draft = widget.initialDraft;
+    if (draft != null) {
+      _applyDraft(draft);
+    }
+    _refreshDraftCount();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshQuota());
+  }
 
   @override
   void dispose() {
@@ -47,6 +65,60 @@ class _PostUploadPageState extends State<PostUploadPage> {
     _parentController.dispose();
     _descriptionController.dispose();
     super.dispose();
+  }
+
+  void _applyDraft(PostUploadDraft draft) {
+    _activeDraftId = draft.id;
+    _filePath = draft.filePath.trim().isEmpty ? null : draft.filePath;
+    _rating = allowedUploadRatings.contains(draft.rating) ? draft.rating : 'q';
+    _asPending = draft.asPending;
+    _tagsController.text = draft.tagString;
+    _sourcesController.text = draft.sources.join('\n');
+    _parentController.text = draft.parentId?.toString() ?? '';
+    _descriptionController.text = draft.description;
+    _error = null;
+    _processing = false;
+    _draftNotice = null;
+  }
+
+  Future<void> _refreshDraftCount() async {
+    final List<PostUploadDraft> drafts = await UploadDraftStore.list();
+    if (!mounted) return;
+    setState(() => _draftCount = drafts.length);
+  }
+
+  /// Fetches the upload quota once per page; [force] asks again because
+  /// the submit gate just read an exhausted quota that may be stale.
+  Future<void> _refreshQuota({bool force = false}) async {
+    if ((_quotaLoaded && !force) || !mounted) return;
+    final Client client = context.read<Client>();
+    final String? username = client.identity.username;
+    if (username == null) return;
+    _quotaLoaded = true;
+    final UploadQuotaStatus? status = await fetchUploadQuotaStatus(
+      client.dio,
+      username: username,
+    );
+    if (!mounted) return;
+    setState(() => _quota = status);
+  }
+
+  PostUploadRequest _buildRequest({required String tagString}) {
+    final String rawParent = _parentController.text.trim();
+    final int? parentId = rawParent.isEmpty ? null : int.tryParse(rawParent);
+    return PostUploadRequest(
+      filePath: _filePath ?? '',
+      tagString: tagString,
+      rating: _rating,
+      sources: _sourcesController.text
+          .split('\n')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList(),
+      description: _descriptionController.text,
+      parentId: parentId,
+      asPending: _asPending,
+    );
   }
 
   Future<void> _pickFile() async {
@@ -60,6 +132,54 @@ class _PostUploadPageState extends State<PostUploadPage> {
       _filePath = path;
       _processing = false;
       _error = null;
+    });
+  }
+
+  Future<void> _openDrafts() async {
+    final PostUploadDraft? selected = await Navigator.of(context)
+        .push<PostUploadDraft>(
+          MaterialPageRoute(builder: (context) => const UploadDraftsPage()),
+        );
+    await _refreshDraftCount();
+    if (selected == null || !mounted) return;
+    setState(() => _applyDraft(selected));
+  }
+
+  Future<void> _openPendingPosts() async {
+    final Client client = context.read<Client>();
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PostsPage(
+          params: PostParams(
+            tags: pendingUploadsQuery(client.identity.username!),
+          ),
+        ),
+      ),
+    );
+    // Approving or replacing uploads there changes the quota: read it again.
+    if (!mounted) return;
+    _quotaLoaded = false;
+    await _refreshQuota();
+  }
+
+  Future<void> _saveDraft(
+    AppLocalizations l10n, {
+    UploadDraftReason reason = UploadDraftReason.manual,
+    String? customNotice,
+  }) async {
+    final String cleanedTags = _applyTagSanitization(l10n);
+    final PostUploadRequest request = _buildRequest(tagString: cleanedTags);
+    final PostUploadDraft saved = await UploadDraftStore.save(
+      request,
+      existingId: _activeDraftId,
+      reason: reason,
+    );
+    if (!mounted) return;
+    _activeDraftId = saved.id;
+    await _refreshDraftCount();
+    if (!mounted) return;
+    setState(() {
+      _draftNotice = customNotice ?? l10n.uploadDraftSavedNotice;
     });
   }
 
@@ -81,6 +201,26 @@ class _PostUploadPageState extends State<PostUploadPage> {
         return l10n.uploadErrorBadRating(issue.detail ?? '');
       case PostUploadError.badParentId:
         return l10n.uploadErrorBadParentId;
+    }
+  }
+
+  /// The low tag count warning is worded from the whole result: the count
+  /// of tags sent is what the reader needs, not the warning's own detail.
+  String _warningText(
+    AppLocalizations l10n,
+    PostUploadPrecheckResult precheck,
+    PostUploadCheckItem item,
+  ) {
+    switch (item.warning!) {
+      case PostUploadWarning.lowTagCount:
+        return l10n.uploadWarningLowTags(
+          precheck.tagCount,
+          recommendedMinUploadTags,
+        );
+      case PostUploadWarning.missingSource:
+        return l10n.uploadWarningMissingSource;
+      case PostUploadWarning.dnpTag:
+        return l10n.uploadWarningDnpTag(item.detail ?? '');
     }
   }
 
@@ -117,6 +257,138 @@ class _PostUploadPageState extends State<PostUploadPage> {
     return result.cleaned;
   }
 
+  Future<void> _showPrecheckPreview(
+    Client client,
+    AppLocalizations l10n,
+    PostUploadRequest request,
+    PostUploadPrecheckResult precheck,
+  ) async {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.uploadSimulateTitle,
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.uploadSimulateSubtitle,
+                    style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final PostUploadCheckItem item in precheck.items) ...[
+                    ColoredCard(
+                      icon: item.severity == PostUploadCheckSeverity.blocker
+                          ? Icons.error_outline
+                          : Icons.warning_amber_outlined,
+                      color: item.severity == PostUploadCheckSeverity.blocker
+                          ? scheme.error
+                          : scheme.tertiary,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          item.severity == PostUploadCheckSeverity.blocker
+                              ? _issueText(l10n, (
+                                  error: item.error!,
+                                  detail: item.detail,
+                                ))
+                              : _warningText(l10n, precheck, item),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  if (precheck.items.isEmpty) ...[
+                    ColoredCard(
+                      icon: Icons.check_circle_outline,
+                      color: scheme.primary,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(l10n.uploadPrecheckPassed),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  const Divider(),
+                  _PreviewRow(
+                    label: l10n.uploadSelectFile,
+                    value: request.filePath.trim().isEmpty
+                        ? l10n.uploadErrorNoFile
+                        : p.basename(request.filePath),
+                  ),
+                  _PreviewRow(
+                    label: l10n.uploadTagsLabel,
+                    value: request.tagString.trim().isEmpty
+                        ? '-'
+                        : '${precheck.tagCount} · ${request.tagString}',
+                  ),
+                  _PreviewRow(
+                    label: l10n.uploadSourcesLabel,
+                    value: request.sources.isEmpty
+                        ? '-'
+                        : request.sources.join('\n'),
+                  ),
+                  _PreviewRow(
+                    label: l10n.uploadAsPending,
+                    value: request.asPending ? l10n.enabled : l10n.disabled,
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.end,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          _saveDraft(
+                            l10n,
+                            reason: precheck.hasBlockers
+                                ? UploadDraftReason.precheck
+                                : UploadDraftReason.manual,
+                          );
+                        },
+                        icon: const Icon(Icons.save_outlined),
+                        label: Text(l10n.uploadSaveDraftAction),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        child: Text(l10n.uploadBackToEditAction),
+                      ),
+                      FilledButton.icon(
+                        onPressed: precheck.hasBlockers
+                            ? null
+                            : () {
+                                Navigator.of(sheetContext).pop();
+                                _confirmSubmit(client, l10n, request);
+                              },
+                        icon: const Icon(Icons.cloud_upload_outlined),
+                        label: Text(l10n.uploadSubmitAction),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _submit(Client client, AppLocalizations l10n) async {
     final String cleanedTags = _applyTagSanitization(l10n);
     final String rawParent = _parentController.text.trim();
@@ -126,26 +398,53 @@ class _PostUploadPageState extends State<PostUploadPage> {
       return;
     }
 
-    final request = PostUploadRequest(
-      filePath: _filePath ?? '',
-      tagString: cleanedTags,
-      rating: _rating,
-      sources: _sourcesController.text
-          .split('\n')
-          .map((e) => e.trim())
-          .where((e) => e.isNotEmpty)
-          .toList(),
-      description: _descriptionController.text,
-      parentId: parentId,
-      asPending: _asPending,
-    );
-
-    final PostUploadIssue? validationError = request.validate();
-    if (validationError != null) {
-      setState(() => _error = _issueText(l10n, validationError));
+    final PostUploadRequest request = _buildRequest(tagString: cleanedTags);
+    final PostUploadPrecheckResult precheck = request.precheck();
+    if (precheck.hasBlockers) {
+      setState(
+        () => _error = _issueText(l10n, (
+          error: precheck.blockers.first.error!,
+          detail: precheck.blockers.first.detail,
+        )),
+      );
+      await _showPrecheckPreview(client, l10n, request, precheck);
       return;
     }
 
+    await _confirmSubmit(client, l10n, request);
+  }
+
+  /// The one gate both submit buttons share. An exhausted quota is read
+  /// again first (the page's copy may be stale); if it still is, the
+  /// upload becomes a draft instead of a request the server would reject.
+  Future<void> _confirmSubmit(
+    Client client,
+    AppLocalizations l10n,
+    PostUploadRequest request,
+  ) async {
+    if (_quota?.isExhausted == true) {
+      await _refreshQuota(force: true);
+      if (!mounted) return;
+    }
+    if (_quota?.isExhausted == true) {
+      await _saveDraft(
+        l10n,
+        reason: UploadDraftReason.quota,
+        customNotice: l10n.uploadQuotaAutoDraftNotice,
+      );
+      return;
+    }
+    await _executeUpload(client, l10n, request);
+  }
+
+  Future<void> _executeUpload(
+    Client client,
+    AppLocalizations l10n,
+    PostUploadRequest request,
+  ) async {
+    // Snapshotted: the draft this upload replaces, not whatever the field
+    // holds by the time the server answers.
+    final String? draftId = _activeDraftId;
     final token = CancelToken();
     setState(() {
       _uploading = true;
@@ -167,6 +466,17 @@ class _PostUploadPageState extends State<PostUploadPage> {
           });
         },
       );
+      if (draftId != null) {
+        // Best effort: a draft that fails to delete must not keep the
+        // user from reaching the new post.
+        try {
+          await UploadDraftStore.remove(draftId);
+          _activeDraftId = null;
+        } on Object catch (e, s) {
+          _logger.warn('Failed to remove uploaded draft', null, e, s);
+        }
+        await _refreshDraftCount();
+      }
       if (!mounted) return;
       final int? postId = result.postId;
       if (postId != null) {
@@ -182,6 +492,14 @@ class _PostUploadPageState extends State<PostUploadPage> {
       }
     } on DioException catch (e) {
       if (!mounted) return;
+      if (isUploadLimitError(e)) {
+        await _saveDraft(
+          l10n,
+          reason: UploadDraftReason.quota,
+          customNotice: l10n.uploadQuotaAutoDraftNotice,
+        );
+        if (!mounted) return;
+      }
       setState(() {
         _error = CancelToken.isCancel(e)
             ? l10n.uploadCanceled
@@ -219,6 +537,33 @@ class _PostUploadPageState extends State<PostUploadPage> {
     }
   }
 
+  Widget _buildQuotaBanner(BuildContext context, AppLocalizations l10n) {
+    final UploadQuotaStatus? quota = _quota;
+    if (quota == null) return const SizedBox.shrink();
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool exhausted = quota.isExhausted;
+    // The server reports slots left, not pending posts: the limit itself
+    // is not known, so the banner names the slots.
+    final String text = quota.canUploadFree
+        ? l10n.uploadQuotaUnlimited
+        : '${l10n.userUploadSlots}: ${quota.remaining ?? 0}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ColoredCard(
+        icon: exhausted ? Icons.block_outlined : Icons.verified_user_outlined,
+        color: exhausted ? scheme.error : scheme.primary,
+        trailing: TextButton(
+          onPressed: _openPendingPosts,
+          child: Text(l10n.uploadPendingViewAction),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Client client = context.watch<Client>();
@@ -237,23 +582,67 @@ class _PostUploadPageState extends State<PostUploadPage> {
 
     final File? selectedFile = _filePath != null ? File(_filePath!) : null;
     final bool fileExists = selectedFile?.existsSync() ?? false;
+    final PostUploadRequest previewRequest = _buildRequest(
+      tagString: _tagsController.text,
+    );
+    // The live preview runs on every keystroke: a file check would hit the
+    // disk each time, and the inline card only lists guidelines anyway.
+    final PostUploadPrecheckResult precheck = previewRequest.precheck(
+      checkFile: false,
+    );
+    final ColorScheme scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: DefaultAppBar(title: Text(l10n.uploadPageTitle)),
+      appBar: DefaultAppBar(
+        title: Text(l10n.uploadPageTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.uploadPendingShortcutTitle,
+            icon: const Icon(Icons.pending_actions_outlined),
+            onPressed: _openPendingPosts,
+          ),
+          IconButton(
+            tooltip: l10n.uploadDraftsTitle,
+            icon: Badge(
+              isLabelVisible: _draftCount > 0,
+              label: Text('$_draftCount'),
+              child: const Icon(Icons.inventory_2_outlined),
+            ),
+            onPressed: _uploading ? null : _openDrafts,
+          ),
+        ],
+      ),
       body: LimitedWidthLayout(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _buildQuotaBanner(context, l10n),
+            if (_draftNotice != null) ...[
+              ColoredCard(
+                icon: Icons.inventory_2_outlined,
+                color: scheme.secondary,
+                trailing: TextButton(
+                  onPressed: _uploading ? null : _openDrafts,
+                  child: Text(l10n.uploadDraftsTitle),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    _draftNotice!,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (_error != null) ...[
               Card(
-                color: Theme.of(context).colorScheme.errorContainer,
+                color: scheme.errorContainer,
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Text(
                     _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onErrorContainer,
-                    ),
+                    style: TextStyle(color: scheme.onErrorContainer),
                   ),
                 ),
               ),
@@ -319,7 +708,7 @@ class _PostUploadPageState extends State<PostUploadPage> {
               const SizedBox(height: 6),
               ColoredCard(
                 icon: Icons.info_outline,
-                color: Theme.of(context).colorScheme.secondary,
+                color: scheme.secondary,
                 trailing: IconButton(
                   icon: const Icon(Icons.close, size: 18),
                   onPressed: () => setState(() => _tagNotice = null),
@@ -365,14 +754,35 @@ class _PostUploadPageState extends State<PostUploadPage> {
                 border: const OutlineInputBorder(),
               ),
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.uploadAsPending),
-              value: _asPending,
-              onChanged: _uploading
-                  ? null
-                  : (value) => setState(() => _asPending = value),
-            ),
+            // The server forces every other account's uploads to pending, so
+            // the choice only exists for upload-free users (e621 does the same).
+            if (_quota?.canUploadFree == true)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.uploadAsPending),
+                value: _asPending,
+                onChanged: _uploading
+                    ? null
+                    : (value) => setState(() => _asPending = value),
+              ),
+            // Without a file the card would only say "no source": noise
+            // for a page that has not been filled in yet.
+            if (_filePath != null && precheck.hasWarnings) ...[
+              ColoredCard(
+                icon: Icons.warning_amber_outlined,
+                color: scheme.tertiary,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    precheck.warnings
+                        .map((item) => _warningText(l10n, precheck, item))
+                        .join('\n'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             if (_processing) ...[
               const SizedBox(height: 8),
               Card(
@@ -398,6 +808,32 @@ class _PostUploadPageState extends State<PostUploadPage> {
               ),
             ] else ...[
               const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _saveDraft(l10n),
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(l10n.uploadSaveDraftAction),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        final String cleaned = _applyTagSanitization(l10n);
+                        final PostUploadRequest req = _buildRequest(
+                          tagString: cleaned,
+                        );
+                        _showPrecheckPreview(client, l10n, req, req.precheck());
+                      },
+                      icon: const Icon(Icons.preview_outlined),
+                      label: Text(l10n.uploadSimulateAction),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: () => _submit(client, l10n),
                 icon: const Icon(Icons.cloud_upload_outlined),
@@ -406,6 +842,32 @@ class _PostUploadPageState extends State<PostUploadPage> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PreviewRow extends StatelessWidget {
+  const _PreviewRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Text(value, style: Theme.of(context).textTheme.bodyMedium),
+        ],
       ),
     );
   }

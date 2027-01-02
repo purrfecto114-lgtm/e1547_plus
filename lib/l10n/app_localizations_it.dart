@@ -3590,4 +3590,92 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Aggiornamento dei seguiti non riuscito!';
+
+  @override
+  String get uploadDraftsTitle => 'Bozze di caricamento';
+
+  @override
+  String get uploadDraftsEmpty => 'Nessuna bozza salvata';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max bozze salvate';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Manuale';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Verifica';
+
+  @override
+  String get uploadDraftReasonQuota => 'Limite raggiunto';
+
+  @override
+  String get uploadDraftSavedNotice => 'Salvato nelle bozze';
+
+  @override
+  String get uploadSaveDraftAction => 'Salva bozza';
+
+  @override
+  String get uploadSimulateAction => 'Anteprima';
+
+  @override
+  String get uploadSimulateTitle => 'Verifica e anteprima';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Pubblicazione simulata: nulla viene inviato al server.';
+
+  @override
+  String get uploadBackToEditAction => 'Indietro';
+
+  @override
+  String get uploadPrecheckPassed => 'Tutti i controlli locali sono riusciti.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avvisi',
+      one: '1 avviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Solo $count tag (almeno $min consigliati).';
+  }
+
+  @override
+  String get uploadWarningMissingSource =>
+      'Nessuna fonte indicata (consigliato).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Rilevato tag DNP: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'I miei invii in attesa';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Cerca user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'In attesa';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'In attesa: $pending / Limite: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Limite invii: esente';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Limite raggiunto: salvato automaticamente nelle bozze.';
 }

@@ -6262,6 +6262,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to update follows'**
   String get followEditFailed;
+
+  /// No description provided for @uploadDraftsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Drafts'**
+  String get uploadDraftsTitle;
+
+  /// No description provided for @uploadDraftsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved upload drafts'**
+  String get uploadDraftsEmpty;
+
+  /// No description provided for @uploadDraftsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {max} drafts saved'**
+  String uploadDraftsCount(int count, int max);
+
+  /// No description provided for @uploadDraftReasonManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get uploadDraftReasonManual;
+
+  /// No description provided for @uploadDraftReasonPrecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-check'**
+  String get uploadDraftReasonPrecheck;
+
+  /// No description provided for @uploadDraftReasonQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit hit'**
+  String get uploadDraftReasonQuota;
+
+  /// No description provided for @uploadDraftSavedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to upload drafts'**
+  String get uploadDraftSavedNotice;
+
+  /// No description provided for @uploadSaveDraftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get uploadSaveDraftAction;
+
+  /// No description provided for @uploadSimulateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get uploadSimulateAction;
+
+  /// No description provided for @uploadSimulateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-check & preview'**
+  String get uploadSimulateTitle;
+
+  /// No description provided for @uploadSimulateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated publish — nothing is sent to the server yet.'**
+  String get uploadSimulateSubtitle;
+
+  /// No description provided for @uploadBackToEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to edit'**
+  String get uploadBackToEditAction;
+
+  /// No description provided for @uploadPrecheckPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'All local pre-checks passed.'**
+  String get uploadPrecheckPassed;
+
+  /// No description provided for @uploadPrecheckWarningCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 warning} other{{count} warnings}}'**
+  String uploadPrecheckWarningCount(int count);
+
+  /// No description provided for @uploadWarningLowTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} tags (at least {min} recommended).'**
+  String uploadWarningLowTags(int count, int min);
+
+  /// No description provided for @uploadWarningMissingSource.
+  ///
+  /// In en, this message translates to:
+  /// **'No source URL provided (recommended by upload guidelines).'**
+  String get uploadWarningMissingSource;
+
+  /// No description provided for @uploadWarningDnpTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid Posting (DNP) hint tag detected: {tags}'**
+  String uploadWarningDnpTag(String tags);
+
+  /// No description provided for @uploadPendingShortcutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My pending uploads'**
+  String get uploadPendingShortcutTitle;
+
+  /// No description provided for @uploadPendingShortcutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search user:me status:pending'**
+  String get uploadPendingShortcutSubtitle;
+
+  /// No description provided for @uploadPendingViewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get uploadPendingViewAction;
+
+  /// No description provided for @uploadQuotaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending: {pending} / Limit: {limit}'**
+  String uploadQuotaStatus(int pending, int limit);
+
+  /// No description provided for @uploadQuotaUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload limit: exempt'**
+  String get uploadQuotaUnlimited;
+
+  /// No description provided for @uploadQuotaAutoDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload limit reached — saved to drafts automatically.'**
+  String get uploadQuotaAutoDraftNotice;
 }
 
 class _AppLocalizationsDelegate

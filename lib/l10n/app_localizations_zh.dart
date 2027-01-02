@@ -3449,6 +3449,85 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get followEditFailed => '更新关注失败';
+
+  @override
+  String get uploadDraftsTitle => '上传草稿箱';
+
+  @override
+  String get uploadDraftsEmpty => '暂无保存的上传草稿';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '已保存 $count / $max 条草稿';
+  }
+
+  @override
+  String get uploadDraftReasonManual => '手动保存';
+
+  @override
+  String get uploadDraftReasonPrecheck => '预检转入';
+
+  @override
+  String get uploadDraftReasonQuota => '上限转存';
+
+  @override
+  String get uploadDraftSavedNotice => '已保存到上传草稿箱';
+
+  @override
+  String get uploadSaveDraftAction => '存为草稿';
+
+  @override
+  String get uploadSimulateAction => '模拟发布';
+
+  @override
+  String get uploadSimulateTitle => '预检与模拟发布';
+
+  @override
+  String get uploadSimulateSubtitle => '仅在本地预览，不会实际提交到服务器。';
+
+  @override
+  String get uploadBackToEditAction => '返回修改';
+
+  @override
+  String get uploadPrecheckPassed => '本地预检已全部通过。';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    return '$count 项提示';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return '仅有 $count 个标签（建议至少 $min 个）。';
+  }
+
+  @override
+  String get uploadWarningMissingSource => '未填写来源链接（上传准则建议填写）。';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return '检测到禁止发布 (DNP) 相关标签：$tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => '我的待审作品';
+
+  @override
+  String get uploadPendingShortcutSubtitle => '搜索 user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => '查看待审';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return '待审核：$pending / 上传上限：$limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => '上传上限：已豁免';
+
+  @override
+  String get uploadQuotaAutoDraftNotice => '已达到上传上限，内容已自动转存到草稿箱。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6895,4 +6974,83 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get followEditFailed => '更新追蹤失敗';
+
+  @override
+  String get uploadDraftsTitle => '上傳草稿箱';
+
+  @override
+  String get uploadDraftsEmpty => '暫無儲存的上傳草稿';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '已儲存 $count / $max 則草稿';
+  }
+
+  @override
+  String get uploadDraftReasonManual => '手動儲存';
+
+  @override
+  String get uploadDraftReasonPrecheck => '預檢轉入';
+
+  @override
+  String get uploadDraftReasonQuota => '上限轉存';
+
+  @override
+  String get uploadDraftSavedNotice => '已儲存至上傳草稿箱';
+
+  @override
+  String get uploadSaveDraftAction => '存為草稿';
+
+  @override
+  String get uploadSimulateAction => '模擬發布';
+
+  @override
+  String get uploadSimulateTitle => '預檢與模擬發布';
+
+  @override
+  String get uploadSimulateSubtitle => '僅於本地預覽，不會實際提交至伺服器。';
+
+  @override
+  String get uploadBackToEditAction => '返回修改';
+
+  @override
+  String get uploadPrecheckPassed => '本地預檢已全部通過。';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    return '$count 項提示';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return '僅有 $count 個標籤（建議至少 $min 個）。';
+  }
+
+  @override
+  String get uploadWarningMissingSource => '未填寫來源連結（上傳準則建議填寫）。';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return '偵測到禁止發布 (DNP) 相關標籤：$tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => '我的待審作品';
+
+  @override
+  String get uploadPendingShortcutSubtitle => '搜尋 user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => '檢視待審';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return '待審核：$pending / 上傳上限：$limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => '上傳上限：已豁免';
+
+  @override
+  String get uploadQuotaAutoDraftNotice => '已達上傳上限，內容已自動轉存至草稿箱。';
 }

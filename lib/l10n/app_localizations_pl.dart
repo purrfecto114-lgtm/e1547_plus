@@ -3628,4 +3628,93 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Nie udało się zaktualizować obserwowanych!';
+
+  @override
+  String get uploadDraftsTitle => 'Szkice przesyłania';
+
+  @override
+  String get uploadDraftsEmpty => 'Brak zapisanych szkiców';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return 'Zapisano $count / $max szkiców';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Ręcznie';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Kontrola';
+
+  @override
+  String get uploadDraftReasonQuota => 'Limit osiągnięty';
+
+  @override
+  String get uploadDraftSavedNotice => 'Zapisano w szkicach';
+
+  @override
+  String get uploadSaveDraftAction => 'Zapisz szkic';
+
+  @override
+  String get uploadSimulateAction => 'Podgląd';
+
+  @override
+  String get uploadSimulateTitle => 'Kontrola i podgląd';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Symulacja publikacji — nic nie jest wysyłane.';
+
+  @override
+  String get uploadBackToEditAction => 'Wróć';
+
+  @override
+  String get uploadPrecheckPassed => 'Wszystkie lokalne testy zaliczone.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ostrzeżeń',
+      many: '$count ostrzeżeń',
+      few: '$count ostrzeżenia',
+      one: '1 ostrzeżenie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Tylko $count tagów (zalecane co najmniej $min).';
+  }
+
+  @override
+  String get uploadWarningMissingSource => 'Brak źródła (zalecane).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Wykryto tag DNP: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'Moje oczekujące posty';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Szukaj user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'Oczekujące';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'Oczekujące: $pending / Limit: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Limit przesyłania: brak';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Osiągnięto limit — zapisano automatycznie jako szkic.';
 }

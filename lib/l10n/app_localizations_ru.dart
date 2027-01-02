@@ -3624,4 +3624,86 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Не удалось обновить подписки!';
+
+  @override
+  String get uploadDraftsTitle => 'Черновики загрузок';
+
+  @override
+  String get uploadDraftsEmpty => 'Нет сохранённых черновиков';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return 'Сохранено $count / $max';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Вручную';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Проверка';
+
+  @override
+  String get uploadDraftReasonQuota => 'Лимит достигнут';
+
+  @override
+  String get uploadDraftSavedNotice => 'Сохранено в черновики';
+
+  @override
+  String get uploadSaveDraftAction => 'В черновик';
+
+  @override
+  String get uploadSimulateAction => 'Предпросмотр';
+
+  @override
+  String get uploadSimulateTitle => 'Проверка и предпросмотр';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Симуляция отправки — ничего не уходит на сервер.';
+
+  @override
+  String get uploadBackToEditAction => 'Назад';
+
+  @override
+  String get uploadPrecheckPassed => 'Локальная проверка пройдена.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    return 'Предупреждений: $count';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Только $count тегов (рекомендуется не менее $min).';
+  }
+
+  @override
+  String get uploadWarningMissingSource =>
+      'Не указан источник (рекомендуется).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Обнаружен тег DNP: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'Мои публикации на проверке';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Поиск user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'На проверке';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'На проверке: $pending / Лимит: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Лимит загрузок: снят';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Лимит достигнут — автоматически сохранено в черновик.';
 }

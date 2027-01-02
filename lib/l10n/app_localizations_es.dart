@@ -3607,4 +3607,92 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get followEditFailed =>
       '¡No se pudieron actualizar las suscripciones!';
+
+  @override
+  String get uploadDraftsTitle => 'Borradores de subida';
+
+  @override
+  String get uploadDraftsEmpty => 'No hay borradores guardados';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max borradores guardados';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Manual';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Revisión';
+
+  @override
+  String get uploadDraftReasonQuota => 'Límite alcanzado';
+
+  @override
+  String get uploadDraftSavedNotice => 'Guardado en borradores';
+
+  @override
+  String get uploadSaveDraftAction => 'Guardar borrador';
+
+  @override
+  String get uploadSimulateAction => 'Vista previa';
+
+  @override
+  String get uploadSimulateTitle => 'Revisión y vista previa';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Publicación simulada: no se envía al servidor.';
+
+  @override
+  String get uploadBackToEditAction => 'Volver';
+
+  @override
+  String get uploadPrecheckPassed =>
+      'Todas las comprobaciones locales pasaron.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Solo $count etiquetas (se recomiendan al menos $min).';
+  }
+
+  @override
+  String get uploadWarningMissingSource => 'Sin URL de fuente (recomendado).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Etiqueta de lista DNP detectada: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'Mis subidas pendientes';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Buscar user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'Pendientes';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'Pendientes: $pending / Límite: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Límite de subida: exento';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Límite alcanzado: guardado automáticamente como borrador.';
 }

@@ -3567,4 +3567,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Failed to update follows';
+
+  @override
+  String get uploadDraftsTitle => 'Upload Drafts';
+
+  @override
+  String get uploadDraftsEmpty => 'No saved upload drafts';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max drafts saved';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Manual';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Pre-check';
+
+  @override
+  String get uploadDraftReasonQuota => 'Limit hit';
+
+  @override
+  String get uploadDraftSavedNotice => 'Saved to upload drafts';
+
+  @override
+  String get uploadSaveDraftAction => 'Save draft';
+
+  @override
+  String get uploadSimulateAction => 'Preview';
+
+  @override
+  String get uploadSimulateTitle => 'Pre-check & preview';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Simulated publish — nothing is sent to the server yet.';
+
+  @override
+  String get uploadBackToEditAction => 'Back to edit';
+
+  @override
+  String get uploadPrecheckPassed => 'All local pre-checks passed.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count warnings',
+      one: '1 warning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Only $count tags (at least $min recommended).';
+  }
+
+  @override
+  String get uploadWarningMissingSource =>
+      'No source URL provided (recommended by upload guidelines).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Avoid Posting (DNP) hint tag detected: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'My pending uploads';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'Search user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'Pending';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'Pending: $pending / Limit: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Upload limit: exempt';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Upload limit reached — saved to drafts automatically.';
 }

@@ -3474,4 +3474,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get followEditFailed => 'フォローの更新に失敗しました';
+
+  @override
+  String get uploadDraftsTitle => 'アップロード下書き';
+
+  @override
+  String get uploadDraftsEmpty => '保存された下書きはありません';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max 件保存済み';
+  }
+
+  @override
+  String get uploadDraftReasonManual => '手動保存';
+
+  @override
+  String get uploadDraftReasonPrecheck => '事前確認';
+
+  @override
+  String get uploadDraftReasonQuota => '上限到達';
+
+  @override
+  String get uploadDraftSavedNotice => '下書きに保存しました';
+
+  @override
+  String get uploadSaveDraftAction => '下書き保存';
+
+  @override
+  String get uploadSimulateAction => 'プレビュー';
+
+  @override
+  String get uploadSimulateTitle => '事前チェックとプレビュー';
+
+  @override
+  String get uploadSimulateSubtitle => 'ローカル確認のみ。サーバーへは送信されません。';
+
+  @override
+  String get uploadBackToEditAction => '編集に戻る';
+
+  @override
+  String get uploadPrecheckPassed => 'ローカルチェックを通過しました。';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    return '$count 件の注意';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'タグが $count 個のみです（最低 $min 個を推奨）。';
+  }
+
+  @override
+  String get uploadWarningMissingSource => 'ソースURLが未入力です（入力推奨）。';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return '投稿禁止（DNP）関連タグを検出：$tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => '承認待ちの投稿';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'user:me status:pending を検索';
+
+  @override
+  String get uploadPendingViewAction => '承認待ち';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return '承認待ち：$pending / 上限：$limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'アップロード上限：免除';
+
+  @override
+  String get uploadQuotaAutoDraftNotice => 'アップロード上限に達したため、下書きに保存しました。';
 }

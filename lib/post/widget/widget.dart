@@ -4,3 +4,4 @@ export 'fullscreen/fullscreen.dart';
 export 'search/search.dart';
 export 'shared/shared.dart';
 export 'upload.dart';
+export 'upload_drafts.dart';

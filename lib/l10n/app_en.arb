@@ -3278,5 +3278,72 @@
   "followEditFailed": "Failed to update follows",
   "@followEditFailed": {
     "description": "Shown when editing a follow fails."
-  }
+  },
+  "uploadDraftsTitle": "Upload Drafts",
+  "uploadDraftsEmpty": "No saved upload drafts",
+  "uploadDraftsCount": "{count} / {max} drafts saved",
+  "@uploadDraftsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadDraftReasonManual": "Manual",
+  "uploadDraftReasonPrecheck": "Pre-check",
+  "uploadDraftReasonQuota": "Limit hit",
+  "uploadDraftSavedNotice": "Saved to upload drafts",
+  "uploadSaveDraftAction": "Save draft",
+  "uploadSimulateAction": "Preview",
+  "uploadSimulateTitle": "Pre-check & preview",
+  "uploadSimulateSubtitle": "Simulated publish — nothing is sent to the server yet.",
+  "uploadBackToEditAction": "Back to edit",
+  "uploadPrecheckPassed": "All local pre-checks passed.",
+  "uploadPrecheckWarningCount": "{count, plural, =1{1 warning} other{{count} warnings}}",
+  "@uploadPrecheckWarningCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadWarningLowTags": "Only {count} tags (at least {min} recommended).",
+  "@uploadWarningLowTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadWarningMissingSource": "No source URL provided (recommended by upload guidelines).",
+  "uploadWarningDnpTag": "Avoid Posting (DNP) hint tag detected: {tags}",
+  "@uploadWarningDnpTag": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadPendingShortcutTitle": "My pending uploads",
+  "uploadPendingShortcutSubtitle": "Search user:me status:pending",
+  "uploadPendingViewAction": "Pending",
+  "uploadQuotaStatus": "Pending: {pending} / Limit: {limit}",
+  "@uploadQuotaStatus": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadQuotaUnlimited": "Upload limit: exempt",
+  "uploadQuotaAutoDraftNotice": "Upload limit reached — saved to drafts automatically."
 }

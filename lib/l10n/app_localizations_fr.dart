@@ -3612,4 +3612,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get followEditFailed => 'Échec de la mise à jour des abonnements';
+
+  @override
+  String get uploadDraftsTitle => 'Brouillons d\'envoi';
+
+  @override
+  String get uploadDraftsEmpty => 'Aucun brouillon enregistré';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max brouillons';
+  }
+
+  @override
+  String get uploadDraftReasonManual => 'Manuel';
+
+  @override
+  String get uploadDraftReasonPrecheck => 'Pré-contrôle';
+
+  @override
+  String get uploadDraftReasonQuota => 'Limite atteinte';
+
+  @override
+  String get uploadDraftSavedNotice => 'Enregistré dans les brouillons';
+
+  @override
+  String get uploadSaveDraftAction => 'Enregistrer';
+
+  @override
+  String get uploadSimulateAction => 'Aperçu';
+
+  @override
+  String get uploadSimulateTitle => 'Pré-contrôle et aperçu';
+
+  @override
+  String get uploadSimulateSubtitle =>
+      'Publication simulée : rien n\'est envoyé au serveur.';
+
+  @override
+  String get uploadBackToEditAction => 'Retour';
+
+  @override
+  String get uploadPrecheckPassed =>
+      'Toutes les vérifications locales ont réussi.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alertes',
+      one: '1 alerte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return 'Seulement $count balises (au moins $min recommandées).';
+  }
+
+  @override
+  String get uploadWarningMissingSource =>
+      'Aucune source indiquée (recommandé).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return 'Tag lié au DNP détecté : $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => 'Mes envois en attente';
+
+  @override
+  String get uploadPendingShortcutSubtitle =>
+      'Rechercher user:me status:pending';
+
+  @override
+  String get uploadPendingViewAction => 'En attente';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return 'En attente : $pending / Limite : $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => 'Limite d\'envoi : exempté';
+
+  @override
+  String get uploadQuotaAutoDraftNotice =>
+      'Limite atteinte — enregistré automatiquement en brouillon.';
 }

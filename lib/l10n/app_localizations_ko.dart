@@ -3492,4 +3492,83 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get followEditFailed => '팔로우 업데이트 실패!';
+
+  @override
+  String get uploadDraftsTitle => '업로드 임시저장함';
+
+  @override
+  String get uploadDraftsEmpty => '임시저장된 업로드가 없습니다';
+
+  @override
+  String uploadDraftsCount(int count, int max) {
+    return '$count / $max개 저장됨';
+  }
+
+  @override
+  String get uploadDraftReasonManual => '수동 저장';
+
+  @override
+  String get uploadDraftReasonPrecheck => '사전 점검';
+
+  @override
+  String get uploadDraftReasonQuota => '한도 도달';
+
+  @override
+  String get uploadDraftSavedNotice => '임시저장함에 저장했습니다';
+
+  @override
+  String get uploadSaveDraftAction => '임시저장';
+
+  @override
+  String get uploadSimulateAction => '미리보기';
+
+  @override
+  String get uploadSimulateTitle => '사전 점검 및 미리보기';
+
+  @override
+  String get uploadSimulateSubtitle => '로컬 시뮬레이션이며 서버로 전송되지 않습니다.';
+
+  @override
+  String get uploadBackToEditAction => '수정으로 돌아가기';
+
+  @override
+  String get uploadPrecheckPassed => '모든 로컬 사전 점검을 통과했습니다.';
+
+  @override
+  String uploadPrecheckWarningCount(int count) {
+    return '주의 $count건';
+  }
+
+  @override
+  String uploadWarningLowTags(int count, int min) {
+    return '태그가 $count개뿐입니다 (최소 $min개 권장).';
+  }
+
+  @override
+  String get uploadWarningMissingSource => '출처 URL이 비어 있습니다 (입력 권장).';
+
+  @override
+  String uploadWarningDnpTag(String tags) {
+    return '업로드 금지 (DNP) 관련 태그 감지: $tags';
+  }
+
+  @override
+  String get uploadPendingShortcutTitle => '내 승인 대기 게시물';
+
+  @override
+  String get uploadPendingShortcutSubtitle => 'user:me status:pending 검색';
+
+  @override
+  String get uploadPendingViewAction => '대기 목록';
+
+  @override
+  String uploadQuotaStatus(int pending, int limit) {
+    return '대기: $pending / 한도: $limit';
+  }
+
+  @override
+  String get uploadQuotaUnlimited => '업로드 한도: 면제';
+
+  @override
+  String get uploadQuotaAutoDraftNotice => '업로드 한도에 도달하여 임시저장함에 자동 저장되었습니다.';
 }
