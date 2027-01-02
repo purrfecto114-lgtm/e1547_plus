@@ -1,0 +1,27 @@
+name: Token probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: try to create a throwaway release with the workflow token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -x
+          gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions'
+          gh api -X POST "repos/$GITHUB_REPO/releases" \
+            -f tag_name="__token-probe__$GITHUB_RUN_ID" \
+            -f target_commitish="$GITHUB_SHA" \
+            -f name="token probe" \
+            -F prerelease=true -f make_latest=false \
+            -f body="probe of the workflow token's write permission; deleted right after" \
+            --jq '.id' && echo "PROBE_CREATE_OK" || echo "PROBE_CREATE_FAILED"
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/tags/__token-probe__$GITHUB_RUN_ID" 2>/dev/null || true
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name=="__token-probe__'$GITHUB_RUN_ID'") | .id')
+          [ -n "$ID" ] && gh api -X DELETE "repos/$GITHUB_REPO/releases/$ID"
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/__token-probe__$GITHUB_RUN_ID" || true
+          echo "PROBE_CLEANUP_DONE"
