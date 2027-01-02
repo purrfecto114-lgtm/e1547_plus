@@ -151,6 +151,13 @@ macOS job behind the validation gate.
   downloads the run's artifacts, creates the release for the built commit
   and uploads the seven assets with a token that has the permission.
 
+- **The supported token paths, in order**: a GitHub App (`PUBLISHER_APP_ID`
+  and `PUBLISHER_PRIVATE_KEY` secrets, minted per run), then a fine-grained
+  personal access token stored as the `RELEASE_TOKEN` secret (repository
+  access: only this repository; permission: Contents read and write), then
+  the workflow's own token. The token is used by the release step, the
+  checkout and the version-commit step.
+
 - **Transient iOS failures**: the macOS runner sometimes times out
   downloading the Flutter SDK (`curl: (56) Recv failure`). Re-run the failed
   jobs (Actions UI, or `POST .../runs/<id>/rerun-failed-jobs`) — no code
