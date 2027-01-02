@@ -388,7 +388,7 @@ jobs:
       - name: setup actions
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          token: ${{ steps.publisher.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.publisher.outputs.token || secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: setup ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
@@ -446,7 +446,7 @@ jobs:
         with:
           message: increased version
           default_author: github_actions
-          github_token: ${{ steps.publisher.outputs.token || secrets.GITHUB_TOKEN }}
+          github_token: ${{ steps.publisher.outputs.token || secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
           add: |
             pubspec.yaml
             CHANGELOG.md
@@ -551,7 +551,7 @@ jobs:
         if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.skip_github_release != 'true' && github.event.inputs.test_release != 'true' }}
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
-          token: ${{ steps.publisher.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.publisher.outputs.token || secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
           tag_name: ${{ env.VERSION }}
           # Without an explicit target, a tag GitHub creates for the
           # release lands on the default branch's head — which may have
@@ -575,7 +575,7 @@ jobs:
         if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.skip_github_release != 'true' && github.event.inputs.test_release == 'true' }}
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
-          token: ${{ steps.publisher.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.publisher.outputs.token || secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
           tag_name: ${{ env.TEST_TAG }}
           name: ${{ env.RELEASE_TITLE || format('Test build {0} (run {1})', env.VERSION, github.run_number) }}
           body_path: ./test-release-notes.md
