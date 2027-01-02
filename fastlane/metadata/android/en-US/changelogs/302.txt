@@ -1,0 +1,1 @@
+Since 22.15.0-rc.1: uploads are checked against e621's upload guidelines before they are sent (too few tags, missing source, DNP tags) with a simulate-publish preview; upload forms can be saved as drafts and a rejected upload is kept as a draft on its own; an upload quota banner shows the remaining slots.

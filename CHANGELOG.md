@@ -1,5 +1,22 @@
 # Changelog
 
+## [22.15.0-rc.2] - 2027-01-02
+
+### Added
+- uploads are checked against e621's upload guidelines before anything is
+  sent: too few tags, a missing source and DNP-related tags are pointed out,
+  and "Simulate publish" shows the post as the server would judge it (#76)
+- upload drafts: a filled upload form can be saved as a draft, the drafts
+  box in the app bar resumes or deletes them, and an upload the server
+  rejects for a reached upload limit is kept as a draft on its own (#76)
+- an upload quota banner shows the remaining upload slots and leads to the
+  pending posts (#76)
+
+### Fixed
+- the release workflow checks that the tag was pushed before it starts
+  building; a tag created late by the workflow itself is refused by GitHub
+  once master has moved on, which cost the previous release its run
+
 ## [22.15.0-rc.1] - 2027-01-02
 
 ### Added
@@ -4003,3 +4020,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 [22.14.4]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.3+298...22.14.4+299
 [22.14.5]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.4+299...22.14.5+300
 [22.15.0-rc.1]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.14.5+300...22.15.0-rc.1+301
+[22.15.0-rc.2]: https://github.com/purrfecto114-lgtm/e1547_plus/compare/22.15.0-rc.1+301...22.15.0-rc.2+302
